@@ -1,10 +1,12 @@
 # 随手投屏 · SuiShouMirror
 
+**最新版本 [v1.12.1](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.12.1)**　·　新增「手机息屏」开关，手机屏幕关闭后仍可在电脑上查看和操作。
+
 在 Windows 上无线查看和操作 Android 手机。用电脑鼠标点击、拖动翻页，也可以只看画面。内置分品牌配对向导、兼容性检测和 scrcpy，支持从投屏首页快捷打开手机应用。
 
 **[下载便携版 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/latest/download/SuiShouMirror-win-x64.zip)**　·　[单独下载 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/heads/main/便携版/随手投屏.exe)　·　[查看便携版文件夹](./便携版/)　·　[使用说明](./使用说明.md)
 
-![设备首页，使用示例地址](docs/home.png)
+![随手投屏 v1.12.1 首页，手机息屏开关位于投屏置顶左侧](docs/v1.12.1/home.png)
 
 ## 快速开始
 
@@ -21,7 +23,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![三个模拟设备中有两个正在投屏](docs/multi.png)
+![随手投屏 v1.12.1 多机投屏，三个模拟设备中有两个正在投屏](docs/v1.12.1/multi.png)
 
 ## 品牌与兼容性
 
@@ -29,9 +31,9 @@
 
 连接后点击 **连接详情**，可查看 Android 版本和虚拟输入接口状态。启动可控投屏后还会检查手机是否识别到虚拟触屏或鼠标。若接口缺失或受限，软件会在本次投屏尝试普通点击，保留原来的偏好。
 
-[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/compatibility.png)
+[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.12.1/compatibility.png)
 
-![按手机品牌选择设置路径](docs/brands.png)
+![按手机品牌选择设置路径](docs/v1.12.1/brands.png)
 
 ## 鼠标和窗口
 
@@ -62,7 +64,7 @@ pwsh -File .\build.ps1 -Test
 & .\.build\Check.exe
 ```
 
-v1.11.1 和 v1.12.1 均复用了 v1.10.1 的定制投屏客户端。已有该版本的构建缓存时可加 `-UseArchivedClient`，脚本会先校验客户端的 SHA-256，校验失败将停止构建。
+本版复用了 v1.10.1 的定制投屏客户端。已有该版本的构建缓存时可加 `-UseArchivedClient`，脚本会先校验客户端的 SHA-256，校验失败将停止构建。
 
 默认测试使用模拟设备数据，无需连接手机。运行 `& .\.build\Check.exe multi` 可以用独立测试进程验证卡片、窗口排列、手机息屏与亮屏、老板键和单独关闭，测试使用模拟的 ADB 和投屏客户端。原生输入测试在编译定制客户端时运行。已配对且只连接一台测试手机时，可使用 `& .\.build\Check.exe live` 验证实际投屏和触屏设备识别。该测试会短暂打开投屏窗口，并验证快捷应用检测。请勿上传整个测试输出目录。
 
