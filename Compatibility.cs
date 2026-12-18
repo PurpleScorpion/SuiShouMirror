@@ -90,7 +90,8 @@ internal partial class Wizard {
     }
     async Task VerifyInput(Phone p,bool local,System.Diagnostics.Process active){
         bool seen=await Task.Run(()=>DeviceInfo.Verify(p,local));
-        if(closed||mirror!=active||active.HasExited)return;
+        var session=SessionFor(p);
+        if(closed||session==null||session.Client!=active)return;
         if(local){p.Info.TouchSeen=seen;p.Info.TouchChecked=true;}
         else{p.Info.MouseSeen=seen;p.Info.MouseChecked=true;}
         if(selected!=null&&selected.Info==p.Info&&page==3){

@@ -1,6 +1,7 @@
 // SuiShouMirror: use the local Windows cursor and an absolute HID digitizer.
 // A report holds a tip switch and two little-endian 15-bit screen coordinates.
 #include <stdlib.h>
+#include <windows.h>
 #include <SDL3/SDL.h>
 #include "hid/hid_keyboard.h"
 static bool local_touch, pressed;
@@ -55,16 +56,25 @@ static void local_move(struct sc_mouse_uhid *mouse,bool down,struct sc_position 
 // Wheel gestures advance on the SDL main loop. Do not block the input thread.
 static int wheel_step, wheel_start, wheel_x, wheel_delta, wheel_rotation;
 static Uint64 wheel_due;
+static bool long_swipe_requested, wheel_long;
+// The launcher sets this property on this specific projection, including app changes.
+static bool window_long_swipe(SDL_Event *event){
+    SDL_Window *window=SDL_GetWindowFromEvent(event);
+    if(!window)return false;
+    HWND hwnd=SDL_GetPointerProperty(SDL_GetWindowProperties(window),SDL_PROP_WINDOW_WIN32_HWND_POINTER,NULL);
+    return hwnd && GetPropW(hwnd,L"SuiShouMirror.LongSwipe")!=NULL;
+}
 static void release_touch(void){
     wheel_step=0;
     if(pressed)local_report(touch_device,false,prev_x,prev_y);
 }
 static void advance_wheel(void){
-    if(wheel_step>=11){release_touch();return;}
+    if(wheel_step>=(wheel_long?13:11)){release_touch();return;}
     int k=wheel_step++;
-    int y=wheel_start+wheel_delta*k*(20-k)/100;
+    // Keep release speed on video feeds. The short reading gesture still eases out.
+    int y=wheel_start+(wheel_long?wheel_delta*k*(k+24)/432:wheel_delta*k*(20-k)/100);
     rotated_report(touch_device,true,wheel_x,y,wheel_rotation);
-    wheel_due=SDL_GetTicks()+12;
+    wheel_due=SDL_GetTicks()+(wheel_long&&k==12?6:12);
 }
 bool ssm_wait_event(SDL_Event *event){
     while(wheel_step){
@@ -74,6 +84,8 @@ bool ssm_wait_event(SDL_Event *event){
     }
     if(!SDL_WaitEvent(event))return false;
 got:
+    if(local_touch&&event->type==SDL_EVENT_MOUSE_WHEEL)
+        long_swipe_requested=window_long_swipe(event);
     if(local_touch && (event->type==SDL_EVENT_WINDOW_FOCUS_LOST ||
             event->type==SDL_EVENT_WINDOW_HIDDEN || event->type==SDL_EVENT_WINDOW_MINIMIZED ||
             event->type==SDL_EVENT_QUIT))release_touch();
@@ -111,13 +123,22 @@ static void local_scroll(struct sc_mouse_uhid *mouse,const struct sc_mouse_scrol
         if((wheel_delta>0)==(e->vscroll>0))return;
         release_touch();
     }
-    wheel_delta=e->vscroll>0?4400:-4400;
+    wheel_long=long_swipe_requested;
+    int distance=wheel_long?19660:4400;
+    wheel_delta=e->vscroll>0?distance:-distance;
     wheel_x=local_axis(x,w);
-    wheel_start=local_axis(y,h)-wheel_delta/2;
-    if(wheel_x<1800)wheel_x=1800;
-    if(wheel_x>30960)wheel_x=30960;
-    if(wheel_start<6900)wheel_start=6900;
-    if(wheel_start>25800)wheel_start=25800;
+    if(wheel_long){
+        // Start and finish inside the middle 60% even when hovering near an edge.
+        wheel_start=16384-wheel_delta/2;
+        if(wheel_x<8192)wheel_x=8192;
+        if(wheel_x>24576)wheel_x=24576;
+    }else{
+        wheel_start=local_axis(y,h)-wheel_delta/2;
+        if(wheel_x<1800)wheel_x=1800;
+        if(wheel_x>30960)wheel_x=30960;
+        if(wheel_start<6900)wheel_start=6900;
+        if(wheel_start>25800)wheel_start=25800;
+    }
     wheel_rotation=orientation(p);
     wheel_step=1;
     rotated_report(mouse,true,wheel_x,wheel_start,wheel_rotation);

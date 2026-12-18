@@ -41,7 +41,7 @@ internal partial class Wizard {
     bool quit,inTray,concealed,sessionEnding;
     IntPtr ownerHandle,previousFocus;
     int hotId;
-    uint hotMods=1,hotVk=0x44;
+    uint hotMods=1,hotVk=0x51;
     bool configured=true;
     static string ShortcutFile { get{return Path.Combine(Path.GetDirectoryName(memoryPath),"hotkey.txt");} }
     readonly Dictionary<IntPtr,int> hidden=new Dictionary<IntPtr,int>();
@@ -154,12 +154,15 @@ internal partial class Wizard {
     void ExitTray(){
         if(quit)return;
         quit=true;
-        if(startingMirror!=null)CloseProjection(startingMirror);
-        if(mirror!=null)CloseProjection(mirror);
+        CloseAllProjections();
         if(concealed)Uncover(false);
         Application.Current.Shutdown();
     }
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,IntPtr wparam,IntPtr lparam);
+    void CloseAllProjections(){
+        if(startingMirror!=null)CloseProjection(startingMirror);
+        foreach(var session in sessions.Values)CloseProjection(session.Client);
+    }
     void CloseProjection(Process p){
         try{
             if(p.HasExited)return;
@@ -179,7 +182,8 @@ internal partial class Wizard {
         try{if(!p.HasExited&&!hidden.ContainsValue(p.Id)){p.Refresh();Stash(p.MainWindowHandle,p.Id);}}catch(InvalidOperationException){}
     }
     void HideVisible(){
-        HideProjection(mirror);HideProjection(startingMirror);HideProjection(otherReader);
+        foreach(var s in sessions.Values)HideProjection(s.Client);
+        HideProjection(startingMirror);HideProjection(otherReader);
         int pid=LocalPid;
         var dialogs=new List<IntPtr>();
         EnumThreadWindows(GetCurrentThreadId(),delegate(IntPtr h,IntPtr user){
@@ -216,7 +220,7 @@ internal partial class Wizard {
     }
     void TrackMirror(Process p){
         startingMirror=null;
-        if(concealed)HideProjection(p);else FocusWindow(p);
+        if(concealed)HideProjection(p);else {p.Refresh();FocusWindow(p);}
     }
     TextBox shortcutInput;
     Action useExistingKey;

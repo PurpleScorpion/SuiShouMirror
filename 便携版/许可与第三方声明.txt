@@ -5,6 +5,15 @@ Original application code: MIT (see below).
 The Xiaomi Settings guide images illustrate the relevant menus. Product
 names, logos, original UI and third-party works belong to their owners.
 
+Shortcut icons are included for app identification. All rights to the
+artwork remain with their respective owners. These assets are not MIT licensed.
+* Genshin Impact (China): https://ys.mihoyo.com/main/icon.png
+* Genshin Impact (global): https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact
+* Fanqie: https://app.mi.com/details?id=com.dragon.read
+* Douyin: https://app.mi.com/details?id=com.ss.android.ugc.aweme
+* Hongguo: https://app.mi.com/details?id=com.phoenix.read
+* Bilibili: https://app.mi.com/details?id=tv.danmaku.bili
+
 The Windows executable bundles the upstream scrcpy 5.1 Windows x64 archive
 and a Windows client built from scrcpy 5.1 with changes to controller.c,
 mouse_uhid.c and scrcpy.c for virtual touch, drag release, wheel gestures

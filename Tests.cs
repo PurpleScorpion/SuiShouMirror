@@ -3,6 +3,8 @@ using System.Linq;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Diagnostics;
@@ -86,8 +88,8 @@ internal partial class Wizard {
             Assert(handled&&!IsWindowVisible(test.ownerHandle),"hotkey hides window");
             test.ToggleAll();Spin(100);Assert(IsWindowVisible(test.ownerHandle),"hotkey restores window");
             if(test.snapshot.Phones.Count==1){
-                using(var p=Bridge.Mirror(test.snapshot.Phones[0],false,true,"随手投屏验证",true,0.5,null,true)){
-                    test.mirror=p;
+                using(var p=Bridge.Mirror(test.snapshot.Phones[0],null,true,"随手投屏验证",true,0.5,null,true)){
+                    test.RegisterMirror(test.selected,p,null,true,false);
                     var h=p.MainWindowHandle;
                     try{
                         Spin(350);
@@ -105,7 +107,7 @@ internal partial class Wizard {
                         test.ToggleAll();Spin(140);
                     }finally{
                         if(!p.HasExited){ShowWindowAsync(h,8);Spin(160);p.Refresh();p.CloseMainWindow();p.WaitForExit(3500);}
-                        test.mirror=null;
+                        test.sessions.Clear();test.watch.Stop();
                     }
                     Assert(p.HasExited&&IsWindowVisible(test.ownerHandle),"mirror closed independently");
                 }
@@ -159,17 +161,228 @@ internal partial class Wizard {
         var other=new Wizard();other.snapshot.Phones.Add(new Phone{Id="192.0.2.7:31110",Name="Example",Info=h});other.Ready();
         Assert(!other.Find<FrameworkElement>("Modes").IsEnabled&&!other.hasRecord,"no controls on unsupported brand");
     }
+    static void ClickCard(Wizard w,int index,string action="Choose"){
+        var row=w.Find<System.Windows.Controls.Primitives.UniformGrid>("PhoneCards");
+        var card=(FrameworkElement)row.Children[index];
+        ((Button)card.FindName(action)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+    static void OpenTest(Wizard w,string name){
+        w.Find<Button>(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        for(int i=0;i<200&&w.busy;i++)Spin(50);
+        Assert(!w.busy,"launch finished "+name);
+    }
+    // Isolated ADB and projection doubles, with real independent Windows processes.
+    static void WaitApps(Wizard w){
+        for(int i=0;i<160&&w.checkingApps;i++)Spin(50);
+        Assert(!w.checkingApps,"background app check complete");
+    }
+    static void TileFocusTests(Wizard w){
+        w.RenderApps(Enumerable.Repeat(InstallState.Installed,AppLink.All.Length).ToArray());
+        var fruit=w.Find<Button>("Fruit");
+        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch"}){
+            var tile=w.Find<Button>(key);
+            Assert(tile.Focusable&&tile.IsTabStop&&tile.FocusVisualStyle==null,"keyboard accessible without default dotted outline "+key);
+        }
+        var home=w.Find<Grid>("Home");
+        var outline=(Border)fruit.Template.FindName("KeyboardRing",fruit);
+        var face=(Border)fruit.Template.FindName("Tile",fruit);
+        using(var source=new HwndSource(new HwndSourceParameters("TileFocusTests"){WindowStyle=0,Width=1,Height=1})){
+            var tab=new KeyEventArgs(Keyboard.PrimaryDevice,source,Environment.TickCount,Key.Tab){RoutedEvent=Keyboard.PreviewKeyDownEvent};
+            home.RaiseEvent(tab);
+            FocusManager.SetFocusedElement(w.win,fruit);
+            w.Draw("keyboard-focus");
+            Assert(fruit.IsFocused&&outline.BorderBrush!=null&&outline.BorderBrush!=Brushes.Transparent,"Tab displays keyboard outline");
+            home.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
+            w.Draw("after-pointer");
+            Assert(fruit.IsFocused&&(outline.BorderBrush==null||outline.BorderBrush==Brushes.Transparent),"blank click clears outline without moving focus");
+            Assert(((SolidColorBrush)face.BorderBrush).Color==C("D9E6E3").Color,"idle border restored");
+            FocusManager.SetFocusedElement(w.win,null);
+        }
+    }
+    static void AppTests(Wizard w){
+        var list=AppLink.All;
+        var state=AppLink.Parse("SSM_BEGIN\npackage:com.dragon.read\nSSM_OK\nSSM_BEGIN\npackage:com.ss.android.ugc.aweme.lite\nSSM_OK\nSSM_BEGIN\nSecurityException\nSSM_OK\nSSM_BEGIN\npackage:tv.danmaku.bili\n",list);
+        Assert(state[0]==InstallState.Installed&&state[1]==InstallState.Missing&&state[2]==InstallState.Unknown&&state[3]==InstallState.Unknown,"exact matches only, do not mistake failed checks for missing");
+        Assert(AppLink.Parse("ERROR offline",list).All(x=>x==InstallState.Unknown),"offline is unknown");
+        Assert(w.Find<System.Windows.Controls.Primitives.UniformGrid>("Modes").Children.Count==2,"two primary modes");
+        Assert(w.Find<System.Windows.Controls.Primitives.UniformGrid>("AppRow").Children.Count==5,"five shortcuts");
+        Assert(!w.Find<Button>("Novel").IsEnabled&&!w.Find<Button>("RetryApps").IsEnabled,"unavailable offline");
+        foreach(var link in list){
+            var options=Bridge.MirrorInfo(new Phone{Id="192.0.2.2:12345"},link,true,"title",true,1,true);
+            Assert(options.Arguments.Contains("--start-app="+link.Package)&&options.Arguments.Contains("--serial=192.0.2.2:12345"),"launch "+link.Title);
+        }
+    }
+    static int MultiCheck(){
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
+        string sandbox=Path.Combine(dir,"devices-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(sandbox);
+        Bridge.Bin=sandbox;memoryPath=Path.Combine(sandbox,"last-phone.txt");
+        foreach(string exe in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-16.exe"})
+            File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(sandbox,exe));
+        var w=new Wizard();w.Lock(false);
+        w.Find<Button>("Boss").Content="老板键   Alt+Q";
+        var phones=w.snapshot.Phones;
+        string[] names={"Xiaomi 14 Pro","Samsung Galaxy S24","vivo X200"};
+        for(int i=0;i<3;i++)phones.Add(new Phone{Id="192.168.1."+(21+i)+":40123",Name=names[i],
+            Info=new DeviceInfo{Brand=names[i].Split(' ')[0],Api=35,Release="15",Hid="rw"}});
+        try{
+            w.started=true;w.Ready();WaitApps(w);w.Draw("cards");
+            Assert(w.Find<Button>("Novel").IsEnabled&&!w.Find<Button>("Fruit").IsEnabled,"app status for first phone");
+            ClickCard(w,1);ClickCard(w,0);WaitApps(w);Spin(500);
+            Assert(w.Find<Button>("Novel").IsEnabled&&!w.Find<Button>("Fruit").IsEnabled,"late result ignored");
+            w.Find<Button>("RetryApps").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitApps(w);
+            Assert(w.Find<Button>("Douyin").IsEnabled,"refresh shortcuts");
+            ClickCard(w,1,"InfoButton");Assert(w.detailDevice==phones[1],"details for chosen phone");w.DismissDetails();
+            WaitApps(w);
+            var fruit=w.Find<Button>("Fruit");
+            FocusManager.SetFocusedElement(w.win,fruit);
+            fruit.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
+            var pin=w.Find<Button>("PinButton");
+            var wheel=w.Find<Button>("WheelButton");
+            pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            OpenTest(w,"Fruit");w.Draw("fruit-launched");
+            var fruitWindow=w.SessionFor(phones[1]).Client.MainWindowHandle;
+            Assert(IsPinned(fruitWindow),"preset pins projection");
+            Assert(w.win.Topmost==false,"launcher not pinned");
+            Assert(GetProp(fruitWindow,LongSwipeKey)!=IntPtr.Zero,"Hongguo long swipe automatic");
+            wheel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(GetProp(fruitWindow,LongSwipeKey)==IntPtr.Zero,"live short swipe");
+            wheel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(GetProp(fruitWindow,LongSwipeKey)!=IntPtr.Zero,"live long swipe");
+            OpenTest(w,"Douyin");
+            Assert(GetProp(fruitWindow,LongSwipeKey)==IntPtr.Zero&&IsPinned(fruitWindow),"Douyin restores short swipe and keeps pin");
+            OpenTest(w,"Fruit");
+            Assert(GetProp(fruitWindow,LongSwipeKey)!=IntPtr.Zero,"reuse window for Hongguo long swipe");
+            pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(!IsPinned(fruitWindow),"live unpin");
+            var ring=(Border)fruit.Template.FindName("KeyboardRing",fruit);
+            Assert(w.SessionFor(phones[1]).App.Key=="Fruit"&&(ring.BorderBrush==null||ring.BorderBrush==Brushes.Transparent),"launch Hongguo without persistent selection");
+            var reader=w.SessionFor(phones[1]).Client;
+            w.CloseProjection(reader);Assert(reader.WaitForExit(3500),"close Hongguo projection");
+            w.PruneSessions();w.Draw("fruit-closed");
+            Assert(ring.BorderBrush==null||ring.BorderBrush==Brushes.Transparent,"no outline on return");
+            ClickCard(w,0);WaitApps(w);OpenTest(w,"Novel");
+            Assert(w.sessions.Count==1&&phones[0].Info.TouchSeen,"first window and HID check");
+            Assert(((AppLink)w.Find<Button>("Genshin").Tag).Package=="com.miHoYo.Yuanshen","domestic Genshin selected");
+            var original=w.SessionFor(phones[0]).Client.Id;
+            OpenTest(w,"Douyin");
+            Assert(w.SessionFor(phones[0]).Client.Id==original&&w.Find<TextBlock>("HomeMessage").Text.Contains("抖音"),"reuse controllable window for second app");
+            w.snapshot.Services.Add(new Service{Name="adb-ALIAS-x",Kind="connect",Address=phones[0].Id});
+            Assert(w.SessionFor(new Phone{Id="adb-ALIAS-x._adb-tls-connect._tcp"})==w.SessionFor(phones[0]),"no duplicate window when mDNS appears");
+            OpenTest(w,"Watch");Assert(w.sessions.Count==1,"one window per device");
+            ClickCard(w,1);Assert(w.selected==phones[1],"switch by card");
+            WaitApps(w);Assert(!w.Find<Button>("Novel").IsEnabled&&w.Find<Button>("Fruit").IsEnabled,"second phone changes shortcuts");
+            Assert(((AppLink)w.Find<Button>("Genshin").Tag).Package=="com.miHoYo.GenshinImpact","international edition on another phone");
+            Assert(((ImageBrush)w.Find<Border>("GenshinIcon").Background).ImageSource==w.View("genshin"),"international icon");
+            OpenTest(w,"Watch");Assert(w.sessions.Count==2,"two independent windows");
+            var a=w.SessionFor(phones[0]).Client;var b=w.SessionFor(phones[1]).Client;
+            var h1=a.MainWindowHandle;var h2=b.MainWindowHandle;
+            Assert(a.Id!=b.Id&&a.MainWindowTitle.Contains(names[0])&&b.MainWindowTitle.Contains(names[1]),"separate PIDs, titles and modes");
+            pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(!IsPinned(h1)&&IsPinned(h2),"only selected window pinned in read-only mode");
+            Assert(w.TileWindows(new System.Drawing.Rectangle(-12000,-12000,1400,840)),"arrange two windows");
+            Spin(330);
+            Assert(!IsPinned(h1)&&IsPinned(h2),"pin preserved after tiling");
+            Bounds left,right;
+            Assert(GetWindowRect(h1,out left)&&GetWindowRect(h2,out right)&&left.Right<=right.Left&&left.Bottom<=-11160&&left.Left>=-12000,"arranged windows do not overlap");
+            OpenTest(w,"Fruit");
+            Assert(w.sessions.Count==2&&w.Find<TextBlock>("HomeMessage").Text.Contains("仅看画面"),"no app launch in view-only mode");
+            w.Draw("two-active");
+            Assert(w.Find<ScrollViewer>("HomeScroll").ScrollableHeight==0,"multi-device home and apps fit");
+            w.Find<ScrollViewer>("HomeScroll").ScrollToBottom();
+            var small=(Grid)w.win.Content;
+            small.Measure(new Size(730,466));small.Arrange(new Rect(0,0,730,466));small.UpdateLayout();
+            w.Find<ScrollViewer>("HomeScroll").ScrollToBottom();small.UpdateLayout();Save(small,"compact-apps");
+            w.Find<ScrollViewer>("HomeScroll").ScrollToTop();w.Draw("second-phone");
+            ClickCard(w,0,"FocusButton");Assert(w.selected==phones[0]&&w.sessions.Count==2,"focus without relaunch");
+            Assert(w.Find<Button>("TileWindowsButton").Visibility==Visibility.Visible,"arrange button visible");
+            ClickCard(w,2);WaitApps(w);w.Draw("next-phone");w.started=false;
+            phones[2].Info.Hid="missing";
+            OpenTest(w,"Cast");
+            Assert(w.sessions.Count==3&&w.SessionFor(phones[2]).Fallback&&!w.SessionFor(phones[0]).Fallback,"separate fallback for third projection");
+            var c=w.SessionFor(phones[2]).Client;
+            var h3=c.MainWindowHandle;
+            w.Draw("all-active");
+            w.hotId=1;w.hotMods=1;w.hotVk=81;
+            w.ToggleAll();Spin(330);
+            Assert(!IsWindowVisible(h3)&&!IsWindowVisible(h1)&&!IsWindowVisible(h2),"hide all projections");
+            w.ToggleAll();Spin(330);
+            Assert(IsWindowVisible(h1)&&IsWindowVisible(h2)&&IsWindowVisible(h3),"restore all projections");
+            Assert(!IsPinned(h1)&&IsPinned(h2)&&!IsPinned(h3),"pin preserved after boss key");
+            w.CloseProjection(c);Assert(c.WaitForExit(3500),"close third");
+            w.CloseProjection(a);Assert(a.WaitForExit(3500),"close first");
+            w.PruneSessions();Assert(w.sessions.Count==1&&!b.HasExited,"second unaffected");
+            Assert(w.Find<Button>("TileWindowsButton").Visibility==Visibility.Collapsed,"arrange button hidden with one projection");
+            phones.Add(new Phone{Id="192.168.1.24:32234",Name=names[2]});w.SyncHome();w.Draw("four");
+            w.Find<Button>("NextPhones").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));w.Draw("last-cards");
+            ClickCard(w,2);Assert(w.selected==phones[3],"page to identical model");
+            var el=(Grid)w.win.Content;el.Measure(new Size(730,466));el.Arrange(new Rect(0,0,730,466));el.UpdateLayout();Save(el,"compact-cards");
+            phones.RemoveRange(2,2);w.SyncHome();w.Draw("pair-cards");
+            phones.RemoveAt(0);w.SyncHome();w.Draw("single");
+            Assert(w.selected==phones[0]&&w.Find<Grid>("MultiHome").Visibility==Visibility.Collapsed,"single device layout restored");
+            w.ToggleAll();Spin(200);w.CloseAllProjections();
+            Assert(b.WaitForExit(3500),"quit while hidden");w.PruneSessions();
+            return 0;
+        }finally{
+            w.CloseAllProjections();w.watch.Stop();
+            foreach(var child in w.sessions.Values)child.Client.WaitForExit(1800);
+            foreach(string name in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-16.exe","last-phone.txt"})
+                try{File.Delete(Path.Combine(sandbox,name));}catch(IOException){}
+            if(Directory.GetFiles(sandbox).Length==0)Directory.Delete(sandbox);
+        }
+    }
     static int Tests(string[] args){
         try{
-            var app=new Application();if(args.Contains("tray"))return TrayCheck();Logo();
+            if(args.Contains("-s")){
+                string cmd=string.Join(" ",args);
+                if(cmd.Contains("sys.boot_completed"))Console.WriteLine("1");
+                if(cmd.Contains("pm list packages")){
+                    bool second=args[1].Contains(".22:");
+                    if(second)Thread.Sleep(230);
+                    foreach(var link in AppLink.All.Where(a=>cmd.Contains(" "+a.Package+" "))){
+                        Console.WriteLine("SSM_BEGIN");
+                        if(link.Key=="Genshin"?link.Edition==(second?"国际服":"国服"):second?link.Key!="Novel":link.Key!="Fruit")Console.WriteLine("package:"+link.Package);
+                        Console.WriteLine("SSM_OK");
+                    }
+                }
+                if(cmd.Contains("am start"))Console.WriteLine("Starting: Intent { pkg=com.ss.android.ugc.aweme }");
+                if(cmd.Contains("getevent"))Console.WriteLine("add device 1:\nname: \"SSM Touch\"\nINPUT_PROP_DIRECT");
+                return 0;
+            }
+            var app=new Application();
+            if(args.Any(a=>a.StartsWith("--serial="))){
+                var dummy=new Window{Title=args.Single(a=>a.StartsWith("--window-title=")).Substring(15),
+                    ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000,Width=300,Height=550};
+                var timeout=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(45)};
+                timeout.Tick+=delegate{dummy.Close();};timeout.Start();
+                return app.Run(dummy);
+            }
+            if(args.Contains("multi"))return MultiCheck();
+            if(args.Contains("tray"))return TrayCheck();Logo();
             memoryPath=Path.Combine(dir,"test-"+Guid.NewGuid().ToString("N")+".txt");
-            var w=new Wizard();w.Lock(false);w.InitialPage();w.Draw("noPhones");Assert(w.page==3&&w.selected==null&&!w.hasRecord,"unpaired welcome");
+            var w=new Wizard();w.Lock(false);w.InitialPage();w.Draw("noPhones");AppTests(w);Assert(w.page==3&&w.selected==null&&!w.hasRecord,"unpaired welcome");
             Assert(w.useVirtual&&w.localCursor,"fresh install uses local virtual mouse");
+            string savedProfile=memoryPath;
+            memoryPath=Path.Combine(dir,"hotkey-"+Guid.NewGuid().ToString("N"),"profile.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(memoryPath));
+            try{
+                var initial=new Wizard();initial.ReadKey();
+                Assert(initial.configured&&FormatKey(initial.hotMods,initial.hotVk)=="Alt+Q","Alt Q by default");
+                File.WriteAllText(ShortcutFile,"1,68");
+                var custom=new Wizard();custom.ReadKey();
+                Assert(FormatKey(custom.hotMods,custom.hotVk)=="Alt+D","explicit old binding retained");
+                File.WriteAllText(ShortcutFile,"off");
+                var off=new Wizard();off.ReadKey();Assert(!off.configured,"disabled hotkey stays off");
+            }finally{
+                File.Delete(ShortcutFile);Directory.Delete(Path.GetDirectoryName(memoryPath));memoryPath=savedProfile;
+            }
             w.StartAdding();Assert(w.page==0,"explicit onboarding");
             Assert(Bridge.Endpoint(" 192.168.12.20：30501 ")=="192.168.12.20:30501","valid address");
             foreach(string s in new[]{"100.1.2.3:0","1.2.3.4:66322","abc","1.2.3.401:2","192.168.1.1:35 & x",""})Assert(Bridge.Endpoint(s)==null,"invalid address");
             string svc="adb-EXAMPLE-a\t_adb-tls-connect._tcp\t192.168.1.2:43022\nadb-EXAMPLE-a\t_adb-tls-pairing._tcp\t192.168.1.2:32777\n";
             var sample=Bridge.Parse("adb-EXAMPLE-a._adb-tls-connect._tcp device model:Xiaomi_14_Pro transport_id:2\nadb-test._adb-tls-connect._tcp offline\n",svc);
+            var aliases=Bridge.Parse("192.168.1.2:43022 device model:Xiaomi_14_Pro\nadb-EXAMPLE-a._adb-tls-connect._tcp device model:Xiaomi_14_Pro\n192.168.1.3:43022 device model:Xiaomi_14_Pro\n",svc);
+            Assert(aliases.Phones.Count==2&&aliases.Phones[0].Id.StartsWith("adb-"),"merge aliases but keep same model on another phone");
             Assert(sample.Phones.Count==1 && Bridge.Address(sample.Phones[0],sample)=="192.168.1.2:43022","mdns online device mapping");
             BrandTests(w);
             sample.Phones[0].Info=DeviceInfo.Parse("SSM_BEGIN\nXiaomi\nXiaomi\n17\n37\nXiaomi 14 Pro\nrw\nSSM_END");
@@ -185,10 +398,22 @@ internal partial class Wizard {
             w.secret.Password="123";((Button)w.right.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.Find<TextBlock>("Message").Text.Contains("6"),"bad PIN rejected");
             w.Manual("");w.Draw("manual");Assert(w.manualBox.Text=="192.168.1.2:43022","manual connection port");
-            w.Ready();w.Draw("ready");
+            w.Ready();w.RenderApps(new[]{InstallState.Installed,InstallState.Installed,InstallState.Missing,InstallState.Installed,InstallState.Installed,InstallState.Installed});w.Draw("ready");
+            w.Find<Button>("Boss").Content="老板键   "+FormatKey(w.hotMods,w.hotVk);
+            w.Draw("ready");
+            Assert(w.Find<ScrollViewer>("HomeScroll").ScrollableHeight==0,"single phone and apps fit");
+            w.Lock(true);
+            w.RenderApps(new[]{InstallState.Installed,InstallState.Installed,InstallState.Missing,InstallState.Installed,InstallState.Installed,InstallState.Installed});
+            w.Lock(false);
+            Assert(w.Find<Button>("Douyin").Tag!=null&&w.Find<Button>("Douyin").IsEnabled,"app check during busy state");
+
+            Assert(((AppLink)w.Find<Button>("Genshin").Tag).Edition=="国服","domestic edition preferred when both installed");
+            Assert(((ImageBrush)w.Find<Border>("GenshinIcon").Background).ImageSource==w.View("genshin-cn"),"domestic icon");
+            Assert(!w.Find<Button>("Fruit").IsEnabled&&w.Find<TextBlock>("FruitState").Text=="未安装","disable missing app");
             Assert(w.win.Title=="随手投屏 "+DisplayVersion&&w.Find<TextBlock>("VersionLabel").Text==DisplayVersion,"version in title and header");
             Assert(w.Find<TextBlock>("RepositoryAddress").Text==ProjectAddress&&ProjectAddress=="github.com/PurpleScorpion/SuiShouMirror","public repository link");
             Assert(w.Find<TextBlock>("Capability").Text=="虚拟输入接口可用","separate runtime verification");
+            TileFocusTests(w);
             var minView=(Grid)w.win.Content;
             w.Find<Button>("Boss").Content="老板键   Ctrl+Alt+Shift+F11";
             minView.Measure(new Size(730,466));minView.Arrange(new Rect(0,0,730,466));minView.UpdateLayout();Save(minView,"smallHeader");
@@ -212,6 +437,8 @@ internal partial class Wizard {
             w.Find<Button>("DetailClose").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.detailDevice==null&&w.Find<Grid>("Home").IsEnabled,"dismiss restores home");
             w.snapshot=sample;w.SyncHome();
+            w.RenderApps(new InstallState[6]);
+            Assert(w.Find<TextBlock>("NovelState").Text=="检测失败"&&w.Find<Button>("RetryApps").IsEnabled&&w.Find<Button>("Cast").IsEnabled,"failed detection leaves projection available");
             var offline=new Wizard();offline.Lock(false);offline.InitialPage();offline.Draw("offline");
             Assert(offline.page==3 && offline.hasRecord && offline.lastModel=="Xiaomi 14 Pro" && !offline.Find<FrameworkElement>("Modes").IsEnabled,"offline reopen");
             Assert(!File.ReadAllText(memoryPath).Contains("192.168.")&&!File.ReadAllText(memoryPath).Contains("EXAMPLE"),"no plaintext IP or identifier");
@@ -225,7 +452,7 @@ internal partial class Wizard {
             var revisit=new Wizard();revisit.snapshot=sample;revisit.Lock(false);revisit.InitialPage();
             Assert(revisit.page==3&&revisit.selected!=null&&revisit.Find<Grid>("Setup").Visibility==Visibility.Collapsed,"direct connected startup");
             revisit.snapshot=Bridge.Parse("adb-OTHER-x._adb-tls-connect._tcp device model:Other\nadb-EXAMPLE-a._adb-tls-connect._tcp device model:Xiaomi_14_Pro\n",svc);
-            revisit.SyncHome();Assert(revisit.selected.Name=="Xiaomi 14 Pro"&&revisit.Find<Button>("Pick").Visibility==Visibility.Visible,"selection retained");
+            revisit.SyncHome();Assert(revisit.selected.Name=="Xiaomi 14 Pro"&&revisit.Find<Grid>("MultiHome").Visibility==Visibility.Visible,"selection retained");
             revisit.Draw("multi");
             revisit.ChooseMode(true);revisit.Draw("virtual");
             revisit.Find<Button>("MouseOptions").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -242,16 +469,16 @@ internal partial class Wizard {
             revisit.Press("保存设置");Assert(revisit.useVirtual&&!revisit.localCursor,"compat mode saves");
             revisit.MouseSettings();revisit.Draw("advancedDpi");revisit.Press("虚拟鼠标 · 推荐");revisit.Press("保存设置");
             Assert(new Wizard().useVirtual && new Wizard().localCursor, "local mode persisted");
-            var localInfo=Bridge.MirrorInfo(revisit.selected,false,true,"test",true,0.5,true);
+            var localInfo=Bridge.MirrorInfo(revisit.selected,null,true,"test",true,0.5,true);
             Assert(localInfo.EnvironmentVariables["SSM_LOCAL_TOUCH"]=="0"&&localInfo.EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]==null,"local pointer native speed");
             revisit.localCursor=false;revisit.ChooseMode(true);Assert(!new Wizard().localCursor,"compat mode persisted");
             File.WriteAllLines(MouseFile,new[]{"virtual","1600","400"});
             var migrated=new Wizard();Assert(migrated.localCursor&&migrated.useVirtual&&migrated.Scale==0.25,"upgrade preserves DPI");
-            var info=Bridge.MirrorInfo(revisit.selected,true,true,"test",true,0.5);
+            var info=Bridge.MirrorInfo(revisit.selected,AppLink.All[0],true,"test",true,0.5);
             Assert(info.Arguments.Contains("--mouse=uhid")&&info.Arguments.Contains("--keyboard=uhid")&&info.EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]=="0.5"&&info.EnvironmentVariables["SDL_MOUSE_INTEGER_MODE"]=="1","relative input half speed and residual");
-            Assert(Bridge.MirrorInfo(revisit.selected,false,true,"test",true,0.25).EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]=="0.25","custom ratio");
-            Assert(Bridge.MirrorInfo(revisit.selected,false,true,"test",false,0.3).Arguments.Contains("--mouse=sdk"),"direct mode unchanged");
-            Assert(Bridge.MirrorInfo(revisit.selected,false,false,"test",true,0.3).Arguments.Contains("--no-control"),"read-only unchanged");
+            Assert(Bridge.MirrorInfo(revisit.selected,null,true,"test",true,0.25).EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]=="0.25","custom ratio");
+            Assert(Bridge.MirrorInfo(revisit.selected,null,true,"test",false,0.3).Arguments.Contains("--mouse=sdk"),"direct mode unchanged");
+            Assert(Bridge.MirrorInfo(revisit.selected,null,false,"test",true,0.3).Arguments.Contains("--no-control"),"read-only unchanged");
             Assert(ValidDpi(1600,400)&&!ValidDpi(0,500)&&!ValidDpi(800,5000),"DPI validation");
             File.Delete(MouseFile);File.Delete(memoryPath);
             foreach(Guide g in Enum.GetValues(typeof(Guide))){
@@ -277,11 +504,11 @@ internal partial class Wizard {
                   Assert(!noAddress.Find<Button>("CopyPhone").IsEnabled&&noAddress.Find<FrameworkElement>("Modes").IsEnabled,"online without discovery keeps mirroring available");
                   noAddress.DismissDetails();
               }
-              Assert(Bridge.Shell(p,"pm path com.dragon.read").Contains("package:"),"reader installed");
+              Assert(AppLink.Probe(p,AppLink.All).All(x=>x!=InstallState.Unknown),"live app status check");
               if(args.Contains("live")){
                 var fresh=new Wizard();
                 Assert(fresh.useVirtual&&fresh.localCursor,"live default settings");
-                using(var proc=Bridge.Mirror(p,false,true,"随手投屏验证",fresh.useVirtual,fresh.Scale,null,fresh.localCursor)){
+                using(var proc=Bridge.Mirror(p,null,true,"随手投屏验证",fresh.useVirtual,fresh.Scale,null,fresh.localCursor)){
                     try{Assert(!proc.HasExited&&proc.MainWindowHandle!=IntPtr.Zero,"real virtual mouse mirror window");Thread.Sleep(500);Assert(DeviceInfo.Verify(p,true),"virtual input detected in phone");}
                     finally{if(!proc.HasExited){proc.CloseMainWindow();proc.WaitForExit(5000);}}
                 }

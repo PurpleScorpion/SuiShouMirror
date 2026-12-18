@@ -18,14 +18,21 @@ if(!(Test-Path -LiteralPath $qr)){
 if((Get-FileHash -LiteralPath $zip).Hash -ne 'c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4'){throw 'scrcpy checksum mismatch'}
 if((Get-FileHash -LiteralPath $qr).Hash -ne '1FCB252A5F758D5F8AF8581A9250BC2114420E15B7FEE61DF22289D8627FADCD'){throw 'QR checksum mismatch'}
 $client=Join-Path $Cache 'scrcpy-smooth.exe'
-if($RebuildMouse -or !(Test-Path -LiteralPath $client)){
+$rebuild=$RebuildMouse -or !(Test-Path -LiteralPath $client)
+if(!$rebuild){
+ $built=(Get-Item -LiteralPath $client).LastWriteTimeUtc
+ foreach($file in 'local-touch.h','motion.h','build-mouse.ps1'){
+  if((Get-Item -LiteralPath (Join-Path $PSScriptRoot $file)).LastWriteTimeUtc -gt $built){$rebuild=$true}
+ }
+}
+if($rebuild){
  & "$PSScriptRoot\build-mouse.ps1" -Cache $Cache
  Set-Location -LiteralPath $PSScriptRoot
 }
 $views=Join-Path $Cache 'Guide.views'
 $writer=[IO.BinaryWriter]::new([IO.File]::Create($views))
 try{
- foreach($id in 'dev','wifi','pair'){
+ foreach($id in 'dev','wifi','pair','novel','fruit','douyin','bili','genshin-cn','genshin'){
   $data=[IO.File]::ReadAllBytes((Join-Path $PSScriptRoot "assets\$id.png"))
   $writer.Write($id)
   $writer.Write($data.Length)
@@ -35,6 +42,6 @@ try{
 $opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
 if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs")}else{$opt+=@('/target:winexe','/out:随手投屏.exe')}
-$opt+=@('Brands.cs','Compatibility.cs','Bridge.cs','Wizard.cs','Guide.cs','Home.cs','Mouse.cs','Tray.cs')
+$opt+=@('Brands.cs','Compatibility.cs','Bridge.cs','Wizard.cs','Guide.cs','Home.cs','Sessions.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
 & "$fx\csc.exe" @opt
 if($LASTEXITCODE -ne 0){throw 'Compilation failed'}

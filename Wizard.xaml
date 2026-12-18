@@ -75,17 +75,83 @@
 <Grid Background="#F5F8F7" x:Name="Home" Visibility="Collapsed">
 <Grid.Resources>
  <Style TargetType="Button" x:Key="Mode">
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
   <Setter Property="Cursor" Value="Hand"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-   <Border x:Name="Tile" CornerRadius="15" BorderThickness="1" BorderBrush="#D9E6E3" Background="White"><ContentPresenter/></Border>
+   <Grid>
+    <Border x:Name="Tile" CornerRadius="15" BorderThickness="1" BorderBrush="#D9E6E3" Background="White"><ContentPresenter/></Border>
+    <Border x:Name="KeyboardRing" CornerRadius="15" BorderThickness="2" IsHitTestVisible="False"/>
+   </Grid>
    <ControlTemplate.Triggers>
     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="#269482"/><Setter TargetName="Tile" Property="Background" Value="#F6FFFB"/></Trigger>
-    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="#047364"/></Trigger>
+    <Trigger Property="IsFocused" Value="True"><Setter TargetName="KeyboardRing" Property="BorderBrush" Value="{DynamicResource TileKeyboardBrush}"/></Trigger>
     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tile" Property="Background" Value="#DDF7EC"/></Trigger>
     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Tile" Property="Opacity" Value=".55"/></Trigger>
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
+ <Style x:Key="CardAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="7,4"/><Setter Property="MinHeight" Value="31"/>
+  <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{Binding Link}"/>
+ </Style>
+ <Style x:Key="SelectCard" TargetType="Button">
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="Card" CornerRadius="16" BorderBrush="{Binding Edge}" BorderThickness="1.5" Background="{Binding Surface}">
+    <ContentPresenter/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="#2AB399"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="#18BE9D"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Card" Property="Opacity" Value=".84"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <DataTemplate x:Key="PhoneCard">
+  <Grid Margin="6,0">
+   <Button Name="Choose" Style="{StaticResource SelectCard}" AutomationProperties.Name="{Binding Hint}" ToolTip="{Binding Hint}">
+    <Grid Margin="16,13,16,0">
+     <Grid.RowDefinitions><RowDefinition Height="26"/><RowDefinition/><RowDefinition Height="46"/></Grid.RowDefinitions>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Ellipse Width="8" Height="8" Fill="{Binding Dot}" Margin="0,0,7,0"/>
+      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}" FontWeight="SemiBold" FontSize="13"/>
+     </StackPanel>
+     <Border Visibility="{Binding Mark}" HorizontalAlignment="Right" CornerRadius="11" Width="22" Height="22" Background="#A6F5D8">
+      <Path Data="M0 5 L4 9 12 1" Stroke="#075D54" StrokeLineJoin="Round" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <Grid Grid.Row="1" Margin="0,0,0,2">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Viewbox Width="43" Height="81" HorizontalAlignment="Left">
+       <Canvas Width="50" Height="96">
+        <Rectangle Width="50" Height="96" RadiusX="10" RadiusY="10" Fill="#122F39" Stroke="{Binding Frame}" StrokeThickness="1.6"/>
+        <Canvas Canvas.Left="3" Canvas.Top="3" Width="44" Height="90" Clip="M7 0 H37 Q44 0 44 7 V83 Q44 90 37 90 H7 Q0 90 0 83 V7 Q0 0 7 0Z" Background="{Binding Sky}">
+         <Ellipse Canvas.Left="19" Canvas.Top="20" Width="15" Height="15" Fill="#FFF1C7"/>
+         <Path Data="M0 28 L11 36 19 32 31 41 44 29 V92 H0Z" Fill="{Binding Ridge}"/>
+         <Path Data="M0 34 L12 45 24 49 44 38 V92 H0Z" Fill="#77093153"/>
+         <Path Data="M0 49 H44 V90 H0Z" Fill="{Binding Ridge}"/>
+         <Path Data="M16 52 h17 M19 55 h10 M24 58 h9 M17 61 h7 M21 65 h6" Stroke="#FFF1C7" StrokeThickness="1"/>
+         <Path Data="M0 50 L10 58 24 65 44 54 V90 H0Z" Fill="#88052E40"/>
+         <Path Data="M0 65 L18 74 35 65 44 62 V90 H0Z" Fill="#B5072438"/>
+         <Ellipse Width="4" Height="4" Fill="#152832" Canvas.Left="20" Canvas.Top="3"/>
+         <Path Data="M15 86 H29" Stroke="White" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        </Canvas>
+       </Canvas>
+      </Viewbox>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+       <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Bold" Foreground="{Binding Ink}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+       <TextBlock Text="{Binding System}" FontSize="13" Margin="0,5,0,2" Foreground="{Binding Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+       <TextBlock Text="{Binding Address}" FontSize="13" Foreground="{Binding Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+     </Grid>
+     <Border Grid.Row="2" BorderBrush="{Binding Divider}" BorderThickness="0,1,0,0"/>
+    </Grid>
+   </Button>
+   <Grid VerticalAlignment="Bottom" Height="46" Margin="10,0">
+    <Button Name="InfoButton" Content="连接详情  ›" HorizontalAlignment="Left" Style="{StaticResource CardAction}"/>
+    <Button Name="FocusButton" Content="查看窗口  ↗" HorizontalAlignment="Right" Style="{StaticResource CardAction}" Visibility="{Binding Running}"/>
+   </Grid>
+  </Grid>
+ </DataTemplate>
 </Grid.Resources>
 <Grid.RowDefinitions><RowDefinition Height="73"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <Grid Margin="32,0">
@@ -109,7 +175,27 @@
 </Grid>
 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Name="HomeScroll">
 <StackPanel Margin="32,5,32,4" MaxWidth="1080">
- <Border CornerRadius="21" Height="225" ClipToBounds="True">
+ <Grid Name="MultiHome" Visibility="Collapsed">
+  <Grid.RowDefinitions><RowDefinition Height="41"/><RowDefinition Height="176"/></Grid.RowDefinitions>
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Height="33">
+   <TextBlock Text="我的设备" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
+   <TextBlock Name="DeviceCount" Margin="14,2,0,0" FontSize="14" Foreground="#416963" VerticalAlignment="Center"/>
+  </StackPanel>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+   <Button Name="TileWindowsButton" Background="#DDF1EA" Foreground="#07695E" Padding="12,5" MinHeight="33" FontSize="13" ToolTip="将所有投屏窗口排列在当前屏幕上">
+    <StackPanel Orientation="Horizontal">
+     <Path Data="M1 1 H7 V14 H1 Z M11 1 H17 V14 H11 Z" Stroke="#08796B" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
+     <TextBlock Text="并排显示"/>
+    </StackPanel>
+   </Button>
+   <StackPanel Name="PageTools" Orientation="Horizontal" Margin="12,0,0,0">
+    <Button Name="PrevPhones" Content="‹" FontSize="19" Width="33" MinHeight="33" Padding="0" Foreground="#096459" Background="#E0F1EA" ToolTip="上一组设备"/>
+    <Button Name="NextPhones" Content="›" FontSize="19" Width="33" MinHeight="33" Padding="0" Foreground="#096459" Background="#E0F1EA" Margin="6,0,0,0" ToolTip="下一组设备"/>
+   </StackPanel>
+  </StackPanel>
+  <UniformGrid Name="PhoneCards" Grid.Row="1" Rows="1" Margin="-6,0"/>
+ </Grid>
+ <Border Name="SingleHome" CornerRadius="21" Height="202" ClipToBounds="True">
   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.72">
    <GradientStop Color="#103638" Offset="0"/><GradientStop Color="#0B5552" Offset=".66"/><GradientStop Color="#19887B" Offset="1"/>
   </LinearGradientBrush></Border.Background>
@@ -129,7 +215,6 @@
     <StackPanel Orientation="Horizontal" Margin="0,17,0,0">
      <Button Name="HomeAction" Padding="13,6" MinHeight="34" FontSize="13" Foreground="#F3FFFC" Background="#347571"/>
      <Button Name="KnownManual" Content="手动连接" Visibility="Collapsed" Margin="8,0,0,0" Padding="13,6" MinHeight="34" FontSize="13" Background="#245E5B"/>
-     <Button Name="Pick" Content="切换设备  ⌄" Margin="9,0,0,0" Padding="13,6" MinHeight="34" FontSize="13" Background="#245E5B" Visibility="Collapsed"/>
     </StackPanel>
    </StackPanel>
    <Grid Grid.Column="1" Name="Art"><Viewbox Stretch="Uniform" IsHitTestVisible="False" Margin="0,12,10,12">
@@ -177,44 +262,115 @@
 </Viewbox></Grid>
   </Grid>
  </Border>
- <DockPanel Margin="0,17,0,13" LastChildFill="False">
+ <Grid Margin="0,11,0,9">
+ <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
  <TextBlock Text="选择投屏方式" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
- <Button DockPanel.Dock="Right" Name="MouseOptions" VerticalAlignment="Center" FontSize="14" Padding="13,6" MinHeight="36" Margin="15,0,0,0" Foreground="#086B5E" Background="#DFEFEA" ToolTip="选择控制方式或调节鼠标速度" AutomationProperties.Name="高级设置">
+ <TextBlock Grid.Column="1" HorizontalAlignment="Left" Name="TargetPhone" FontSize="14" Foreground="#086B60" FontWeight="SemiBold" Margin="13,2,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+ <StackPanel Grid.Column="2" Orientation="Horizontal">
+ <StackPanel Name="MouseStatus" Orientation="Horizontal" VerticalAlignment="Center">
+  <Path Data="M1,1 L4.5,16 7.5,11.5 11.5,16 14,14 10,9.5 15,8 Z" Stroke="#52736C" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
+  <TextBlock Name="ActiveMouse" FontSize="13" Foreground="#42635D" VerticalAlignment="Center"/>
+ </StackPanel>
+ <Button Name="WheelButton" Content="滚轮 · 标准" FontSize="13" Foreground="#106456" Background="#EDF3F1" MinHeight="36" Padding="12,5" Visibility="Collapsed"/>
+ <Button Name="PinButton" Foreground="#086B5E" Background="#DFEFEA" Margin="12,0,0,0" MinHeight="36" Padding="12,5" AutomationProperties.Name="投屏置顶">
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+   <Path Data="M4 1 H14 M6 1 V7 L3 10 V11 H15 V10 L12 7 V1 M9 11 V17" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>
+   <TextBlock Name="PinText" Text="投屏置顶"/>
+  </StackPanel>
+ </Button>
+ <Button Name="MouseOptions" VerticalAlignment="Center" FontSize="14" Padding="13,6" MinHeight="36" Margin="9,0,0,0" Foreground="#086B5E" Background="#DFEFEA" ToolTip="选择控制方式或调节鼠标速度" AutomationProperties.Name="高级设置">
   <StackPanel Orientation="Horizontal">
    <Path Data="M0,4 H4 M9,4 H18 M0,13 H10 M15,13 H18 M4,4 A2.5,2.5 0 1 0 9,4 A2.5,2.5 0 1 0 4,4 M10,13 A2.5,2.5 0 1 0 15,13 A2.5,2.5 0 1 0 10,13" Stroke="#08796B" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
    <TextBlock Text="高级设置"/>
   </StackPanel>
  </Button>
- <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-  <Path Data="M1,1 L4.5,16 7.5,11.5 11.5,16 14,14 10,9.5 15,8 Z" Stroke="#52736C" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
-  <TextBlock Name="ActiveMouse" FontSize="13" Foreground="#42635D" VerticalAlignment="Center"/>
  </StackPanel>
-</DockPanel>
- <UniformGrid Rows="1" Columns="3" Name="Modes"><Button Name="Novel" Style="{StaticResource Mode}" Margin="0,0,6,0" AutomationProperties.Name="番茄阅读">
-<Grid Margin="19,17,15,16">
-<Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Border HorizontalAlignment="Left" CornerRadius="13" Width="48" Height="48" Background="#FFEAE2"><Path Data="M 2,6 Q 8,4 14,8 Q20,4 26,6 L26,23 Q20,21 14,25 Q8,21 2,23 Z M14,8 V25 M6,11 L10,12 M6,15 L10,16" Width="29" Height="29" Stroke="#D9502C" StrokeThickness="2.1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
-<Path Data="M2 10 H18 M11 3 L18 10 L11 17" Stroke="#426963" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeEndLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,3,0"/>
-<TextBlock Grid.Row="1" FontSize="19" FontWeight="Bold" Margin="0,12,0,4" Foreground="#163B39" Text="番茄阅读"/>
-<TextBlock Grid.Row="2" Foreground="#526E6B" FontSize="13" Text="直接打开番茄免费小说" LineHeight="20"/>
-</Grid></Button>
-<Button Name="Cast" Style="{StaticResource Mode}" Margin="6,0,6,0" AutomationProperties.Name="手机投屏">
-<Grid Margin="19,17,15,16">
-<Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Border HorizontalAlignment="Left" CornerRadius="13" Width="48" Height="48" Background="#D8F5E9"><Path Data="M 13,20 H4 Q2,20 2,18 V6 Q2,4 4,4 H23 Q25,4 25,6 V9 M9,20 V24 M6,24 H13 M19,11 H25 Q27,11 27,13 V24 Q27,26 25,26 H19 Q17,26 17,24 V13 Q17,11 19,11 Z M21,23 H23" Width="29" Height="29" Stroke="#067D6C" StrokeThickness="2.1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
-<Path Data="M2 10 H18 M11 3 L18 10 L11 17" Stroke="#426963" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeEndLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,3,0"/>
-<TextBlock Grid.Row="1" FontSize="19" FontWeight="Bold" Margin="0,12,0,4" Foreground="#163B39" Text="手机投屏"/>
-<TextBlock Grid.Row="2" Foreground="#526E6B" FontSize="13" Text="用鼠标操作手机" LineHeight="20"/>
-</Grid></Button>
-<Button Name="Watch" Style="{StaticResource Mode}" Margin="6,0,0,0" AutomationProperties.Name="仅看画面">
-<Grid Margin="19,17,15,16">
-<Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Border HorizontalAlignment="Left" CornerRadius="13" Width="48" Height="48" Background="#ECEBFF"><Path Data="M 1,14 Q14,-5 27,14 Q14,33 1,14 Z M18,14 A4,4 0 1 0 10,14 A4,4 0 1 0 18,14" Width="29" Height="29" Stroke="#705BC2" StrokeThickness="2.1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
-<Path Data="M2 10 H18 M11 3 L18 10 L11 17" Stroke="#426963" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeEndLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,3,0"/>
-<TextBlock Grid.Row="1" FontSize="19" FontWeight="Bold" Margin="0,12,0,4" Foreground="#163B39" Text="仅看画面"/>
-<TextBlock Grid.Row="2" Foreground="#526E6B" FontSize="13" Text="只显示屏幕，不控制手机" LineHeight="20"/>
-</Grid></Button></UniformGrid>
- <TextBlock Name="HomeMessage" FontSize="14" Foreground="#45625F" Margin="0,17,0,4" LineHeight="22" AutomationProperties.LiveSetting="Polite"/>
+ </Grid>
+ <UniformGrid Rows="1" Columns="2" Height="84" Name="Modes">
+  <Button Name="Cast" Style="{StaticResource Mode}" Margin="0,0,6,0" AutomationProperties.Name="手机投屏">
+   <Grid Margin="18,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Border CornerRadius="14" Width="50" Height="50" Background="#D8F5E9">
+     <Path Data="M13 20 H4 Q2 20 2 18 V6 Q2 4 4 4 H23 Q25 4 25 6 V9 M9 20 V24 M6 24 H13 M19 11 H25 Q27 11 27 13 V24 Q27 26 25 26 H19 Q17 26 17 24 V13 Q17 11 19 11 Z M21 23 H23" Stroke="#067D6C" StrokeThickness="2.1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="15,0,0,0">
+     <TextBlock FontSize="19" FontWeight="Bold" Foreground="#163B39" Text="手机投屏"/>
+     <TextBlock FontSize="13" Foreground="#526E6B" Text="用鼠标点击、拖动和滑动" Margin="0,4,0,0"/>
+    </StackPanel>
+    <Path Grid.Column="2" Data="M2 10 H18 M11 3 L18 10 L11 17" Stroke="#426963" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+   </Grid>
+  </Button>
+  <Button Name="Watch" Style="{StaticResource Mode}" Margin="6,0,0,0" AutomationProperties.Name="仅看画面">
+   <Grid Margin="18,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Border CornerRadius="14" Width="50" Height="50" Background="#ECEBFF">
+     <Path Data="M1 14 Q14 -5 27 14 Q14 33 1 14 Z M18 14 A4 4 0 1 0 10 14 A4 4 0 1 0 18 14" Stroke="#705BC2" StrokeThickness="2.1" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="15,0,0,0">
+     <TextBlock FontSize="19" FontWeight="Bold" Foreground="#163B39" Text="仅看画面"/>
+     <TextBlock FontSize="13" Foreground="#526E6B" Text="只显示屏幕，不控制手机" Margin="0,4,0,0"/>
+    </StackPanel>
+    <Path Grid.Column="2" Data="M2 10 H18 M11 3 L18 10 L11 17" Stroke="#426963" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+   </Grid>
+  </Button>
+ </UniformGrid>
+ <Grid Margin="0,10,0,6" Height="29">
+  <TextBlock Text="快捷打开应用" FontSize="16" FontWeight="SemiBold" Foreground="#294C49" VerticalAlignment="Center"/>
+  <Button Name="RetryApps" HorizontalAlignment="Right" Background="Transparent" Foreground="#086E61" FontSize="13" Padding="6,2" MinHeight="28" ToolTip="检查当前手机上的应用安装状态">
+   <StackPanel Orientation="Horizontal">
+    <Path Data="M14 7 A6 6 0 1 0 13 12 M14 2 V7 H9" Stroke="#08796B" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+    <TextBlock Name="RefreshText" Text="重新检测"/>
+   </StackPanel>
+  </Button>
+ </Grid>
+ <UniformGrid Name="AppRow" Rows="1" Columns="5" Margin="-4,0" Height="66">
+  <Button Name="Novel" Style="{StaticResource Mode}" Margin="4,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,1,0">
+    <Border Name="NovelIcon" Width="34" Height="34" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+     <TextBlock Text="番茄小说" FontSize="14" FontWeight="SemiBold" Foreground="#193C3A" TextWrapping="NoWrap"/>
+     <TextBlock Name="NovelState" Margin="0,2,0,0" FontSize="12" TextWrapping="NoWrap"/>
+    </StackPanel>
+   </StackPanel>
+  </Button>
+  <Button Name="Douyin" Style="{StaticResource Mode}" Margin="4,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,1,0">
+    <Border Name="DouyinIcon" Width="34" Height="34" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+     <TextBlock Text="抖音" FontSize="14" FontWeight="SemiBold" Foreground="#193C3A" TextWrapping="NoWrap"/>
+     <TextBlock Name="DouyinState" Margin="0,2,0,0" FontSize="12" TextWrapping="NoWrap"/>
+    </StackPanel>
+   </StackPanel>
+  </Button>
+  <Button Name="Fruit" Style="{StaticResource Mode}" Margin="4,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,1,0">
+    <Border Name="FruitIcon" Width="34" Height="34" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+     <TextBlock Text="红果短剧" FontSize="14" FontWeight="SemiBold" Foreground="#193C3A" TextWrapping="NoWrap"/>
+     <TextBlock Name="FruitState" Margin="0,2,0,0" FontSize="12" TextWrapping="NoWrap"/>
+    </StackPanel>
+   </StackPanel>
+  </Button>
+  <Button Name="Bili" Style="{StaticResource Mode}" Margin="4,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,1,0">
+    <Border Name="BiliIcon" Width="34" Height="34" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+     <TextBlock Text="哔哩哔哩" FontSize="14" FontWeight="SemiBold" Foreground="#193C3A" TextWrapping="NoWrap"/>
+     <TextBlock Name="BiliState" Margin="0,2,0,0" FontSize="12" TextWrapping="NoWrap"/>
+    </StackPanel>
+   </StackPanel>
+  </Button>
+  <Button Name="Genshin" Style="{StaticResource Mode}" Margin="4,0">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,1,0">
+    <Border Name="GenshinIcon" Width="34" Height="34" CornerRadius="8" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <StackPanel Margin="6,0,0,0" VerticalAlignment="Center">
+     <TextBlock Text="原神" FontSize="14" FontWeight="SemiBold" Foreground="#193C3A" TextWrapping="NoWrap"/>
+     <TextBlock Name="GenshinState" Margin="0,2,0,0" FontSize="11" TextWrapping="NoWrap"/>
+    </StackPanel>
+   </StackPanel>
+  </Button>
+ </UniformGrid>
+ <TextBlock Name="HomeMessage" FontSize="14" Foreground="#45625F" Margin="0,9,0,1" LineHeight="22" AutomationProperties.LiveSetting="Polite"/>
 </StackPanel>
 </ScrollViewer>
 <StackPanel Grid.Row="2" Margin="32,4,32,15">

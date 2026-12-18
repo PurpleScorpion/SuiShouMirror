@@ -57,11 +57,11 @@ internal static class Bridge {
         }
         using(var stream=Resource("qr-license"))
         using(var reader=new StreamReader(stream))File.WriteAllText(Path.Combine(Bin,"QRCoder-LICENSE.txt"),reader.ReadToEnd());
-        const string notice="scrcpy-smooth-15.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
+        const string notice="scrcpy-smooth-16.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
         File.WriteAllText(Path.Combine(Bin,"scrcpy-smooth-NOTICE.txt"),notice);
         InstallSmoothClient();Run("start-server",null,14000);
     }
-    static string SmoothExe {get{return Path.Combine(Bin,"scrcpy-smooth-15.exe");}}
+    static string SmoothExe {get{return Path.Combine(Bin,"scrcpy-smooth-16.exe");}}
     static void InstallSmoothClient(){
         using(var resource=Resource("scrcpy-smooth.exe")){
             var digest=Hash(resource);
@@ -112,6 +112,9 @@ internal static class Bridge {
             if(m.Success && Endpoint(m.Groups[3].Value)!=null)
                 r.Services.Add(new Service{Name=m.Groups[1].Value,Kind=m.Groups[2].Value,Address=Endpoint(m.Groups[3].Value)});
         }
+        // A manual connect and mDNS can report two transports for one endpoint.
+        r.Phones=r.Phones.GroupBy(p=>Address(p,r)??p.Id)
+            .Select(g=>g.OrderByDescending(p=>p.Id.Contains("._adb-tls-connect.")).First()).ToList();
         return r;
     }
     // Only retain results for live transports. A reconnect must not inherit old capabilities.
@@ -194,9 +197,9 @@ internal static class Bridge {
             image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.StreamSource=stream;image.EndInit();image.Freeze();return image;
         }
     }
-    public static ProcessStartInfo MirrorInfo(Phone p,bool novel,bool control,string title,bool useVirtual,double scale,bool local=false){
+    public static ProcessStartInfo MirrorInfo(Phone p,AppLink app,bool control,string title,bool useVirtual,double scale,bool local=false){
         string opts="--serial="+p.Id+" --no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
-        (!control?"--no-control":useVirtual?"--mouse=uhid --keyboard=uhid":"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title="+title+(novel?" --start-app=com.dragon.read":"");
+        (!control?"--no-control":useVirtual?"--mouse=uhid --keyboard=uhid":"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
         var psi=new ProcessStartInfo(control&&useVirtual?SmoothExe:Path.Combine(Bin,"scrcpy.exe"),opts){WorkingDirectory=Bin,UseShellExecute=false,CreateNoWindow=true};
         psi.EnvironmentVariables["ADB"]=Adb;
         psi.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Path.Combine(Bin,"scrcpy-server");
@@ -211,8 +214,8 @@ internal static class Bridge {
         }
         return psi;
     }
-    public static Process Mirror(Phone p,bool novel,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false){
-        var start=MirrorInfo(p,novel,control,title,useVirtual,scale,local);
+    public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false){
+        var start=MirrorInfo(p,app,control,title,useVirtual,scale,local);
         if(control&&useVirtual&&local){
             try{
                 string view=Run("-s "+p.Id+" shell dumpsys input | grep 'Viewport INTERNAL' | head -1",null,1800);

@@ -98,9 +98,9 @@ if(!$loop.Contains('while (ssm_wait_event')){throw 'event loop mismatch'}
 ("// Modified by SuiShouMirror for drag release and wheel input."+[Environment]::NewLine+$loop)|Set-Content -LiteralPath loop-local.c -Encoding utf8NoBOM
 gcc.exe @cc "-I$next" -c loop-local.c -o src_scrcpy.c.o
 if($LASTEXITCODE){throw 'loop compilation failed'}
-gcc.exe @cc "-I$next" "$next\touch-test.c" -o "$stage\touch-test.exe"
+gcc.exe @cc "-I$next" "$next\touch-test.c" "$bin\SDL3.dll" -o "$bin\touch-test.exe"
 if($LASTEXITCODE){throw 'touch test compilation failed'}
-& "$stage\touch-test.exe"
+& "$bin\touch-test.exe"
 if($LASTEXITCODE){throw 'touch tests failed'}
 windres.exe scrcpy-windows.rc -O coff -o resource.o
 if($LASTEXITCODE){throw 'windres failed'}

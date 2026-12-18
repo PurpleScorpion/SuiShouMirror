@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Input;
 using System.Threading.Tasks;
 
 internal partial class Wizard {
@@ -43,7 +44,24 @@ internal partial class Wizard {
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
     const string ProjectAddress="github.com/PurpleScorpion/SuiShouMirror";
+    void SetupTileFocus(){
+        // Logical focus can survive a round trip to scrcpy. Only navigation keys opt in to a visible ring.
+        var resources=Find<Grid>("Home").Resources;
+        var outline=C("047364");
+        Action<Brush> setRing=brush=>{
+            if(resources["TileKeyboardBrush"]!=brush)resources["TileKeyboardBrush"]=brush;
+        };
+        setRing(Brushes.Transparent);
+        win.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
+            if(e.Key==Key.Tab||e.Key==Key.Left||e.Key==Key.Right||e.Key==Key.Up||e.Key==Key.Down)
+                setRing(outline);
+        };
+        win.PreviewMouseDown+=delegate{setRing(Brushes.Transparent);};
+        win.PreviewTouchDown+=delegate{setRing(Brushes.Transparent);};
+        win.Deactivated+=delegate{setRing(Brushes.Transparent);};
+    }
     void HomeSetup(){
+        SetupTileFocus();
         Find<TextBlock>("RepositoryAddress").Text=ProjectAddress;
         var project=Find<Button>("RepositoryLink");
         System.Windows.Automation.AutomationProperties.SetName(project,"打开 "+ProjectAddress);
@@ -56,19 +74,12 @@ internal partial class Wizard {
         Find<Button>("HomeHelp").Click+=delegate{Help();};
         Find<Button>("AddPhone").Click+=delegate{StartAdding();};
         Find<Button>("ReturnHome").Click+=delegate{Ready();};
-        Find<Button>("Novel").Click+=delegate{Open(true,true);};
-        Find<Button>("Cast").Click+=delegate{Open(false,true);};
-        Find<Button>("Watch").Click+=delegate{Open(false,false);};
-        Find<Button>("Pick").Click+=delegate{
-            var pick=Find<Button>("Pick");
-            var m=new ContextMenu{PlacementTarget=pick,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
-            foreach(var p in snapshot.Phones){
-                var item=new MenuItem{Header=p.ToString().Replace("_","__"),IsChecked=selected!=null&&selected.Id==p.Id,Padding=new Thickness(10,7,10,7)};
-                item.Click+=delegate{var current=snapshot.Phones.FirstOrDefault(x=>x.Id==p.Id);if(current!=null){selected=current;Ready();}};
-                m.Items.Add(item);
-            }
-            m.IsOpen=true;
-        };
+        Find<Button>("PinButton").Click+=delegate{TogglePin();};
+        Find<Button>("WheelButton").Click+=delegate{ToggleSwipe();};
+        SetupApps();
+        Find<Button>("Cast").Click+=delegate{Open(null,true);};
+        Find<Button>("Watch").Click+=delegate{Open(null,false);};
+        SetupCards();
         Find<Button>("HomeAction").Click+=delegate{
             if(selected!=null){
                 ShowDetails(selected);
@@ -118,7 +129,7 @@ internal partial class Wizard {
         detailDevice=null;ResetCopyButtons();
         Find<Grid>("DetailLayer").Visibility=Visibility.Collapsed;
         Find<Grid>("Home").IsEnabled=!busy;
-        Find<Button>("HomeAction").Focus();
+        if(snapshot.Phones.Count==1)Find<Button>("HomeAction").Focus();
     }
     void DetailAddress(string id,string value,string missing){
         var label=Find<TextBlock>("Detail"+id);
@@ -206,11 +217,13 @@ internal partial class Wizard {
             waiting?"请连接同一 Wi-Fi 并打开无线调试，正在自动查找…":"已配对设备将自动连接，首次使用请先配对。";
         Find<Button>("HomeAction").Content=online?"连接详情   ›":waiting?"手动连接   ›":"开始配对   ›";
         Find<Button>("KnownManual").Visibility=(!hasRecord&&!online)?Visibility.Visible:Visibility.Collapsed;
-        Find<Button>("Pick").Visibility=all.Count>1?Visibility.Visible:Visibility.Collapsed;
+        UpdateCards();
         Find<FrameworkElement>("SuccessStamp").Visibility=online?Visibility.Visible:Visibility.Collapsed;
         Find<Grid>("Art").Opacity=online?1:.78;
         Find<FrameworkElement>("Modes").IsEnabled=online&&!selected.Info.Blocked;
+        RefreshApps();
         if(online&&selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
+        if(all.Count>1){CardHint();return;}
         Note(online?ModeHint():waiting?"若手机已取消对本机的授权，请点「配对新手机」重新配对。":"如果手机已向本机授权，也可以手动输入连接地址。",false);
     }
     static string Signature(Snapshot s){

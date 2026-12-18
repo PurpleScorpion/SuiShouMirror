@@ -8,10 +8,8 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 
 internal partial class Wizard {
-    bool sessionFallback;
-    bool useVirtual=true,sessionControl,sessionVirtual,localCursor=true,sessionLocal;
+    bool useVirtual=true,localCursor=true;
     int baseDpi=800,targetDpi=400;
-    double sessionScale;
     double Scale {get{return (double)targetDpi/baseDpi;}}
     static string MouseFile {get{return Path.Combine(Path.GetDirectoryName(memoryPath),"mouse.txt");}}
     static bool ValidDpi(int source,int target){
@@ -39,14 +37,23 @@ internal partial class Wizard {
         ModeBar();
     }
     void ModeBar(){
-        Find<TextBlock>("ActiveMouse").Text=sessionFallback&&selected!=null&&selected.Id==mirrorDevice?"本次 · 普通点击":!useVirtual?"普通点击":localCursor?"虚拟鼠标 · 本地光标":"兼容模式 · "+Math.Round(100*Scale)+"%";
+        UpdateWindowControls();
+        var session=SessionFor(selected);
+        string label;
+        if(session!=null&&!session.Control)label="仅看画面 · 无控制";
+        else if(session!=null&&session.Fallback)label="本次 · 普通点击";
+        else if(!(session==null?useVirtual:session.Virtual))label="普通点击";
+        else if(session==null?localCursor:session.Local)label="虚拟鼠标 · 本地光标";
+        else label="兼容模式 · "+Math.Round(100*(session==null?Scale:session.Scale))+"%";
+        Find<TextBlock>("ActiveMouse").Text=label;
     }
     string ModeHint(){
         if(!useVirtual)return "当前使用普通点击。如需更换控制方式，请打开「高级设置」。";
         return localCursor?"左键点击，按住拖动翻页，滚轮上下滑动。鼠标可以直接移出投屏窗口。":"兼容模式使用手机光标，轻按左 Alt 释放或重新捕获鼠标。";
     }
     bool Changed(){
-        return mirror!=null&&!mirror.HasExited&&sessionControl&&(sessionVirtual!=useVirtual || (useVirtual&&(sessionLocal!=localCursor||(!localCursor&&Math.Abs(Scale-sessionScale)>.000001))));
+        var s=SessionFor(selected);
+        return s!=null&&s.Control&&(s.Virtual!=useVirtual || (useVirtual&&(s.Local!=localCursor||(!localCursor&&Math.Abs(Scale-s.Scale)>.000001))));
     }
     void ChooseMode(bool v){
         useVirtual=v;

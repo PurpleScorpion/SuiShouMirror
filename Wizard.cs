@@ -16,8 +16,8 @@ using System.Windows.Threading;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
-[assembly: AssemblyDescription("Android 无线投屏与番茄阅读")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
+[assembly: AssemblyVersion("1.11.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -67,8 +67,6 @@ internal partial class Wizard {
     PasswordBox secret;
     TextBlock qrStatus;
     Phone selected;
-    Process mirror;
-    string mirrorDevice;
     bool showPairing=false;
     DispatcherTimer watch=new DispatcherTimer();
     Wizard(){
@@ -84,11 +82,7 @@ internal partial class Wizard {
         Find<Button>("Help").Click+=delegate{Help();};
         win.Closed+=delegate{closed=true;poll.Stop();watch.Stop();qrPass=null;};
         poll.Interval=TimeSpan.FromSeconds(1.8);poll.Tick+=delegate{Refresh();};
-        watch.Interval=TimeSpan.FromSeconds(1);watch.Tick+=delegate{
-            if(mirror==null||!mirror.HasExited)return;
-            watch.Stop();mirror.Dispose();mirror=null;sessionFallback=false;ModeBar();
-            if(page==3&&!busy)Note("投屏窗口已关闭。可以重新打开，或在手机上关闭无线调试。",false);
-        };
+        watch.Interval=TimeSpan.FromSeconds(1);watch.Tick+=delegate{PruneSessions();};
     }
     static SolidColorBrush C(string color){var b=(SolidColorBrush)new BrushConverter().ConvertFromString("#"+color);b.Freeze();return b;}
     static TextBlock Txt(string text,double size=14,string color="274646",bool bold=false){
@@ -351,20 +345,45 @@ internal partial class Wizard {
             return sn.Success && File.ReadAllText(source).Contains("const string Serial=\""+sn.Groups[1].Value+"\"");
         }catch{return false;}
     }
-    async void Open(bool novel,bool control){
+    async void Open(AppLink app,bool control){
         if(selected==null||busy)return;
         if(selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         var device=selected;
-        string title=novel?"番茄阅读":control?"手机投屏":"手机投屏（仅看画面）";
+        string title=control?"手机投屏":"手机投屏（仅看画面）";
+        if(app!=null&&!Find<Button>(app.Key).IsEnabled)return;
         Lock(true);Note("正在确认手机状态…",false);
         try{
-            if(mirror!=null&&!mirror.HasExited){
-                if(Changed()){Note("请先关闭当前投屏窗口，再打开以应用新的控制方式。");return;}
-                if(mirrorDevice==device.Id&&mirror.MainWindowTitle==title){TrackMirror(mirror);Note("已切换到投屏窗口。",false);return;}
-                Note("请先关闭当前投屏窗口，再切换显示方式。");return;
+            PruneSessions();
+            var existing=SessionFor(device);
+            if(app!=null&&existing!=null&&!existing.Control){
+                Note("当前是「仅看画面」。请先关闭这台手机的投屏窗口，再点击应用。");return;
             }
-            if(novel&&!useVirtual)foreach(var proc in Process.GetProcessesByName("scrcpy")){
-                if(proc.MainWindowTitle==title && snapshot.Phones.Count==1 && IsPreviousReader(proc,device)){
+            if(app!=null){
+                var status=await Task.Run(()=>AppLink.Probe(device,new[]{app})[0]);
+                if(status!=InstallState.Installed){
+                    Note(status==InstallState.Missing?"当前手机未安装"+app.Title+"。":"无法确认应用状态，请解锁手机后重新检测。");
+                    RefreshApps(true);return;
+                }
+            }
+            if(existing!=null){
+                if(app!=null){
+                    if(!await Task.Run(()=>app.Launch(device))){
+                        Note("未能打开"+app.Title+"，请在手机上确认应用是否可用。");return;
+                    }
+                    if(SessionFor(device)!=existing){Note("投屏窗口已关闭，请重新投屏。");return;}
+                    existing.App=app;
+                    existing.LongSwipe=app.Key=="Fruit";
+                    bool applied=!existing.CanSwipe||SetSwipe(ProjectionHandle(existing),existing.LongSwipe);
+                    UpdateWindowControls();UpdateCards();
+                    if(!applied){Note("应用已打开，滚轮设置未生效，请重开投屏。");return;}
+                    Note("已在当前投屏窗口打开"+app.Title+"。",false);
+                }else if(existing.Control!=control||Changed())
+                    Note("这台手机已在投屏。要更换模式，请先关闭它的投屏窗口，其他手机不受影响。");
+                else Note("已切换到这台手机的投屏窗口。",false);
+                TrackMirror(existing.Client);return;
+            }
+            if(app!=null&&app.Key=="Novel"&&!useVirtual)foreach(var proc in Process.GetProcessesByName("scrcpy")){
+                if(proc.MainWindowTitle=="番茄阅读" && snapshot.Phones.Count==1 && IsPreviousReader(proc,device)){
                     otherReader=proc;TrackMirror(proc);Note("已切换到原有的番茄阅读窗口。",false);return;
                 }
             }
@@ -379,21 +398,18 @@ internal partial class Wizard {
                     return;
                 }
             }
-            if(novel&&!await Task.Run(()=>Bridge.Shell(device,"pm path com.dragon.read").Contains("package:"))){
-                Note("未找到番茄免费小说。可改选「手机投屏」，在手机上打开阅读应用。");return;
-            }
-            Note("正在打开"+title+"…",false);
-            mirror=await Task.Run(()=>Bridge.Mirror(device,novel,control,title,actualVirtual,Scale,MirrorStarting,localCursor));
-            device.Info.ScreenSeen=true;
-            sessionFallback=fallback;
-            sessionControl=control;sessionVirtual=useVirtual;sessionScale=Scale;sessionLocal=localCursor;
-            mirrorDevice=device.Id;watch.Start();TrackMirror(mirror);ModeBar();
+            Note("正在打开"+(app==null?title:app.Title)+"…",false);
+            string caption=ProjectionTitle(device,title);
+            var client=await Task.Run(()=>Bridge.Mirror(device,app,control,caption,actualVirtual,Scale,MirrorStarting,localCursor));
+            RegisterMirror(device,client,app,control,fallback);
+            TrackMirror(client);
             if(fallback){Note("虚拟输入不可用，本次投屏已改用普通点击。已保存的偏好不变。",false);return;}
             if(control&&actualVirtual){
                 Note("已启动投屏，正在确认虚拟输入设备…",false);
-                await VerifyInput(device,localCursor,mirror);
-                if(!(localCursor?device.Info.TouchSeen:device.Info.MouseSeen)||mirror==null||mirror.HasExited)return;
+                await VerifyInput(device,localCursor,client);
+                if(!(localCursor?device.Info.TouchSeen:device.Info.MouseSeen)||SessionFor(device)==null)return;
             }
+            if(snapshot.Phones.Count>1){CardHint();return;}
             Note(control&&actualVirtual?ModeHint():"已启动"+title+"。关闭投屏窗口即可结束本次显示。",false);
         }catch(Exception e){Note(e.GetBaseException().Message);}finally{startingMirror=null;Lock(false);}
     }
@@ -401,12 +417,15 @@ internal partial class Wizard {
         var tips=new StackPanel{Margin=new Thickness(22,20,22,12)};
         var dialog=new Window{Owner=win,Title="随手投屏  ·  使用帮助",Width=560,Height=Math.Min(590,win.ActualHeight),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=C("FCFDFC"),FontFamily=win.FontFamily,Content=new ScrollViewer{Content=tips,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
         Action<string,string> add=(title,detail)=>{tips.Children.Add(Txt(title,16,"0B6C60",true));var t=Txt(detail,14);t.TextWrapping=TextWrapping.Wrap;t.Margin=new Thickness(0,4,0,15);tips.Children.Add(t);};
-        add("托盘与老板键","点击主窗口的关闭按钮后，左键单击托盘图标可恢复，右键可退出并结束本软件启动的投屏。点击首页「老板键」设置全局组合键。投屏窗口的关闭按钮仍会结束投屏。隐藏只切换电脑窗口的可见性，不会锁屏或断开手机。");add("下次连接","已配对的手机打开无线调试并连接同一 Wi-Fi 后，首页会自动更新。未发现手机时可以点「手动连接」。如有多部已连接手机，点「切换设备」。");
+        add("托盘与老板键","点击主窗口的关闭按钮后，左键单击托盘图标可恢复，右键可退出并结束本软件启动的投屏。点击首页「老板键」设置全局组合键。投屏窗口的关闭按钮仍会结束投屏。隐藏只切换电脑窗口的可见性，不会锁屏或断开手机。");add("下次连接","已配对的手机打开无线调试并连接同一 Wi-Fi 后，首页会自动更新。未发现手机时可以点「手动连接」。多台手机在线时，点手机卡片选择设备。");
+        add("投屏置顶与滚轮","选中手机，点「投屏置顶」可在投屏前或投屏中切换置顶。各台手机独立，退出程序后重置。游戏建议使用无边框窗口。虚拟鼠标的本地光标模式下，从快捷入口打开红果会自动长滑。也可在投屏中点「滚轮」手动切换。");
+        add("快捷打开应用","连接手机或切换设备时，只检查番茄小说、抖音、红果短剧、哔哩哔哩和原神。原神支持国服和国际服，两个版本都安装时优先国服。点已安装的应用即可投屏。已在可操作的窗口投屏时，会直接打开应用。安装或卸载后可点「重新检测」。");
+        add("多台手机同时投屏","选中一张手机卡片，再选投屏方式。重复操作即可同时打开多台手机，每台一个窗口。点击「并排显示」排好窗口，点击「查看窗口」返回对应画面。关闭其中一台不影响其他手机。");
         add("如何配对安卓手机？","需要 Android 11 及以上版本，手机系统需支持 ADB 无线调试。华为暂不支持。将「随手投屏.exe」复制到另一台 Windows 10/11 x64 电脑。手机连接同一可信 Wi-Fi，打开无线调试。在电脑点「配对新手机」，按品牌查看路径，已开启无线调试可直接去配对，在无线调试页点「扫描二维码配对设备」扫码。每台新电脑须单独授权。");
         add("兼容性检测","连接后自动读取品牌、Android 版本及虚拟输入接口状态。可在「连接详情」查看结果。启动可控投屏后会检查虚拟设备是否注册，不会自动点击屏幕。虚拟输入接口缺失或权限受限时，仅本次尝试普通点击。");
         add("找不到手机或扫码失败","确认手机亮屏，重开无线调试。若自动发现被局域网限制，改用六位码和弹窗的配对地址。已配对时使用主页面的连接地址。访客网络隔离可能阻止连接。");
         add("如何用鼠标操作手机？","默认使用虚拟鼠标的本地光标。左键点按，按住拖动翻页，滚轮上下滑动。光标可以直接移出投屏窗口。");
-        add("能看不能点，或画面变黑","确认选择了「番茄阅读」或「手机投屏」。若点击无响应或横屏定位不准，可到首页「高级设置」切换兼容模式并调整 DPI。更改后重开投屏窗口。部分应用会限制画面显示。");
+        add("能看不能点，或画面变黑","请使用「手机投屏」或从下方快捷入口打开应用。若点击无响应或横屏定位不准，可到首页「高级设置」切换兼容模式并调整 DPI。更改后重开投屏窗口。部分应用会限制画面显示。");
         add("授权与隐私","配对会授权本机调试整部手机。只在自己信任的电脑上使用。关闭投屏窗口不会撤销 ADB 授权。用完请关闭手机上的无线调试。若以后不用这台电脑，请在「无线调试 → 已配对设备」中点电脑名，选择「忘记」或「取消配对」。");
         add(WindowCaption,"本地运行，无开机自启。依赖组件释放到 %LOCALAPPDATA%\\SuiShouMirror。包含 scrcpy 5.1 官方 Windows 包（含 ADB）、基于该版本修改的虚拟鼠标客户端和 QRCoder 1.7.0。许可证文件在组件目录中。");
         var close=Btn("知道了",()=>dialog.Close(),true);close.IsCancel=true;tips.Children.Add(close);dialog.ShowDialog();
