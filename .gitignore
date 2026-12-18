@@ -1,0 +1,29 @@
+# Build trees and local artifacts
+.build/
+bin/
+obj/
+.vs/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.tmp
+*.log
+*.o
+*.user
+Guide.views
+# Local state, secrets and test output
+.android/
+adbkey*
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+last-phone.txt
+mouse.txt
+hotkey.txt
+tray-tests/
+test-*.txt
+/*.png
+!/便携版/随手投屏.exe

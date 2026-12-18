@@ -1,0 +1,225 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Diagnostics;
+using System.Text;
+using System.Security.Cryptography;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Threading.Tasks;
+
+internal partial class Wizard {
+    static string memoryPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","last-phone.txt");
+    string lastKey="",lastModel="";
+    bool hasRecord,homeManual,waitManual,adding;
+    DateTime nextTry=DateTime.MinValue;
+    static string Fingerprint(string id){
+        if(string.IsNullOrEmpty(id))return "";
+        string name=id.Split('.')[0];
+        if(!name.StartsWith("adb-"))return "";
+        using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(name))).Replace("-","");
+    }
+    static string Model(Phone p){
+        var label=(p.Display??p.Name??"").Split(new[]{"     ·     "},StringSplitOptions.None)[0].Trim();
+        return string.IsNullOrEmpty(label)?"小米手机":label;
+    }
+    void ReadLast(){
+        try {
+            var lines=File.ReadAllLines(memoryPath);
+            if(lines.Length==2 && lines[0].Length<=64 && lines[1].Length<=100){
+                lastKey=lines[0];lastModel=lines[1];hasRecord=true;
+            }
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
+    void Remember(Phone p){
+        var key=p==null?"":Fingerprint(p.Id);
+        var label=p==null?"":Model(p).Replace("\r"," ").Replace("\n"," ");
+        if(hasRecord&&lastKey==key&&lastModel==label)return;
+        lastModel=label;lastKey=key;hasRecord=true;
+        try{
+            Directory.CreateDirectory(Path.GetDirectoryName(memoryPath));
+            File.WriteAllLines(memoryPath,new[]{key,label},Encoding.UTF8);
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
+    const string ProjectAddress="github.com/PurpleScorpion/SuiShouMirror";
+    void HomeSetup(){
+        Find<TextBlock>("RepositoryAddress").Text=ProjectAddress;
+        var project=Find<Button>("RepositoryLink");
+        System.Windows.Automation.AutomationProperties.SetName(project,"打开 "+ProjectAddress);
+        project.Click+=delegate{
+            try{Process.Start(new ProcessStartInfo("https://"+ProjectAddress){UseShellExecute=true});}
+            catch(System.ComponentModel.Win32Exception){Note("无法打开浏览器，请访问 "+ProjectAddress);}
+            catch(InvalidOperationException){Note("无法打开浏览器，请访问 "+ProjectAddress);}
+        };
+        ReadLast();MouseSetup();SetupDetails();
+        Find<Button>("HomeHelp").Click+=delegate{Help();};
+        Find<Button>("AddPhone").Click+=delegate{StartAdding();};
+        Find<Button>("ReturnHome").Click+=delegate{Ready();};
+        Find<Button>("Novel").Click+=delegate{Open(true,true);};
+        Find<Button>("Cast").Click+=delegate{Open(false,true);};
+        Find<Button>("Watch").Click+=delegate{Open(false,false);};
+        Find<Button>("Pick").Click+=delegate{
+            var pick=Find<Button>("Pick");
+            var m=new ContextMenu{PlacementTarget=pick,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
+            foreach(var p in snapshot.Phones){
+                var item=new MenuItem{Header=p.ToString().Replace("_","__"),IsChecked=selected!=null&&selected.Id==p.Id,Padding=new Thickness(10,7,10,7)};
+                item.Click+=delegate{var current=snapshot.Phones.FirstOrDefault(x=>x.Id==p.Id);if(current!=null){selected=current;Ready();}};
+                m.Items.Add(item);
+            }
+            m.IsOpen=true;
+        };
+        Find<Button>("HomeAction").Click+=delegate{
+            if(selected!=null){
+                ShowDetails(selected);
+            }else if(!hasRecord){StartAdding();}
+            else ManualHome();
+        };
+        Find<Button>("KnownManual").Click+=delegate{ManualHome();};
+    }
+    Phone detailDevice;
+    readonly System.Windows.Threading.DispatcherTimer copyReset=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(1.6)};
+    void SetupDetails(){
+        Find<Button>("DetailClose").Click+=delegate{DismissDetails();};
+        Find<Border>("DetailShade").MouseLeftButtonDown+=delegate(object sender,System.Windows.Input.MouseButtonEventArgs e){
+            e.Handled=true;DismissDetails();
+        };
+        win.PreviewKeyDown+=delegate(object sender,System.Windows.Input.KeyEventArgs e){
+            if(detailDevice!=null && e.Key==System.Windows.Input.Key.Escape){e.Handled=true;DismissDetails();}
+        };
+        foreach(string id in new[]{"Phone","Pc"}){
+            var btn=Find<Button>("Copy"+id);
+            btn.Click+=delegate{
+                var value=btn.Tag as string;
+                if(string.IsNullOrEmpty(value))return;
+                ResetCopyButtons();
+                try{Clipboard.SetText(value);btn.Content="已复制";}
+                catch(System.Runtime.InteropServices.ExternalException){btn.Content="请重试";}
+                copyReset.Start();
+            };
+        }
+        copyReset.Tick+=delegate{ResetCopyButtons();};
+        win.Closed+=delegate{copyReset.Stop();};
+    }
+    void ResetCopyButtons(){
+        copyReset.Stop();
+        Find<Button>("CopyPhone").Content=Find<Button>("CopyPc").Content="复制";
+    }
+    void ShowDetails(Phone device){
+        detailDevice=device;
+        Find<Grid>("Home").IsEnabled=false;
+        Find<Grid>("DetailLayer").Visibility=Visibility.Visible;
+        Find<ScrollViewer>("DetailScroll").ScrollToTop();
+        UpdateDetails();
+        Find<Button>("DetailClose").Focus();
+    }
+    void DismissDetails(){
+        if(detailDevice==null)return;
+        detailDevice=null;ResetCopyButtons();
+        Find<Grid>("DetailLayer").Visibility=Visibility.Collapsed;
+        Find<Grid>("Home").IsEnabled=!busy;
+        Find<Button>("HomeAction").Focus();
+    }
+    void DetailAddress(string id,string value,string missing){
+        var label=Find<TextBlock>("Detail"+id);
+        var copy=Find<Button>("Copy"+id);
+        if(!object.Equals(copy.Tag,value))copy.Content="复制";
+        bool available=!string.IsNullOrWhiteSpace(value);
+        label.Text=available?value:missing;
+        label.FontSize=available?18:14;
+        label.Foreground=C(available?"122E30":"59716E");
+        copy.IsEnabled=available;
+        copy.Tag=value;
+    }
+    void UpdateDetails(){
+        if(detailDevice==null)return;
+        var live=snapshot.Phones.FirstOrDefault(p=>p.Id==detailDevice.Id);
+        if(live!=null)detailDevice=live;
+        var model=Find<TextBlock>("DetailModel");
+        model.Text=Model(detailDevice);model.ToolTip=model.Text;
+        var state=Find<TextBlock>("DetailStatus");
+        state.Text=live!=null?"无线调试已连接":"连接已断开";
+        state.Foreground=C(live!=null?"B8F9DC":"FFE2A6");
+        Find<System.Windows.Shapes.Ellipse>("DetailDot").Fill=C(live!=null?"81F4BF":"FFC572");
+        DetailAddress("Phone",live==null?null:Bridge.Address(live,snapshot),live==null?"手机已离线":"暂未获取地址");
+        var ips=LocalIps();
+        DetailAddress("Pc",ips.Length==0?null:string.Join(Environment.NewLine,ips),"暂未获取地址");
+    }
+
+    void StartAdding(){
+        adding=true;homeManual=false;waitManual=false;PreparePhone();
+    }
+    void ManualHome(){
+        homeManual=true;waitManual=false;adding=false;
+        Layout(2,"手动连接已配对的手机","打开手机「无线调试」主页，输入当前的 IP 地址和端口。");
+        Find<Border>("GuideBar").Visibility=Visibility.Collapsed;
+        Grid.SetColumn(Find<Grid>("GuideContent"),0);Grid.SetColumnSpan(Find<Grid>("GuideContent"),2);
+        Find<Grid>("GuideContent").MaxWidth=680;
+        Find<TextBlock>("Kicker").Text="随手投屏    /    我的设备";
+        var wireless=Example(Guide.Wireless,358);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
+        manualBox=Field("手机当前的 IP 地址和端口");
+        var addresses=snapshot.Services.Where(s=>s.Kind=="connect").ToList();
+        var known=addresses.FirstOrDefault(s=>lastKey!=""&&Fingerprint(s.Name)==lastKey);
+        if(known!=null)manualBox.Text=known.Address;
+        else if(addresses.Count==1)manualBox.Text=addresses[0].Address;
+        Item("i","找不到本机授权？","若这台电脑已从手机的已配对设备中移除，请返回首页，点「配对新手机」重新授权。");
+        Bar("返回首页",Ready,"连接手机",()=>ConnectEntered());
+        manualBox.Focus();
+    }
+    void SetPane(string pane){
+        foreach(string name in new[]{"Home","Setup","Splash"})Find<Grid>(name).Visibility=name==pane?Visibility.Visible:Visibility.Collapsed;
+    }
+    void GuideFrame(){
+        SetPane("Setup");
+        Find<Border>("GuideBar").Visibility=Visibility.Visible;
+        Grid.SetColumn(Find<Grid>("GuideContent"),1);Grid.SetColumnSpan(Find<Grid>("GuideContent"),1);
+        Find<Grid>("GuideContent").MaxWidth=double.PositiveInfinity;
+    }
+    void Ready(){
+        bool entering=page!=3;
+        if(secret!=null)secret.Clear();
+        qrName=qrPass=null;pairBox=manualBox=null;secret=null;lastAuto="";
+        if(entering){body.Children.Clear();left.Children.Clear();right.Children.Clear();Find<ScrollViewer>("HomeScroll").ScrollToTop();}
+        revision++;page=3;adding=false;homeManual=false;waitManual=false;
+        SetPane("Home");
+        SyncHome();
+    }
+    void SyncHome(){
+        var all=snapshot.Phones;
+        var current=selected;
+        selected=all.FirstOrDefault(p=>current!=null&&p.Id==current.Id)
+            ??all.FirstOrDefault(p=>lastKey!=""&&Fingerprint(p.Id)==lastKey)
+            ??all.FirstOrDefault();
+        bool online=selected!=null;
+        if(online)Remember(selected);
+        bool waiting=hasRecord&&!online;
+        Find<TextBlock>("LiveText").Text=online?"已配对  ·  已连接":waiting?"等待手机上线":"还没有连接手机";
+        Find<TextBlock>("LiveText").Foreground=C(waiting?"FFE2A6":"B2FADB");
+        Find<System.Windows.Shapes.Ellipse>("LiveDot").Fill=C(waiting?"FFC572":"8BF2C0");
+        Find<TextBlock>("Model").Text=online?Model(selected):waiting?(lastModel==""?"已配对的手机":lastModel):"连接你的手机";
+        Find<TextBlock>("Model").ToolTip=Find<TextBlock>("Model").Text;
+        string ep=online?Bridge.Address(selected,snapshot):null;
+        Find<TextBlock>("Details").Text=online?"无线连接"+(ep==null?"已就绪":"    ·    "+ep.Split(':')[0]):
+            waiting?"请连接同一 Wi-Fi 并打开无线调试，正在自动查找…":"已配对设备将自动连接，首次使用请先配对。";
+        Find<Button>("HomeAction").Content=online?"连接详情   ›":waiting?"手动连接   ›":"开始配对   ›";
+        Find<Button>("KnownManual").Visibility=(!hasRecord&&!online)?Visibility.Visible:Visibility.Collapsed;
+        Find<Button>("Pick").Visibility=all.Count>1?Visibility.Visible:Visibility.Collapsed;
+        Find<FrameworkElement>("SuccessStamp").Visibility=online?Visibility.Visible:Visibility.Collapsed;
+        Find<Grid>("Art").Opacity=online?1:.78;
+        Find<FrameworkElement>("Modes").IsEnabled=online;
+        Note(online?ModeHint():waiting?"若手机已取消对本机的授权，请点「配对新手机」重新配对。":"如果手机已向本机授权，也可以手动输入连接地址。",false);
+    }
+    static string Signature(Snapshot s){
+        return string.Join("|",s.Phones.Select(x=>x.Id+"="+x.Display+"@"+Bridge.Address(x,s)).OrderBy(x=>x));
+    }
+    string ReconnectCandidate(Snapshot s){
+        if(page!=3||s.Phones.Count>0||string.IsNullOrEmpty(lastKey)||DateTime.UtcNow<nextTry)return null;
+        var service=s.Services.FirstOrDefault(a=>a.Kind=="connect" && Fingerprint(a.Name)==lastKey);
+        if(service==null)return null;
+        return service.Address;
+    }
+    void InitialPage(){
+        if(showPairing){adding=true;PairQR();}
+        else Ready();
+    }
+}
