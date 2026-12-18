@@ -16,8 +16,8 @@ using System.Windows.Threading;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
-[assembly: AssemblyDescription("小米手机无线投屏与番茄阅读")]
-[assembly: AssemblyVersion("1.7.1.0")]
+[assembly: AssemblyDescription("Android 无线投屏与番茄阅读")]
+[assembly: AssemblyVersion("1.8.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -86,7 +86,7 @@ internal partial class Wizard {
         poll.Interval=TimeSpan.FromSeconds(1.8);poll.Tick+=delegate{Refresh();};
         watch.Interval=TimeSpan.FromSeconds(1);watch.Tick+=delegate{
             if(mirror==null||!mirror.HasExited)return;
-            watch.Stop();mirror.Dispose();mirror=null;
+            watch.Stop();mirror.Dispose();mirror=null;sessionFallback=false;ModeBar();
             if(page==3&&!busy)Note("投屏窗口已关闭。可以重新打开，或在手机上关闭无线调试。",false);
         };
     }
@@ -132,7 +132,7 @@ internal partial class Wizard {
     }
     void Steps(){
         var menu=Find<StackPanel>("Steps");menu.Children.Clear();
-        var names=new[]{"开发者选项","无线调试","扫码配对"};
+        var names=new[]{"选择品牌","无线调试","扫码配对"};
         for(int i=0;i<3;i++){
             int idx=i;
             var b=Btn("",()=>Navigate(idx));
@@ -150,7 +150,7 @@ internal partial class Wizard {
         qrName=qrPass=null;pairBox=manualBox=null;secret=null;lastAuto="";
         body.Children.Clear();left.Children.Clear();right.Children.Clear();
         Find<ScrollViewer>("Scroll").ScrollToTop();
-        Find<TextBlock>("Kicker").Text="小米手机连接向导     /     0"+(step+1)+"  —  03";
+        Find<TextBlock>("Kicker").Text=(step==0?"安卓手机连接向导":brand.Name+"  ·  连接向导")+"    /    0"+(step+1)+"  —  03";
         Find<TextBlock>("Headline").Text=title;
         Find<TextBlock>("Intro").Text=desc;
         Find<TextBlock>("Intro").FontSize=15;Find<TextBlock>("Intro").FontWeight=FontWeights.Normal;Find<TextBlock>("Intro").Foreground=C("445D5C");
@@ -181,19 +181,6 @@ internal partial class Wizard {
             Find<TextBlock>("Intro").Text="请检查本机磁盘空间、调试服务和程序文件，再重试。";
             Note(e.GetBaseException().Message);right.Children.Clear();right.Children.Add(Btn("重新检查",Init,true));
         }finally{startingMirror=null;Lock(false);}
-    }
-    void PreparePhone(){
-        Layout(0,"开启开发者选项","以小米手机为例，理论支持安卓 11+。已开启无线调试可直接去配对。");
-        Item("1","在手机上找到系统版本","打开「设置 → 我的设备 → 全部参数与信息」，找到「OS 版本」或「MIUI 版本」。");
-        Item("2","连续点击版本号 7 次","看到已进入开发者模式的提示后，返回「设置 → 更多设置」，点「开发者选项」。");
-        Item("3","让手机和电脑连上同一 Wi-Fi","请选择你信任的网络。电脑用网线连接同一路由器也可以，两台设备需要能互相访问。");
-        Bar(null,null,"下一步  ·  无线调试",WirelessSetup,"已开启，去配对",PairQR);
-    }
-    void WirelessSetup(){
-        Layout(1,"打开无线调试","确认手机和电脑已连到同一网络。点击下方示意图可放大查看。");
-        Item("1","点进「无线调试」","打开「设置 → 更多设置 → 开发者选项」，向下找到这一行。",false,Guide.Entry);
-        Item("2","打开页面右上方的开关","若弹出网络授权提示，核对 Wi-Fi 名称后点「允许」。留在这个页面，下一步用它扫码。",false,Guide.Wireless);
-        Bar("上一步",PreparePhone,"下一步  ·  扫码配对",PairQR);
     }
     static string[] LocalIps(){
         try {
@@ -230,7 +217,7 @@ internal partial class Wizard {
         else if(Find<TextBlock>("Message").Text.StartsWith("还没收到") || Find<TextBlock>("Message").Text.StartsWith("检测到手机"))Note("");
     }
     void PairQR(){
-        Layout(2,"请用手机「无线调试」里的扫码器","相机、微信和小米扫一扫都不能配对");
+        Layout(2,"请用手机「无线调试」里的扫码器","请勿使用相机、微信或系统扫一扫");
         var intro=Find<TextBlock>("Intro");intro.FontSize=18;intro.FontWeight=FontWeights.SemiBold;intro.Foreground=C("AD421D");
         var row=new DockPanel();
         qrName="studio-"+Bridge.RandomId(5);qrPass=Bridge.RandomId(10);qrExpiry=DateTime.UtcNow.AddMinutes(2);
@@ -238,10 +225,10 @@ internal partial class Wizard {
         RenderOptions.SetBitmapScalingMode(qr,BitmapScalingMode.NearestNeighbor);
         var box=Box(qr,"FFFFFF",2);box.VerticalAlignment=VerticalAlignment.Center;box.Margin=new Thickness(0,0,20,0);row.Children.Add(box);
         var guide=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
-        guide.Children.Add(Txt("①  设置 → 更多设置",18,"143936",true));
-        guide.Children.Add(Txt("②  开发者选项 → 无线调试",18,"143936",true));
+        guide.Children.Add(Txt("①  设置 → "+brand.Menu,15,"143936",true));
+        guide.Children.Add(Txt("②  打开「无线调试」",17,"143936",true));
         var desc=Txt("③  点「扫描二维码配对设备」",18,"007160",true);desc.Margin=new Thickness(0,2,0,0);guide.Children.Add(desc);
-        var scan=Example(Guide.Scan,300,true);scan.Margin=new Thickness(0,4,0,6);guide.Children.Add(scan);
+        var scan=PairExample(Guide.Scan,300,true);scan.Margin=new Thickness(0,4,0,6);guide.Children.Add(scan);
         qrStatus=Txt("",13,"087469",true);guide.Children.Add(qrStatus);PairingState();
         var renew=Btn("刷新二维码",PairQR);renew.Padding=new Thickness(12,5,12,5);renew.MinHeight=32;renew.Margin=new Thickness(0,5,0,0);renew.HorizontalAlignment=HorizontalAlignment.Left;guide.Children.Add(renew);
         row.Children.Add(guide);body.Children.Add(Box(row));
@@ -255,8 +242,8 @@ internal partial class Wizard {
         body.Children.Add(box);return box;
     }
     void PairDigits(){
-        Layout(2,"输入六位配对码","在小米手机「无线调试」中点「输入配对码配对设备」，保持弹窗打开。");
-        var codeRow=Example(Guide.Code,358);codeRow.Margin=new Thickness(0,0,0,10);body.Children.Add(codeRow);
+        Layout(2,"输入六位配对码","在手机「无线调试」中点「输入配对码配对设备」，保持弹窗打开。");
+        var codeRow=PairExample(Guide.Code,358);codeRow.Margin=new Thickness(0,0,0,10);body.Children.Add(codeRow);
         pairBox=Field("配对弹窗里的 IP 地址和端口");
         body.Children.Add(Txt("电脑会尝试自动填写。请核对弹窗中的地址，例如 192.168.1.8:37123。",13,"536F6B"));
         var label=Txt("六位 Wi-Fi 配对码",14,"214A47",true);label.Margin=new Thickness(0,18,0,5);body.Children.Add(label);
@@ -280,7 +267,7 @@ internal partial class Wizard {
     }
     void Manual(string msg,string preferredIP=null){
         Layout(2,"连接已配对的手机","打开手机「无线调试」主页面，使用页面上的连接端口。配对弹窗的临时端口仅用于配对。");
-        var wireless=Example(Guide.Wireless,358);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
+        var wireless=PairExample(Guide.Wireless,358);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
         manualBox=Field("无线调试主页面的 IP 地址和端口");
         var found=snapshot.Services.Where(s=>s.Kind=="connect"&&(preferredIP==null||s.IP==preferredIP)).Select(s=>s.Address).Distinct().ToList();
         if(found.Count==1)manualBox.Text=found[0];
@@ -301,8 +288,8 @@ internal partial class Wizard {
     }
     async Task Connected(Phone p){
         snapshot=await Task.Run(()=>Bridge.Scan());
-        selected=p;Remember(p);
-        if(snapshot.Phones.Any(x=>x.Id==p.Id)){Ready();Note("已连接。下次打开无线调试后，电脑会自动查找这部手机。",false);}
+        selected=p;if(!p.Info.Blocked)Remember(p);
+        if(snapshot.Phones.Any(x=>x.Id==p.Id)){Ready();if(selected!=null&&selected.Info.Blocked)return;Note("已连接。下次打开无线调试后，电脑会自动查找这部手机。",false);}
         else Manual("配对完成。请确认无线调试已开启，填写当前连接端口。");
     }
     async void Pair(string ep,string pass,bool qr){
@@ -366,6 +353,7 @@ internal partial class Wizard {
     }
     async void Open(bool novel,bool control){
         if(selected==null||busy)return;
+        if(selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         var device=selected;
         string title=novel?"番茄阅读":control?"手机投屏":"手机投屏（仅看画面）";
         Lock(true);Note("正在确认手机状态…",false);
@@ -381,18 +369,32 @@ internal partial class Wizard {
                 }
             }
             if(await Task.Run(()=>Bridge.Shell(device,"getprop sys.boot_completed"))!="1"){Note("手机还未就绪，请解锁后检查无线调试。");return;}
-            if(control&&!useVirtual&&!await Task.Run(()=>Bridge.Control(device))){
-                MouseSettings(true);
-                return;
+            bool fallback=control&&useVirtual&&device.Info.AvoidHid;
+            bool actualVirtual=useVirtual&&!fallback;
+            if(control&&!actualVirtual){
+                device.Info.DirectAccepted=await Task.Run(()=>Bridge.Control(device));
+                if(!device.Info.DirectAccepted){
+                    if(fallback)Note("虚拟输入不可用，手机也未允许普通点击。可选择「仅看画面」，或到「高级设置」查看说明。");
+                    else MouseSettings(true);
+                    return;
+                }
             }
             if(novel&&!await Task.Run(()=>Bridge.Shell(device,"pm path com.dragon.read").Contains("package:"))){
                 Note("未找到番茄免费小说。可改选「手机投屏」，在手机上打开阅读应用。");return;
             }
             Note("正在打开"+title+"…",false);
-            mirror=await Task.Run(()=>Bridge.Mirror(device,novel,control,title,useVirtual,Scale,MirrorStarting,localCursor));
+            mirror=await Task.Run(()=>Bridge.Mirror(device,novel,control,title,actualVirtual,Scale,MirrorStarting,localCursor));
+            device.Info.ScreenSeen=true;
+            sessionFallback=fallback;
             sessionControl=control;sessionVirtual=useVirtual;sessionScale=Scale;sessionLocal=localCursor;
-            mirrorDevice=device.Id;watch.Start();TrackMirror(mirror);
-            Note(control&&useVirtual?ModeHint():"已启动"+title+"。关闭投屏窗口即可结束本次显示。",false);
+            mirrorDevice=device.Id;watch.Start();TrackMirror(mirror);ModeBar();
+            if(fallback){Note("虚拟输入不可用，本次投屏已改用普通点击。已保存的偏好不变。",false);return;}
+            if(control&&actualVirtual){
+                Note("已启动投屏，正在确认虚拟输入设备…",false);
+                await VerifyInput(device,localCursor,mirror);
+                if(!(localCursor?device.Info.TouchSeen:device.Info.MouseSeen)||mirror==null||mirror.HasExited)return;
+            }
+            Note(control&&actualVirtual?ModeHint():"已启动"+title+"。关闭投屏窗口即可结束本次显示。",false);
         }catch(Exception e){Note(e.GetBaseException().Message);}finally{startingMirror=null;Lock(false);}
     }
     void Help(){
@@ -400,7 +402,8 @@ internal partial class Wizard {
         var dialog=new Window{Owner=win,Title="随手投屏  ·  使用帮助",Width=560,Height=Math.Min(590,win.ActualHeight),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=C("FCFDFC"),FontFamily=win.FontFamily,Content=new ScrollViewer{Content=tips,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
         Action<string,string> add=(title,detail)=>{tips.Children.Add(Txt(title,16,"0B6C60",true));var t=Txt(detail,14);t.TextWrapping=TextWrapping.Wrap;t.Margin=new Thickness(0,4,0,15);tips.Children.Add(t);};
         add("托盘与老板键","点击主窗口的关闭按钮后，左键单击托盘图标可恢复，右键可退出并结束本软件启动的投屏。点击首页「老板键」设置全局组合键。投屏窗口的关闭按钮仍会结束投屏。隐藏只切换电脑窗口的可见性，不会锁屏或断开手机。");add("下次连接","已配对的手机打开无线调试并连接同一 Wi-Fi 后，首页会自动更新。未发现手机时可以点「手动连接」。如有多部已连接手机，点「切换设备」。");
-        add("小米手机换电脑时怎么用？","理论支持安卓 11+，已实测小米 14 Pro。菜单名称以小米手机为例，其他机型未验证。将「随手投屏.exe」复制到另一台 Windows 10/11 x64 电脑。手机连接同一可信 Wi-Fi，打开无线调试。在新电脑点「配对新手机」，再选择「已开启，去配对」，在无线调试页点「扫描二维码配对设备」扫码。每台新电脑须单独授权。");
+        add("如何配对安卓手机？","需要 Android 11 及以上版本，手机系统需支持 ADB 无线调试。华为暂不支持。将「随手投屏.exe」复制到另一台 Windows 10/11 x64 电脑。手机连接同一可信 Wi-Fi，打开无线调试。在电脑点「配对新手机」，按品牌查看路径，已开启无线调试可直接去配对，在无线调试页点「扫描二维码配对设备」扫码。每台新电脑须单独授权。");
+        add("兼容性检测","连接后自动读取品牌、Android 版本及虚拟输入接口状态。可在「连接详情」查看结果。启动可控投屏后会检查虚拟设备是否注册，不会自动点击屏幕。虚拟输入接口缺失或权限受限时，仅本次尝试普通点击。");
         add("找不到手机或扫码失败","确认手机亮屏，重开无线调试。若自动发现被局域网限制，改用六位码和弹窗的配对地址。已配对时使用主页面的连接地址。访客网络隔离可能阻止连接。");
         add("如何用鼠标操作手机？","默认使用虚拟鼠标的本地光标。左键点按，按住拖动翻页，滚轮上下滑动。光标可以直接移出投屏窗口。");
         add("能看不能点，或画面变黑","确认选择了「番茄阅读」或「手机投屏」。若点击无响应或横屏定位不准，可到首页「高级设置」切换兼容模式并调整 DPI。更改后重开投屏窗口。部分应用会限制画面显示。");

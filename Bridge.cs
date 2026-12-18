@@ -15,7 +15,8 @@ using System.Windows.Media.Imaging;
 using QRCoder;
 
 internal class Phone {
-    public string Id, Name, Display;
+    public string Id, Name, Display,Transport;
+    public DeviceInfo Info=new DeviceInfo();
     public override string ToString(){return Display??Name;}
 }
 internal class Service {
@@ -104,7 +105,7 @@ internal static class Bridge {
             string id=m.Groups[1].Value;
             if(!id.Contains("._adb-tls-connect._tcp") && Endpoint(id)==null)continue;
             var model=Regex.Match(line,@"\bmodel:(\S+)");
-            r.Phones.Add(new Phone{Id=id,Name=model.Success?model.Groups[1].Value.Replace('_',' '):"Android 手机"});
+            r.Phones.Add(new Phone{Id=id,Transport=Regex.Match(line,@"\btransport_id:(\d+)").Groups[1].Value,Name=model.Success?model.Groups[1].Value.Replace('_',' '):"Android 手机"});
         }
         foreach(var line in services.Split('\n')){
             var m=Regex.Match(line,@"^([A-Za-z0-9_.-]+)\s+_adb-tls-(pairing|connect)\._tcp\.?\s+([0-9.:]+)");
@@ -113,19 +114,27 @@ internal static class Bridge {
         }
         return r;
     }
-    static readonly Dictionary<string,string> labels=new Dictionary<string,string>();
+    // Only retain results for live transports. A reconnect must not inherit old capabilities.
+    static readonly Dictionary<string,DeviceInfo> profiles=new Dictionary<string,DeviceInfo>();
+    static string TransportKey(Phone p){return p.Id+"#"+p.Transport;}
     public static Snapshot Scan(){
         string devices=Run("devices -l");
         if(devices.StartsWith("ERROR"))throw new IOException("无法读取设备列表，请检查 ADB 服务。");
         var snap=Parse(devices,Run("mdns services"));
+        lock(profiles){
+            foreach(var key in profiles.Keys.ToArray())
+                if(!snap.Phones.Any(p=>TransportKey(p)==key))profiles.Remove(key);
+        }
         foreach(var p in snap.Phones){
-            string label;
-            lock(labels)labels.TryGetValue(p.Id,out label);
-            if(label==null){
-                label=Shell(p,"getprop ro.product.marketname");
-                if(string.IsNullOrWhiteSpace(label)||label.StartsWith("ERROR")||label.Length>64)label=p.Name;
-                lock(labels)labels[p.Id]=label;
+            string key=TransportKey(p);
+            DeviceInfo info;
+            lock(profiles)profiles.TryGetValue(key,out info);
+            if(info==null){
+                info=DeviceInfo.Read(p);
+                if(info.Api>0||info.Blocked)lock(profiles)profiles[key]=info;
             }
+            p.Info=info;
+            string label=info.Label!=""?info.Label:p.Name;
             string ep=Address(p,snap);
             p.Display=label+"     ·     "+(ep??p.Id);
         }

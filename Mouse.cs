@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 
 internal partial class Wizard {
+    bool sessionFallback;
     bool useVirtual=true,sessionControl,sessionVirtual,localCursor=true,sessionLocal;
     int baseDpi=800,targetDpi=400;
     double sessionScale;
@@ -38,7 +39,7 @@ internal partial class Wizard {
         ModeBar();
     }
     void ModeBar(){
-        Find<TextBlock>("ActiveMouse").Text=!useVirtual?"普通点击":localCursor?"虚拟鼠标 · 本地光标":"兼容模式 · "+Math.Round(100*Scale)+"%";
+        Find<TextBlock>("ActiveMouse").Text=sessionFallback&&selected!=null&&selected.Id==mirrorDevice?"本次 · 普通点击":!useVirtual?"普通点击":localCursor?"虚拟鼠标 · 本地光标":"兼容模式 · "+Math.Round(100*Scale)+"%";
     }
     string ModeHint(){
         if(!useVirtual)return "当前使用普通点击。如需更换控制方式，请打开「高级设置」。";
@@ -86,6 +87,8 @@ internal partial class Wizard {
         var localBox=Box(localPanel,"EFF6F4",16);s.Children.Add(localBox);
         var setup=new StackPanel();
         if(denied)setup.Children.Add(Box(Txt("手机未允许普通点击。可切回虚拟鼠标，或按下方步骤设置后重试。",14,"924816",true),"FFF3DE",10));
+        var current=selected==null?brand:BrandGuide.ById(selected.Info.GuideId);
+        if(current.Id=="xiaomi"){
         setup.Children.Add(Txt("小米手机的普通点击设置",17,"153F3A",true));
         var intro=Txt("开启后，已授权的电脑可模拟触控和修改权限。请只授权可信电脑。",14,"456561");
         intro.Margin=new Thickness(0,4,0,10);setup.Children.Add(intro);
@@ -97,6 +100,12 @@ internal partial class Wizard {
         var security=Example(Guide.Security,320);security.Margin=new Thickness(0,0,0,10);setup.Children.Add(security);
         step("2   首次开启后重启手机","保存手机上的工作，在电源菜单点「重启」。只换电脑无需再重启。");
         step("3   重新连接","解锁手机，连回同一 Wi-Fi，打开「无线调试」。保存本页设置，待手机上线后重新打开投屏。");
+        }else{
+            setup.Children.Add(Txt("普通点击",17,"153F3A",true));
+            setup.Children.Add(Txt("此模式通过 Android 的调试权限发送触控。系统可能限制这项功能，请只授权可信电脑。",14));
+            setup.Children.Add(Txt("设置 → "+current.Menu,15,"0B6C60",true));
+            setup.Children.Add(Txt("保持无线调试开启，按手机上的授权提示操作。若系统仍不允许普通点击，可选虚拟鼠标、兼容模式或仅看画面。",14));
+        }
         s.Children.Add(setup);
         var panel=new StackPanel();
         var percent=Txt("",21,"026A5A",true);percent.HorizontalAlignment=HorizontalAlignment.Center;

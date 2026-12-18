@@ -22,7 +22,7 @@ internal partial class Wizard {
     }
     static string Model(Phone p){
         var label=(p.Display??p.Name??"").Split(new[]{"     ·     "},StringSplitOptions.None)[0].Trim();
-        return string.IsNullOrEmpty(label)?"小米手机":label;
+        return string.IsNullOrEmpty(label)?"Android 手机":label;
     }
     void ReadLast(){
         try {
@@ -135,6 +135,7 @@ internal partial class Wizard {
         if(detailDevice==null)return;
         var live=snapshot.Phones.FirstOrDefault(p=>p.Id==detailDevice.Id);
         if(live!=null)detailDevice=live;
+        ReportDetails(live);
         var model=Find<TextBlock>("DetailModel");
         model.Text=Model(detailDevice);model.ToolTip=model.Text;
         var state=Find<TextBlock>("DetailStatus");
@@ -147,7 +148,7 @@ internal partial class Wizard {
     }
 
     void StartAdding(){
-        adding=true;homeManual=false;waitManual=false;PreparePhone();
+        brand=BrandGuide.ById("android");adding=true;homeManual=false;waitManual=false;PreparePhone();
     }
     void ManualHome(){
         homeManual=true;waitManual=false;adding=false;
@@ -156,7 +157,7 @@ internal partial class Wizard {
         Grid.SetColumn(Find<Grid>("GuideContent"),0);Grid.SetColumnSpan(Find<Grid>("GuideContent"),2);
         Find<Grid>("GuideContent").MaxWidth=680;
         Find<TextBlock>("Kicker").Text="随手投屏    /    我的设备";
-        var wireless=Example(Guide.Wireless,358);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
+        var wireless=Txt("请填写手机当前显示的连接地址，端口可能会随重连而改变。",14);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
         manualBox=Field("手机当前的 IP 地址和端口");
         var addresses=snapshot.Services.Where(s=>s.Kind=="connect").ToList();
         var known=addresses.FirstOrDefault(s=>lastKey!=""&&Fingerprint(s.Name)==lastKey);
@@ -188,10 +189,12 @@ internal partial class Wizard {
         var all=snapshot.Phones;
         var current=selected;
         selected=all.FirstOrDefault(p=>current!=null&&p.Id==current.Id)
-            ??all.FirstOrDefault(p=>lastKey!=""&&Fingerprint(p.Id)==lastKey)
+            ??all.FirstOrDefault(p=>!p.Info.Blocked&&lastKey!=""&&Fingerprint(p.Id)==lastKey)
+            ??all.FirstOrDefault(p=>!p.Info.Blocked)
             ??all.FirstOrDefault();
         bool online=selected!=null;
-        if(online)Remember(selected);
+        ModeBar();UpdateCapabilityLabel();
+        if(online&&!selected.Info.Blocked)Remember(selected);
         bool waiting=hasRecord&&!online;
         Find<TextBlock>("LiveText").Text=online?"已配对  ·  已连接":waiting?"等待手机上线":"还没有连接手机";
         Find<TextBlock>("LiveText").Foreground=C(waiting?"FFE2A6":"B2FADB");
@@ -199,18 +202,19 @@ internal partial class Wizard {
         Find<TextBlock>("Model").Text=online?Model(selected):waiting?(lastModel==""?"已配对的手机":lastModel):"连接你的手机";
         Find<TextBlock>("Model").ToolTip=Find<TextBlock>("Model").Text;
         string ep=online?Bridge.Address(selected,snapshot):null;
-        Find<TextBlock>("Details").Text=online?"无线连接"+(ep==null?"已就绪":"    ·    "+ep.Split(':')[0]):
+        Find<TextBlock>("Details").Text=online?selected.Info.SystemLabel+(ep==null?"":"    ·    "+ep.Split(':')[0]):
             waiting?"请连接同一 Wi-Fi 并打开无线调试，正在自动查找…":"已配对设备将自动连接，首次使用请先配对。";
         Find<Button>("HomeAction").Content=online?"连接详情   ›":waiting?"手动连接   ›":"开始配对   ›";
         Find<Button>("KnownManual").Visibility=(!hasRecord&&!online)?Visibility.Visible:Visibility.Collapsed;
         Find<Button>("Pick").Visibility=all.Count>1?Visibility.Visible:Visibility.Collapsed;
         Find<FrameworkElement>("SuccessStamp").Visibility=online?Visibility.Visible:Visibility.Collapsed;
         Find<Grid>("Art").Opacity=online?1:.78;
-        Find<FrameworkElement>("Modes").IsEnabled=online;
+        Find<FrameworkElement>("Modes").IsEnabled=online&&!selected.Info.Blocked;
+        if(online&&selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         Note(online?ModeHint():waiting?"若手机已取消对本机的授权，请点「配对新手机」重新配对。":"如果手机已向本机授权，也可以手动输入连接地址。",false);
     }
     static string Signature(Snapshot s){
-        return string.Join("|",s.Phones.Select(x=>x.Id+"="+x.Display+"@"+Bridge.Address(x,s)).OrderBy(x=>x));
+        return string.Join("|",s.Phones.Select(x=>x.Id+"#"+x.Transport+"#"+x.Info.SystemLabel+"#"+x.Info.Status+"="+x.Display+"@"+Bridge.Address(x,s)).OrderBy(x=>x));
     }
     string ReconnectCandidate(Snapshot s){
         if(page!=3||s.Phones.Count>0||string.IsNullOrEmpty(lastKey)||DateTime.UtcNow<nextTry)return null;

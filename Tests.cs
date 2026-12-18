@@ -132,6 +132,33 @@ internal partial class Wizard {
         Assert(b!=null&&b.IsEnabled,"advanced "+label);
         b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();
     }
+    static void BrandTests(Wizard w){
+        Assert(BrandGuide.All.Length==9,"brand entries");
+        var grid=(System.Windows.Controls.Primitives.UniformGrid)w.body.Children[0];
+        var blocked=grid.Children.Cast<Button>().Single(b=>(string)b.Tag=="huawei");
+        Assert(!blocked.IsEnabled && (string)blocked.ToolTip=="暂不支持" && ToolTipService.GetShowOnDisabled(blocked),"Huawei disabled with hover tooltip");
+        w.SelectBrand(BrandGuide.ById("huawei"));Assert(w.brand.Id=="android","unsupported guide cannot open");
+        foreach(var g in BrandGuide.All.Where(i=>i.Id!="huawei")){
+            var options=(System.Windows.Controls.Primitives.UniformGrid)w.body.Children[0];
+            var target=options.Children.Cast<Button>().First(b=>(string)b.Tag==g.Id);
+            target.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(w.brand==g&&w.body.Children.Count==3&&g.Menu!=""&&g.Number!="","guide "+g.Id);
+            w.WirelessSetup();Assert(w.page==1&&w.Find<TextBlock>("Kicker").Text.StartsWith(g.Name),"path "+g.Id);
+            if(g.Id=="xiaomi"||g.Id=="samsung")w.Draw("wireless-"+g.Id);
+            w.Navigate(0);
+        }
+        var h=DeviceInfo.Parse("SSM_BEGIN\nHUAWEI\nHUAWEI\n13\n33\nPhone\nrw\nSSM_END");
+        Assert(h.Blocked&&h.BlockReason.Contains("华为"),"block detected Huawei");
+        Assert(new DeviceInfo{Brand="HONOR",Maker="HUAWEI",Api=31}.GuideId=="honor","Honor remains independent");
+        Assert(new DeviceInfo{Api=29}.Blocked&&!new DeviceInfo{Api=30}.Blocked,"Android 11 boundary");
+        Assert(new DeviceInfo{Hid="restricted"}.AvoidHid&&new DeviceInfo{Hid="missing"}.AvoidHid,"unavailable UHID fallback");
+        Assert(!DeviceInfo.Parse("permission denied").AvoidHid&&DeviceInfo.Parse("SSM_BEGIN\npartial").Api==0,"unknown is not incompatible");
+        Assert(BrandGuide.Match("OnePlus","OPPO")=="oppo"&&BrandGuide.Match("iQOO","vivo")=="vivo"&&BrandGuide.Match("Redmi","Xiaomi")=="xiaomi","brand aliases");
+        Assert(!DeviceInfo.MatchesInput("add device 1:\nname: \"SSM Touch\"\nadd device 2:\nname: \"screen\"\nINPUT_PROP_DIRECT",true),"ignore other touchscreens");
+        Assert(DeviceInfo.MatchesInput("name: \"SSM Touch\"\nINPUT_PROP_DIRECT",true)&&DeviceInfo.MatchesInput("name: \"scrcpy\"\nREL_X REL_Y",false),"registered inputs");
+        var other=new Wizard();other.snapshot.Phones.Add(new Phone{Id="192.0.2.7:31110",Name="Example",Info=h});other.Ready();
+        Assert(!other.Find<FrameworkElement>("Modes").IsEnabled&&!other.hasRecord,"no controls on unsupported brand");
+    }
     static int Tests(string[] args){
         try{
             var app=new Application();if(args.Contains("tray"))return TrayCheck();Logo();
@@ -144,6 +171,9 @@ internal partial class Wizard {
             string svc="adb-EXAMPLE-a\t_adb-tls-connect._tcp\t192.168.1.2:43022\nadb-EXAMPLE-a\t_adb-tls-pairing._tcp\t192.168.1.2:32777\n";
             var sample=Bridge.Parse("adb-EXAMPLE-a._adb-tls-connect._tcp device model:Xiaomi_14_Pro transport_id:2\nadb-test._adb-tls-connect._tcp offline\n",svc);
             Assert(sample.Phones.Count==1 && Bridge.Address(sample.Phones[0],sample)=="192.168.1.2:43022","mdns online device mapping");
+            BrandTests(w);
+            sample.Phones[0].Info=DeviceInfo.Parse("SSM_BEGIN\nXiaomi\nXiaomi\n17\n37\nXiaomi 14 Pro\nrw\nSSM_END");
+            Assert(sample.Phones[0].Transport=="2"&&sample.Phones[0].Info.Hid=="rw","transport and capabilities");
             w.PreparePhone();w.Draw("phone");
             ((Button)w.right.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.page==1&&w.Find<TextBlock>("Headline").Text=="打开无线调试","wireless step");
@@ -158,6 +188,7 @@ internal partial class Wizard {
             w.Ready();w.Draw("ready");
             Assert(w.win.Title=="随手投屏 "+DisplayVersion&&w.Find<TextBlock>("VersionLabel").Text==DisplayVersion,"version in title and header");
             Assert(w.Find<TextBlock>("RepositoryAddress").Text==ProjectAddress&&ProjectAddress=="github.com/PurpleScorpion/SuiShouMirror","public repository link");
+            Assert(w.Find<TextBlock>("Capability").Text=="虚拟输入接口可用","separate runtime verification");
             var minView=(Grid)w.win.Content;
             w.Find<Button>("Boss").Content="老板键   Ctrl+Alt+Shift+F11";
             minView.Measure(new Size(730,466));minView.Arrange(new Rect(0,0,730,466));minView.UpdateLayout();Save(minView,"smallHeader");
@@ -165,6 +196,9 @@ internal partial class Wizard {
             w.Find<Button>("HomeAction").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.detailDevice==w.selected&&!w.Find<Grid>("Home").IsEnabled,"details open on device");
             Assert((string)w.Find<Button>("CopyPhone").Tag=="192.168.1.2:43022","copy connection address not pairing address");
+            w.Find<Button>("Boss").Content="老板键设置";
+            w.selected.Info.TouchSeen=true;w.selected.Info.ScreenSeen=true;w.UpdateDetails();w.UpdateCapabilityLabel();
+            Assert(w.Find<TextBlock>("CheckInput").Text=="已识别虚拟触屏","detail input registered");
             w.DetailAddress("Pc","192.0.2.42","");w.Draw("connection16");
             w.snapshot=Bridge.Parse("adb-OTHER-x._adb-tls-connect._tcp device model:Other\n",svc);
             w.SyncHome();w.UpdateDetails();
@@ -232,6 +266,10 @@ internal partial class Wizard {
             if(snap.Phones.Count==1){
               var p=snap.Phones.First();Console.WriteLine("Model "+p.Name);
               Assert(Bridge.Run("-s "+p.Id+" get-state")=="device","live ADB connection");
+              Assert(p.Info.Api>0&&p.Info.Brand!=""&&p.Info.Hid!="unknown","live brand, version and UHID");
+              Console.WriteLine(p.Info.SystemLabel+" "+p.Info.Status);
+              if(p.Info.Blocked){Console.WriteLine(p.Info.BlockReason);return 0;}
+              Assert(Bridge.Scan().Phones.Any(other=>other.Id==p.Id&&other.Info==p.Info),"cache per transport");
               var liveAddress=Bridge.Address(p,snap);
               if(liveAddress!=null)Assert(Bridge.Endpoint(liveAddress)==liveAddress,"service address");
               else{
@@ -244,7 +282,7 @@ internal partial class Wizard {
                 var fresh=new Wizard();
                 Assert(fresh.useVirtual&&fresh.localCursor,"live default settings");
                 using(var proc=Bridge.Mirror(p,false,true,"随手投屏验证",fresh.useVirtual,fresh.Scale,null,fresh.localCursor)){
-                    try{Assert(!proc.HasExited&&proc.MainWindowHandle!=IntPtr.Zero,"real virtual mouse mirror window");Thread.Sleep(500);Assert(Bridge.Shell(p,"getevent -pl | grep -A 16 'SSM Touch'").Contains("INPUT_PROP_DIRECT"),"virtual input detected in phone");}
+                    try{Assert(!proc.HasExited&&proc.MainWindowHandle!=IntPtr.Zero,"real virtual mouse mirror window");Thread.Sleep(500);Assert(DeviceInfo.Verify(p,true),"virtual input detected in phone");}
                     finally{if(!proc.HasExited){proc.CloseMainWindow();proc.WaitForExit(5000);}}
                 }
               }

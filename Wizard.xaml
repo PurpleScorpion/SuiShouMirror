@@ -40,7 +40,7 @@
     <StackPanel Grid.Row="1" Name="Steps" VerticalAlignment="Center"/>
     <StackPanel Grid.Row="2">
      <Button Name="ReturnHome" Background="#103637" Foreground="#A4EBD9" Content="←  返回设备首页" Padding="8,6" Margin="0,0,0,6"/><Button Name="Help" Content="使用帮助与安全提示" Background="#204B4B" Foreground="#ECFFFB" FontSize="13" Padding="10,8" MinHeight="36"/>
-     <TextBlock Text="小米手机 · 理论支持安卓 11+" FontSize="12" Foreground="#C3E6DF" Margin="4,13,0,0"/>
+     <TextBlock Text="Android 11+  ·  无线调试" FontSize="12" Foreground="#C3E6DF" Margin="4,13,0,0"/>
     </StackPanel>
    </Grid>
   </Border>
@@ -122,9 +122,10 @@
     <StackPanel Orientation="Horizontal">
      <Ellipse Name="LiveDot" Width="9" Height="9" Fill="#8BF2C0" Margin="0,0,9,0"/>
      <TextBlock Name="LiveText" Foreground="#B2FADB" FontSize="15" FontWeight="SemiBold"/>
+     <TextBlock Name="Capability" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="#B2FADB" TextWrapping="NoWrap" Visibility="Collapsed"/>
     </StackPanel>
     <TextBlock Name="Model" Foreground="White" FontSize="34" FontWeight="Bold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,9,0,5"/>
-    <TextBlock Name="Details" Foreground="#C0E3DC" FontSize="15" LineHeight="23"/>
+    <TextBlock Name="Details" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Foreground="#C0E3DC" FontSize="15" LineHeight="23"/>
     <StackPanel Orientation="Horizontal" Margin="0,17,0,0">
      <Button Name="HomeAction" Padding="13,6" MinHeight="34" FontSize="13" Foreground="#F3FFFC" Background="#347571"/>
      <Button Name="KnownManual" Content="手动连接" Visibility="Collapsed" Margin="8,0,0,0" Padding="13,6" MinHeight="34" FontSize="13" Background="#245E5B"/>
@@ -222,7 +223,7 @@
  <Grid>
   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
   <TextBlock FontSize="13" Foreground="#52716C" VerticalAlignment="Center" Text="关闭后收进托盘，右键可退出"/>
-  <TextBlock Grid.Column="1" FontSize="12" Foreground="#52716C" Text="小米手机  ·  理论支持安卓 11+" VerticalAlignment="Center"/>
+  <TextBlock Grid.Column="1" FontSize="12" Foreground="#52716C" Text="Android 11+  ·  无线调试" VerticalAlignment="Center"/>
   <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="#CDDEDB" Margin="15,0,0,0" Padding="13,0,0,0">
    <Button Name="RepositoryLink" Background="Transparent" Foreground="#087267" Padding="2,1" MinHeight="21" ToolTip="用浏览器打开 GitHub 项目主页">
     <StackPanel Orientation="Horizontal">
@@ -311,6 +312,19 @@
        <TextBlock Name="DetailPc" Foreground="#122E30" FontSize="18" FontFamily="Consolas, Microsoft YaHei UI" FontWeight="SemiBold"/>
       </StackPanel>
      </DockPanel>
+     <Border CornerRadius="12" Background="#EDF7F3" Padding="14,11" Margin="0,0,0,9">
+      <StackPanel>
+       <DockPanel>
+        <TextBlock Name="CheckInput" DockPanel.Dock="Right" FontSize="13" Foreground="#086D60" FontWeight="SemiBold"/>
+        <TextBlock Text="兼容性检测" FontSize="15" Foreground="#163935" FontWeight="SemiBold"/>
+       </DockPanel>
+       <WrapPanel Margin="0,4,0,0">
+        <TextBlock Name="CheckSystem" FontSize="14" Foreground="#235750" FontWeight="SemiBold" Margin="0,0,12,0"/>
+        <TextBlock Name="CheckLive" FontSize="13" Foreground="#456961" VerticalAlignment="Center"/>
+       </WrapPanel>
+       <TextBlock Name="CheckTip" FontSize="13" Foreground="#44635F" LineHeight="20" Margin="0,3,0,0"/>
+      </StackPanel>
+     </Border>
      <Border CornerRadius="12" Background="#F3F7F6" Padding="14,12" Margin="0,3,0,0">
       <DockPanel>
        <Path Data="M9,1 L17,4 V10 Q17,16 9,20 Q1,16 1,10 V4 Z M5.5,10 L8,12.5 L13,7.5" Stroke="#347C70" StrokeLineJoin="Round" StrokeThickness="1.6" VerticalAlignment="Top" Margin="0,1,10,0"/>
