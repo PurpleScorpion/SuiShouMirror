@@ -1,7 +1,6 @@
 // Simulate the SDL event loop and capture UHID reports without a device.
 #include <stdio.h>
 #include "uhid/mouse_uhid.h"
-#include <windows.h>
 #include <SDL3/SDL.h>
 static int count;
 static struct sc_hid_input last;
@@ -40,35 +39,6 @@ int main(void){
     local_scroll(&device,&wheel);int first=prev_y;
     CHECK(pressed&&wheel_step==1);ssm_wait_event(&event);CHECK(!wheel_step&&!pressed&&first-prev_y==4400);
     local_scroll(&device,&wheel);release_touch();CHECK(!pressed&&!wheel_step);
-    CHECK(SDL_Init(SDL_INIT_VIDEO));
-    SDL_Window *window=SDL_CreateWindow("SDL wheel test",320,600,SDL_WINDOW_HIDDEN);
-    CHECK(window);
-    HWND test_hwnd=SDL_GetPointerProperty(SDL_GetWindowProperties(window),SDL_PROP_WINDOW_WIN32_HWND_POINTER,NULL);
-    event.wheel.windowID=SDL_GetWindowID(window);
-    CHECK(test_hwnd&&SetPropW(test_hwnd,L"SuiShouMirror.LongSwipe",(HANDLE)1));
-    next_event=SDL_EVENT_MOUSE_WHEEL; ssm_wait_event(&event);
-    wheel.position.point.x=650;wheel.position.point.y=1;
-    local_scroll(&device,&wheel);first=prev_y;int reports=count;
-    CHECK(pressed&&first==26214&&prev_x<=24576);
-    local_scroll(&device,&wheel);CHECK(count==reports);
-    int last_step=0;
-    for(int i=0;i<12;i++){
-        int from=prev_y;advance_wheel();last_step=from-prev_y;
-        CHECK(pressed&&last_step>0&&prev_y>=6554);
-    }
-    CHECK(first-prev_y==19660&&last_step>1800);
-    advance_wheel();CHECK(!pressed&&!wheel_step);
-    wheel.vscroll=1;wheel.position.point.y=1439;
-    local_scroll(&device,&wheel);first=prev_y;
-    ssm_wait_event(&event);CHECK(!pressed&&prev_y-first==19660);
-    local_scroll(&device,&wheel);wheel.vscroll=-1;local_scroll(&device,&wheel);
-    CHECK(pressed&&wheel_step==1&&wheel_delta==-19660);
-    release_touch();
-    RemovePropW(test_hwnd,L"SuiShouMirror.LongSwipe");
-    ssm_wait_event(&event);local_scroll(&device,&wheel);first=prev_y;
-    ssm_wait_event(&event);CHECK(!pressed&&first-prev_y==4400);
-    SDL_DestroyWindow(window);SDL_Quit();
-    puts("PASS long swipe 60 percent, release velocity, edges, reverse, duplicate, standard restore");
     c.position.screen_size=(struct sc_size){1440,656};c.position.point.x=0;
     local_click(&device,&c);CHECK(prev_x==32767&&prev_y==0);release_touch();
     initial_rotation=3;local_click(&device,&c);CHECK(prev_x==0&&prev_y==32767);release_touch();

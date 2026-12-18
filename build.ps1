@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-param([string]$Cache=(Join-Path $PSScriptRoot '.build'),[switch]$Test,[switch]$RebuildMouse)
+param([string]$Cache=(Join-Path $PSScriptRoot '.build'),[switch]$Test,[switch]$RebuildMouse,[switch]$UseArchivedClient)
 $ErrorActionPreference='Stop'
 $Cache=[IO.Path]::GetFullPath($Cache)
 Set-Location -LiteralPath $PSScriptRoot
@@ -19,7 +19,13 @@ if((Get-FileHash -LiteralPath $zip).Hash -ne 'c605b06a5875f54dcceecc499dcee0eca0
 if((Get-FileHash -LiteralPath $qr).Hash -ne '1FCB252A5F758D5F8AF8581A9250BC2114420E15B7FEE61DF22289D8627FADCD'){throw 'QR checksum mismatch'}
 $client=Join-Path $Cache 'scrcpy-smooth.exe'
 $rebuild=$RebuildMouse -or !(Test-Path -LiteralPath $client)
-if(!$rebuild){
+if($UseArchivedClient){
+ if($RebuildMouse){throw 'Do not combine -UseArchivedClient with -RebuildMouse'}
+ if(!(Test-Path -LiteralPath $client) -or (Get-FileHash -LiteralPath $client).Hash -ne 'CA07AF6E6C77F2C40DA43548C26C57A04D42A5EFD218F6EB80ACCBEFF05536D7'){
+  throw 'The verified v1.10.1 client is required in the build cache'
+ }
+ $rebuild=$false
+}elseif(!$rebuild){
  $built=(Get-Item -LiteralPath $client).LastWriteTimeUtc
  foreach($file in 'local-touch.h','motion.h','build-mouse.ps1'){
   if((Get-Item -LiteralPath (Join-Path $PSScriptRoot $file)).LastWriteTimeUtc -gt $built){$rebuild=$true}

@@ -57,11 +57,11 @@ internal static class Bridge {
         }
         using(var stream=Resource("qr-license"))
         using(var reader=new StreamReader(stream))File.WriteAllText(Path.Combine(Bin,"QRCoder-LICENSE.txt"),reader.ReadToEnd());
-        const string notice="scrcpy-smooth-16.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
+        const string notice="scrcpy-smooth-15.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
         File.WriteAllText(Path.Combine(Bin,"scrcpy-smooth-NOTICE.txt"),notice);
         InstallSmoothClient();Run("start-server",null,14000);
     }
-    static string SmoothExe {get{return Path.Combine(Bin,"scrcpy-smooth-16.exe");}}
+    static string SmoothExe {get{return Path.Combine(Bin,"scrcpy-smooth-15.exe");}}
     static void InstallSmoothClient(){
         using(var resource=Resource("scrcpy-smooth.exe")){
             var digest=Hash(resource);

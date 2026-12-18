@@ -75,7 +75,6 @@ internal partial class Wizard {
         Find<Button>("AddPhone").Click+=delegate{StartAdding();};
         Find<Button>("ReturnHome").Click+=delegate{Ready();};
         Find<Button>("PinButton").Click+=delegate{TogglePin();};
-        Find<Button>("WheelButton").Click+=delegate{ToggleSwipe();};
         SetupApps();
         Find<Button>("Cast").Click+=delegate{Open(null,true);};
         Find<Button>("Watch").Click+=delegate{Open(null,false);};

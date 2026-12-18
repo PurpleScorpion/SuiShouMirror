@@ -267,11 +267,10 @@
  <TextBlock Text="选择投屏方式" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
  <TextBlock Grid.Column="1" HorizontalAlignment="Left" Name="TargetPhone" FontSize="14" Foreground="#086B60" FontWeight="SemiBold" Margin="13,2,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
  <StackPanel Grid.Column="2" Orientation="Horizontal">
- <StackPanel Name="MouseStatus" Orientation="Horizontal" VerticalAlignment="Center">
+ <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
   <Path Data="M1,1 L4.5,16 7.5,11.5 11.5,16 14,14 10,9.5 15,8 Z" Stroke="#52736C" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
   <TextBlock Name="ActiveMouse" FontSize="13" Foreground="#42635D" VerticalAlignment="Center"/>
  </StackPanel>
- <Button Name="WheelButton" Content="滚轮 · 标准" FontSize="13" Foreground="#106456" Background="#EDF3F1" MinHeight="36" Padding="12,5" Visibility="Collapsed"/>
  <Button Name="PinButton" Foreground="#086B5E" Background="#DFEFEA" Margin="12,0,0,0" MinHeight="36" Padding="12,5" AutomationProperties.Name="投屏置顶">
   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
    <Path Data="M4 1 H14 M6 1 V7 L3 10 V11 H15 V10 L12 7 V1 M9 11 V17" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>

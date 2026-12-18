@@ -217,7 +217,7 @@ internal partial class Wizard {
         string sandbox=Path.Combine(dir,"devices-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(sandbox);
         Bridge.Bin=sandbox;memoryPath=Path.Combine(sandbox,"last-phone.txt");
-        foreach(string exe in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-16.exe"})
+        foreach(string exe in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe"})
             File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(sandbox,exe));
         var w=new Wizard();w.Lock(false);
         w.Find<Button>("Boss").Content="老板键   Alt+Q";
@@ -238,21 +238,17 @@ internal partial class Wizard {
             FocusManager.SetFocusedElement(w.win,fruit);
             fruit.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
             var pin=w.Find<Button>("PinButton");
-            var wheel=w.Find<Button>("WheelButton");
+            Assert(w.win.FindName("WheelButton")==null,"no separate wheel mode");
+            Assert(Bridge.MirrorInfo(phones[1],AppLink.All.First(link=>link.Key=="Fruit"),true,"test",true,1,true).FileName.EndsWith("scrcpy-smooth-15.exe"),"Hongguo uses previous virtual input client");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             OpenTest(w,"Fruit");w.Draw("fruit-launched");
             var fruitWindow=w.SessionFor(phones[1]).Client.MainWindowHandle;
             Assert(IsPinned(fruitWindow),"preset pins projection");
             Assert(w.win.Topmost==false,"launcher not pinned");
-            Assert(GetProp(fruitWindow,LongSwipeKey)!=IntPtr.Zero,"Hongguo long swipe automatic");
-            wheel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert(GetProp(fruitWindow,LongSwipeKey)==IntPtr.Zero,"live short swipe");
-            wheel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert(GetProp(fruitWindow,LongSwipeKey)!=IntPtr.Zero,"live long swipe");
             OpenTest(w,"Douyin");
-            Assert(GetProp(fruitWindow,LongSwipeKey)==IntPtr.Zero&&IsPinned(fruitWindow),"Douyin restores short swipe and keeps pin");
+            Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).App.Key=="Douyin","switch to Douyin keeps pin");
             OpenTest(w,"Fruit");
-            Assert(GetProp(fruitWindow,LongSwipeKey)!=IntPtr.Zero,"reuse window for Hongguo long swipe");
+            Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).Client.MainWindowHandle==fruitWindow,"switch back to Hongguo keeps pin");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(!IsPinned(fruitWindow),"live unpin");
             var ring=(Border)fruit.Template.FindName("KeyboardRing",fruit);
@@ -326,7 +322,7 @@ internal partial class Wizard {
         }finally{
             w.CloseAllProjections();w.watch.Stop();
             foreach(var child in w.sessions.Values)child.Client.WaitForExit(1800);
-            foreach(string name in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-16.exe","last-phone.txt"})
+            foreach(string name in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe","last-phone.txt"})
                 try{File.Delete(Path.Combine(sandbox,name));}catch(IOException){}
             if(Directory.GetFiles(sandbox).Length==0)Directory.Delete(sandbox);
         }

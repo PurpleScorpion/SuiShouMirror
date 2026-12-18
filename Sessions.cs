@@ -10,8 +10,7 @@ internal partial class Wizard {
     sealed class Projection {
         public Process Client;
         public string Address,PhoneId;
-        public bool WaitingForWindow=true,LongSwipe;
-        public bool CanSwipe {get{return Control&&Virtual&&Local&&!Fallback;}}
+        public bool WaitingForWindow=true;
         public AppLink App;
         public bool Control,Virtual,Local,Fallback;
         public double Scale;
@@ -35,17 +34,13 @@ internal partial class Wizard {
     }
     void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback){
         var s=new Projection{Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
-            Virtual=useVirtual,Local=localCursor,Scale=Scale,LongSwipe=app!=null&&app.Key=="Fruit"};
+            Virtual=useVirtual,Local=localCursor,Scale=Scale};
         sessions.Add(p.Id,s);
         ApplyWindowOptions(s);
         p.Info.ScreenSeen=true;
         watch.Start();ModeBar();UpdateCards();
     }
-    const string LongSwipeKey="SuiShouMirror.LongSwipe";
     [DllImport("user32.dll",EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd,int index);
-    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr GetProp(IntPtr hwnd,string name);
-    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool SetProp(IntPtr hwnd,string name,IntPtr value);
-    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr RemoveProp(IntPtr hwnd,string name);
     static bool IsPinned(IntPtr h){return h!=IntPtr.Zero&&(GetWindowLong(h,-20)&8)!=0;}
     readonly HashSet<string> pinnedPhones=new HashSet<string>();
 
@@ -60,12 +55,6 @@ internal partial class Wizard {
         const uint keepBoundsAndFocus=0x0001|0x0002|0x0010;
         return SetWindowPos(h,new IntPtr(pin?-1:-2),0,0,0,0,keepBoundsAndFocus)&&IsPinned(h)==pin;
     }
-    static bool SetSwipe(IntPtr h,bool longer){
-        if(h==IntPtr.Zero)return false;
-        if(longer)return SetProp(h,LongSwipeKey,new IntPtr(1));
-        RemoveProp(h,LongSwipeKey);
-        return GetProp(h,LongSwipeKey)==IntPtr.Zero;
-    }
     void ApplyWindowOptions(Projection s){
         var h=ProjectionHandle(s);
         if(h==IntPtr.Zero)return; // A slow client may still be creating its window.
@@ -73,10 +62,6 @@ internal partial class Wizard {
         if(pinnedPhones.Contains(s.PhoneId)&&!PinWindow(h,true)){
             pinnedPhones.Remove(s.PhoneId);
             Note("置顶失败，请再点一次「投屏置顶」。");
-        }
-        if(s.CanSwipe&&!SetSwipe(h,s.LongSwipe)){
-            s.LongSwipe=false;
-            Note("未能设置滚轮滑动，请重开投屏。");
         }
     }
     void TogglePin(){
@@ -91,14 +76,6 @@ internal partial class Wizard {
         UpdateWindowControls();
         Note(!pin?"已取消这台手机的投屏置顶。":s==null?"这台手机下次打开投屏时会自动置顶。":"投屏已置顶。玩游戏时建议使用无边框窗口模式。",false);
     }
-    void ToggleSwipe(){
-        var s=SessionFor(selected);
-        if(s==null||!s.CanSwipe)return;
-        if(!SetSwipe(ProjectionHandle(s),!s.LongSwipe)){Note("无法切换滚轮滑动，请重开投屏。");return;}
-        s.LongSwipe=!s.LongSwipe;
-        UpdateWindowControls();
-        Note(s.LongSwipe?"滚轮已改为长滑，适合红果短剧。":"滚轮已恢复标准滑动。",false);
-    }
     void UpdateWindowControls(){
         var s=SessionFor(selected);
         bool canPin=selected!=null&&!selected.Info.Blocked;
@@ -109,14 +86,6 @@ internal partial class Wizard {
         pin.Foreground=C(pinned?"FFFFFF":"086B5E");
         Find<System.Windows.Controls.TextBlock>("PinText").Text=pinned?"已置顶":"投屏置顶";
         pin.ToolTip=pinned?"点击取消这台手机的置顶":"让这台手机的投屏窗口保持在其他窗口上方";
-        var wheel=Find<System.Windows.Controls.Button>("WheelButton");
-        bool show=s!=null&&s.CanSwipe;
-        wheel.Visibility=show?System.Windows.Visibility.Visible:System.Windows.Visibility.Collapsed;
-        Find<System.Windows.Controls.StackPanel>("MouseStatus").Visibility=show?System.Windows.Visibility.Collapsed:System.Windows.Visibility.Visible;
-        if(!show)return;
-        wheel.Content=s.LongSwipe?"滚轮 · 长滑":"滚轮 · 标准";
-        wheel.Background=C(s.LongSwipe?"D8F4E8":"EDF3F1");
-        wheel.ToolTip=s.LongSwipe?"点击恢复标准滚动":"点击切换到长滑，适合红果等短剧应用";
     }
     void PruneSessions(){
         foreach(var session in sessions.Values.Where(s=>s.WaitingForWindow)){
