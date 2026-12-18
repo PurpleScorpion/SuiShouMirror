@@ -223,6 +223,8 @@ internal static class Bridge {
                 if(rotation.Success)start.EnvironmentVariables["SSM_LOCAL_TOUCH"]=rotation.Groups[1].Value;
             }catch(TimeoutException){}
         }
+        // The server reports successful display changes on stdout, including Alt+O shortcuts.
+        start.RedirectStandardOutput=control;
         var proc=Process.Start(start);
         if(onStart!=null)onStart(proc);for(int i=0;i<65;i++){
             if(proc.WaitForExit(200))break;

@@ -74,6 +74,7 @@ internal partial class Wizard {
         Find<Button>("HomeHelp").Click+=delegate{Help();};
         Find<Button>("AddPhone").Click+=delegate{StartAdding();};
         Find<Button>("ReturnHome").Click+=delegate{Ready();};
+        Find<System.Windows.Controls.Primitives.ToggleButton>("ScreenPower").Click+=delegate{SwitchScreen();};
         Find<Button>("PinButton").Click+=delegate{TogglePin();};
         SetupApps();
         Find<Button>("Cast").Click+=delegate{Open(null,true);};

@@ -267,10 +267,39 @@
  <TextBlock Text="选择投屏方式" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
  <TextBlock Grid.Column="1" HorizontalAlignment="Left" Name="TargetPhone" FontSize="14" Foreground="#086B60" FontWeight="SemiBold" Margin="13,2,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
  <StackPanel Grid.Column="2" Orientation="Horizontal">
- <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+ <StackPanel Name="MouseSummary" Orientation="Horizontal" VerticalAlignment="Center">
   <Path Data="M1,1 L4.5,16 7.5,11.5 11.5,16 14,14 10,9.5 15,8 Z" Stroke="#52736C" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
   <TextBlock Name="ActiveMouse" FontSize="13" Foreground="#42635D" VerticalAlignment="Center"/>
  </StackPanel>
+ <ToggleButton Name="ScreenPower" Margin="12,0,0,0" Height="36" Cursor="Hand" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="180" AutomationProperties.Name="手机息屏" IsEnabled="False">
+  <ToggleButton.Template>
+   <ControlTemplate TargetType="ToggleButton">
+    <Border Name="Face" CornerRadius="8" Background="#DFEFEA" Padding="11,0">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <TextBlock Name="Label" Text="手机息屏" FontWeight="SemiBold" Foreground="#086B5E" VerticalAlignment="Center"/>
+      <Border Name="Track" Background="#809E99" CornerRadius="10" Width="32" Height="18" Margin="8,0,0,0">
+       <Ellipse Name="Thumb" Fill="White" Height="14" Width="14" HorizontalAlignment="Left" Margin="2,0"/>
+      </Border>
+     </StackPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True">
+      <Setter TargetName="Face" Property="Background" Value="#C9F3E7"/>
+      <Setter TargetName="Track" Property="Background" Value="#08796B"/>
+      <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+     </Trigger>
+     <Trigger Property="IsChecked" Value="{x:Null}">
+      <Setter TargetName="Label" Property="Text" Value="尝试亮屏"/>
+      <Setter TargetName="Track" Property="Background" Value="#BE771E"/>
+      <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Center"/>
+     </Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#BAE7DD"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#08796B"/><Setter TargetName="Face" Property="BorderThickness" Value="1"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Background" Value="#E7EEEC"/><Setter TargetName="Label" Property="Foreground" Value="#627976"/><Setter TargetName="Track" Property="Opacity" Value=".48"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </ToggleButton.Template>
+ </ToggleButton>
  <Button Name="PinButton" Foreground="#086B5E" Background="#DFEFEA" Margin="12,0,0,0" MinHeight="36" Padding="12,5" AutomationProperties.Name="投屏置顶">
   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
    <Path Data="M4 1 H14 M6 1 V7 L3 10 V11 H15 V10 L12 7 V1 M9 11 V17" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>

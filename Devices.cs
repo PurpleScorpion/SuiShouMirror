@@ -32,6 +32,7 @@ internal partial class Wizard {
         var row=Find<UniformGrid>("PhoneCards");
         var target=Find<TextBlock>("TargetPhone");
         bool multi=all.Count>1;
+        Find<StackPanel>("MouseSummary").Visibility=multi&&columns==2?Visibility.Collapsed:Visibility.Visible;
         Find<Border>("SingleHome").Visibility=multi?Visibility.Collapsed:Visibility.Visible;
         Find<Grid>("MultiHome").Visibility=target.Visibility=multi?Visibility.Visible:Visibility.Collapsed;
         row.Children.Clear();

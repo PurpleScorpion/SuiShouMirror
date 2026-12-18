@@ -11,6 +11,9 @@ internal partial class Wizard {
         public Process Client;
         public string Address,PhoneId;
         public bool WaitingForWindow=true;
+        public bool? ScreenOff=false;
+        public int ScreenRequest;
+        public bool SwitchingScreen;
         public AppLink App;
         public bool Control,Virtual,Local,Fallback;
         public double Scale;
@@ -36,6 +39,7 @@ internal partial class Wizard {
         var s=new Projection{Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
             Virtual=useVirtual,Local=localCursor,Scale=Scale};
         sessions.Add(p.Id,s);
+        if(control)ListenForScreenPower(s);
         ApplyWindowOptions(s);
         p.Info.ScreenSeen=true;
         watch.Start();ModeBar();UpdateCards();
@@ -78,6 +82,7 @@ internal partial class Wizard {
     }
     void UpdateWindowControls(){
         var s=SessionFor(selected);
+        UpdateScreenSwitch(s);
         bool canPin=selected!=null&&!selected.Info.Blocked;
         bool pinned=canPin&&pinnedPhones.Contains(s==null?selected.Id:s.PhoneId);
         var pin=Find<System.Windows.Controls.Button>("PinButton");

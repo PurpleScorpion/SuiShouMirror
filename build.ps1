@@ -48,6 +48,6 @@ try{
 $opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
 if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs")}else{$opt+=@('/target:winexe','/out:随手投屏.exe')}
-$opt+=@('Brands.cs','Compatibility.cs','Bridge.cs','Wizard.cs','Guide.cs','Home.cs','Sessions.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
+$opt+=@('Brands.cs','Compatibility.cs','Bridge.cs','Wizard.cs','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
 & "$fx\csc.exe" @opt
 if($LASTEXITCODE -ne 0){throw 'Compilation failed'}

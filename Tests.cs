@@ -212,6 +212,29 @@ internal partial class Wizard {
             Assert(options.Arguments.Contains("--start-app="+link.Package)&&options.Arguments.Contains("--serial=192.0.2.2:12345"),"launch "+link.Title);
         }
     }
+    // Check the same per-window key sequence and stdout feedback as the bundled client.
+    static bool mockAlt,mockShift,dropScreenReply;
+    static void MockScreen(ref MSG message,ref bool handled){
+        int msg=message.message;
+        var key=message.wParam;
+        if(msg==0x8001){dropScreenReply=true;handled=true;return;}
+        if(msg==0x100||msg==0x101){
+            bool down=msg==0x100;
+            if(key.ToInt32()==18)mockAlt=down;
+            if(key.ToInt32()==16)mockShift=down;
+            if(key.ToInt32()==79&&down&&mockAlt){
+                if(dropScreenReply){dropScreenReply=false;return;}
+                Console.WriteLine("[server] INFO: Device display turned "+(mockShift?"on":"off"));
+                Console.Out.Flush();
+            }
+            handled=true;
+        }
+    }
+    static void WaitScreen(Wizard w,bool off){
+        var toggle=w.Find<System.Windows.Controls.Primitives.ToggleButton>("ScreenPower");
+        for(int i=0;i<60&&(!toggle.IsEnabled||toggle.IsChecked!=off);i++)Spin(30);
+        Assert(toggle.IsEnabled&&toggle.IsChecked==off,off?"screen off acknowledged":"screen on acknowledged");
+    }
     static int MultiCheck(){
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         string sandbox=Path.Combine(dir,"devices-"+Guid.NewGuid().ToString("N"));
@@ -237,6 +260,8 @@ internal partial class Wizard {
             var fruit=w.Find<Button>("Fruit");
             FocusManager.SetFocusedElement(w.win,fruit);
             fruit.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
+            var screen=w.Find<System.Windows.Controls.Primitives.ToggleButton>("ScreenPower");
+            Assert(!screen.IsEnabled&&screen.IsChecked==false,"screen switch disabled before projection");
             var pin=w.Find<Button>("PinButton");
             Assert(w.win.FindName("WheelButton")==null,"no separate wheel mode");
             Assert(Bridge.MirrorInfo(phones[1],AppLink.All.First(link=>link.Key=="Fruit"),true,"test",true,1,true).FileName.EndsWith("scrcpy-smooth-15.exe"),"Hongguo uses previous virtual input client");
@@ -245,6 +270,24 @@ internal partial class Wizard {
             var fruitWindow=w.SessionFor(phones[1]).Client.MainWindowHandle;
             Assert(IsPinned(fruitWindow),"preset pins projection");
             Assert(w.win.Topmost==false,"launcher not pinned");
+            Assert(screen.IsEnabled&&screen.IsChecked==false,"active projection enables screen switch");
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(!screen.IsEnabled,"ignore repeated clicks until confirmed");
+            WaitScreen(w,true);w.Draw("screen-off");
+            Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).Client.MainWindowHandle==fruitWindow,"switch preserves pin and projection");
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
+            PostMessage(fruitWindow,0x100,new IntPtr(18),new IntPtr(1));
+            PostMessage(fruitWindow,0x100,new IntPtr(79),new IntPtr(1));
+            PostMessage(fruitWindow,0x101,new IntPtr(18),new IntPtr(1));
+            WaitScreen(w,true);
+            ClickCard(w,0);Assert(!screen.IsEnabled&&!screen.IsChecked.Value,"other phone has independent screen state");
+            ClickCard(w,1);WaitApps(w);WaitScreen(w,true);
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
+            PostMessage(fruitWindow,0x8001,IntPtr.Zero,IntPtr.Zero);
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Spin(2750);
+            Assert(screen.IsEnabled&&screen.IsChecked==null&&w.Find<TextBlock>("HomeMessage").Text.Contains("未确认"),"timeout leaves explicit recovery action");
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
             OpenTest(w,"Douyin");
             Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).App.Key=="Douyin","switch to Douyin keeps pin");
             OpenTest(w,"Fruit");
@@ -256,6 +299,7 @@ internal partial class Wizard {
             var reader=w.SessionFor(phones[1]).Client;
             w.CloseProjection(reader);Assert(reader.WaitForExit(3500),"close Hongguo projection");
             w.PruneSessions();w.Draw("fruit-closed");
+            Assert(!screen.IsEnabled&&!screen.IsChecked.Value,"reset after closing projection");
             Assert(ring.BorderBrush==null||ring.BorderBrush==Brushes.Transparent,"no outline on return");
             ClickCard(w,0);WaitApps(w);OpenTest(w,"Novel");
             Assert(w.sessions.Count==1&&phones[0].Info.TouchSeen,"first window and HID check");
@@ -271,6 +315,7 @@ internal partial class Wizard {
             Assert(((AppLink)w.Find<Button>("Genshin").Tag).Package=="com.miHoYo.GenshinImpact","international edition on another phone");
             Assert(((ImageBrush)w.Find<Border>("GenshinIcon").Background).ImageSource==w.View("genshin"),"international icon");
             OpenTest(w,"Watch");Assert(w.sessions.Count==2,"two independent windows");
+            Assert(!screen.IsEnabled&&screen.ToolTip.ToString().Contains("仅看画面"),"read-only mode keeps screen control disabled");
             var a=w.SessionFor(phones[0]).Client;var b=w.SessionFor(phones[1]).Client;
             var h1=a.MainWindowHandle;var h2=b.MainWindowHandle;
             Assert(a.Id!=b.Id&&a.MainWindowTitle.Contains(names[0])&&b.MainWindowTitle.Contains(names[1]),"separate PIDs, titles and modes");
@@ -289,6 +334,7 @@ internal partial class Wizard {
             var small=(Grid)w.win.Content;
             small.Measure(new Size(730,466));small.Arrange(new Rect(0,0,730,466));small.UpdateLayout();
             w.Find<ScrollViewer>("HomeScroll").ScrollToBottom();small.UpdateLayout();Save(small,"compact-apps");
+            Assert(w.Find<TextBlock>("TargetPhone").ActualWidth>90,"selected device remains readable in compact toolbar");
             w.Find<ScrollViewer>("HomeScroll").ScrollToTop();w.Draw("second-phone");
             ClickCard(w,0,"FocusButton");Assert(w.selected==phones[0]&&w.sessions.Count==2,"focus without relaunch");
             Assert(w.Find<Button>("TileWindowsButton").Visibility==Visibility.Visible,"arrange button visible");
@@ -298,6 +344,9 @@ internal partial class Wizard {
             Assert(w.sessions.Count==3&&w.SessionFor(phones[2]).Fallback&&!w.SessionFor(phones[0]).Fallback,"separate fallback for third projection");
             var c=w.SessionFor(phones[2]).Client;
             var h3=c.MainWindowHandle;
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,true);
+            Assert(w.SessionFor(phones[0]).ScreenOff==false&&w.SessionFor(phones[1]).ScreenOff==false,"screen command affects only selected projection");
+            screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
             w.Draw("all-active");
             w.hotId=1;w.hotMods=1;w.hotVk=81;
             w.ToggleAll();Spin(330);
@@ -349,6 +398,7 @@ internal partial class Wizard {
             if(args.Any(a=>a.StartsWith("--serial="))){
                 var dummy=new Window{Title=args.Single(a=>a.StartsWith("--window-title=")).Substring(15),
                     ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000,Width=300,Height=550};
+                ComponentDispatcher.ThreadFilterMessage+=MockScreen;
                 var timeout=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(45)};
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
