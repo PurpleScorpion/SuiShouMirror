@@ -53,22 +53,36 @@ internal partial class Wizard {
             Assert(s.Game!=null&&s.Game.OwnedBy(h),"restored projection restores input surface");
             SetWindowPos(h,IntPtr.Zero,-10700,-10700,700,390,0x0014);Spin(200);
             Assert(s.Game!=null&&s.Game.MatchesVideo(),"center over resized video including black bars");
-            s.Game.Simulate();wizard.EndGame(s);
-            Assert(s.Game==null&&!client.HasExited,"stopping mapping preserves video");
+            s.Game.PressF9();
+            Assert(s.Game!=null,"first F9 after focus loss re-enters camera");
+            s.Game.Simulate();s.Game.PressF9();
+            Assert(s.Game==null&&!client.HasExited,"second F9 stops mapping and preserves video");
             string events=Path.Combine(folder,"events");
             for(int i=0;i<50&&new FileInfo(events).Length==0;i++)Spin(40);
-            byte[] data=File.ReadAllBytes(events);
-            Assert(data.Length==14*32&&Enumerable.Range(0,14).Count(i=>data[i*32+1]==1)==6,"three contacts released on hide and close");
+            byte[] back={0,0,0,0,0,4,0,0,0,0,0,0,0,0, 0,1,0,0,0,4,0,0,0,0,0,0,0,0};
+            byte[] wire=File.ReadAllBytes(events);
+            Assert(wire.Take(back.Length).SequenceEqual(back),"Esc sends exactly one Android BACK down/up pair");
+            var data=wire.Skip(back.Length).ToArray();
+            Assert(data.Length==24*32&&Enumerable.Range(0,24).All(i=>data[i*32]==2),"only touch events after Back, no extra key codes");
+            int touch=7*32;
+            Assert(data[touch+1]==0&&data[touch+12]==2&&data[touch+13]==88,"Alt click uses actual pointer x, not mapped attack");
+            Assert(Enumerable.Range(0,24).Count(i=>data[i*32+1]==1)==10,"touches released across Alt, focus loss, hide and F9");
             string marker=Path.Combine(folder,"portrait");File.WriteAllText(marker,"");
             SetWindowPos(h,IntPtr.Zero,-10700,-10700,360,720,0x0014);Spin(120);
             var second=GameChannel.Connect(phone,true);
             var reading=GameBook.Load(Path.Combine(folder,"default-not-created")).Items[2];
             s.Game=new GameInput(wizard,s,h,reading,second);s.Game.Start();Spin(150);
-            s.Game.CheckReading();wizard.CloseAllProjections();
-            Assert(s.Game==null&&client.WaitForExit(3000),"closing portrait projection ends mapping");
+            s.Game.CheckReading();s.Game.PressF9();
+            Assert(s.Game==null&&!client.HasExited,"no camera binding: first F9 stops mapping and keeps video");
             for(int i=0;i<50&&new FileInfo(events).Length==0;i++)Spin(40);
-            var taps=File.ReadAllBytes(events);
+            wire=File.ReadAllBytes(events);
+            Assert(wire.Take(back.Length).SequenceEqual(back),"portrait Esc sends Android BACK");
+            var taps=wire.Skip(back.Length).ToArray();
             Assert(taps.Length==128&&taps[12]==0&&taps[76]==3&&taps[18]==4&&taps[20]==9,"portrait previous and next delivered to mock phone");
+            var last=GameChannel.Connect(phone,true);
+            s.Game=new GameInput(wizard,s,h,reading,last);s.Game.Start();Spin(150);
+            wizard.CloseAllProjections();
+            Assert(s.Game==null&&client.WaitForExit(3000),"closing portrait projection ends mapping");
             File.Delete(marker);
         }finally{
             wizard.CloseAllProjections();client.WaitForExit(1800);client.Dispose();
@@ -109,7 +123,7 @@ internal partial class Wizard {
         Assert(book.Items.Count==3&&book.Current.Name=="原神","closing delete prompt cancels");
         respond("Accept");click("Delete");
         Assert(book.Items.Count==2&&book.Items.All(l=>l.Name!="原神"),"confirmation only deletes selected layout");
-        click("Preset");Assert(book.Items.Count==3&&book.Current.Keys.Count==13,"recover embedded preset without importing a file");
+        click("Preset");Assert(book.Items.Count==3&&book.Current.Keys.Count==18,"recover embedded preset without importing a file");
         book.Current.Radius=.18;
         click("Preset");
         Assert(book.Current.Name!="原神"&&book.Items.Find(l=>l.Name=="原神").Radius==.18,"loading preset keeps existing custom layout");
@@ -128,7 +142,7 @@ internal partial class Wizard {
         Assert(book.Items.Count==3&&book.Items[0].Name=="原神"&&book.Items[1].Name=="DNF","game templates");
         string json=book.Items[0].Export();
         var preset=book.Items[0];
-        Assert(preset.Keys.Count==13&&preset.Radius==.12&&preset.Speed==.7&&preset.Get("D3")!=null&&preset.Get("R")!=null&&preset.Get("T")!=null,"user Genshin preset with all 13 bindings");
+        Assert(preset.Keys.Count==18&&preset.Radius==.12&&preset.Speed==.7&&preset.Get("D3")!=null&&preset.Get("R")!=null&&preset.Get("T")!=null,"user Genshin preset with all 18 bindings");
         Assert(preset.Get("T").Scale==.5&&preset.Get("Q").Scale==.65&&preset.Get("MouseLeft").Scale==1.25&&preset.Get("D3").Scale==.65,
             "preserve v2 preset sizes without hard-coded overrides");
         using(var r=new StreamReader(Bridge.Resource("genshin-layout.json")))
@@ -146,6 +160,14 @@ internal partial class Wizard {
         previous.Get("T").Scale=.95;
         File.WriteAllLines(migration,new[]{"0",previous.Export()});
         Assert(GameBook.Load(migration).Current.Export()==previous.Export(),"keep v1.13.3 user's individual scale change");
+        using(var r=new StreamReader(Bridge.Resource("genshin-1.13.6.json")))previous=GameLayout.Parse(r.ReadToEnd());
+        File.WriteAllLines(migration,new[]{"1",book.Items[1].Export(),previous.Export()});
+        var upgradedPreset=GameBook.Load(migration);
+        Assert(previous.Keys.Count==13&&upgradedPreset.Current.Export()==json&&upgradedPreset.Items[0].Export()==book.Items[1].Export(),
+            "upgrade untouched v1.13.4 through v1.13.6 and keep selection and other profiles");
+        previous.Get("F").X+=.001;
+        File.WriteAllLines(migration,new[]{"0",previous.Export()});
+        Assert(GameBook.Load(migration).Current.Export()==previous.Export(),"preserve customized 13-key layout even after a tiny change");
         File.Delete(migration);
         PromptTests();DialogFlow(folder);
         var old=System.Text.RegularExpressions.Regex.Replace(json.Replace("\"Version\":2","\"Version\":1").Replace(",\"Portrait\":false",""),",\"Scale\":[0-9.]+","");
@@ -180,6 +202,14 @@ internal partial class Wizard {
         Assert(frames.Count==6&&frames[0][12]==0&&frames[2][12]>=3&&frames[4][12]>=3&&frames.All(b=>b[18]==4&&b[19]==56&&b[20]==9&&b[21]==96),"left previous, right and space next at portrait coordinates");
         frames.Clear();
         var pad=new GamePad(book.Items[0],2400,1080,frames.Add);
+        foreach(var k in new[]{"M","B","C","J","V"}){
+            var binding=book.Items[0].Get(k);
+            pad.Key(k,true);pad.Key(k,false);
+            Assert(frames.Count==2&&frames[0][1]==0&&frames[1][1]==1&&pad.Count==0&&
+                frames.All(b=>b[0]==2&&b[12]*256+b[13]==(int)(binding.X*2400)&&b[16]*256+b[17]==(int)(binding.Y*1080)),
+                "new Genshin touch at preset position: "+k);
+            frames.Clear();
+        }
         pad.Key("W",true);pad.Key("D",true);pad.Key("E",true);pad.Key("E",true);pad.Key("MouseLeft",true);
         Assert(pad.Count==3&&frames.Count(b=>b[1]==0)==3&&frames.All(b=>b.Length==32&&b[0]==2&&b[18]==9&&b[19]==96),"simultaneous touches, repeat suppressed");
         pad.Key("E",false);pad.Key("W",false);

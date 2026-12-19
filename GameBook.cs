@@ -130,7 +130,8 @@ sealed class GameBook {
             var previous=OldGenshin();
             if(!line.Contains("\"Scale\""))foreach(var key in previous.Keys)key.Scale=1;
             string saved=loaded.Export();
-            if(saved==previous.Export()||saved==ReadPreset("genshin-1.13.3.json").Export())
+            if(saved==previous.Export()||saved==ReadPreset("genshin-1.13.3.json").Export()||
+               saved==ReadPreset("genshin-1.13.6.json").Export())
                 b.Items[b.Items.Count-1]=Genshin();
         }
         b.Current=b.Items[selected];return b;

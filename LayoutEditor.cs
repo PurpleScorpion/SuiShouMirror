@@ -295,7 +295,7 @@ sealed class LayoutEditor {
     }
     void Render(){
         board.Children.Clear();
-        Get<TextBlock>("Shortcuts").Text=Current.Get("Look")!=null?"F8 显示键位    ·    F9 控制或释放鼠标    ·    Esc 停用映射":"F8 显示键位    ·    Esc 停用映射";
+        Get<TextBlock>("Shortcuts").Text=Current.Get("Look")!=null?"F8 显示键位    ·    F9 进入视角，再按停用    ·    Esc 安卓返回":"F8 显示键位    ·    F9 停用映射    ·    Esc 安卓返回";
         if(Current.Portrait&&!dragging)RenderList();
         foreach(var k in Current.Keys.OrderBy(key=>key==chosen)){
             bool focus=chosen==k,stick=k.Key=="WASD",look=k.Key=="Look";

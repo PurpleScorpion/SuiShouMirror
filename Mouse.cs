@@ -50,7 +50,7 @@ internal partial class Wizard {
     }
     string ModeHint(){
         var game=SessionFor(selected);
-        if(game!=null&&game.Game!=null)return "已启用「"+game.Game.Layout.Name+"」。F8 显示键位，"+(game.Game.Layout.Get("Look")!=null?"F9 切换视角，":"")+"Esc 停用。";
+        if(game!=null&&game.Game!=null)return "已启用「"+game.Game.Layout.Name+"」。F8 显示键位，"+(game.Game.Layout.Get("Look")!=null?"F9 进入视角，再按停用映射。":"F9 停用映射。")+"Esc 安卓返回。";
         if(!useVirtual)return "当前使用普通点击。如需更换控制方式，请打开「高级设置」。";
         return localCursor?"左键点击，按住拖动翻页，滚轮上下滑动。鼠标可以直接移出投屏窗口。":"兼容模式使用手机光标，轻按左 Alt 释放或重新捕获鼠标。";
     }

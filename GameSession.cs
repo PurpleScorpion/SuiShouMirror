@@ -89,7 +89,9 @@ internal partial class Wizard {
         readonly Border banner=new Border{Background=C("78251F15"),IsHitTestVisible=false,
             HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Top,
             Margin=new Thickness(5,5,5,0),Padding=new Thickness(9,2,9,2),CornerRadius=new CornerRadius(7)};
-        bool closed,look,drag;
+        bool closed,look,drag,releasing;
+        int altMask;
+        bool Captured {get{return look&&altMask==0;}}
         int left,top,width,height;
         DateTime lastLook;
         public GameInput(Wizard w,Projection s,IntPtr h,GameLayout map,GameChannel wire){
@@ -112,7 +114,7 @@ internal partial class Wizard {
             layer.MouseDown+=(sender,e)=>MouseButtonEvent(e,true);
             layer.MouseUp+=(sender,e)=>MouseButtonEvent(e,false);
             layer.MouseMove+=(sender,e)=>Safe(()=>Move(e.GetPosition(layer)));
-            layer.LostMouseCapture+=delegate{if(drag||Mouse.LeftButton==MouseButtonState.Pressed||Mouse.RightButton==MouseButtonState.Pressed)Safe(Release);};
+            layer.LostMouseCapture+=delegate{if(!releasing&&(drag||Mouse.LeftButton==MouseButtonState.Pressed||Mouse.RightButton==MouseButtonState.Pressed))Safe(Release);};
             layer.Deactivated+=delegate{Safe(Release);};
             layer.Closed+=delegate{if(!closed){closed=true;app.EndGame(session);}};
             timer.Tick+=delegate{Safe(Follow);};
@@ -125,12 +127,13 @@ internal partial class Wizard {
             return GetWindowRect(handle,out bounds)&&bounds.Left==left&&bounds.Top==top&&bounds.Right==left+width&&bounds.Bottom==top+height&&Math.Abs(width-2.22222*height)<2;
         }
         public void CheckReading(){
-            Assert(!tip.Text.Contains("F9")&&tip.Text.Contains("Esc"),"portrait shortcuts omit unavailable camera");
+            HandleKey(Key.Escape,true);HandleKey(Key.Escape,false);HandleKey(Key.LeftAlt,true);HandleKey(Key.LeftAlt,false);
+            Assert(session.Game==this&&!Captured&&tip.Text.Contains("F9 停用")&&!tip.Text.Contains("Alt")&&tip.Text.Contains("Esc 安卓返回"),"reading layout offers Back and one-step stop");
             Assert(height>width&&width>100,"portrait input surface aligns with video");
             pad.Key("Left",true);pad.Key("Left",false);pad.Key("Space",true);pad.Key("Space",false);
         }
         public void CheckStrip(){
-            Assert(tip.Text.Contains("F8")&&tip.Text.Contains("F9 控制视角")&&tip.Text.Contains("Esc"),"normal shortcuts are available");
+            Assert(tip.Text.Contains("F8")&&tip.Text.Contains("F9 控制视角")&&tip.Text.Contains("Alt")&&tip.Text.Contains("Esc 安卓返回"),"normal shortcuts are available");
             Assert(!banner.IsHitTestVisible&&banner.Child==tip&&((Grid)layer.Content).Children.Count==2,"one passive strip with no fold control");
             var bg=((System.Windows.Media.SolidColorBrush)banner.Background).Color;
             var fg=((System.Windows.Media.SolidColorBrush)tip.Foreground).Color;
@@ -140,13 +143,27 @@ internal partial class Wizard {
                 System.Windows.Media.Color.FromRgb(45,70,93),System.Windows.Media.Color.FromRgb(161,183,202),0);
             layer.UpdateLayout();Save(surface,"strip");
             var originalWidth=banner.ActualWidth;
-            look=true;UpdateStrip();layer.UpdateLayout();Save(surface,"release");
-            Assert(tip.Visibility==Visibility.Visible&&tip.Text.Contains("F9 释放鼠标")&&tip.Text.Contains("Esc"),"capture explains how to release");
+            HandleKey(Key.F9,true);layer.UpdateLayout();Save(surface,"release");
+            Assert(Captured&&tip.Text.Contains("F9 停用映射")&&tip.Text.Contains("Alt"),"first F9 captures and explains temporary release");
             Assert(banner.ActualWidth==originalWidth&&((System.Windows.Media.SolidColorBrush)banner.Background).Color==bg&&
                 ((System.Windows.Media.SolidColorBrush)tip.Foreground).Color==fg,"F9 changes only the wording");
+            HandleKey(Key.F9,false);
+            HandleKey(Key.Escape,true);HandleKey(Key.Escape,false);
+            Assert(Captured&&session.Game==this,"Esc preserves mapping and camera");
+            pad.Key("W",true);pad.Look(.02,.01);pad.Key("MouseLeft",true);
+            HandleKey(Key.LeftAlt,true);
+            Assert(!Captured&&pad.Count==1&&tip.Text.Contains("松开 Alt"),"Alt lifts camera and attack, keeps movement");
+            MouseAction("MouseLeft",true,new Point(layer.ActualWidth*.25,layer.ActualHeight*.4));
+            Assert(drag&&pad.Count==2,"Alt allows direct menu click");
+            HandleKey(Key.RightAlt,true);HandleKey(Key.LeftAlt,false);
+            Assert(!Captured&&drag,"both Alt keys must be released");
+            HandleKey(Key.RightAlt,false);
+            Assert(Captured&&!drag&&pad.Count==1,"Alt up ends direct touch and resumes camera");
+            HandleKey(Key.LeftAlt,true);Release();HandleKey(Key.LeftAlt,false);
+            Assert(!Captured&&pad.Count==0&&session.Game==this,"focus loss cancels capture even on late Alt up");
             surface.Background=null;
-            look=false;UpdateStrip();
         }
+        public void PressF9(){HandleKey(Key.F9,true);HandleKey(Key.F9,false);}
         public void Simulate(){
             labels.Visibility=Visibility.Visible;Hints();
             Assert(labels.Children.Count==Layout.Keys.Count,"in-game hints use every active binding");
@@ -164,7 +181,8 @@ internal partial class Wizard {
         }
         void UpdateStrip(){
             tip.Text=(labels.Visibility==Visibility.Visible?"F8 隐藏键位":"F8 显示键位")+
-                (Layout.Get("Look")==null?"":look?"     F9 释放鼠标":"     F9 控制视角")+"     Esc 停用映射";
+                (Layout.Get("Look")==null?"    F9 停用映射":(look?"    F9 停用映射":"    F9 控制视角")+
+                    (altMask==0?"    按住 Alt 释放鼠标":"    松开 Alt 恢复视角"))+"    Esc 安卓返回";
         }
         void Hints(){
             UpdateStrip();labels.Children.Clear();
@@ -184,13 +202,28 @@ internal partial class Wizard {
             try{action();}
             catch(Exception e){app.EndGame(session,channel.Error??"键鼠映射已停止。"+e.Message);}
         }
-        void Release(){
-            look=false;drag=false;
+        void ResetPointer(){
+            drag=false;
             if(!closed){
-                layer.Cursor=Cursors.Arrow;UpdateStrip();
-                if(layer.IsMouseCaptured)layer.ReleaseMouseCapture();
+                releasing=true;
+                try{if(layer.IsMouseCaptured)layer.ReleaseMouseCapture();}
+                finally{releasing=false;}
+                layer.Cursor=Captured?Cursors.None:Cursors.Arrow;UpdateStrip();
             }
-            pad.Release();
+            pad.ReleasePointer();
+        }
+        void Release(){
+            look=false;altMask=0;
+            ResetPointer();pad.Release();
+        }
+        void SetAlt(Key key,bool down){
+            if(!look)return;
+            int bit=key==Key.LeftAlt?1:2;
+            int previous=altMask;
+            altMask=down?altMask|bit:altMask&~bit;
+            if((previous==0)==(altMask==0))return;
+            ResetPointer();
+            if(Captured)Center();
         }
         public void Hide(){
             if(closed)return;
@@ -217,7 +250,7 @@ internal partial class Wizard {
                 if(!SetWindowPos(handle,IntPtr.Zero,x,y,w,h,0x0014))throw new IOException("无法定位投屏画面。");
                 if(look)Release();
             }
-            if(look&&(DateTime.UtcNow-lastLook).TotalMilliseconds>100)pad.Lift("Look");
+            if(Captured&&(DateTime.UtcNow-lastLook).TotalMilliseconds>100)pad.Lift("Look");
         }
         void KeyEvent(KeyEventArgs e,bool down){
             var key=e.Key==Key.System?e.SystemKey:e.Key;
@@ -225,27 +258,44 @@ internal partial class Wizard {
                 if(down&&!e.IsRepeat)PostMessage(owner,0x10,IntPtr.Zero,IntPtr.Zero);
                 e.Handled=true;return;
             }
-            if(e.Key==Key.System){
+            bool alt=key==Key.LeftAlt||key==Key.RightAlt;
+            if(!alt&&key==Key.O&&Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)){
+                e.Handled=true;
+                if(down&&!e.IsRepeat)ScreenShortcut(owner,Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+                if(!down)Safe(()=>pad.Key("O",false));
+                return;
+            }
+            if(!alt&&(e.Key==Key.System||Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))){
+                // Leave Windows shortcuts alone, but finish keys held before Alt.
                 if(!down)Safe(()=>pad.Key(key.ToString(),false));
-                if(key==Key.O&&down&&!e.IsRepeat)ScreenShortcut(owner,Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
                 return;
             }
             e.Handled=true;
             if(e.IsRepeat||!layer.IsActive)return;
-            Safe(delegate{
-                if(key==Key.Escape){if(down){app.EndGame(session);if(Belongs(owner,session.Client.Id))SetForegroundWindow(owner);}return;}
-                if(key==Key.F8&&down){
-                    labels.Visibility=labels.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;Hints();return;
-                }
-                if(key==Key.F9){
-                    if(!down||Layout.Get("Look")==null)return;
-                    bool next=!look;Release();look=next;
-                    UpdateStrip();
-                    if(look){layer.Cursor=Cursors.None;Center();}
+            Safe(()=>HandleKey(key,down));
+        }
+        void HandleKey(Key key,bool down){
+            if(key==Key.LeftAlt||key==Key.RightAlt){SetAlt(key,down);return;}
+            if(key==Key.F8){
+                if(down){labels.Visibility=labels.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;Hints();}
+                return;
+            }
+            if(key==Key.Escape){
+                if(down)pad.Back();
+                return;
+            }
+            if(key==Key.F9){
+                if(!down)return;
+                if(look||Layout.Get("Look")==null){
+                    app.EndGame(session);
+                    if(Belongs(owner,session.Client.Id))SetForegroundWindow(owner);
                     return;
                 }
-                pad.Key(key.ToString(),down);
-            });
+                Release();look=true;
+                UpdateStrip();layer.Cursor=Cursors.None;Center();
+                return;
+            }
+            pad.Key(key.ToString(),down);
         }
         void MouseButtonEvent(MouseButtonEventArgs e,bool down){
             e.Handled=true;
@@ -254,27 +304,38 @@ internal partial class Wizard {
                 if(!layer.IsActive)return;
                 string key=e.ChangedButton==MouseButton.Left?"MouseLeft":e.ChangedButton==MouseButton.Right?"MouseRight":null;
                 if(key==null)return;
-                if(Layout.Get(key)!=null){
-                    pad.Key(key,down);
-                }else if(key=="MouseLeft"&&!look){
-                    drag=down;
-                    if(down)Move(e.GetPosition(layer));else pad.Lift("Direct");
-                }
+                MouseAction(key,down,e.GetPosition(layer));
                 if(down)layer.CaptureMouse();
                 else if(Mouse.LeftButton==MouseButtonState.Released&&Mouse.RightButton==MouseButtonState.Released)layer.ReleaseMouseCapture();
             });
         }
-        void Center(){Forms.Cursor.Position=new System.Drawing.Point(left+width/2,top+height/2);}
+        void MouseAction(string key,bool down,Point p){
+            if(altMask==0&&Layout.Get(key)!=null){
+                pad.Key(key,down);
+            }else if(key=="MouseLeft"&&!Captured){
+                drag=down;
+                if(down)Direct(p);else pad.Lift("Direct");
+            }
+        }
+        void Center(){
+#if !TEST
+            if(layer.IsActive&&GetForegroundWindow()==handle&&!app.concealed)
+                Forms.Cursor.Position=new System.Drawing.Point(left+width/2,top+height/2);
+#endif
+        }
+        void Direct(Point p){
+            if(layer.ActualWidth>0&&layer.ActualHeight>0)pad.Touch("Direct",p.X/layer.ActualWidth,p.Y/layer.ActualHeight);
+        }
         void Move(Point p){
             if(!layer.IsActive||width<2||height<2)return;
-            if(look){
+            if(Captured){
                 var pos=Forms.Cursor.Position;
                 int dx=pos.X-left-width/2,dy=pos.Y-top-height/2;
                 if(dx!=0||dy!=0){
                     Center();lastLook=DateTime.UtcNow;
                     pad.Look((double)dx/width,(double)dy/height);
                 }
-            }else if(drag)pad.Touch("Direct",p.X/layer.ActualWidth,p.Y/layer.ActualHeight);
+            }else if(drag)Direct(p);
         }
         public void Dispose(){
             timer.Stop();

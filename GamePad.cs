@@ -24,6 +24,15 @@ sealed class GamePad {
         Put(b,18,width,2);Put(b,20,height,2);Put(b,22,action==1?0:65535,2);
         output(b);
     }
+    public void Back(){
+        // scrcpy 5.1 INJECT_KEYCODE: write the entire BACK tap before focus can change.
+        const int frame=14,androidBack=4;
+        var pair=new byte[2*frame];
+        Put(pair,2,androidBack,4);
+        pair[frame+1]=1; // ACTION_UP after ACTION_DOWN
+        Put(pair,frame+2,androidBack,4);
+        output(pair);
+    }
     public void Lift(string key){
         Contact p;
         if(!active.TryGetValue(key,out p))return;
@@ -67,6 +76,9 @@ sealed class GamePad {
         double x=(double)c.X/width+dx*layout.Speed,y=(double)c.Y/height+dy*layout.Speed;
         Touch("Look",x,y);
         if(x<.02||x>.98||y<.02||y>.98)Lift("Look");
+    }
+    public void ReleasePointer(){
+        Lift("Look");Lift("MouseLeft");Lift("MouseRight");Lift("Direct");
     }
     public void Release(){
         directions.Clear();
