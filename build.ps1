@@ -1,6 +1,11 @@
 #Requires -Version 7.0
-param([string]$Cache=(Join-Path $PSScriptRoot '.build'),[switch]$Test,[switch]$RebuildMouse,[switch]$UseArchivedClient)
+param([string]$Cache=(Join-Path $PSScriptRoot '.build'),[switch]$Test,[switch]$RebuildMouse,[switch]$UseArchivedClient,[switch]$Package)
 $ErrorActionPreference='Stop'
+if($Test -and $Package){throw 'Package requires a release build'}
+$source=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Wizard.cs') -Raw
+if($source -notmatch 'AssemblyVersion\("(\d+\.\d+\.\d+)\.\d+"\)'){throw 'Missing assembly version'}
+$version=$Matches[1]
+$product="随手投屏 v$version"
 $Cache=[IO.Path]::GetFullPath($Cache)
 Set-Location -LiteralPath $PSScriptRoot
 $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
@@ -47,7 +52,29 @@ try{
 }finally{$writer.Dispose()}
 $opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
-if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs")}else{$opt+=@('/target:winexe','/out:随手投屏.exe')}
-$opt+=@('Brands.cs','Compatibility.cs','Bridge.cs','Wizard.cs','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
+if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
+$opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','Bridge.cs','Wizard.cs','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
+if($Test){
+ $native=Select-String -LiteralPath ($opt | Where-Object { $_ -like '*.cs' }) -Pattern '\b(MessageBox|TaskDialog|MsgBox)\s*(\.|\()'
+ if($native){ throw 'Use AppPrompt for application confirmations and alerts.' }
+}
 & "$fx\csc.exe" @opt
 if($LASTEXITCODE -ne 0){throw 'Compilation failed'}
+
+if($Package){
+ # Use a fresh folder and a fixed file list to avoid including stale binaries or personal data.
+ $stage=Join-Path $Cache ("package-"+[Guid]::NewGuid().ToString('N'))
+ $portable=Join-Path $stage '便携版'
+ $null=New-Item -ItemType Directory -Path $portable -Force
+ $exe=Join-Path $PSScriptRoot "$product.exe"
+ $hash=(Get-FileHash -LiteralPath $exe).Hash
+ Copy-Item -LiteralPath $exe -Destination $portable
+ Copy-Item -LiteralPath '.\便携版\许可与第三方声明.txt' -Destination $portable
+ $readme=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '便携版\使用前请读.txt'))
+ $readme=$readme -replace '随手投屏 v\d+\.\d+\.\d+',$product -replace '(?m)^[A-F0-9]{64}\r?$',$hash
+ if(!$readme.Contains($hash)){throw 'Missing portable SHA-256'}
+ [IO.File]::WriteAllText((Join-Path $portable '使用前请读.txt'),$readme)
+ $bundle=Join-Path $Cache "$product.zip"
+ Compress-Archive -LiteralPath $portable -DestinationPath $bundle -Force
+ Write-Output $bundle
+}

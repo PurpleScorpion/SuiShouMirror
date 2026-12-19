@@ -40,7 +40,8 @@ internal partial class Wizard {
         UpdateWindowControls();
         var session=SessionFor(selected);
         string label;
-        if(session!=null&&!session.Control)label="仅看画面 · 无控制";
+        if(session!=null&&session.Game!=null)label="映射 · "+session.Game.Layout.Name.Substring(0,Math.Min(6,session.Game.Layout.Name.Length));
+        else if(session!=null&&!session.Control)label="仅看画面 · 无控制";
         else if(session!=null&&session.Fallback)label="本次 · 普通点击";
         else if(!(session==null?useVirtual:session.Virtual))label="普通点击";
         else if(session==null?localCursor:session.Local)label="虚拟鼠标 · 本地光标";
@@ -48,6 +49,8 @@ internal partial class Wizard {
         Find<TextBlock>("ActiveMouse").Text=label;
     }
     string ModeHint(){
+        var game=SessionFor(selected);
+        if(game!=null&&game.Game!=null)return "已启用「"+game.Game.Layout.Name+"」。F8 显示键位，"+(game.Game.Layout.Get("Look")!=null?"F9 切换视角，":"")+"Esc 停用。";
         if(!useVirtual)return "当前使用普通点击。如需更换控制方式，请打开「高级设置」。";
         return localCursor?"左键点击，按住拖动翻页，滚轮上下滑动。鼠标可以直接移出投屏窗口。":"兼容模式使用手机光标，轻按左 Alt 释放或重新捕获鼠标。";
     }

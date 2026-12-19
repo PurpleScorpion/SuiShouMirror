@@ -8,6 +8,7 @@ using System.Windows.Forms;
 
 internal partial class Wizard {
     sealed class Projection {
+        public GameInput Game;
         public Process Client;
         public string Address,PhoneId;
         public bool WaitingForWindow=true;
@@ -82,6 +83,7 @@ internal partial class Wizard {
     }
     void UpdateWindowControls(){
         var s=SessionFor(selected);
+        Find<System.Windows.Controls.TextBlock>("GameText").Text=s!=null&&s.Game!=null?"映射中":"键鼠映射";
         UpdateScreenSwitch(s);
         bool canPin=selected!=null&&!selected.Info.Blocked;
         bool pinned=canPin&&pinnedPhones.Contains(s==null?selected.Id:s.PhoneId);
@@ -100,6 +102,7 @@ internal partial class Wizard {
         var ended=sessions.Where(kv=>kv.Value.Client.HasExited).ToArray();
         if(ended.Length==0)return;
         foreach(var pair in ended){
+            EndGame(pair.Value);
             sessions.Remove(pair.Key);
             var proc=pair.Value.Client;
             foreach(var h in hidden.Where(kv=>kv.Value==proc.Id).Select(kv=>kv.Key).ToArray())hidden.Remove(h);

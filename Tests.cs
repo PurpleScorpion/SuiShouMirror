@@ -380,6 +380,7 @@ internal partial class Wizard {
         try{
             if(args.Contains("-s")){
                 string cmd=string.Join(" ",args);
+                if(args[1]=="fake-layout")return MockGameAdb(args,cmd);
                 if(cmd.Contains("sys.boot_completed"))Console.WriteLine("1");
                 if(cmd.Contains("pm list packages")){
                     bool second=args[1].Contains(".22:");
@@ -398,11 +399,13 @@ internal partial class Wizard {
             if(args.Any(a=>a.StartsWith("--serial="))){
                 var dummy=new Window{Title=args.Single(a=>a.StartsWith("--window-title=")).Substring(15),
                     ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000,Width=300,Height=550};
+                if(args.Contains("--serial=fake-layout")){dummy.Width=850;dummy.Height=460;}
                 ComponentDispatcher.ThreadFilterMessage+=MockScreen;
                 var timeout=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(45)};
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("layouts"))return LayoutTests();
             if(args.Contains("multi"))return MultiCheck();
             if(args.Contains("tray"))return TrayCheck();Logo();
             memoryPath=Path.Combine(dir,"test-"+Guid.NewGuid().ToString("N")+".txt");

@@ -1,0 +1,144 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="随手投屏  ·  键鼠映射" Width="1050" Height="700" MinWidth="900" MinHeight="585" Background="#F3F7F6"
+ FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#153733" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#E1F2EC"/><Setter Property="Foreground" Value="#08685D"/>
+   <Setter Property="Padding" Value="13,8"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".76"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".55"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".44"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="Row" Background="Transparent" CornerRadius="8" Padding="12,12" Margin="0,2">
+     <DockPanel><Ellipse x:Name="Dot" Width="7" Height="7" Fill="#C0D2CE" Margin="0,0,10,0"/><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="15"/></DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#F3F7F6"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#DDF3EB"/><Setter Property="Foreground" Value="#066C5C"/><Setter Property="FontWeight" Value="Bold"/><Setter TargetName="Dot" Property="Fill" Value="#069481"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+ <Grid Name="Workspace" Margin="20,12,20,16">
+  <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition/><RowDefinition Height="63"/></Grid.RowDefinitions>
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+   <Border Background="#08796B" CornerRadius="10" Width="38" Height="38">
+    <Path Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+     Data="M1 2 H25 V18 H1 Z M5 6 H7 M10 6 H12 M15 6 H17 M20 6 H22 M5 10 H7 M10 10 H12 M15 10 H17 M20 10 H22 M8 14 H18"/>
+   </Border>
+   <TextBlock Text="键鼠映射" FontSize="22" FontWeight="Bold" Margin="12,0" VerticalAlignment="Center"/>
+   <TextBlock Text="横屏与竖屏" Foreground="#48706B" VerticalAlignment="Center"/>
+  </StackPanel>
+  <TextBlock Name="Target" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#416960" MaxWidth="480" TextTrimming="CharacterEllipsis"/>
+  <Grid Grid.Row="1" Margin="0,8,0,2">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="184"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border Background="White" CornerRadius="14" Padding="12,16,12,12">
+    <DockPanel>
+     <TextBlock DockPanel.Dock="Top" Text="我的布局" FontWeight="Bold" FontSize="16" Margin="6,0,0,12"/>
+     <StackPanel DockPanel.Dock="Bottom">
+      <Button Name="Preset" Content="载入原神预设" ToolTip="选择原神默认布局。如果已有同名自定义布局，将另存副本。" Background="#F1F6F5"/>
+      <Button Name="New" Content="＋  新建布局" Margin="0,6"/>
+      <UniformGrid Columns="2"><Button Name="Clone" Content="复制" Background="#F1F6F5" Margin="0,0,3,0"/><Button Name="Delete" Content="删除" Foreground="#A3423B" Background="#FFF0EC" Margin="3,0,0,0"/></UniformGrid>
+      <Border Height="1" Background="#E0EDE9" Margin="0,14"/>
+      <UniformGrid Columns="2"><Button Name="Import" Content="导入" Margin="0,0,3,0"/><Button Name="Export" Content="导出" Margin="3,0,0,0"/></UniformGrid>
+     </StackPanel>
+     <ListBox Name="Profiles" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+    </DockPanel>
+   </Border>
+   <Border Grid.Column="2" Background="White" CornerRadius="14" Padding="16">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="41"/><RowDefinition/><RowDefinition Height="50"/><RowDefinition Height="29"/></Grid.RowDefinitions>
+     <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+       <Button Name="Rotate" Content="切到竖屏" Margin="0,0,6,0" ToolTip="切换编辑画布方向，保留按键相对位置"/>
+       <Button Name="Snapshot" Content="截取手机画面" Background="#F0F6F4" ToolTip="截取当前手机画面用于对齐，关闭编辑器后丢弃"/>
+       <Button Name="Clear" Content="清除底图" Margin="6,0,0,0" Visibility="Collapsed"/>
+       <Button Name="Add" Content="＋  添加按键" Background="#08796B" Foreground="White" Margin="8,0,0,0"/>
+      </StackPanel>
+      <TextBlock Text="名称" Foreground="#52716C" VerticalAlignment="Center" Margin="0,0,10,6"/>
+      <TextBox Name="ProfileName" MaxLength="32" FontSize="16" FontWeight="SemiBold" Padding="8,4" BorderBrush="#CDDFDB" MaxWidth="240" HorizontalAlignment="Left" MinWidth="145" VerticalContentAlignment="Center" Margin="0,0,8,6" ToolTip="输入游戏或方案名，按回车确认"/>
+     </DockPanel>
+     <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Border Name="PortraitTools" Grid.Column="1" Background="#EFF7F4" Width="280" CornerRadius="10" Padding="16" Margin="12,8,0,6" Visibility="Collapsed">
+       <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="竖屏键位" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Name="PortraitTip" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="#416960" Margin="0,9,0,0" FontSize="13"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="PortraitKeys"/></ScrollViewer>
+       </DockPanel>
+      </Border>
+     <Border Background="#102B30" CornerRadius="10" Margin="0,8,0,6" ClipToBounds="True">
+      <Viewbox Stretch="Uniform" Margin="3">
+       <Canvas Name="Board" Focusable="True" FocusVisualStyle="{x:Null}" Width="800" Height="380" ClipToBounds="True" Cursor="Cross">
+        <Canvas.Background>
+         <DrawingBrush TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute">
+          <DrawingBrush.Drawing><GeometryDrawing Brush="#123137" Geometry="M0 0 H40 V40 H0 Z"><GeometryDrawing.Pen><Pen Brush="#22434A" Thickness=".7"/></GeometryDrawing.Pen></GeometryDrawing></DrawingBrush.Drawing>
+         </DrawingBrush>
+        </Canvas.Background>
+       </Canvas>
+      </Viewbox>
+     </Border>
+     </Grid>
+     <Grid Grid.Row="2">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <Button Name="Change" Content="更换按键" Padding="12,7" ToolTip="点击后直接按键，也可以双击画布上的按键"/>
+       <Button Name="Remove" Content="移除" Padding="11,7" Background="#F1F6F5" Margin="6,0,0,0"/>
+       <Border Background="#DFEAE7" Width="1" Height="20" Margin="14,0"/>
+       <TextBlock Text="按键大小" VerticalAlignment="Center" FontSize="13"/>
+       <Slider Name="SizeSlider" Minimum="45" Maximum="200" Width="100" TickFrequency="5" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="7,0" ToolTip="也可把鼠标移到按键上滚动滚轮"/>
+       <TextBlock Name="SizeLabel" VerticalAlignment="Center" Foreground="#04796C" FontWeight="SemiBold" Width="45"/>
+      </StackPanel>
+      <StackPanel Name="StickOptions" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+       <TextBlock Text="摇杆半径" VerticalAlignment="Center" FontSize="13"/><Slider Name="Radius" Minimum="2" Maximum="30" Width="96" Margin="5,0" VerticalAlignment="Center" IsSnapToTickEnabled="True"/>
+       <TextBlock Name="RadiusLabel" Width="39" VerticalAlignment="Center" Foreground="#04796C"/>
+      </StackPanel>
+      <StackPanel Name="LookOptions" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+       <TextBlock Text="视角速度" VerticalAlignment="Center" FontSize="13"/><Slider Name="Speed" Minimum="20" Maximum="300" Width="96" Margin="5,0" VerticalAlignment="Center" TickFrequency="5" IsSnapToTickEnabled="True"/>
+       <TextBlock Name="SpeedLabel" Width="43" VerticalAlignment="Center" Foreground="#04796C"/>
+      </StackPanel>
+     </Grid>
+     <TextBlock Grid.Row="3" Name="Hint" Foreground="#4C706B" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap"/>
+    </Grid>
+   </Border>
+  </Grid>
+  <DockPanel Grid.Row="2" Margin="2,12,0,0">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button Name="Stop" Content="停用映射" Margin="0,0,8,0" Background="#FFEAE4" Foreground="#A24235" Visibility="Collapsed"/>
+    <Button Name="Save" Content="保存布局" Padding="18,11" Margin="0,0,8,0"/>
+    <Button Name="Apply" Content="启用映射" ToolTip="直接使用当前布局，不写入本机布局库。需要保留改动时请先点保存布局。" Padding="22,11" Background="#08796B" Foreground="White"/>
+   </StackPanel>
+   <StackPanel VerticalAlignment="Center">
+    <TextBlock Name="Shortcuts" Text="F8 显示键位    ·    F9 切换视角    ·    Esc 停用映射" FontWeight="SemiBold"/>
+    <TextBlock Name="Status" Text="直接启用可临时试用，保存布局后下次仍可使用。" Foreground="#54726E" FontSize="13" TextWrapping="Wrap" Margin="0,4,8,0"/>
+   </StackPanel>
+  </DockPanel>
+ </Grid>
+ <Grid Name="Recorder" Background="#95091F22" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}" InputMethod.IsInputMethodEnabled="False">
+  <Border Background="#FBFDFC" CornerRadius="18" Padding="24,21" Width="590" HorizontalAlignment="Center" VerticalAlignment="Center">
+   <StackPanel>
+    <DockPanel>
+     <Button Name="CancelKey" DockPanel.Dock="Right" Content="取消  Esc" Padding="12,6" Background="#E7F1EF"/>
+     <TextBlock Name="RecordTitle" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock Name="RecordHint" FontSize="14" Foreground="#46645E" Margin="0,7,0,14"/>
+    <Border Background="#112F33" CornerRadius="12" Padding="8,12">
+     <StackPanel Name="KeyRows" HorizontalAlignment="Center"/>
+    </Border>
+    <TextBlock Text="鼠标与滑动" FontWeight="SemiBold" Margin="0,16,0,7"/>
+    <UniformGrid Name="SpecialKeys" Columns="4"/>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Grid>
+</Window>

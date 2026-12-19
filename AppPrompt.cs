@@ -1,0 +1,80 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Media;
+
+internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error }
+internal enum PromptChoice { Cancel, Accept, Discard }
+
+// The close button, Escape and Alt+F4 never commit a destructive action.
+internal sealed class AppPrompt {
+    public readonly Window View;
+    PromptChoice result=PromptChoice.Cancel;
+    T Get<T>(string id) where T:FrameworkElement {return (T)View.FindName(id);}
+    static Brush Ink(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
+    public AppPrompt(PromptKind kind,string argument){
+        using(var s=Bridge.Resource("prompt.xaml"))View=(Window)XamlReader.Load(s);
+        var accept=Get<Button>("Accept");
+        var cancel=Get<Button>("Cancel");
+        var discard=Get<Button>("Discard");
+        string title,body,icon;
+        bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite;
+        bool notice=kind==PromptKind.InUse||kind==PromptKind.Error;
+        switch(kind){
+            case PromptKind.Delete:
+                title="删除布局？";
+                body="将删除「"+argument+"」。其他布局和已导出的文件不受影响。";
+                icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
+                accept.Content="删除布局";
+                break;
+            case PromptKind.Unsaved:
+                title="要保存布局更改吗？";
+                body="关闭前保存，即可在下次打开时继续使用这些布局。选择「不保存」将放弃本次修改。";
+                icon="M3 3 H17 L21 7 V21 H3 Z M8 3 V10 H16 V3 M8 21 V14 H16 V21";
+                accept.Content="保存布局";discard.Visibility=Visibility.Visible;
+                break;
+            case PromptKind.Overwrite:
+                title="替换已有文件？";
+                body="「"+argument+"」已存在。替换会覆盖原文件。";
+                icon="M4 8 V3 H18 L21 6 V17 H16 M3 8 H16 V21 H3 Z M7 14.5 H12 M9.5 12 L12 14.5 L9.5 17";
+                accept.Content="替换文件";
+                break;
+            case PromptKind.InUse:
+                title="随手投屏已在运行";
+                body="请切换到已打开的窗口，或点击任务栏托盘里的随手投屏图标。";
+                icon="M2 4 H22 V17 H2 Z M12 17 V21 M7 21 H17";
+                accept.Content="知道了";
+                break;
+            default:
+                title="随手投屏启动失败";
+                body="请检查程序文件是否完整。"+(string.IsNullOrEmpty(argument)?"":"\n"+argument);
+                icon="M12 2 L23 21 H1 Z M12 9 V14 M12 17 V17.3";
+                accept.Content="关闭";
+                break;
+        }
+        View.Title=title;
+        Get<TextBlock>("Heading").Text=title;
+        Get<TextBlock>("Detail").Text=body;
+        var glyph=Get<System.Windows.Shapes.Path>("Icon");glyph.Data=Geometry.Parse(icon);
+        if(destructive||kind==PromptKind.Error){
+            Get<Border>("IconBox").Background=Ink("FFECE8");glyph.Stroke=Ink("C83D36");
+            if(destructive)accept.Background=Ink("C63F37");
+        }
+        if(notice)cancel.Visibility=Visibility.Collapsed;
+        Get<Grid>("DragArea").MouseLeftButtonDown+=(sender,e)=>{if(e.LeftButton==MouseButtonState.Pressed)View.DragMove();};
+        cancel.Click+=delegate{View.Close();};
+        Get<Button>("Close").Click+=delegate{View.Close();};
+        accept.Click+=delegate{result=PromptChoice.Accept;View.Close();};
+        discard.Click+=delegate{result=PromptChoice.Discard;View.Close();};
+        View.PreviewKeyDown+=(sender,e)=>{if(e.Key==Key.Escape){e.Handled=true;View.Close();}};
+        View.Loaded+=delegate{(destructive?cancel:accept).Focus();};
+    }
+    public PromptChoice Show(Window owner){
+        if(owner!=null&&owner.IsVisible)View.Owner=owner;
+        else if(View.WindowStartupLocation!=WindowStartupLocation.Manual)View.WindowStartupLocation=WindowStartupLocation.CenterScreen;
+        View.ShowDialog();
+        return result;
+    }
+}

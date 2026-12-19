@@ -71,6 +71,7 @@ internal partial class Wizard {
             catch(InvalidOperationException){Note("无法打开浏览器，请访问 "+ProjectAddress);}
         };
         ReadLast();MouseSetup();SetupDetails();
+        Find<Button>("GameButton").Click+=delegate{EditGames();};
         Find<Button>("HomeHelp").Click+=delegate{Help();};
         Find<Button>("AddPhone").Click+=delegate{StartAdding();};
         Find<Button>("ReturnHome").Click+=delegate{Ready();};

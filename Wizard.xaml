@@ -155,6 +155,7 @@
 </Grid.Resources>
 <Grid.RowDefinitions><RowDefinition Height="73"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <Grid Margin="32,0">
+ <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
   <Border CornerRadius="11" Width="39" Height="39" Background="#08786D">
    <Canvas Width="28" Height="27">
@@ -168,10 +169,12 @@
    <TextBlock Name="VersionLabel" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" Foreground="#08695F"/>
   </Border>
  </StackPanel>
- <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+ <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
+ <StackPanel Orientation="Horizontal">
+  <Button Name="GameButton" Padding="13,8" Background="#E0F1EA" Foreground="#096459" Margin="8,0" ToolTip="管理横竖屏键位，导入或分享布局"><StackPanel Orientation="Horizontal"><Path Data="M1 1 H19 V14 H1 Z M4 5 H6 M9 5 H11 M14 5 H16 M6 10 H14" Stroke="#08685D" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/><TextBlock Name="GameText" Text="键鼠映射"/></StackPanel></Button>
   <Button Name="Boss" Content="老板键设置" FontSize="14" Background="#E0F1EA" Foreground="#096459" Padding="15,8" ToolTip="设置全局隐藏和恢复快捷键"/><Button Name="HomeHelp" Content="使用帮助" Background="Transparent" Foreground="#40635F" Margin="0,0,6,0"/>
   <Button Name="AddPhone" Padding="16,8" MinHeight="39" AutomationProperties.Name="配对新手机"><StackPanel Orientation="Horizontal"><Path Data="M1 8 H15 M8 1 V15" Stroke="White" StrokeThickness="2" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock Text="配对新手机"/></StackPanel></Button>
- </StackPanel>
+ </StackPanel></Viewbox>
 </Grid>
 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Name="HomeScroll">
 <StackPanel Margin="32,5,32,4" MaxWidth="1080">

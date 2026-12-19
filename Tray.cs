@@ -161,7 +161,7 @@ internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,IntPtr wparam,IntPtr lparam);
     void CloseAllProjections(){
         if(startingMirror!=null)CloseProjection(startingMirror);
-        foreach(var session in sessions.Values)CloseProjection(session.Client);
+        foreach(var session in sessions.Values){EndGame(session);CloseProjection(session.Client);}
     }
     void CloseProjection(Process p){
         try{
@@ -182,13 +182,16 @@ internal partial class Wizard {
         try{if(!p.HasExited&&!hidden.ContainsValue(p.Id)){p.Refresh();Stash(p.MainWindowHandle,p.Id);}}catch(InvalidOperationException){}
     }
     void HideVisible(){
-        foreach(var s in sessions.Values)HideProjection(s.Client);
+        foreach(var s in sessions.Values){if(s.Game!=null)s.Game.Hide();HideProjection(s.Client);}
         HideProjection(startingMirror);HideProjection(otherReader);
         int pid=LocalPid;
         var dialogs=new List<IntPtr>();
         EnumThreadWindows(GetCurrentThreadId(),delegate(IntPtr h,IntPtr user){
             if(h!=ownerHandle&&IsWindowVisible(h)&&!IsIconic(h)){
-                if(win.OwnedWindows.Cast<Window>().Any(w=>new WindowInteropHelper(w).Handle==h)||GetWindow(h,4)==ownerHandle)dialogs.Add(h);
+                for(var parent=GetWindow(h,4);parent!=IntPtr.Zero;parent=GetWindow(parent,4)){
+                    if(parent==ownerHandle){dialogs.Add(h);break;}
+                    if(!Belongs(parent,pid))break;
+                }
             }
             return true;
         },IntPtr.Zero);
