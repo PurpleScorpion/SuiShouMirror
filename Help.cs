@@ -24,6 +24,11 @@ internal partial class Wizard {
         ((Button)dialog.FindName("HelpBoss")).Click+=delegate{next=KeySettings;dialog.DialogResult=true;};
         ((Button)dialog.FindName("HelpUpdate")).Click+=delegate{next=()=>ManualUpdate(true);dialog.DialogResult=true;};
         ((Button)dialog.FindName("HelpUninstall")).Click+=delegate{next=RequestRemoval;dialog.DialogResult=true;};
+        ((Button)dialog.FindName("HelpFolder")).Click+=delegate{
+            try{OpenProfileFolder();}
+            catch(Exception e){new AppPrompt(PromptKind.FolderError,e.Message).Show(dialog);}
+        };
+        ((Button)dialog.FindName("HelpCleanup")).Click+=delegate{CleanupDialog(null,dialog).ShowDialog();};
         var topics=(StackPanel)dialog.FindName("Topics");
         var sections=(StackPanel)dialog.FindName("TopicBody");
         Action<bool> active=null;
@@ -46,6 +51,7 @@ internal partial class Wizard {
                 ((TextBlock)dialog.FindName("TopicTitle")).Text=name;
                 ((TextBlock)dialog.FindName("TopicTip")).Text=tip;
                 sections.Children.Clear();
+                if(name=="配置与清理")sections.Children.Add(ConfigCard(dialog));
                 for(int i=0;i<items.Length;i+=2){
                     var line=new DockPanel{Margin=new Thickness(0,0,0,keys?11:18)};
                     var label=Txt(keys?items[i]:(i/2+1).ToString(),13,"076D5F",true);
@@ -111,17 +117,16 @@ internal partial class Wizard {
             "如何取消授权？","在「无线调试 → 已配对的设备」中点这台电脑的名称，选择「忘记」或「取消配对」。",
             "组件保存在什么地方？",@"程序在本机运行，不设开机自启。scrcpy、ADB、虚拟鼠标客户端、QRCoder 及许可证位于 %LOCALAPPDATA%\SuiShouMirror。"
         },false);
-        add("配置与备份","M1 4 H8 L10 7 H19 V17 H1 Z M6 12 H14 M10 9 V15",
-            "配对密钥由 ADB 管理，换电脑后请重新配对。点右下角「卸载」或在控制面板的「程序和功能」中卸载安装版，配置会保留。",new[]{
-            "备份配置","在「高级设置」点「打开配置文件夹」。备份 game-layouts.v2 和配置文本文件即可。分享单套键位可在「键鼠映射」中导出。",
-            "更改保存位置","点「更改位置」，选好文件夹后点「保存设置」。程序会复制配置并保留原件。安装版默认和 EXE 放在一起，便携版默认使用本机用户目录。",
-            "清理旧版本","点「高级设置 → 清理旧版」，核对版本和路径，勾选不再需要的文件，再移至回收站。"
+        add("配置与清理","M1 4 H8 L10 7 H19 V17 H1 Z M6 12 H14 M10 9 V15",
+            "点下方「清理旧版」可选择旧程序和安装包，确认后移至回收站。",new[]{
+            "备份键位和偏好","点下方「配置文件夹」，备份 game-layouts.v2 和配置文本。分享单套键位可在「键鼠映射」中导出。",
+            "迁移配置","点「更改位置」，选好文件夹后点「保存位置」。原文件保留。"
         },false);
         add("版本更新","M18 8 A8 8 0 1 0 18 13 M18 2 V8 H12",
             "当前版本  "+DisplayVersion+"    ·    默认每天启动时自动检查一次，可在「高级设置」中关闭。投屏时仅显示更新提示。",new[]{
             "选择检查来源","点下方的「检查更新」，也可以右键托盘图标。选择「自动」、GitHub 或 Gitee，再点「开始检查」。",
             "选择下载来源","发现新版后，可另选下载仓库。点「立即更新」才会下载。使用「自动」时，连接失败会尝试另一平台。",
-            "切换到新版","结束投屏后点「退出并启动新版」。安装版会更新安装时创建的快捷方式。便携版需自行修改快捷方式。旧文件可在「高级设置」中清理。"
+            "切换到新版","结束投屏后点「退出并启动新版」。安装版会更新安装时创建的快捷方式。便携版需自行修改快捷方式。旧文件可在「配置与清理」中清理。"
         },false);
         if(dialog.ShowDialog()==true&&next!=null)next();
     }

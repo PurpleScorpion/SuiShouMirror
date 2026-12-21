@@ -53,6 +53,21 @@ internal partial class Wizard {
             try{Profile.Change(portable,portable,blocked,true);}catch(IOException){rolledBack=true;}catch(UnauthorizedAccessException){rolledBack=true;}
             Assert(rolledBack&&Profile.Resolve(portable)==portable&&File.ReadAllText(Path.Combine(blocked,"game-layouts.v2"))=="preserved"&&
                 !File.Exists(Path.Combine(blocked,"hotkey.txt")),"partial migration restores conflicting files and original profile");
+            for(int page=0;page<4;page++){
+                var testSetup=new Setup{Payload=content};
+                var view=testSetup.View;
+                view.WindowStartupLocation=WindowStartupLocation.Manual;view.Left=-14000;view.Top=-14000;view.ShowActivated=false;
+                testSetup.ShowPage(page);view.Show();view.UpdateLayout();
+                var close=testSetup.Get<Button>("CloseSetup");
+                foreach(var x in new[]{4.0,16.0,28.0}){
+                    var pos=close.TranslatePoint(new Point(x,16),view);
+                    var hit=(DependencyObject)view.InputHitTest(pos);
+                    while(hit!=null&&hit!=close)hit=VisualTreeHelper.GetParent(hit);
+                    Assert(hit==close,"setup X receives pointer at "+x+" page "+page);
+                }
+                close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert(!view.IsVisible&&Installation.Root=="","closing setup cancels without install "+page);
+            }
             var setup=new Setup{Payload=content};
             var win=setup.View;
             win.WindowStartupLocation=WindowStartupLocation.Manual;
@@ -121,11 +136,15 @@ internal partial class Wizard {
             }
             string extra=Path.Combine(install,"personal.txt");
             File.WriteAllText(extra,"untouched");
-            var confirm=new AppPrompt(PromptKind.Uninstall,install);
+            var confirm=new AppPrompt(PromptKind.Uninstall,@"D:\Apps\SuiShouMirror"+"\n"+@"C:\Users\Demo\AppData\Local\SuiShouMirror");
             confirm.View.WindowStartupLocation=WindowStartupLocation.Manual;
             confirm.View.Left=-14000;confirm.View.Top=-14000;confirm.View.ShowActivated=false;
             confirm.View.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
                 Save((FrameworkElement)confirm.View.Content,"uninstall");
+                var choice=(CheckBox)confirm.View.FindName("Purge");
+                Assert(confirm.Purge&&((Button)confirm.View.FindName("Accept")).Content.ToString()=="彻底卸载","purge explicitly shown");
+                choice.IsChecked=false;
+                Assert(!confirm.Purge&&((Button)confirm.View.FindName("Accept")).Content.ToString()=="保留配置并卸载","can retain settings");
                 ((Button)confirm.View.FindName("Cancel")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             });
             Assert(confirm.Show(null)==PromptChoice.Cancel&&File.Exists(app)&&Installation.Active==app,"cancel keeps installation and registration");
@@ -144,7 +163,36 @@ internal partial class Wizard {
             File.WriteAllText(Path.Combine(install,"hotkey.txt"),"1,81");
             using(var stream=content())Installation.Install(stream,install,version,false,false);
             Assert(File.ReadAllText(Path.Combine(install,"hotkey.txt"))=="1,81","reinstall keeps previous preferences");
-            Installation.Remove(app);
+            var workTemp=Directory.CreateDirectory(Path.Combine(folder,"temp")).FullName;
+            var local=Profile.Portable=Path.Combine(folder,"LocalData");
+            var bin=Directory.CreateDirectory(Path.Combine(local,"scrcpy-5.1-x64")).FullName;
+            var cache=Directory.CreateDirectory(Path.Combine(local,"Updates")).FullName;
+            var custom=Directory.CreateDirectory(Path.Combine(folder,"自选位置")).FullName;
+            var oldWorker=Path.Combine(workTemp,"SuiShouMirror-Uninstall-"+id+".exe");
+            File.Copy(app,oldWorker);File.Copy(app,Path.Combine(cache,WindowCaption+".exe"));
+            foreach(var file in Profile.Files)File.Delete(Path.Combine(install,file));
+            File.WriteAllText(Path.Combine(install,"hotkey.txt"),"1,81");
+            File.WriteAllText(Path.Combine(local,"mouse.txt"),"virtual\n800\n400\nlocal");
+            File.WriteAllText(Path.Combine(local,"updates.txt"),"on\n20261221\n\n\n");
+            File.WriteAllText(Path.Combine(local,"last-phone.txt"),"\nPhone");
+            File.WriteAllText(Path.Combine(install,Profile.Location),custom);
+            File.WriteAllText(Path.Combine(custom,"mouse.txt"),"personal notes");
+            var game=Path.Combine(custom,"game-layouts.v2");
+            GameBook.Load(game).Save(game);
+            var friend=Path.Combine(custom,"我的备份.json");
+            File.WriteAllText(friend,"keep");
+            using(var data=Bridge.Resource("scrcpy.zip"))
+            using(var runtime=new System.IO.Compression.ZipArchive(data,System.IO.Compression.ZipArchiveMode.Read)){
+                foreach(var entry in runtime.Entries){
+                    if(entry.Name==""||entry.Name.EndsWith(".bat")||entry.Name.EndsWith(".vbs"))continue;
+                    using(var src=entry.Open())using(var dst=File.Create(Path.Combine(bin,entry.Name)))src.CopyTo(dst);
+                }
+            }
+            var removal=new Removal(workTemp);
+            Assert(removal.Locations.Contains(custom),"confirm includes selected external folder");
+            removal.Run(app,true);
+            Assert(!Directory.Exists(install)&&!Directory.Exists(local)&&!File.Exists(oldWorker)&&Installation.Root=="","full removal clears program folders, component cache, updates and helper");
+            Assert(!File.Exists(game)&&File.Exists(friend)&&File.ReadAllText(Path.Combine(custom,"mouse.txt"))=="personal notes","external layout deleted, unrelated and same-name files preserved");
             return 0;
         }catch(Exception e){
             Console.WriteLine(e.GetType().FullName+" code="+e.HResult.ToString("X")+" "+e.Message);

@@ -5,12 +5,13 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed }
+internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError }
 internal enum PromptChoice { Cancel, Accept, Discard }
 
 // The close button, Escape and Alt+F4 never commit a destructive action.
 internal sealed class AppPrompt {
     public readonly Window View;
+    internal bool Purge {get{return Get<CheckBox>("Purge").IsChecked==true;}}
     PromptChoice result=PromptChoice.Cancel;
     T Get<T>(string id) where T:FrameworkElement {return (T)View.FindName(id);}
     static Brush Ink(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
@@ -21,7 +22,7 @@ internal sealed class AppPrompt {
         var discard=Get<Button>("Discard");
         string title,body,icon;
         bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate;
-        bool notice=kind==PromptKind.InUse||kind==PromptKind.Error||kind==PromptKind.RemovalInfo||
+        bool notice=kind==PromptKind.FolderError||kind==PromptKind.InUse||kind==PromptKind.Error||kind==PromptKind.RemovalInfo||
             kind==PromptKind.RemovalError||kind==PromptKind.Removed;
         switch(kind){
             case PromptKind.Migrate:
@@ -36,6 +37,10 @@ internal sealed class AppPrompt {
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
                 accept.Content="移至回收站";
                 break;
+            case PromptKind.FolderError:
+                title="无法打开配置文件夹";body=argument;
+                icon="M3 6 H10 L12 9 H21 V20 H3 Z";accept.Content="关闭";
+                break;
             case PromptKind.RemovalInfo:
             case PromptKind.RemovalError:
             case PromptKind.Removed:
@@ -46,9 +51,13 @@ internal sealed class AppPrompt {
                 break;
             case PromptKind.Uninstall:
                 title="卸载随手投屏？";
-                body="退出并移除安装版及其快捷方式。保留键位、其他配置和单独下载的便携版。\n"+argument;
+                body="移除安装的程序、快捷方式、投屏组件和更新缓存。保留单独下载的文件、个人备份和共享 ADB 密钥。\n"+argument;
+                Get<Border>("RemoveOptions").Visibility=Visibility.Visible;
+                var purge=Get<CheckBox>("Purge");
+                Action updateLabel=()=>accept.Content=Purge?"彻底卸载":"保留配置并卸载";
+                purge.Checked+=delegate{updateLabel();};purge.Unchecked+=delegate{updateLabel();};
+                updateLabel();
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
-                accept.Content="卸载";
                 break;
             case PromptKind.Delete:
                 title="删除布局？";

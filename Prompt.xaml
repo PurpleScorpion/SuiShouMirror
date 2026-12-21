@@ -40,6 +40,12 @@
     <ScrollViewer MaxHeight="180" Margin="0,15,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
      <TextBlock Name="Detail" TextWrapping="Wrap" Foreground="#46635F" LineHeight="24" FontSize="14"/>
     </ScrollViewer>
+    <Border Name="RemoveOptions" Visibility="Collapsed" Background="#FFF3EE" Padding="13,12" CornerRadius="10" Margin="0,13,0,0">
+     <StackPanel>
+      <CheckBox Name="Purge" IsChecked="True" VerticalContentAlignment="Center" Cursor="Hand" Padding="6,0,0,0" Foreground="#932D26" FontWeight="SemiBold" Content="同时删除本机配置和键位"/>
+      <TextBlock Margin="23,5,0,0" Foreground="#854942" FontSize="13" TextWrapping="Wrap" LineHeight="20" Text="包括便携版设置和当前自定义位置的配置。删除后无法恢复，取消勾选可保留。"/>
+     </StackPanel>
+    </Border>
     <Grid Margin="0,23,0,0">
      <Button HorizontalAlignment="Left" Name="Discard" Content="不保存" Background="#FFF1EE" Foreground="#A34034" Visibility="Collapsed"/>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

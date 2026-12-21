@@ -134,7 +134,7 @@ internal static class Installation {
             throw;
         }finally{if(File.Exists(temp))File.Delete(temp);}
     }
-    internal static void Remove(string expected){
+    internal static void Remove(string expected,Action cleanup=null){
         if(expected==""||!Profile.Same(Active,expected))throw new IOException("安装信息已改变，请重新打开卸载程序。");
         string dir=Root;
         if(!Profile.Same(dir,Path.GetDirectoryName(expected)))throw new IOException("安装信息不一致。");
@@ -150,6 +150,7 @@ internal static class Installation {
             }
         }
         if(!files.Any(path=>Profile.Same(path,expected)))throw new IOException("安装文件已改变，未移除程序或快捷方式。");
+        if(cleanup!=null)cleanup();
         foreach(string link in new[]{Link(Menu),Link(Desktop)})if(Owned(link))File.Delete(link);
         foreach(var file in files.OrderBy(p=>Profile.Same(p,expected)))File.Delete(file);
         Registry.CurrentUser.DeleteSubKey(Key);

@@ -33,7 +33,9 @@ internal partial class Wizard {
             new AppPrompt(PromptKind.RemovalInfo,message).Show(owner);
             return false;
         }
-        if(new AppPrompt(PromptKind.Uninstall,Installation.Root).Show(owner)!=PromptChoice.Accept)return false;
+        var plan=new Removal(Path.GetTempPath());
+        var prompt=new AppPrompt(PromptKind.Uninstall,plan.Locations);
+        if(prompt.Show(owner)!=PromptChoice.Accept)return false;
         string digest=Installation.Digest(active);
         if(digest!=Installation.Get("File:"+Path.GetFileName(active)))throw new IOException("程序文件与安装记录不符，已取消卸载。");
         // The installed image stays locked until the main process exits. Pass the confirmed
@@ -45,7 +47,7 @@ internal partial class Wizard {
         })){
             if(worker==null)throw new IOException("无法启动卸载程序。");
             using(var input=worker.StandardInput.BaseStream){
-                var data=System.Text.Encoding.UTF8.GetBytes(active+"\n"+digest+"\n"+LocalPid);
+                var data=System.Text.Encoding.UTF8.GetBytes(active+"\n"+digest+"\n"+LocalPid+"\n"+(prompt.Purge?"purge":"keep")+"\n"+plan.Fingerprint);
                 input.Write(data,0,data.Length);
             }
         }
@@ -54,10 +56,13 @@ internal partial class Wizard {
     static void FinishRemoval(){
         string active=Installation.Active;
         int parent;
+        string choice;
+        var plan=new Removal(Path.GetTempPath());
         using(var input=new StreamReader(Console.OpenStandardInput(),System.Text.Encoding.UTF8)){
             if(!Console.IsInputRedirected||!File.Exists(active)||Profile.Same(active,Installation.Self)||
                !Profile.Same(input.ReadLine(),active)||input.ReadLine()!=Installation.Digest(Installation.Self)||
-               !int.TryParse(input.ReadLine(),out parent)||parent<=0)
+               !int.TryParse(input.ReadLine(),out parent)||parent<=0||
+               !new[]{"purge","keep"}.Contains(choice=input.ReadLine())||input.ReadLine()!=plan.Fingerprint)
                 throw new IOException("未找到已确认的卸载请求，请从控制面板重新卸载。");
         }
         // Releasing the mutex can precede Windows unlocking the executable.
@@ -67,15 +72,41 @@ internal partial class Wizard {
         }catch(ArgumentException){ /* Already exited. */ }
         if(Installation.Digest(active)!=Installation.Digest(Installation.Self))
             throw new IOException("安装版本已改变，请从控制面板重新卸载。");
-        Installation.Remove(active);
-        new AppPrompt(PromptKind.Removed,"已移除安装版和快捷方式。键位布局和其他配置已保留。").Show(null);
+        string status=plan.Run(active,choice=="purge");
+        new AppPrompt(PromptKind.Removed,status).Show(null);
+    }
+    static void ReleaseWorker(){
+        if(!Removal.IsWorker(Installation.Self)||!Profile.Same(Installation.Here,Path.GetTempPath().TrimEnd('\\')))return;
+        try{
+            // Fixed script, no paths or commands interpolated into its source.
+            var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"),
+                "-NoLogo -NoProfile -NonInteractive -Command -"){
+                UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
+                WorkingDirectory=Path.GetTempPath()
+            };
+            info.EnvironmentVariables["SSM_WORKER_PID"]=LocalPid.ToString();
+            info.EnvironmentVariables["SSM_WORKER_NAME"]=Path.GetFileName(Installation.Self);
+            info.EnvironmentVariables["SSM_WORKER_HASH"]=Installation.Digest(Installation.Self);
+            using(var source=Bridge.Resource("remove-worker.ps1"))
+            using(var worker=Process.Start(info))
+            using(var input=worker.StandardInput.BaseStream){
+                source.CopyTo(input);input.WriteByte(10);input.WriteByte(10);
+            }
+        }catch(Exception){
+            new AppPrompt(PromptKind.RemovalInfo,"Windows 未能清除临时卸载文件，退出后可手动删除。\n"+Installation.Self).Show(null);
+        }
     }
     static Button SmallAction(string title,Action action=null,bool primary=false){
         var b=Btn(title,action,primary);
         b.MinHeight=32;b.FontSize=13;b.Padding=new Thickness(11,5,11,5);
         return b;
     }
-    FrameworkElement ConfigCard(out Func<bool> commit){
+    void OpenProfileFolder(){
+        string current=Path.GetDirectoryName(memoryPath);
+        Directory.CreateDirectory(current);
+        Process.Start(new ProcessStartInfo(current){UseShellExecute=true,Verb="open"});
+    }
+    FrameworkElement ConfigCard(Window owner){
         string current=Path.GetDirectoryName(memoryPath),target=current;
         var area=new StackPanel();
         var heading=new DockPanel();
@@ -85,48 +116,42 @@ internal partial class Wizard {
         heading.Children.Add(Txt("配置文件夹    ·    "+(Installation.Installed?"安装版":"便携版"),15,"143E39",true));area.Children.Add(heading);
         var path=Txt("",13,"456561");path.TextTrimming=TextTrimming.CharacterEllipsis;
         path.TextWrapping=TextWrapping.NoWrap;path.Margin=new Thickness(0,5,0,9);area.Children.Add(path);
-        var row=new DockPanel();
+        var row=new StackPanel{Orientation=Orientation.Horizontal};
         var state=Txt("",13,"99531F");state.TextWrapping=TextWrapping.Wrap;
+        var save=SmallAction("保存位置",null,true);
+        save.Margin=new Thickness(8,0,0,0);
         Action display=()=>{
-            path.Text=target;path.ToolTip=target;
+            state.Foreground=C("99531F");path.Text=target;path.ToolTip=target;
             reset.Visibility=Profile.Same(target,profileHome)?Visibility.Collapsed:Visibility.Visible;
-            state.Text=Profile.Same(current,target)?"":"保存设置后复制现有配置，原目录保留备份。";
-            state.Visibility=state.Text==""?Visibility.Collapsed:Visibility.Visible;
+            state.Text=Profile.Same(current,target)?"":"点「保存位置」复制现有配置，原文件会保留。";
+            state.Visibility=save.Visibility=state.Text==""?Visibility.Collapsed:Visibility.Visible;
         };
-        Action<Exception> error=e=>{state.Text="操作失败，原配置仍保留。"+e.Message;state.Visibility=Visibility.Visible;};
+        Action<Exception> error=e=>{state.Foreground=C("99531F");state.Text="操作失败，原配置仍保留。"+e.Message;state.Visibility=Visibility.Visible;};
         reset.Click+=delegate{target=profileHome;display();};
-        var cleanup=SmallAction("清理旧版",OpenCleanup);
-        cleanup.Background=C("FFFFFF");DockPanel.SetDock(cleanup,Dock.Right);row.Children.Add(cleanup);
-        var open=SmallAction("打开配置文件夹",()=>{
-            try{
-                Directory.CreateDirectory(current);
-                Process.Start(new ProcessStartInfo(current){UseShellExecute=true,Verb="open"});
-            }catch(Exception e){error(e);}
-        },true);
-        open.Margin=new Thickness(0,0,8,0);row.Children.Add(open);
         var choose=SmallAction("更改位置",()=>{
             try{
-                string folder=Profile.Pick(win,target,"选择存放配置和键位布局的目录");
+                string folder=Profile.Pick(owner,target,"选择存放配置和键位布局的目录");
                 if(folder!=null){target=Profile.Normalize(folder);display();}
             }catch(Exception e){error(e);}
         });
         choose.Background=Brushes.White;choose.HorizontalAlignment=HorizontalAlignment.Left;row.Children.Add(choose);
-        area.Children.Add(row);area.Children.Add(state);display();
-        commit=()=>{
-            if(Profile.Same(current,target))return true;
+        row.Children.Add(save);area.Children.Add(row);area.Children.Add(state);display();
+        save.Click+=delegate{
+            if(Profile.Same(current,target))return;
             try{
                 bool conflict=Profile.Conflict(current,target);
-                if(conflict&&new AppPrompt(PromptKind.Migrate,target).Show(win)!=PromptChoice.Accept)return false;
+                if(conflict&&new AppPrompt(PromptKind.Migrate,target).Show(owner)!=PromptChoice.Accept)return;
                 Profile.Change(profileHome,current,target,conflict);
                 memoryPath=Path.Combine(target,"last-phone.txt");
-                return true;
-            }catch(Exception e){error(e);return false;}
+                current=target;display();
+                state.Text="已保存到新位置，原文件已保留。";state.Foreground=C("08796B");state.Visibility=Visibility.Visible;
+            }catch(Exception e){error(e);}
         };
         return Box(area,"EFF6F4",13);
     }
 
-    Window CleanupDialog(IEnumerable<string> locations=null){
-        var dialog=new Window{Title="随手投屏 · 清理旧版",Owner=win,Width=662,Height=510,
+    Window CleanupDialog(IEnumerable<string> locations=null,Window owner=null){
+        var dialog=new Window{Title="随手投屏 · 清理旧版",Owner=owner??win,Width=662,Height=510,
             MaxHeight=SystemParameters.WorkArea.Height,MaxWidth=SystemParameters.WorkArea.Width,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
             AllowsTransparency=true,ShowInTaskbar=false,Background=Brushes.Transparent,FontFamily=win.FontFamily,UseLayoutRounding=true};
@@ -199,5 +224,4 @@ internal partial class Wizard {
         dialog.Loaded+=async delegate{await refresh();};
         return dialog;
     }
-    void OpenCleanup(){CleanupDialog().ShowDialog();}
 }

@@ -44,9 +44,14 @@
     </Border>
     <Grid Grid.Column="1" Margin="28,16,24,22">
      <Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <Grid Name="DragBar" Background="Transparent">
-      <Button Name="CloseSetup" Content="×" Width="32" Height="32" FontSize="19" Padding="0" HorizontalAlignment="Right" Background="#F1F6F4" ToolTip="关闭"/>
-      <TextBlock Text="安装向导" VerticalAlignment="Center" Foreground="#08796B" FontSize="13" FontWeight="SemiBold"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
+      <Grid Name="DragBar" Background="Transparent">
+       <TextBlock Text="安装向导" VerticalAlignment="Center" Foreground="#08796B" FontSize="13" FontWeight="SemiBold"/>
+      </Grid>
+      <Button Name="CloseSetup" Grid.Column="1" Width="32" Height="32" Padding="0" Background="#F1F6F4" ToolTip="关闭 (Esc)" AutomationProperties.Name="关闭">
+       <Path Data="M1 1 L12 12 M1 12 L12 1" Stroke="#41615C" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      </Button>
      </Grid>
      <TextBlock Name="Heading" FontSize="24" FontWeight="Bold" Grid.Row="1" Margin="0,6,0,15" LineHeight="34"/>
      <ScrollViewer Name="Scroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">

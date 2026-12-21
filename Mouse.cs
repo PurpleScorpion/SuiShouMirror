@@ -70,9 +70,6 @@ internal partial class Wizard {
     enum ControlMode { Local, Relative, Direct }
     FrameworkElement MousePanel(bool denied){
         var layout=new DockPanel();
-        Func<bool> commitProfile;
-        var config=ConfigCard(out commitProfile);
-        DockPanel.SetDock(config,Dock.Top);layout.Children.Add(config);
         var choice=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};
         var tabs=Box(choice,"EDF4F1",4);
         tabs.Margin=new Thickness(0,0,0,14);
@@ -156,7 +153,6 @@ internal partial class Wizard {
         var confirm=Btn("保存设置",()=>{
             int a=0,b=0;
             if(mode==ControlMode.Relative&&(!int.TryParse(src.Text,out a)||!int.TryParse(dest.Text,out b)||!ValidDpi(a,b)))return;
-            if(!commitProfile())return;
             SetAutomatic(autoCheck.IsChecked==true);
             if(mode==ControlMode.Direct){ChooseMode(false);CloseAdvanced();return;}
             if(mode==ControlMode.Local){localCursor=true;ChooseMode(true);CloseAdvanced();return;}

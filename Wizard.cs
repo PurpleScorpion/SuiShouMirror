@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.15.1.0")]
+[assembly: AssemblyVersion("1.15.2.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -56,7 +56,7 @@ internal partial class Wizard {
                         else QueueRemoval(null);
                         return 0;
                     }catch(Exception e){new AppPrompt(PromptKind.RemovalError,e.GetBaseException().Message).Show(null);return 1;}
-                    finally{gate.ReleaseMutex();}
+                    finally{gate.ReleaseMutex();if(args.Contains("--remove-confirm"))ReleaseWorker();}
                 }
                 if(Installation.Installed&&args.Contains("--after-update"))
                     Installation.Promote(Installation.Self,MirrorRelease.Number(DisplayVersion));

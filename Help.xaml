@@ -44,6 +44,7 @@
    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="#DEEBE8" BorderThickness="0,1,0,0" Padding="20,0">
     <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Center">
      <Grid Width="712">
+      <Viewbox Width="605" HorizontalAlignment="Left" StretchDirection="DownOnly" Stretch="Uniform">
       <StackPanel Orientation="Horizontal">
        <Button Name="HelpBoss" Background="#E7F4EF" Foreground="#116559" Padding="14,7" Height="40" AutomationProperties.Name="老板键设置">
         <StackPanel Orientation="Horizontal">
@@ -60,7 +61,20 @@
          <TextBlock Text="检查更新"/>
         </StackPanel>
        </Button>
+       <Button Name="HelpFolder" Background="#E7F4EF" Foreground="#116559" Padding="12,7" Height="40" Margin="10,0,0,0" AutomationProperties.Name="打开配置文件夹" ToolTip="打开配置文件夹，在「配置与清理」更改位置">
+        <StackPanel Orientation="Horizontal">
+         <Path Data="M1 3 H7 L10 6 H18 V16 H1 Z M1 8 H18" Stroke="#116559" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
+         <TextBlock Text="配置文件夹"/>
+        </StackPanel>
+       </Button>
+       <Button Name="HelpCleanup" Background="#E7F4EF" Foreground="#116559" Padding="12,7" Height="40" Margin="10,0,0,0" AutomationProperties.Name="清理旧版">
+        <StackPanel Orientation="Horizontal">
+         <Path Data="M12 7 L17 1 M8 5 L14 10 L10 15 Q6 19 1 15 L5 13 L5 8 Z M6 8 L11 12 M14 17 H19" Stroke="#116559" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
+         <TextBlock Text="清理旧版"/>
+        </StackPanel>
+       </Button>
       </StackPanel>
+      </Viewbox>
       <Button Name="HelpUninstall" HorizontalAlignment="Right" Background="#FFF2F0" Foreground="#B43B34" Height="40" Padding="14,7" AutomationProperties.Name="卸载">
        <StackPanel Orientation="Horizontal">
         <Path Data="M1 5 H17 M6 5 V2 H12 V5 M3 5 L4 18 H14 L15 5 M7 9 V14 M11 9 V14" Stroke="#B43B34" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>

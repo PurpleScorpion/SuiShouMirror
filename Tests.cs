@@ -100,7 +100,7 @@ internal partial class Wizard {
         }
         return 0;
     }
-    static int TrayCheck(){
+    static int TrayCheck(bool live){
         memoryPath=Path.Combine(dir,"tray-tests","profile.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(memoryPath));
         File.WriteAllText(ShortcutFile,"3,75");
@@ -108,7 +108,8 @@ internal partial class Wizard {
         var app=Application.Current;app.ShutdownMode=ShutdownMode.OnExplicitShutdown;
         try{
             test.win.SourceInitialized+=delegate{test.TraySetup();};test.win.Show();Spin(180);
-            Bridge.Prepare();test.snapshot=Bridge.Scan();test.Ready();test.Lock(false);
+            if(live){Bridge.Prepare();test.snapshot=Bridge.Scan();}
+            test.Ready();test.Lock(false);
             Assert(test.tray.Visible&&test.hotId!=0,"tray + Ctrl Alt K registered");
             Assert(test.ApplyKey(1,68,true,true),"Alt D registration");
             Assert(test.ApplyKey(7,82,true,true),"Ctrl Shift Alt R changed");
@@ -472,7 +473,7 @@ internal partial class Wizard {
             if(args.Contains("adb-exit"))return AdbExitCheck();
             if(args.Contains("layouts"))return LayoutTests();
             if(args.Contains("multi"))return MultiCheck();
-            if(args.Contains("tray"))return TrayCheck();Logo();
+            if(args.Contains("tray"))return TrayCheck(args.Contains("live"));Logo();
             memoryPath=Path.Combine(dir,"test-"+Guid.NewGuid().ToString("N")+".txt");
             var w=new Wizard();w.Lock(false);w.InitialPage();w.Draw("noPhones");AppTests(w);Assert(w.page==3&&w.selected==null&&!w.hasRecord,"unpaired welcome");
             Assert(w.useVirtual&&w.localCursor,"fresh install uses local virtual mouse");

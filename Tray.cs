@@ -15,7 +15,11 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 
 internal partial class Wizard {
+#if TEST
+    const string WakeName=@"Local\SuiShouMirror-TestShow-v14";
+#else
     const string WakeName=@"Local\SuiShouMirror-Show-v14";
+#endif
     static readonly int LocalPid=Process.GetCurrentProcess().Id;
     const int HotMessage=0x0312;
     [DllImport("user32.dll",SetLastError=true)] static extern bool RegisterHotKey(IntPtr h,int id,uint mods,uint vk);

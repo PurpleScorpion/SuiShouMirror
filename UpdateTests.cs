@@ -91,7 +91,7 @@ internal partial class Wizard {
         w.updates.Day="";w.SetAutomatic(false);
         Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
         w.SetAutomatic(true);
-        string tag="v1.15.2";
+        string tag="v1.15.3";
         byte[] data={1,2,3};
         string hash=new string('B',64);
         Assert(SampleGitee(tag,hash).CanDownload&&!SampleGitee(tag,"").CanDownload&&!SampleGitee(tag,hash+"\n- ZIP "+hash).CanDownload,
@@ -135,14 +135,14 @@ internal partial class Wizard {
         Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
         w.updates.Skipped=tag;w.SaveUpdates();
         Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
-        w.updates.Available="v1.15.3";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available="v1.15.4";Assert(w.HasUpdate,"skipped tag does not block next release");
         w.updates.Available=tag;w.updates.Skipped="";
         w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
         UpdatePicture(w,"update-offer");
         w.downloadHost=UpdateHost.Gitee;UpdatePicture(w,"download-gitee");
         w.downloadHost=UpdateHost.Auto;
         w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
-        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.15.2.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.15.3.exe";UpdatePicture(w,"update-ready");
         w.downloaded=null;
         rejected=false;
         try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}
@@ -225,15 +225,25 @@ internal partial class Wizard {
             Assert(topics.Children.Count==8&&help.WindowStyle==WindowStyle.None,"custom help window");
             var list=(ScrollViewer)help.FindName("TopicList");
             Assert(list.ScrollableHeight==0&&((TextBlock)help.FindName("HelpHotkey")).Text=="Alt+Q","all help topics and current key visible");
+            Assert(((Button)help.FindName("HelpFolder")).IsVisible&&((Button)help.FindName("HelpCleanup")).IsVisible,"configuration and cleanup shortcuts always available");
             int index=0;
             foreach(Button item in topics.Children){
                 item.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 help.UpdateLayout();
                 var scroll=(ScrollViewer)help.FindName("TopicScroll");
+                if(index==6)Assert(PanelButton(help,"更改位置")!=null,"configuration location editable in help");
                 Save((FrameworkElement)help.Content,"help-"+index++);
                 Assert(((TextBlock)help.FindName("TopicTitle")).Text==System.Windows.Automation.AutomationProperties.GetName(item)
                     &&scroll.ScrollableWidth==0&&scroll.ScrollableHeight==0,"help topic fits "+index+" overflow "+scroll.ScrollableHeight);
             }
+            bool cleanupVisible=false;
+            help.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                var manager=help.OwnedWindows.OfType<Window>().Single();
+                cleanupVisible=manager.Title.Contains("清理旧版")&&manager.Owner==help;
+                manager.Close();
+            });
+            ((Button)help.FindName("HelpCleanup")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(cleanupVisible&&help.IsVisible,"cleanup opens over help and returns without closing it");
             help.Height=410;help.UpdateLayout();
             var bar=Elements<System.Windows.Controls.Primitives.ScrollBar>(list).Single(b=>b.IsVisible);
             Assert(list.ScrollableHeight>0&&bar.ActualWidth==12&&bar.Template.FindName("Grip",bar)!=null,"slim scroll thumb in compact windows, width "+bar.ActualWidth);
