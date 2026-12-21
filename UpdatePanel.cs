@@ -29,6 +29,7 @@ internal partial class Wizard {
     bool HasUpdate {get{return MirrorRelease.Newer(updates.Available,DisplayVersion)&&updates.Available!=updates.Skipped;}}
     void UpdateSetup(){
         ShowBadge();
+        Find<Button>("CheckUpdatesButton").Click+=delegate{ManualUpdate(true);};
         Find<Button>("VersionButton").Click+=delegate{ManualUpdate(false);};
         win.Closed+=delegate{updateLife.Cancel();};
     }
@@ -113,6 +114,7 @@ internal partial class Wizard {
             Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,
             FontFamily=win.FontFamily,UseLayoutRounding=true};
         dlg.Resources[typeof(Button)]=win.Resources[typeof(Button)];
+        SetupButtonFocus(dlg);
         // Keep the expanded offer centered when the shorter check panel changes size.
         dlg.SizeChanged+=delegate(object sender,SizeChangedEventArgs e){
             if(dlg.IsVisible&&e.PreviousSize.Height>0&&!double.IsNaN(dlg.Top))
@@ -274,7 +276,7 @@ internal partial class Wizard {
             transfer=null;cts.Dispose();downloadTask=null;
             if(!quit&&!closed){
                 ShowBadge();DrawUpdate();
-                if(updateDialog==null&&updateError!="")Note(updateError+" 点击版本号重试。");
+                if(updateDialog==null&&updateError!="")Note(updateError+" 点「检查更新」重试。");
             }
         }
     }

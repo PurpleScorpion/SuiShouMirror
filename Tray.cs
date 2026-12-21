@@ -127,7 +127,8 @@ internal partial class Wizard {
         if(appIcon!=null)appIcon.Dispose();
     }
     void UpdateTray(){
-        Find<Button>("Boss").Content="老板键   "+HotText;
+        Find<TextBlock>("BossKey").Text="   "+HotText;
+        Find<Button>("Boss").ToolTip="设置隐藏和恢复快捷键 · "+HotText;
         if(tray==null)return;
         tray.Text="随手投屏  ·  老板键 "+HotText;
         toggleItem.Text=(concealed?"恢复窗口":"隐藏窗口")+(hotId==0?"":"     "+HotText);
@@ -233,6 +234,7 @@ internal partial class Wizard {
         var dlg=new Window{Owner=win,Title="随手投屏  ·  老板键",Width=500,MaxHeight=SystemParameters.WorkArea.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,Background=Brushes.White,FontFamily=win.FontFamily,ShowInTaskbar=false};
         var s=new StackPanel{Margin=new Thickness(25,21,25,21)};
         s.Resources[typeof(Button)]=win.Resources[typeof(Button)];
+        SetupButtonFocus(dlg);
         s.Children.Add(Txt("老板键",23,"143936",true));
         Action<string> hint=msg=>{var t=Txt(msg,14,"405F5B");t.TextWrapping=TextWrapping.Wrap;t.Margin=new Thickness(0,7,0,10);s.Children.Add(t);};
         hint("按一次隐藏随手投屏和投屏画面，再按一次恢复。主窗口已收进托盘时，只切换投屏画面。");

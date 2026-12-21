@@ -44,24 +44,30 @@ internal partial class Wizard {
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
     const string ProjectAddress="github.com/PurpleScorpion/SuiShouMirror";
-    void SetupTileFocus(){
+    static void SetupButtonFocus(Window window){
         // Logical focus can survive a round trip to scrcpy. Only navigation keys opt in to a visible ring.
-        var resources=Find<Grid>("Home").Resources;
+        var resources=window.Resources;
         var outline=C("047364");
         Action<Brush> setRing=brush=>{
-            if(resources["TileKeyboardBrush"]!=brush)resources["TileKeyboardBrush"]=brush;
+            if(resources["KeyboardOutline"]!=brush)resources["KeyboardOutline"]=brush;
         };
         setRing(Brushes.Transparent);
-        win.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
+        window.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
             if(e.Key==Key.Tab||e.Key==Key.Left||e.Key==Key.Right||e.Key==Key.Up||e.Key==Key.Down)
                 setRing(outline);
         };
-        win.PreviewMouseDown+=delegate{setRing(Brushes.Transparent);};
-        win.PreviewTouchDown+=delegate{setRing(Brushes.Transparent);};
-        win.Deactivated+=delegate{setRing(Brushes.Transparent);};
+        window.PreviewMouseDown+=delegate{setRing(Brushes.Transparent);};
+        window.PreviewTouchDown+=delegate{setRing(Brushes.Transparent);};
+        window.Deactivated+=delegate{setRing(Brushes.Transparent);};
     }
     void HomeSetup(){
-        SetupTileFocus();
+        SetupButtonFocus(win);
+        Find<Grid>("Home").SizeChanged+=delegate(object sender,SizeChangedEventArgs e){
+            // Keep the action labels legible when the header has little space.
+            bool compact=e.NewSize.Width<850;
+            foreach(string name in new[]{"BossKey","GameIcon","HelpIcon"})
+                Find<FrameworkElement>(name).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+        };
         Find<TextBlock>("RepositoryAddress").Text=ProjectAddress;
         var project=Find<Button>("RepositoryLink");
         System.Windows.Automation.AutomationProperties.SetName(project,"打开 "+ProjectAddress);

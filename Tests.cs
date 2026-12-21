@@ -230,7 +230,7 @@ internal partial class Wizard {
     static void TileFocusTests(Wizard w){
         w.RenderApps(Enumerable.Repeat(InstallState.Installed,AppLink.All.Length).ToArray());
         var fruit=w.Find<Button>("Fruit");
-        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch"}){
+        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch","VersionButton","CheckUpdatesButton","GameButton","Boss","HomeHelp","AddPhone","HomeAction","PinButton","MouseOptions"}){
             var tile=w.Find<Button>(key);
             Assert(tile.Focusable&&tile.IsTabStop&&tile.FocusVisualStyle==null,"keyboard accessible without default dotted outline "+key);
         }
@@ -247,6 +247,16 @@ internal partial class Wizard {
             w.Draw("after-pointer");
             Assert(fruit.IsFocused&&(outline.BorderBrush==null||outline.BorderBrush==Brushes.Transparent),"blank click clears outline without moving focus");
             Assert(((SolidColorBrush)face.BorderBrush).Color==C("D9E6E3").Color,"idle border restored");
+            var version=w.Find<Button>("VersionButton");
+            var ring=(Border)version.Template.FindName("KeyboardRing",version);
+            var size=version.RenderSize;
+            FocusManager.SetFocusedElement(w.win,version);
+            home.RaiseEvent(tab);
+            w.win.UpdateLayout();
+            Assert(version.IsFocused&&ring.BorderBrush==w.win.Resources["KeyboardOutline"]&&ring.BorderBrush!=Brushes.Transparent,"Tab marks version without reflow");
+            home.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
+            w.Draw("version-pointer");
+            Assert(version.IsFocused&&ring.BorderBrush==Brushes.Transparent&&version.RenderSize==size,"version focus cleared without changing layout");
             FocusManager.SetFocusedElement(w.win,null);
         }
     }
@@ -294,7 +304,7 @@ internal partial class Wizard {
         foreach(string exe in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe"})
             File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(sandbox,exe));
         var w=new Wizard();w.Lock(false);
-        w.Find<Button>("Boss").Content="老板键   Alt+Q";
+        w.Find<TextBlock>("BossKey").Text="   Alt+Q";
         var phones=w.snapshot.Phones;
         string[] names={"Xiaomi 14 Pro","Samsung Galaxy S24","vivo X200"};
         for(int i=0;i<3;i++)phones.Add(new Phone{Id="192.168.1."+(21+i)+":40123",Name=names[i],
@@ -503,7 +513,7 @@ internal partial class Wizard {
             Assert(w.Find<TextBlock>("Message").Text.Contains("6"),"bad PIN rejected");
             w.Manual("");w.Draw("manual");Assert(w.manualBox.Text=="192.168.1.2:43022","manual connection port");
             w.Ready();w.RenderApps(new[]{InstallState.Installed,InstallState.Installed,InstallState.Missing,InstallState.Installed,InstallState.Installed,InstallState.Installed});w.Draw("ready");
-            w.Find<Button>("Boss").Content="老板键   "+FormatKey(w.hotMods,w.hotVk);
+            w.Find<TextBlock>("BossKey").Text="   "+FormatKey(w.hotMods,w.hotVk);
             w.Draw("ready");
             Assert(w.Find<ScrollViewer>("HomeScroll").ScrollableHeight==0,"single phone and apps fit");
             w.Lock(true);
@@ -519,13 +529,13 @@ internal partial class Wizard {
             Assert(w.Find<TextBlock>("Capability").Text=="虚拟输入接口可用","separate runtime verification");
             TileFocusTests(w);
             var minView=(Grid)w.win.Content;
-            w.Find<Button>("Boss").Content="老板键   Ctrl+Alt+Shift+F11";
+            w.Find<TextBlock>("BossKey").Text="   Ctrl+Alt+Shift+F11";
             minView.Measure(new Size(730,466));minView.Arrange(new Rect(0,0,730,466));minView.UpdateLayout();Save(minView,"smallHeader");
             Assert(w.page==3 && w.hasRecord && w.selected!=null,"remember authorized phone");
             w.Find<Button>("HomeAction").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.detailDevice==w.selected&&!w.Find<Grid>("Home").IsEnabled,"details open on device");
             Assert((string)w.Find<Button>("CopyPhone").Tag=="192.168.1.2:43022","copy connection address not pairing address");
-            w.Find<Button>("Boss").Content="老板键设置";
+            w.Find<TextBlock>("BossKey").Text="设置";
             w.selected.Info.TouchSeen=true;w.selected.Info.ScreenSeen=true;w.UpdateDetails();w.UpdateCapabilityLabel();
             Assert(w.Find<TextBlock>("CheckInput").Text=="已识别虚拟触屏","detail input registered");
             w.DetailAddress("Pc","192.0.2.42","");w.Draw("connection16");

@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.14.1.0")]
+[assembly: AssemblyVersion("1.14.2.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -431,25 +431,5 @@ internal partial class Wizard {
             if(snapshot.Phones.Count>1){CardHint();return;}
             Note(control&&actualVirtual?ModeHint():"已启动"+title+"。关闭投屏窗口即可结束本次显示。",false);
         }catch(Exception e){Note(e.GetBaseException().Message);}finally{startingMirror=null;Lock(false);}
-    }
-    void Help(){
-        var tips=new StackPanel{Margin=new Thickness(22,20,22,12)};
-        var dialog=new Window{Owner=win,Title="随手投屏  ·  使用帮助",Width=560,Height=Math.Min(590,win.ActualHeight),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=C("FCFDFC"),FontFamily=win.FontFamily,Content=new ScrollViewer{Content=tips,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
-        Action<string,string> add=(title,detail)=>{tips.Children.Add(Txt(title,16,"0B6C60",true));var t=Txt(detail,14);t.TextWrapping=TextWrapping.Wrap;t.Margin=new Thickness(0,4,0,15);tips.Children.Add(t);};
-        add("检查更新","点首页版本号或右键托盘图标检查正式版。检查和下载都可以独立选用 GitHub 或 Gitee。选「自动」时，连接失败会尝试另一平台。默认启动时每天检查一次，可在高级设置关闭。新版优先保存在当前程序旁边，原文件会保留。");
-        add("托盘与老板键","点击主窗口的关闭按钮后，左键单击托盘图标可恢复，右键选择「退出随手投屏」会关闭本软件的投屏窗口和独立 ADB 服务，保留配对记录。点击首页「老板键」设置全局组合键。投屏窗口的关闭按钮仍会结束投屏。隐藏只切换电脑窗口的可见性，不会锁屏或断开手机。");add("下次连接","已配对的手机打开无线调试并连接同一 Wi-Fi 后，首页会自动更新。未发现手机时可以点「手动连接」。多台手机在线时，点手机卡片选择设备。");
-        add("键鼠映射","投屏后点首页「键鼠映射」，选择布局即可启用。番茄小说用 ← 上一页、→ 或空格下一页。添加时直接按键，双击换键，滚轮调大小。需要保留修改时点「保存布局」。F8 显示键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。控制视角时按住 Alt 可临时释放鼠标，松开即恢复。小米可能需要 USB 调试（安全设置）并重启。");
-        add("手机息屏","使用「手机投屏」或快捷打开应用后，在首页打开「手机息屏」开关。手机屏幕变黑，电脑继续显示和操作。关掉开关可恢复亮屏。也可以在投屏窗口按左 Alt + O 息屏，左 Alt + Shift + O 亮屏。「仅看画面」不支持控制。息屏不会主动锁屏，手机仍可能按系统设置自动休眠。");
-        add("投屏置顶","在首页「高级设置」左侧点击「投屏置顶」，按钮变为「已置顶」。再点一次即可取消。投屏前或投屏中均可设置，各台手机独立，退出程序后重置。游戏建议使用无边框窗口。");
-        add("快捷打开应用","连接手机或切换设备时，只检查番茄小说、抖音、红果短剧、哔哩哔哩和原神。原神支持国服和国际服，两个版本都安装时优先国服。点已安装的应用即可投屏。已在可操作的窗口投屏时，会直接打开应用。安装或卸载后可点「重新检测」。");
-        add("多台手机同时投屏","选中一张手机卡片，再选投屏方式。重复操作即可同时打开多台手机，每台一个窗口。点击「并排显示」排好窗口，点击「查看窗口」返回对应画面。关闭其中一台不影响其他手机。");
-        add("如何配对安卓手机？","需要 Android 11 及以上版本，手机系统需支持 ADB 无线调试。华为暂不支持。将「随手投屏.exe」复制到另一台 Windows 10/11 x64 电脑。手机连接同一可信 Wi-Fi，打开无线调试。在电脑点「配对新手机」，按品牌查看路径，已开启无线调试可直接去配对，在无线调试页点「扫描二维码配对设备」扫码。每台新电脑须单独授权。");
-        add("兼容性检测","连接后自动读取品牌、Android 版本及虚拟输入接口状态。可在「连接详情」查看结果。启动可控投屏后会检查虚拟设备是否注册，不会自动点击屏幕。虚拟输入接口缺失或权限受限时，仅本次尝试普通点击。");
-        add("找不到手机或扫码失败","确认手机亮屏，重开无线调试。若自动发现被局域网限制，改用六位码和弹窗的配对地址。已配对时使用主页面的连接地址。访客网络隔离可能阻止连接。");
-        add("如何用鼠标操作手机？","默认使用虚拟鼠标的本地光标。左键点按，按住拖动翻页，滚轮上下滑动。光标可以直接移出投屏窗口。");
-        add("能看不能点，或画面变黑","请使用「手机投屏」或从下方快捷入口打开应用。若点击无响应或横屏定位不准，可到首页「高级设置」切换兼容模式并调整 DPI。更改后重开投屏窗口。部分应用会限制画面显示。");
-        add("授权与隐私","配对会授权本机调试整部手机。只在自己信任的电脑上使用。关闭投屏窗口不会撤销 ADB 授权。用完请关闭手机上的无线调试。若以后不用这台电脑，请在「无线调试 → 已配对设备」中点电脑名，选择「忘记」或「取消配对」。");
-        add(WindowCaption,"本地运行，无开机自启。依赖组件释放到 %LOCALAPPDATA%\\SuiShouMirror。包含 scrcpy 5.1 官方 Windows 包（含 ADB）、基于该版本修改的虚拟鼠标客户端和 QRCoder 1.7.0。许可证文件在组件目录中。");
-        var close=Btn("知道了",()=>dialog.Close(),true);close.IsCancel=true;tips.Children.Add(close);dialog.ShowDialog();
     }
 }
