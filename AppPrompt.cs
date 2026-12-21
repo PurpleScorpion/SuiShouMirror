@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error }
+internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall }
 internal enum PromptChoice { Cancel, Accept, Discard }
 
 // The close button, Escape and Alt+F4 never commit a destructive action.
@@ -20,9 +20,27 @@ internal sealed class AppPrompt {
         var cancel=Get<Button>("Cancel");
         var discard=Get<Button>("Discard");
         string title,body,icon;
-        bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite;
+        bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate;
         bool notice=kind==PromptKind.InUse||kind==PromptKind.Error;
         switch(kind){
+            case PromptKind.Migrate:
+                title="目标文件夹已有配置";
+                body="将在目标目录新建备份文件夹，保留已有配置，再复制当前设置。原目录也会保留。\n"+argument;
+                icon="M3 6 H10 L12 9 H21 V20 H3 Z M8 14 H16 M13 11 L16 14 13 17";
+                accept.Content="备份并迁移";
+                break;
+            case PromptKind.Cleanup:
+                title="移至回收站？";
+                body="仅处理已勾选的 "+argument+"。保留当前程序、键位布局和其他配置。";
+                icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
+                accept.Content="移至回收站";
+                break;
+            case PromptKind.Uninstall:
+                title="卸载随手投屏？";
+                body="移除安装的程序和快捷方式，保留配置、键位及单独下载的便携版。\n"+argument;
+                icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
+                accept.Content="卸载";
+                break;
             case PromptKind.Delete:
                 title="删除布局？";
                 body="将删除「"+argument+"」。其他布局和已导出的文件不受影响。";

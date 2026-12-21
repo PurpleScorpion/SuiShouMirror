@@ -207,6 +207,7 @@ internal partial class Wizard {
         }else if(ready){
             info((update.DownloadSource??update.Source)+" 下载完成，已通过 SHA-256 校验。旧版和配置会保留。","08695F");
             info(downloaded,"435F61");
+            if(Installation.Installed)info("启动新版时会更新已有的桌面和开始菜单快捷方式。","08695F");
             button("打开所在文件夹",ShowDownload,false);
             button("退出并启动新版",SwitchVersion,true);
         }else if(getting){

@@ -1,4 +1,4 @@
-"""Publish one verified Windows ZIP and a matching release on both hosts."""
+"""Publish a matching portable ZIP and optional Windows installer on both hosts."""
 import argparse
 import base64
 from getpass import getpass
@@ -107,6 +107,15 @@ def publish(args, token):
     title = title.lstrip('# ').strip()
     require(tag in title and not re.search(r'(?im)^-\s+ZIP\s+', notes), 'Use the tag in the title and omit checksum lines.')
     body = notes.strip() + f'\n\n### SHA-256\n\n- ZIP　{digest.upper()}\n- EXE　{exe_digest.upper()}\n'
+    packages = {name: data}
+    setup = args.archive.with_name(f'随手投屏 {tag} 安装版.exe')
+    if setup.is_file():
+        installer = setup.read_bytes()
+        require(installer.startswith(b'MZ') and (ROOT / exe).read_bytes() in installer,
+                'Installer does not embed the verified portable EXE.')
+        packages[f'SuiShouMirror-{tag}-win-x64-setup.exe'] = installer
+        body += f'- SETUP　{sha(installer).upper()}\n'
+    checks = {n: sha(b) for n, b in packages.items()}
     require(gitee('', token).get('full_name') == GE, 'Check Gitee repository access.')
     require(gitee('')['public'], 'Gitee mirror is not public.')
     require(run('gh', 'api', 'user', '--jq', '.login') == 'PurpleScorpion', 'Check GitHub account.')
@@ -115,26 +124,33 @@ def publish(args, token):
     if not release:
         release = gitee('/releases', token, dict(tag_name=tag, name=title, body=body,
                                                  target_commitish='main', prerelease=False))
-    require(not release['prerelease'] and digest in release['body'].lower(), 'Conflicting Gitee release.')
-    if not any(a['name'] == name for a in (release.get('assets') or [])):
-        upload(release['id'], name, data, token)
-    url = 'https://gitee.com/' + GE + '/releases/download/' + tag + '/' + name
-    with request.urlopen(url, timeout=90) as response:
-        require(sha(response.read(len(data)+1)) == digest, 'Public Gitee ZIP hash mismatch.')
+    require(not release['prerelease'] and all(d in release['body'].lower() for d in checks.values()), 'Conflicting Gitee release.')
+    for asset, payload in packages.items():
+        if not any(a['name'] == asset for a in (release.get('assets') or [])):
+            upload(release['id'], asset, payload, token)
+        url = 'https://gitee.com/' + GE + '/releases/download/' + tag + '/' + asset
+        with request.urlopen(url, timeout=90) as response:
+            require(sha(response.read(len(payload)+1)) == checks[asset], 'Public Gitee hash mismatch: '+asset)
     print('Gitee verified', tag, flush=True)
     gh = github_release(tag)
     with tempfile.TemporaryDirectory() as temp:
-        package = Path(temp) / name
-        package.write_bytes(data)
+        paths = []
+        for asset, payload in packages.items():
+            if gh and any(a['name'] == asset for a in gh['assets']):
+                continue
+            package = Path(temp) / asset
+            package.write_bytes(payload)
+            paths.append(str(package))
         if not gh:
             text = Path(temp) / 'notes.md'
             text.write_text(body, encoding='utf-8')
-            run('gh', 'release', 'create', tag, str(package), '--repo', GH, '--verify-tag',
+            run('gh', 'release', 'create', tag, *paths, '--repo', GH, '--verify-tag',
                 '--latest', '--title', title, '--notes-file', str(text))
-        elif not any(a['name'] == name for a in gh['assets']):
-            require(digest in gh['body'].lower(), 'Conflicting GitHub release.')
-            run('gh', 'release', 'upload', tag, str(package), '--repo', GH)
-    verify_latest(tag, name, digest)
+        elif paths:
+            require(all(d in gh['body'].lower() for d in checks.values()), 'Conflicting GitHub release.')
+            run('gh', 'release', 'upload', tag, *paths, '--repo', GH)
+    for asset, checksum in checks.items():
+        verify_latest(tag, asset, checksum)
 
 
 def verify_latest(tag, name, digest):

@@ -1,0 +1,157 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using Microsoft.Win32;
+
+internal static class Installation {
+#if TEST
+    internal static readonly string Gate=@"Local\SuiShouMirror-Test-"+Guid.NewGuid().ToString("N");
+#else
+    internal const string Gate=@"Local\SuiShouMirror-v1";
+#endif
+    internal static string Key=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PurpleScorpion.SuiShouMirror";
+    internal static string Desktop=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+    internal static string Menu=Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+    internal static readonly string Self=Assembly.GetExecutingAssembly().Location;
+    internal static readonly string Here=Path.GetDirectoryName(Self);
+    internal static string Get(string name){
+        using(var key=Registry.CurrentUser.OpenSubKey(Key))return key==null?"":key.GetValue(name) as string??"";
+    }
+    internal static string Root {get{return Get("InstallLocation");}}
+    internal static string Active {get{return Get("DisplayIcon");}}
+    internal static bool Installed {get{return Profile.Same(Here,Root);}}
+    internal static string DefaultDir {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","SuiShouMirror");}}
+    internal static string Digest(Stream s){
+        using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(s)).Replace("-","");
+    }
+    internal static string Digest(string file){using(var f=File.OpenRead(file))return Digest(f);}
+    internal static string Link(string dir){return Path.Combine(dir,"随手投屏.lnk");}
+    static string Target(string link){
+        if(!File.Exists(link))return "";
+        Profile.Plain(link);
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        return (string)shell.CreateShortcut(link).TargetPath;
+    }
+    static bool Owned(string link){
+        string target=Target(link);
+        return target!=""&&Profile.Same(Path.GetDirectoryName(target),Root)&&
+               (Profile.Same(target,Active)||Get("File:"+Path.GetFileName(target))!="");
+    }
+    static void Shortcut(string dir,string exe,bool enabled){
+        string path=Link(dir);
+        if(File.Exists(path)&&!Owned(path)){
+            if(enabled)throw new IOException("已有其他同名快捷方式，请先改名或取消勾选。\n"+path);
+            return;
+        }
+        if(!enabled){if(File.Exists(path))File.Delete(path);return;}
+        Directory.CreateDirectory(dir);
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        dynamic link=shell.CreateShortcut(path);
+        link.TargetPath=exe;link.WorkingDirectory=Path.GetDirectoryName(exe);
+        link.Arguments="";link.IconLocation=exe+",0";link.Description="随手投屏";
+        link.Save();
+    }
+    internal static void Validate(string folder,Version version){
+        string root=Root;
+        if(root!=""&&!Profile.Same(folder,root))
+            throw new IOException("本机已安装到 "+root+"。如需更换安装位置，请先卸载原安装版。");
+        Version previous;
+        if(Version.TryParse(Get("DisplayVersion"),out previous)&&version<previous)
+            throw new IOException("电脑已安装更高版本，请使用新版安装包。");
+        if(Profile.Same(folder,Profile.Portable))throw new IOException("此目录用于便携版配置，请另选安装目录。");
+        if(root==""&&Directory.Exists(folder)){
+            foreach(var path in Directory.EnumerateFileSystemEntries(folder)){
+                Profile.Plain(path);
+                string name=Path.GetFileName(path);
+                if(File.Exists(path)&&(name==Profile.Location||Profile.Files.Contains(name)))continue;
+                if(Directory.Exists(path)&&name.StartsWith("随手投屏配置备份-"))continue;
+                throw new IOException("请选择空文件夹，或在此目录下新建随手投屏子文件夹。");
+            }
+        }
+    }
+    internal static void Activate(string exe,Version version,bool desktop,bool menu){
+        string dir=Path.GetDirectoryName(exe);
+        if(!Profile.Same(Root,dir)&&Root!="")throw new IOException("安装路径不一致。");
+        Profile.Plain(exe);
+        var id=AssemblyName.GetAssemblyName(exe);
+        if(id.Name!="随手投屏 v"+version.ToString(3)||id.Version.ToString(3)!=version.ToString(3))
+            throw new InvalidDataException("安装文件版本不匹配。");
+        string digest=Digest(exe);
+        string[] links={Link(Desktop),Link(Menu)};
+        var saved=links.Select(p=>File.Exists(p)&&Owned(p)?File.ReadAllBytes(p):null).ToArray();
+        var existed=links.Select(p=>File.Exists(p)).ToArray();
+        try{
+            Shortcut(Desktop,exe,desktop);Shortcut(Menu,exe,menu);
+            using(var key=Registry.CurrentUser.CreateSubKey(Key)){
+                key.SetValue("DisplayName","随手投屏");
+                key.SetValue("Publisher","PurpleScorpion");
+                key.SetValue("InstallLocation",dir);
+                key.SetValue("DisplayVersion",version.ToString(3));
+                key.SetValue("DisplayIcon",exe);
+                key.SetValue("UninstallString","\""+exe+"\" --uninstall");
+                key.SetValue("NoModify",1);key.SetValue("NoRepair",1);
+                key.SetValue("File:"+Path.GetFileName(exe),digest);
+            }
+        }catch{
+            for(int i=0;i<links.Length;i++){
+                if(saved[i]!=null)File.WriteAllBytes(links[i],saved[i]);
+                else if(!existed[i]&&File.Exists(links[i])&&Profile.Same(Target(links[i]),exe))File.Delete(links[i]);
+            }
+            throw;
+        }
+    }
+    internal static void Promote(string exe,Version version){
+        Version old;
+        if(!Profile.Same(Path.GetDirectoryName(exe),Root)||Profile.Same(Active,exe)||
+           !Version.TryParse(Get("DisplayVersion"),out old)||version<=old)return;
+        Activate(exe,version,Owned(Link(Desktop)),Owned(Link(Menu)));
+    }
+    internal static void Install(Stream app,string path,Version version,bool desktop,bool menu){
+        string dir=Profile.Normalize(path);
+        Validate(dir,version);
+        foreach(var link in new[]{desktop?Link(Desktop):null,menu?Link(Menu):null})
+            if(link!=null&&File.Exists(link)&&!Owned(link))throw new IOException("已有其他同名快捷方式。请先改名或取消勾选。\n"+link);
+        bool restore=Root==""&&(Profile.Files.Any(n=>File.Exists(Path.Combine(dir,n)))||File.Exists(Path.Combine(dir,Profile.Location)));
+        Profile.Probe(dir);
+        string exe=Path.Combine(dir,"随手投屏 v"+version.ToString(3)+".exe");
+        string temp=Path.Combine(dir,".install-"+Guid.NewGuid().ToString("N")+".tmp");
+        bool created=false;
+        try{
+            using(var file=new FileStream(temp,FileMode.CreateNew,FileAccess.Write))app.CopyTo(file);
+            if(!File.Exists(exe)){File.Move(temp,exe);created=true;}
+            else if(Digest(temp)!=Digest(exe))throw new IOException("已有同名但内容不同的程序，请先备份并移开该文件。");
+            if(Root==""&&!restore){
+                var source=Profile.Resolve(Profile.Portable);
+                Profile.CopyMissing(source,dir);
+            }
+            Activate(exe,version,desktop,menu);
+        }catch{
+            if(created&&File.Exists(exe)&&!Profile.Same(Active,exe))File.Delete(exe);
+            throw;
+        }finally{if(File.Exists(temp))File.Delete(temp);}
+    }
+    internal static void Remove(string expected){
+        if(expected==""||!Profile.Same(Active,expected))throw new IOException("安装信息已改变，请重新打开卸载程序。");
+        string dir=Root;
+        if(!Profile.Same(dir,Path.GetDirectoryName(expected)))throw new IOException("安装信息不一致。");
+        var files=new List<string>();
+        using(var key=Registry.CurrentUser.OpenSubKey(Key)){
+            foreach(var name in key.GetValueNames().Where(n=>n.StartsWith("File:随手投屏 v",StringComparison.OrdinalIgnoreCase))){
+                string leaf=name.Substring(5);
+                if(Path.GetFileName(leaf)!=leaf||!leaf.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))continue;
+                string file=Path.Combine(dir,leaf);
+                if(!File.Exists(file))continue;
+                Profile.Plain(file);
+                if(Digest(file)==Get(name))files.Add(file);
+            }
+        }
+        foreach(string link in new[]{Link(Menu),Link(Desktop)})if(Owned(link))File.Delete(link);
+        foreach(var file in files.OrderBy(p=>Profile.Same(p,expected)))File.Delete(file);
+        Registry.CurrentUser.DeleteSubKey(Key);
+        if(Directory.Exists(dir)&&!Directory.EnumerateFileSystemEntries(dir).Any())Directory.Delete(dir,false);
+    }
+}

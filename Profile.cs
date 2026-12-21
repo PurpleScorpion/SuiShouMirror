@@ -1,0 +1,92 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text;
+using System.Windows.Interop;
+using System.Windows;
+using System.Windows.Forms;
+
+internal static class Profile {
+    internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","updates.txt","last-phone.txt"};
+    internal static string Portable=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror");
+    internal const string Location="config-location.txt";
+    internal static string Normalize(string value){
+        string path=(value??"").Trim().Trim('"');
+        if(path.Length<3||!char.IsLetter(path[0])||path[1]!=':'||(path[2]!='\\'&&path[2]!='/')||path.IndexOf(':',2)>=0)
+            throw new IOException("请选择本机磁盘上的完整目录。");
+        path=Path.GetFullPath(path);
+        if(path.Length>210||path.TrimEnd('\\').Length<=2)throw new IOException("请使用较短的子目录，不要选择磁盘根目录。");
+        return path.TrimEnd('\\');
+    }
+    internal static bool Same(string a,string b){
+        return string.Equals(a,b,StringComparison.OrdinalIgnoreCase);
+    }
+    internal static string Resolve(string home){
+        string pointer=Path.Combine(home,Location);
+        if(!File.Exists(pointer))return home;
+        string saved=File.ReadAllText(pointer).Trim();
+        return saved=="."?home:Normalize(saved);
+    }
+    internal static string Pick(Window owner,string path,string title){
+        using(var picker=new FolderBrowserDialog{Description=title,SelectedPath=path,ShowNewFolderButton=true}){
+            return picker.ShowDialog(new WindowOwner(owner))==DialogResult.OK?picker.SelectedPath:null;
+        }
+    }
+    sealed class WindowOwner:System.Windows.Forms.IWin32Window{
+        public IntPtr Handle {get;private set;}
+        public WindowOwner(Window window){Handle=new WindowInteropHelper(window).Handle;}
+    }
+    internal static void Probe(string path,string source=null){
+        Directory.CreateDirectory(path);
+        string test=Path.Combine(path,".ssm-"+Guid.NewGuid().ToString("N")+".tmp");
+        using(var file=new FileStream(test,FileMode.CreateNew,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose)){
+            if(source!=null&&File.Exists(Path.Combine(source,Path.GetFileName(test))))throw new IOException("已在使用这个目录。");
+        }
+    }
+    internal static void Plain(string path){
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("为保护原文件，已跳过链接文件。");
+    }
+    // Only application preferences are copied. Runtime binaries and ADB keys are not part of a profile.
+    internal static void CopyMissing(string source,string dest){
+        if(Same(source,dest))return;
+        foreach(string name in Files){
+            string old=Path.Combine(source,name),next=Path.Combine(dest,name);
+            if(!File.Exists(old)||File.Exists(next))continue;
+            Plain(old);File.Copy(old,next,false);
+        }
+    }
+    internal static bool Conflict(string from,string to){
+        return !Same(from,to)&&Files.Any(name=>File.Exists(Path.Combine(to,name)));
+    }
+    // Point to the destination only after every copy succeeds. Restore conflicting files on failure.
+    internal static void Change(string home,string from,string dest,bool allowBackup){
+        dest=Normalize(dest);
+        if(Same(from,dest))return;
+        Probe(dest,from);Probe(home);
+        string pointer=Path.Combine(home,Location),temp=pointer+"."+Guid.NewGuid().ToString("N")+".tmp";
+        var moved=new List<string>();var copied=new List<string>();
+        string backup=Path.Combine(dest,"随手投屏配置备份-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+        try{
+            foreach(string name in Files){
+                string path=Path.Combine(dest,name);
+                if(!File.Exists(path))continue;
+                if(!allowBackup)throw new IOException("目标已包含配置，请确认后再迁移。");
+                Plain(path);Directory.CreateDirectory(backup);
+                File.Move(path,Path.Combine(backup,name));moved.Add(name);
+            }
+            foreach(string name in Files){
+                string old=Path.Combine(from,name),path=Path.Combine(dest,name);
+                if(!File.Exists(old))continue;
+                Plain(old);File.Copy(old,path,false);copied.Add(path);
+            }
+            File.WriteAllText(temp,Same(dest,home)?".":dest,new UTF8Encoding(false));
+            if(File.Exists(pointer)){Plain(pointer);File.Replace(temp,pointer,null);}
+            else File.Move(temp,pointer);
+        }catch{
+            foreach(var path in copied)File.Delete(path);
+            foreach(var name in moved)File.Move(Path.Combine(backup,name),Path.Combine(dest,name));
+            throw;
+        }finally{if(File.Exists(temp))File.Delete(temp);}
+    }
+}

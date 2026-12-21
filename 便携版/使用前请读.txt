@@ -1,7 +1,7 @@
-随手投屏 v1.14.3   |   Windows 10 / 11 x64
+随手投屏 v1.15.0   |   Windows 10 / 11 x64
 https://github.com/PurpleScorpion/SuiShouMirror
 
-解压后双击「随手投屏 v1.14.3.exe」。程序未签名，请从项目仓库或其 Releases 下载。
+解压后双击「随手投屏 v1.15.0.exe」。程序未签名，请从项目仓库或其 Releases 下载。
 建议使用装有 .NET Framework 4.8 的 Windows。程序已内置所需投屏组件。
 
 检查更新
@@ -41,9 +41,12 @@ https://github.com/PurpleScorpion/SuiShouMirror
 3. 添加时直接按键盘，也可从面板选择。双击换键，滚轮调大小，方向键微调中心。触控按中心点发送。
 4. F8 显示键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。控制视角时，按住 Alt 临时释放鼠标并直接点击，松开恢复视角。
 5. 复制布局可保留多套方案。导出 JSON 后，在另一台电脑导入并保存。同名会新增副本。新版兼容旧布局，新格式请使用 v1.13.1 或更新版本导入。底图不导出。
-6. 布局保存在 %LOCALAPPDATA%\SuiShouMirror\game-layouts.v2，旧版文件保留。
+6. 布局默认保存在 %LOCALAPPDATA%\SuiShouMirror\game-layouts.v2。高级设置可以打开配置文件夹或更改位置。选好新位置后点「保存设置」，原文件会保留。
+
+清理旧版
+打开「高级设置 → 清理旧版」，核对文件路径，勾选旧程序或旧安装包后确认移至回收站。不会自动清理配置。
 
 「载入原神预设」可恢复内置的 18 个键位（新增 M、B、C、J、V），已有的自定义方案会保留。
 
 文件校验（SHA-256）
-18CAB0B8487DF9F620D3B5E0BDA55440289E190C140D8AE05B13F18202F38DF5
+3C48D1B970B5251AF4CA158FBCCCCD91757835D6C58B547E413BEF9D2EADD14D

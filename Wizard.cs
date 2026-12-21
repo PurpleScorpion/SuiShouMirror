@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.14.3.0")]
+[assembly: AssemblyVersion("1.15.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -34,15 +34,22 @@ internal partial class Wizard {
             AppContext.SetSwitch("Switch.System.Windows.Media.ShouldNotRenderInNonInteractiveWindowStation",false);
             try{return Tests(args);}catch(Exception e){Console.Error.WriteLine(e);return 1;}finally{Bridge.Server.Dispose();}
 #else
-            using(var gate=new Mutex(false,@"Local\SuiShouMirror-v1")){
+            using(var gate=new Mutex(false,Installation.Gate)){
                 bool owner=false;
-                try {owner=gate.WaitOne(args.Contains("--after-update")?30000:0);}catch(AbandonedMutexException){owner=true;}
+                bool removing=args.Contains("--uninstall")||args.Contains("--remove-confirm");
+                try {owner=gate.WaitOne(args.Contains("--after-update")||args.Contains("--remove-confirm")?30000:0);}catch(AbandonedMutexException){owner=true;}
+                if(!owner&&removing){new AppPrompt(PromptKind.InUse,"").Show(null);return 1;}
                 if(!owner){if(WakeOther())return 0;
                     foreach(var other in Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName))
                         if(other.MainWindowTitle==WindowCaption||other.MainWindowTitle=="随手投屏"){FocusWindow(other);return 0;}
                     new AppPrompt(PromptKind.InUse,"").Show(null);return 0;
                 }
                 var application=new Application();
+                if(removing)return Uninstall(args.Contains("--remove-confirm"));
+                if(Installation.Installed&&args.Contains("--after-update"))
+                    Installation.Promote(Installation.Self,MirrorRelease.Number(DisplayVersion));
+                profileHome=Installation.Installed?Installation.Here:Profile.Portable;
+                memoryPath=Path.Combine(Profile.Resolve(profileHome),"last-phone.txt");
                 var wizard=new Wizard();
                 wizard.showPairing=args.Contains("--pair");
                 wizard.win.SourceInitialized+=delegate{wizard.TraySetup();};wizard.win.ContentRendered+=delegate{wizard.Init();wizard.OnUpdateStartup();};
@@ -111,7 +118,7 @@ internal partial class Wizard {
     }
     static Button Btn(string text,Action fn,bool primary=false){
         var b=new Button{Content=text,Foreground=C(primary?"FFFFFF":"12665D"),Background=C(primary?"08796B":"EAF3F0")};
-        b.Click+=delegate{fn();};return b;
+        if(fn!=null)b.Click+=delegate{fn();};return b;
     }
     static Border Box(UIElement child,string bg="F0F6F4",int pad=14){
         return new Border{Background=C(bg),CornerRadius=new CornerRadius(10),Padding=new Thickness(pad),Child=child,Margin=new Thickness(0,0,0,10)};

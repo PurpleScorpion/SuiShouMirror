@@ -70,6 +70,9 @@ internal partial class Wizard {
     enum ControlMode { Local, Relative, Direct }
     FrameworkElement MousePanel(bool denied){
         var layout=new DockPanel();
+        Func<bool> commitProfile;
+        var config=ConfigCard(out commitProfile);
+        DockPanel.SetDock(config,Dock.Top);layout.Children.Add(config);
         var choice=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};
         var tabs=Box(choice,"EDF4F1",4);
         tabs.Margin=new Thickness(0,0,0,14);
@@ -151,11 +154,12 @@ internal partial class Wizard {
             Foreground=C("265A52"),FontSize=13,VerticalAlignment=VerticalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center};
         var cancel=Btn("取消",CloseAdvanced);cancel.Margin=new Thickness(0,0,10,0);
         var confirm=Btn("保存设置",()=>{
+            int a=0,b=0;
+            if(mode==ControlMode.Relative&&(!int.TryParse(src.Text,out a)||!int.TryParse(dest.Text,out b)||!ValidDpi(a,b)))return;
+            if(!commitProfile())return;
             SetAutomatic(autoCheck.IsChecked==true);
             if(mode==ControlMode.Direct){ChooseMode(false);CloseAdvanced();return;}
             if(mode==ControlMode.Local){localCursor=true;ChooseMode(true);CloseAdvanced();return;}
-            int a,b;
-            if(!int.TryParse(src.Text,out a)||!int.TryParse(dest.Text,out b)||!ValidDpi(a,b))return;
             localCursor=false;baseDpi=a;targetDpi=b;ChooseMode(true);CloseAdvanced();
         },true);
         actions.Margin=new Thickness(0,10,0,0);actions.Children.Add(cancel);actions.Children.Add(confirm);

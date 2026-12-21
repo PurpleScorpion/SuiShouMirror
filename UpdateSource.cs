@@ -219,8 +219,8 @@ internal sealed class MirrorRelease {
             }
             cancel.ThrowIfCancellationRequested();
             try{return Unpack(zip,folder,cancel);}
-            catch(UnauthorizedAccessException){}
-            catch(IOException){}
+            catch(UnauthorizedAccessException){if(Installation.Installed)throw;}
+            catch(IOException){if(Installation.Installed)throw;}
             cancel.ThrowIfCancellationRequested();
             // Read-only program folders and portable drives may not support Internet zone metadata.
             return Unpack(zip,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

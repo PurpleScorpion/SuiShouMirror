@@ -11,7 +11,8 @@ using System.Windows.Input;
 using System.Threading.Tasks;
 
 internal partial class Wizard {
-    static string memoryPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","last-phone.txt");
+    static string profileHome=Profile.Portable;
+    static string memoryPath=Path.Combine(profileHome,"last-phone.txt");
     string lastKey="",lastModel="";
     bool hasRecord,homeManual,waitManual,adding;
     DateTime nextTry=DateTime.MinValue;
