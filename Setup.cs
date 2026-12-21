@@ -78,7 +78,7 @@ internal sealed class Setup {
         Get<TextBlock>("SummaryPath").Text=Folder;
         Get<TextBlock>("SummaryLinks").Text="快捷方式    "+(Desktop&&Menu?"桌面、开始菜单":Desktop?"桌面":Menu?"开始菜单":"不创建");
         Get<TextBlock>("SummaryLabel").Text=index==3?"随手投屏 v"+version+" 已安装到以下位置。":"确认以下选项后，点「安装」为当前 Windows 账户安装。";
-        Get<TextBlock>("SummaryHint").Text=index==3?"在「高级设置」中可打开配置文件夹、更改保存位置或清理旧版。":"安装前请从系统托盘退出正在运行的随手投屏。";
+        Get<TextBlock>("SummaryHint").Text=index==3?"可从「使用帮助」或控制面板卸载，配置和键位会保留。":"安装前请从系统托盘退出正在运行的随手投屏。";
         Get<Button>("Next").Content=index==3?"启动随手投屏":index==2?"安装":"下一步  →";
         Get<Button>("Back").Visibility=index==1||index==2?Visibility.Visible:Visibility.Collapsed;
         Get<Button>("Cancel").Content=index==3?"完成":"取消";
@@ -112,7 +112,7 @@ internal sealed class Setup {
     }
 #if !TEST
     [STAThread]public static int Main(){
-        var app=new Application();var wizard=new Setup();
+        var app=Profile.CreateApp();var wizard=new Setup();
         return app.Run(wizard.View);
     }
 #endif

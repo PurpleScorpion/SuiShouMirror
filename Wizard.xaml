@@ -199,15 +199,6 @@
  <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
  <StackPanel Orientation="Horizontal">
   <Button Name="GameButton" Padding="13,8" Background="#E0F1EA" Foreground="#096459" Margin="8,0" ToolTip="管理横竖屏键位，导入或分享布局"><StackPanel Orientation="Horizontal"><Path Name="GameIcon" Data="M1 1 H19 V14 H1 Z M4 5 H6 M9 5 H11 M14 5 H16 M6 10 H14" Stroke="#08685D" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/><TextBlock Name="GameText" Text="键鼠映射"/></StackPanel></Button>
-  <Button Name="Boss" FontSize="14" Background="#E0F1EA" Foreground="#096459" Padding="15,8" ToolTip="设置全局隐藏和恢复快捷键">
-   <StackPanel Orientation="Horizontal"><TextBlock Text="老板键"/><TextBlock Name="BossKey" Text="设置"/></StackPanel>
-  </Button>
-  <Button Name="CheckUpdatesButton" AutomationProperties.Name="检查更新" Background="Transparent" Foreground="#086B5E" Margin="5,0,0,0" Padding="10,8">
-   <StackPanel Orientation="Horizontal">
-    <Path Data="M15 6 A7 7 0 1 0 15 12 M15 1 V6 H10" Stroke="#08796B" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
-    <TextBlock Text="检查更新"/>
-   </StackPanel>
-  </Button>
   <Button Name="HomeHelp" AutomationProperties.Name="使用帮助" Background="Transparent" Foreground="#345C59" Margin="0,0,7,0" Padding="10,8">
    <StackPanel Orientation="Horizontal">
     <Path Name="HelpIcon" Data="M9 1 A8 8 0 1 0 9.01 1 M6.5 6.8 C6.6 3.8 11.6 3.8 11.6 6.8 C11.6 9 9 8.8 9 10.5 M9 13 V13.3" Stroke="#345C59" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>

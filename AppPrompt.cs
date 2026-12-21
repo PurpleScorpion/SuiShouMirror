@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall }
+internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed }
 internal enum PromptChoice { Cancel, Accept, Discard }
 
 // The close button, Escape and Alt+F4 never commit a destructive action.
@@ -21,7 +21,8 @@ internal sealed class AppPrompt {
         var discard=Get<Button>("Discard");
         string title,body,icon;
         bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate;
-        bool notice=kind==PromptKind.InUse||kind==PromptKind.Error;
+        bool notice=kind==PromptKind.InUse||kind==PromptKind.Error||kind==PromptKind.RemovalInfo||
+            kind==PromptKind.RemovalError||kind==PromptKind.Removed;
         switch(kind){
             case PromptKind.Migrate:
                 title="目标文件夹已有配置";
@@ -35,9 +36,17 @@ internal sealed class AppPrompt {
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
                 accept.Content="移至回收站";
                 break;
+            case PromptKind.RemovalInfo:
+            case PromptKind.RemovalError:
+            case PromptKind.Removed:
+                title=kind==PromptKind.Removed?"已卸载随手投屏":kind==PromptKind.RemovalError?"未能完成卸载":"卸载说明";
+                body=argument;
+                icon=kind==PromptKind.Removed?"M3 12 L9 18 L21 5":"M12 2 A10 10 0 1 1 11.99 2 M12 7 V8 M12 11 V17";
+                accept.Content="知道了";
+                break;
             case PromptKind.Uninstall:
                 title="卸载随手投屏？";
-                body="移除安装的程序和快捷方式，保留配置、键位及单独下载的便携版。\n"+argument;
+                body="退出并移除安装版及其快捷方式。保留键位、其他配置和单独下载的便携版。\n"+argument;
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
                 accept.Content="卸载";
                 break;
@@ -76,7 +85,7 @@ internal sealed class AppPrompt {
         Get<TextBlock>("Heading").Text=title;
         Get<TextBlock>("Detail").Text=body;
         var glyph=Get<System.Windows.Shapes.Path>("Icon");glyph.Data=Geometry.Parse(icon);
-        if(destructive||kind==PromptKind.Error){
+        if(destructive||kind==PromptKind.Error||kind==PromptKind.RemovalError){
             Get<Border>("IconBox").Background=Ink("FFECE8");glyph.Stroke=Ink("C83D36");
             if(destructive)accept.Background=Ink("C63F37");
         }

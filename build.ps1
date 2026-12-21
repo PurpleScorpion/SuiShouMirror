@@ -50,7 +50,7 @@ try{
   $writer.Write($data)
  }
 }finally{$writer.Dispose()}
-$opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
+$opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Scrollbars.xaml,scrollbars.xaml','/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
 if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
 $opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','/resource:assets\genshin-1.13.6.json,genshin-1.13.6.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','/r:System.Runtime.Serialization.dll','UpdateSource.cs','UpdatePanel.cs','AdbSession.cs','Bridge.cs','Wizard.cs','Help.cs','/resource:Help.xaml,help.xaml','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
@@ -84,7 +84,7 @@ if($Package){
  [IO.File]::WriteAllText($versionSource,('[assembly: System.Reflection.AssemblyVersion("'+$version+'.0")]'))
  $setupOptions=@('/nologo','/platform:x64','/optimize+','/codepage:65001','/target:winexe','/win32icon:Mirror.ico',"/out:$installer",
     "/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll",
-    '/r:System.Windows.Forms.dll','/r:Microsoft.CSharp.dll','/resource:Setup.xaml,setup.xaml',"/resource:$exe,portable.exe",
+    '/r:System.Windows.Forms.dll','/r:Microsoft.CSharp.dll','/resource:Setup.xaml,setup.xaml','/resource:Scrollbars.xaml,scrollbars.xaml',"/resource:$exe,portable.exe",
     'Setup.cs','Installation.cs','Profile.cs',$versionSource)
  & "$fx\csc.exe" @setupOptions
  if($LASTEXITCODE -ne 0){throw 'Installer compilation failed'}

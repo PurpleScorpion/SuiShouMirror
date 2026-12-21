@@ -11,21 +11,64 @@ using System.Windows.Interop;
 using System.Threading.Tasks;
 
 internal partial class Wizard {
-    static int Uninstall(bool confirmation){
+    bool removalOpen;
+    void RequestRemoval(){
+        if(removalOpen||quit||closed)return;
+        removalOpen=true;
+        try{
+            var modal=win.OwnedWindows.Cast<Window>().LastOrDefault(w=>w.IsVisible);
+            if(modal!=null||Projecting||busy||transfer!=null){
+                new AppPrompt(PromptKind.RemovalInfo,"请先结束投屏、下载或其他正在进行的操作，关闭打开的对话框，再点「使用帮助 → 卸载」。").Show(modal??win);
+                return;
+            }
+            if(QueueRemoval(win))ExitTray();
+        }catch(Exception e){new AppPrompt(PromptKind.RemovalError,e.GetBaseException().Message).Show(win);}
+        finally{removalOpen=false;}
+    }
+    static bool QueueRemoval(Window owner){
         string active=Installation.Active;
-        if(!confirmation){
-            if(!Profile.Same(active,Installation.Self))throw new IOException("未找到此版本的安装记录。");
-            // A running EXE is locked by Windows. Leave the installation folder before removing it.
-            string copy=Path.Combine(Path.GetTempPath(),"SuiShouMirror-Uninstall-"+Guid.NewGuid().ToString("N")+".exe");
-            File.Copy(active,copy,false);
-            using(var process=Process.Start(new ProcessStartInfo(copy,"--remove-confirm"){UseShellExecute=true}))
-                return process==null?1:0;
+        if(!Profile.Same(active,Installation.Self)){
+            string message=Installation.Installed?"请从控制面板的「程序和功能」卸载当前安装版。":
+                "当前运行的是便携版。右键托盘图标选择「退出随手投屏」，再删除便携 EXE 即可。配置会保留。";
+            new AppPrompt(PromptKind.RemovalInfo,message).Show(owner);
+            return false;
         }
-        if(!File.Exists(active)||Profile.Same(active,Installation.Self)||Installation.Digest(active)!=Installation.Digest(Installation.Self))
-            throw new IOException("当前安装已改变，请从系统设置重新卸载。");
-        if(new AppPrompt(PromptKind.Uninstall,Installation.Root).Show(null)==PromptChoice.Accept)
-            Installation.Remove(active);
-        return 0;
+        if(new AppPrompt(PromptKind.Uninstall,Installation.Root).Show(owner)!=PromptChoice.Accept)return false;
+        string digest=Installation.Digest(active);
+        if(digest!=Installation.Get("File:"+Path.GetFileName(active)))throw new IOException("程序文件与安装记录不符，已取消卸载。");
+        // The installed image stays locked until the main process exits. Pass the confirmed
+        // target through the child process's stdin, then let it wait for the application mutex.
+        string copy=Path.Combine(Path.GetTempPath(),"SuiShouMirror-Uninstall-"+Guid.NewGuid().ToString("N")+".exe");
+        File.Copy(active,copy,false);
+        using(var worker=Process.Start(new ProcessStartInfo(copy,"--remove-confirm"){
+            WorkingDirectory=Path.GetTempPath(),UseShellExecute=false,RedirectStandardInput=true,CreateNoWindow=true
+        })){
+            if(worker==null)throw new IOException("无法启动卸载程序。");
+            using(var input=worker.StandardInput.BaseStream){
+                var data=System.Text.Encoding.UTF8.GetBytes(active+"\n"+digest+"\n"+LocalPid);
+                input.Write(data,0,data.Length);
+            }
+        }
+        return true;
+    }
+    static void FinishRemoval(){
+        string active=Installation.Active;
+        int parent;
+        using(var input=new StreamReader(Console.OpenStandardInput(),System.Text.Encoding.UTF8)){
+            if(!Console.IsInputRedirected||!File.Exists(active)||Profile.Same(active,Installation.Self)||
+               !Profile.Same(input.ReadLine(),active)||input.ReadLine()!=Installation.Digest(Installation.Self)||
+               !int.TryParse(input.ReadLine(),out parent)||parent<=0)
+                throw new IOException("未找到已确认的卸载请求，请从控制面板重新卸载。");
+        }
+        // Releasing the mutex can precede Windows unlocking the executable.
+        try{
+            using(var caller=Process.GetProcessById(parent))
+                if(!caller.WaitForExit(10000))throw new IOException("程序仍在退出，请稍后再试。");
+        }catch(ArgumentException){ /* Already exited. */ }
+        if(Installation.Digest(active)!=Installation.Digest(Installation.Self))
+            throw new IOException("安装版本已改变，请从控制面板重新卸载。");
+        Installation.Remove(active);
+        new AppPrompt(PromptKind.Removed,"已移除安装版和快捷方式。键位布局和其他配置已保留。").Show(null);
     }
     static Button SmallAction(string title,Action action=null,bool primary=false){
         var b=Btn(title,action,primary);

@@ -149,6 +149,7 @@ internal static class Installation {
                 if(Digest(file)==Get(name))files.Add(file);
             }
         }
+        if(!files.Any(path=>Profile.Same(path,expected)))throw new IOException("安装文件已改变，未移除程序或快捷方式。");
         foreach(string link in new[]{Link(Menu),Link(Desktop)})if(Owned(link))File.Delete(link);
         foreach(var file in files.OrderBy(p=>Profile.Same(p,expected)))File.Delete(file);
         Registry.CurrentUser.DeleteSubKey(Key);

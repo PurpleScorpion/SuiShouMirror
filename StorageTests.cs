@@ -119,7 +119,26 @@ internal partial class Wizard {
                 cleanup.Close();wizard.win.Close();
                 Assert(File.Exists(prior),"closing cleanup without confirmation leaves old executable intact");
             }
+            string extra=Path.Combine(install,"personal.txt");
+            File.WriteAllText(extra,"untouched");
+            var confirm=new AppPrompt(PromptKind.Uninstall,install);
+            confirm.View.WindowStartupLocation=WindowStartupLocation.Manual;
+            confirm.View.Left=-14000;confirm.View.Top=-14000;confirm.View.ShowActivated=false;
+            confirm.View.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                Save((FrameworkElement)confirm.View.Content,"uninstall");
+                ((Button)confirm.View.FindName("Cancel")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            });
+            Assert(confirm.Show(null)==PromptChoice.Cancel&&File.Exists(app)&&Installation.Active==app,"cancel keeps installation and registration");
+            string keyName="File:"+Path.GetFileName(app);
+            using(var key=Registry.CurrentUser.OpenSubKey(Installation.Key,true)){
+                key.SetValue(keyName,"changed");bool rejected=false;
+                try{Installation.Remove(app);}catch(IOException){rejected=true;}
+                Assert(rejected&&Installation.Active==app&&File.Exists(Installation.Link(Installation.Menu)),"reject mismatched install before touching shortcuts");
+                key.SetValue(keyName,Installation.Digest(app));
+            }
             Installation.Remove(app);
+            Assert(File.ReadAllText(extra)=="untouched","unrelated file is preserved");
+            File.Delete(extra);
             Assert(Installation.Root==""&&!File.Exists(app)&&!File.Exists(Installation.Link(Installation.Desktop))&&
                 !File.Exists(Installation.Link(Installation.Menu))&&File.Exists(Path.Combine(install,"game-layouts.v2")),"uninstall keeps config, removes owned program and shortcuts");
             File.WriteAllText(Path.Combine(install,"hotkey.txt"),"1,81");

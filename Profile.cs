@@ -8,6 +8,12 @@ using System.Windows;
 using System.Windows.Forms;
 
 internal static class Profile {
+    internal static System.Windows.Application CreateApp(){
+        var app=new System.Windows.Application();
+        using(var stream=typeof(Profile).Assembly.GetManifestResourceStream("scrollbars.xaml"))
+            app.Resources.MergedDictionaries.Add((ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream));
+        return app;
+    }
     internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","updates.txt","last-phone.txt"};
     internal static string Portable=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror");
     internal const string Location="config-location.txt";

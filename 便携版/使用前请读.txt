@@ -1,11 +1,11 @@
-随手投屏 v1.15.0   |   Windows 10 / 11 x64
+随手投屏 v1.15.1   |   Windows 10 / 11 x64
 https://github.com/PurpleScorpion/SuiShouMirror
 
-解压后双击「随手投屏 v1.15.0.exe」。程序未签名，请从项目仓库或其 Releases 下载。
+解压后双击「随手投屏 v1.15.1.exe」。程序未签名，请从项目仓库或其 Releases 下载。
 建议使用装有 .NET Framework 4.8 的 Windows。程序已内置所需投屏组件。
 
 检查更新
-点首页顶部的「检查更新」，或右键托盘图标选择同名选项。默认每天启动时自动检查一次，
+点「使用帮助 → 检查更新」，或右键托盘图标选择同名选项。默认每天启动时自动检查一次，
 可在高级设置关闭。投屏时只显示更新标记。手动检查时可选「自动」「GitHub」或「Gitee」。
 发现新版后可独立选择下载来源。「自动」模式失败会换源，明确指定仓库则只用该仓库。
 点「立即更新」才会下载。程序会校验 ZIP 的 SHA-256，保留旧 EXE 和配置。
@@ -49,4 +49,4 @@ https://github.com/PurpleScorpion/SuiShouMirror
 「载入原神预设」可恢复内置的 18 个键位（新增 M、B、C、J、V），已有的自定义方案会保留。
 
 文件校验（SHA-256）
-3C48D1B970B5251AF4CA158FBCCCCD91757835D6C58B547E413BEF9D2EADD14D
+4913C94771A5CA26CEE5252F33AE7D866E43D01A6EDCE0124F2A646BE714B0C7

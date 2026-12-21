@@ -230,7 +230,7 @@ internal partial class Wizard {
     static void TileFocusTests(Wizard w){
         w.RenderApps(Enumerable.Repeat(InstallState.Installed,AppLink.All.Length).ToArray());
         var fruit=w.Find<Button>("Fruit");
-        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch","VersionButton","CheckUpdatesButton","GameButton","Boss","HomeHelp","AddPhone","HomeAction","PinButton","MouseOptions"}){
+        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch","VersionButton","GameButton","HomeHelp","AddPhone","HomeAction","PinButton","MouseOptions"}){
             var tile=w.Find<Button>(key);
             Assert(tile.Focusable&&tile.IsTabStop&&tile.FocusVisualStyle==null,"keyboard accessible without default dotted outline "+key);
         }
@@ -304,7 +304,6 @@ internal partial class Wizard {
         foreach(string exe in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe"})
             File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(sandbox,exe));
         var w=new Wizard();w.Lock(false);
-        w.Find<TextBlock>("BossKey").Text="   Alt+Q";
         var phones=w.snapshot.Phones;
         string[] names={"Xiaomi 14 Pro","Samsung Galaxy S24","vivo X200"};
         for(int i=0;i<3;i++)phones.Add(new Phone{Id="192.168.1."+(21+i)+":40123",Name=names[i],
@@ -456,7 +455,7 @@ internal partial class Wizard {
                 if(cmd.Contains("getevent"))Console.WriteLine("add device 1:\nname: \"SSM Touch\"\nINPUT_PROP_DIRECT");
                 return 0;
             }
-            var app=new Application();
+            var app=Profile.CreateApp();
             if(args.Any(a=>a.StartsWith("--serial="))){
                 var dummy=new Window{Title=args.Single(a=>a.StartsWith("--window-title=")).Substring(15),
                     ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000,Width=300,Height=550};
@@ -514,7 +513,6 @@ internal partial class Wizard {
             Assert(w.Find<TextBlock>("Message").Text.Contains("6"),"bad PIN rejected");
             w.Manual("");w.Draw("manual");Assert(w.manualBox.Text=="192.168.1.2:43022","manual connection port");
             w.Ready();w.RenderApps(new[]{InstallState.Installed,InstallState.Installed,InstallState.Missing,InstallState.Installed,InstallState.Installed,InstallState.Installed});w.Draw("ready");
-            w.Find<TextBlock>("BossKey").Text="   "+FormatKey(w.hotMods,w.hotVk);
             w.Draw("ready");
             Assert(w.Find<ScrollViewer>("HomeScroll").ScrollableHeight==0,"single phone and apps fit");
             w.Lock(true);
@@ -542,7 +540,6 @@ internal partial class Wizard {
             Assert(w.Find<TextBlock>("Capability").Text=="虚拟输入接口可用","separate runtime verification");
             TileFocusTests(w);
             var minView=(Grid)w.win.Content;
-            w.Find<TextBlock>("BossKey").Text="   Ctrl+Alt+Shift+F11";
             minView.Measure(new Size(730,466));minView.Arrange(new Rect(0,0,730,466));minView.UpdateLayout();Save(minView,"smallHeader");
             var footer=w.Find<Grid>("HomeFooter");
             var gitee=w.Find<Button>("GiteeLink");
@@ -551,7 +548,6 @@ internal partial class Wizard {
             w.Find<Button>("HomeAction").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.detailDevice==w.selected&&!w.Find<Grid>("Home").IsEnabled,"details open on device");
             Assert((string)w.Find<Button>("CopyPhone").Tag=="192.168.1.2:43022","copy connection address not pairing address");
-            w.Find<TextBlock>("BossKey").Text="设置";
             w.selected.Info.TouchSeen=true;w.selected.Info.ScreenSeen=true;w.UpdateDetails();w.UpdateCapabilityLabel();
             Assert(w.Find<TextBlock>("CheckInput").Text=="已识别虚拟触屏","detail input registered");
             w.DetailAddress("Pc","192.0.2.42","");w.Draw("connection16");

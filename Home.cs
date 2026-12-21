@@ -76,7 +76,7 @@ internal partial class Wizard {
         Find<Grid>("Home").SizeChanged+=delegate(object sender,SizeChangedEventArgs e){
             // Keep the action labels legible when the header has little space.
             bool compact=e.NewSize.Width<850;
-            foreach(string name in new[]{"BossKey","GameIcon","HelpIcon"})
+            foreach(string name in new[]{"GameIcon","HelpIcon"})
                 Find<FrameworkElement>(name).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
         };
         SetupRepository("GitHub",MirrorRelease.GitHubRepo);

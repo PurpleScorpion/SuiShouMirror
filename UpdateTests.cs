@@ -91,7 +91,7 @@ internal partial class Wizard {
         w.updates.Day="";w.SetAutomatic(false);
         Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
         w.SetAutomatic(true);
-        string tag="v1.15.1";
+        string tag="v1.15.2";
         byte[] data={1,2,3};
         string hash=new string('B',64);
         Assert(SampleGitee(tag,hash).CanDownload&&!SampleGitee(tag,"").CanDownload&&!SampleGitee(tag,hash+"\n- ZIP "+hash).CanDownload,
@@ -135,14 +135,14 @@ internal partial class Wizard {
         Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
         w.updates.Skipped=tag;w.SaveUpdates();
         Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
-        w.updates.Available="v1.15.2";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available="v1.15.3";Assert(w.HasUpdate,"skipped tag does not block next release");
         w.updates.Available=tag;w.updates.Skipped="";
         w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
         UpdatePicture(w,"update-offer");
         w.downloadHost=UpdateHost.Gitee;UpdatePicture(w,"download-gitee");
         w.downloadHost=UpdateHost.Auto;
         w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
-        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.15.1.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.15.2.exe";UpdatePicture(w,"update-ready");
         w.downloaded=null;
         rejected=false;
         try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}
@@ -213,13 +213,18 @@ internal partial class Wizard {
             Assert(w.updates.Due,"manual selection does not consume daily automatic check");
             w.updateDialog.Close();
         });
-        w.Find<Button>("CheckUpdatesButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        w.ManualUpdate(true);
         MirrorRelease.BeforeRequest=null;
         bool checkedFromHelp=false;
+        Assert(w.win.FindName("Boss")==null&&w.win.FindName("CheckUpdatesButton")==null,"management moved off home toolbar");
+        w.hotId=1; // Render a configured key without registering a global shortcut.
+
         Action onIdle=delegate{
             var help=w.win.OwnedWindows.OfType<Window>().Single();
             var topics=(StackPanel)help.FindName("Topics");
             Assert(topics.Children.Count==8&&help.WindowStyle==WindowStyle.None,"custom help window");
+            var list=(ScrollViewer)help.FindName("TopicList");
+            Assert(list.ScrollableHeight==0&&((TextBlock)help.FindName("HelpHotkey")).Text=="Alt+Q","all help topics and current key visible");
             int index=0;
             foreach(Button item in topics.Children){
                 item.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -229,6 +234,12 @@ internal partial class Wizard {
                 Assert(((TextBlock)help.FindName("TopicTitle")).Text==System.Windows.Automation.AutomationProperties.GetName(item)
                     &&scroll.ScrollableWidth==0&&scroll.ScrollableHeight==0,"help topic fits "+index+" overflow "+scroll.ScrollableHeight);
             }
+            help.Height=410;help.UpdateLayout();
+            var bar=Elements<System.Windows.Controls.Primitives.ScrollBar>(list).Single(b=>b.IsVisible);
+            Assert(list.ScrollableHeight>0&&bar.ActualWidth==12&&bar.Template.FindName("Grip",bar)!=null,"slim scroll thumb in compact windows, width "+bar.ActualWidth);
+            Save((FrameworkElement)help.Content,"help-small");
+            list.ScrollToBottom();help.UpdateLayout();
+            Assert(list.VerticalOffset>0&&((Button)help.FindName("HelpUninstall")).IsVisible,"scroll topics independently of fixed actions");
             ((Button)help.FindName("HelpUpdate")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
                 if(w.updateDialog!=null){checkedFromHelp=w.pickingCheck;w.updateDialog.Close();}
@@ -237,6 +248,22 @@ internal partial class Wizard {
         w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,onIdle);
         w.Find<Button>("HomeHelp").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert(checkedFromHelp,"help goes directly to update source picker");
+        w.hotId=0;
+        foreach(string action in new[]{"HelpBoss","HelpUninstall"}){
+            bool opened=false;
+            w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                var help=w.win.OwnedWindows.OfType<Window>().Single();
+                ((Button)help.FindName(action)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                    var target=w.win.OwnedWindows.OfType<Window>().Single();
+                    opened=action=="HelpBoss"?target.Title.Contains("老板键"):
+                        target.Title=="卸载说明"&&((TextBlock)target.FindName("Detail")).Text.Contains("便携版");
+                    target.Close();
+                });
+            });
+            w.Help();
+            Assert(opened&&!w.quit,"help opens "+action+" and closing it keeps application running");
+        }
         w.win.Close();
         w.pickingCheck=false;w.update=null;
         w.updateError="GitHub 和 Gitee 均未返回可用版本。请检查网络连接，稍后再试。";UpdatePicture(w,"update-error");

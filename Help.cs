@@ -19,7 +19,11 @@ internal partial class Wizard {
             ((UIElement)dialog.FindName(name)).MouseLeftButtonDown+=delegate{
                 if(Mouse.LeftButton==MouseButtonState.Pressed)dialog.DragMove();
             };
-        ((Button)dialog.FindName("HelpUpdate")).Click+=delegate{dialog.DialogResult=true;};
+        Action next=null;
+        ((TextBlock)dialog.FindName("HelpHotkey")).Text=HotText;
+        ((Button)dialog.FindName("HelpBoss")).Click+=delegate{next=KeySettings;dialog.DialogResult=true;};
+        ((Button)dialog.FindName("HelpUpdate")).Click+=delegate{next=()=>ManualUpdate(true);dialog.DialogResult=true;};
+        ((Button)dialog.FindName("HelpUninstall")).Click+=delegate{next=RequestRemoval;dialog.DialogResult=true;};
         var topics=(StackPanel)dialog.FindName("Topics");
         var sections=(StackPanel)dialog.FindName("TopicBody");
         Action<bool> active=null;
@@ -29,7 +33,7 @@ internal partial class Wizard {
             var row=new StackPanel{Orientation=Orientation.Horizontal,Width=120};
             row.Children.Add(icon);
             row.Children.Add(new TextBlock{Text=name,Margin=new Thickness(9,0,0,0),VerticalAlignment=VerticalAlignment.Center});
-            var button=new Button{Content=row,Padding=new Thickness(4),Margin=new Thickness(0,0,0,5),MinHeight=43};
+            var button=new Button{Content=row,Padding=new Thickness(4),Margin=new Thickness(0,0,0,4),MinHeight=40};
             System.Windows.Automation.AutomationProperties.SetName(button,name);
             Action<bool> highlight=selected=>{
                 button.Foreground=icon.Stroke=C(selected?"FFFFFF":"305650");
@@ -88,7 +92,7 @@ internal partial class Wizard {
             "←   →   空格","番茄小说用 ← 上一页，→ 或空格下一页。"
         },true);
         add("托盘与快捷键","M2 3 H18 V17 H2 Z M2 7 H18 M12 13 H15",
-            "点首页「老板键」可修改组合键。隐藏窗口后投屏仍在继续，手机也不会因此锁屏或断开。",new[]{
+            "点下方「老板键设置」可修改组合键。隐藏窗口后投屏仍在继续，手机也不会因此锁屏或断开。",new[]{
             "关闭主窗口","程序收进系统托盘，左键单击图标恢复。关闭投屏窗口会结束对应手机的投屏。",
             "退出程序","右键托盘图标选「退出随手投屏」，关闭投屏和本程序的独立 ADB 服务，保留配对记录。",
             "默认 Alt+Q","隐藏或恢复电脑上的主窗口和投屏窗口。",
@@ -108,17 +112,17 @@ internal partial class Wizard {
             "组件保存在什么地方？",@"程序在本机运行，不设开机自启。scrcpy、ADB、虚拟鼠标客户端、QRCoder 及许可证位于 %LOCALAPPDATA%\SuiShouMirror。"
         },false);
         add("配置与备份","M1 4 H8 L10 7 H19 V17 H1 Z M6 12 H14 M10 9 V15",
-            "配对密钥由 ADB 管理，换电脑后请重新配对。安装版卸载时保留配置。",new[]{
+            "配对密钥由 ADB 管理，换电脑后请重新配对。点右下角「卸载」或在控制面板的「程序和功能」中卸载安装版，配置会保留。",new[]{
             "备份配置","在「高级设置」点「打开配置文件夹」。备份 game-layouts.v2 和配置文本文件即可。分享单套键位可在「键鼠映射」中导出。",
             "更改保存位置","点「更改位置」，选好文件夹后点「保存设置」。程序会复制配置并保留原件。安装版默认和 EXE 放在一起，便携版默认使用本机用户目录。",
             "清理旧版本","点「高级设置 → 清理旧版」，核对版本和路径，勾选不再需要的文件，再移至回收站。"
         },false);
         add("版本更新","M18 8 A8 8 0 1 0 18 13 M18 2 V8 H12",
             "当前版本  "+DisplayVersion+"    ·    默认每天启动时自动检查一次，可在「高级设置」中关闭。投屏时仅显示更新提示。",new[]{
-            "选择检查来源","点左下角或首页顶部的「检查更新」，也可以右键托盘图标。选择「自动」、GitHub 或 Gitee，再点「开始检查」。",
+            "选择检查来源","点下方的「检查更新」，也可以右键托盘图标。选择「自动」、GitHub 或 Gitee，再点「开始检查」。",
             "选择下载来源","发现新版后，可另选下载仓库。点「立即更新」才会下载。使用「自动」时，连接失败会尝试另一平台。",
             "切换到新版","结束投屏后点「退出并启动新版」。安装版会更新安装时创建的快捷方式。便携版需自行修改快捷方式。旧文件可在「高级设置」中清理。"
         },false);
-        if(dialog.ShowDialog()==true)ManualUpdate(true);
+        if(dialog.ShowDialog()==true&&next!=null)next();
     }
 }

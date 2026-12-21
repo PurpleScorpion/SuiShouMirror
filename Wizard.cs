@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.15.0.0")]
+[assembly: AssemblyVersion("1.15.1.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -38,14 +38,26 @@ internal partial class Wizard {
                 bool owner=false;
                 bool removing=args.Contains("--uninstall")||args.Contains("--remove-confirm");
                 try {owner=gate.WaitOne(args.Contains("--after-update")||args.Contains("--remove-confirm")?30000:0);}catch(AbandonedMutexException){owner=true;}
-                if(!owner&&removing){new AppPrompt(PromptKind.InUse,"").Show(null);return 1;}
+                if(!owner&&removing){
+                    if(args.Contains("--uninstall")&&Profile.Same(Installation.Active,Installation.Self)&&WakeOther(RemoveName))return 0;
+                    new AppPrompt(PromptKind.RemovalInfo,"请先从托盘退出正在运行的随手投屏，再从控制面板重试。").Show(null);
+                    return 1;
+                }
                 if(!owner){if(WakeOther())return 0;
                     foreach(var other in Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName))
                         if(other.MainWindowTitle==WindowCaption||other.MainWindowTitle=="随手投屏"){FocusWindow(other);return 0;}
                     new AppPrompt(PromptKind.InUse,"").Show(null);return 0;
                 }
-                var application=new Application();
-                if(removing)return Uninstall(args.Contains("--remove-confirm"));
+                var application=Profile.CreateApp();
+                if(removing){
+                    application.ShutdownMode=ShutdownMode.OnExplicitShutdown;
+                    try{
+                        if(args.Contains("--remove-confirm"))FinishRemoval();
+                        else QueueRemoval(null);
+                        return 0;
+                    }catch(Exception e){new AppPrompt(PromptKind.RemovalError,e.GetBaseException().Message).Show(null);return 1;}
+                    finally{gate.ReleaseMutex();}
+                }
                 if(Installation.Installed&&args.Contains("--after-update"))
                     Installation.Promote(Installation.Self,MirrorRelease.Number(DisplayVersion));
                 profileHome=Installation.Installed?Installation.Here:Profile.Portable;

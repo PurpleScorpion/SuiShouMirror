@@ -27,8 +27,9 @@ internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool EnumThreadWindows(uint tid,EnumCallback callback,IntPtr data);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     delegate bool EnumCallback(IntPtr h,IntPtr data);
-    static bool WakeOther(){
-        try{using(var signal=EventWaitHandle.OpenExisting(WakeName)){return signal.Set();}}
+    static readonly string RemoveName=Installation.Gate+"-RequestUninstall";
+    static bool WakeOther(string name=WakeName){
+        try{using(var signal=EventWaitHandle.OpenExisting(name)){return signal.Set();}}
         catch(WaitHandleCannotBeOpenedException){return false;}
     }
     Forms.NotifyIcon tray;
@@ -36,8 +37,8 @@ internal partial class Wizard {
     Forms.ToolStripMenuItem toggleItem;
     System.Drawing.Icon appIcon;
     HwndSource source;
-    EventWaitHandle wake;
-    RegisteredWaitHandle listener;
+    EventWaitHandle wake,removeRequest;
+    RegisteredWaitHandle listener,removeListener;
     bool quit,inTray,concealed,sessionEnding;
     IntPtr ownerHandle,previousFocus;
     int hotId;
@@ -96,6 +97,16 @@ internal partial class Wizard {
         listener=ThreadPool.RegisterWaitForSingleObject(wake,delegate(object o,bool timeout){
             if(!closed)win.Dispatcher.BeginInvoke((Action)ShowMain);
         },null,Timeout.Infinite,false);
+        if(Profile.Same(Installation.Active,Installation.Self)){
+            // Only the registered installation handles Control Panel requests. Always ask in the UI.
+            removeRequest=new EventWaitHandle(false,EventResetMode.AutoReset,RemoveName);
+            removeListener=ThreadPool.RegisterWaitForSingleObject(removeRequest,delegate(object o,bool timeout){
+                if(!closed)win.Dispatcher.BeginInvoke((Action)delegate{
+                    if(closed||quit||removalOpen)return;
+                    ShowMain();RequestRemoval();
+                });
+            },null,Timeout.Infinite,false);
+        }
         trayMenu=new Forms.ContextMenuStrip();
         trayMenu.Items.Add("打开随手投屏",null,delegate{ShowMain();});
         toggleItem=new Forms.ToolStripMenuItem("隐藏窗口");
@@ -107,7 +118,6 @@ internal partial class Wizard {
         appIcon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
         tray=new Forms.NotifyIcon{Icon=appIcon,Text="随手投屏",ContextMenuStrip=trayMenu,Visible=true};
         tray.MouseClick+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)ShowMain();};
-        Find<Button>("Boss").Click+=delegate{KeySettings();};
         ReadKey();ApplyKey(hotMods,hotVk,configured,false);UpdateTray();
         hideGuard.Interval=TimeSpan.FromMilliseconds(120);
         hideGuard.Tick+=delegate{if(concealed)HideVisible();};
@@ -121,14 +131,14 @@ internal partial class Wizard {
         if(source!=null)source.RemoveHook(ReceiveHotKey);
         if(listener!=null)listener.Unregister(null);
         if(wake!=null)wake.Dispose();
+        if(removeListener!=null)removeListener.Unregister(null);
+        if(removeRequest!=null)removeRequest.Dispose();
         hideGuard.Stop();
         if(tray!=null){tray.Visible=false;tray.Dispose();}
         if(trayMenu!=null)trayMenu.Dispose();
         if(appIcon!=null)appIcon.Dispose();
     }
     void UpdateTray(){
-        Find<TextBlock>("BossKey").Text="   "+HotText;
-        Find<Button>("Boss").ToolTip="设置隐藏和恢复快捷键 · "+HotText;
         if(tray==null)return;
         tray.Text="随手投屏  ·  老板键 "+HotText;
         toggleItem.Text=(concealed?"恢复窗口":"隐藏窗口")+(hotId==0?"":"     "+HotText);
