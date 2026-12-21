@@ -165,9 +165,12 @@
    </Canvas>
   </Border>
   <TextBlock Text="随手投屏" FontSize="21" FontWeight="Bold" Margin="11,0,0,0" VerticalAlignment="Center"/>
-  <Border Background="#DDF1EA" CornerRadius="7" Padding="8,3" Margin="9,2,0,0" VerticalAlignment="Center">
-   <TextBlock Name="VersionLabel" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" Foreground="#08695F"/>
-  </Border>
+  <Button Name="VersionButton" Background="#DDF1EA" Padding="8,4" Margin="9,2,0,0" MinHeight="26" VerticalAlignment="Center" AutomationProperties.Name="检查更新">
+   <StackPanel Orientation="Horizontal">
+    <TextBlock Name="VersionLabel" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" Foreground="#08695F" VerticalAlignment="Center"/>
+    <TextBlock Name="UpdateBadge" FontSize="12" Margin="6,0,0,0" Foreground="#067050" Visibility="Collapsed" VerticalAlignment="Center"/>
+   </StackPanel>
+  </Button>
  </StackPanel>
  <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
  <StackPanel Orientation="Horizontal">

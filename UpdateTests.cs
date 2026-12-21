@@ -1,0 +1,157 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+internal partial class Wizard {
+    static MirrorRelease SampleRelease(string tag,byte[] bytes,bool draft=false,string digest=null,string host=null){
+        string name="SuiShouMirror-"+tag+"-win-x64.zip";
+        using(var sha=System.Security.Cryptography.SHA256.Create()){
+            var hash="sha256:"+BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
+            var json=new JavaScriptSerializer().Serialize(new{tag_name=tag,draft=draft,prerelease=false,
+                body="## 本次更新\n- 优先通过 GitHub 检查更新，连接失败时自动切换到 Gitee。\n- 投屏时只显示版本提示，不打断当前画面。\n- 下载后保留原有的配对记录和键位布局。",
+                assets=new[]{new{name=name,size=bytes.Length,state="uploaded",digest=digest??hash,
+                    browser_download_url=(host??MirrorRelease.Releases)+"download/"+tag+"/"+name}}});
+            return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)));
+        }
+    }
+    static void UpdatePicture(Wizard w,string name){
+        var el=new Grid{Background=C("E2EBE8")};el.Children.Add(w.UpdateCard());el.Resources[typeof(Button)]=w.win.Resources[typeof(Button)];
+        el.Measure(new Size(514,690));el.Arrange(new Rect(0,0,514,el.DesiredSize.Height));el.UpdateLayout();Save(el,name);
+    }
+    static MirrorRelease SampleGitee(string tag,string hash,bool preview=false){
+        string name="SuiShouMirror-"+tag+"-win-x64.zip";
+        var json=new JavaScriptSerializer().Serialize(new{tag_name=tag,prerelease=preview,
+            body="## 本次更新\n- 检查更新时可自动切换至 Gitee。\n- 下载中断时会从另一平台重新下载同一版本。\n### SHA-256\n- ZIP　"+hash+"\r\n",
+            assets=new[]{new{name=name,browser_download_url=MirrorRelease.GiteeReleases+"download/"+tag+"/"+name}}});
+        return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)),true);
+    }
+    static int TestMirrorLive(){
+        string folder=Path.Combine(dir,"mirror-"+Guid.NewGuid().ToString("N"));
+        try{
+            MirrorRelease.BeforeRequest=(mirror,asset)=>{if(!mirror)throw new System.Net.WebException("offline");};
+            var r=MirrorRelease.Latest(CancellationToken.None);
+            Assert(r.Gitee&&r.CanDownload,"GitHub unavailable: Gitee public metadata "+r.tag_name);
+            string first=r.Download(folder,CancellationToken.None,null);
+            Assert(r.DownloadSource=="Gitee"&&File.Exists(first),"Gitee ZIP verified without login");
+            MirrorRelease.BeforeRequest=(mirror,asset)=>{if(!mirror&&asset)throw new IOException("interrupted");};
+            var primary=MirrorRelease.Latest(CancellationToken.None);
+            Assert(!primary.Gitee&&primary.CanDownload&&r.tag_name==primary.tag_name,"GitHub is primary and tags agree");
+            string second=primary.Download(folder,CancellationToken.None,null);
+            Assert(primary.DownloadSource=="Gitee"&&first==second,"failed GitHub download uses Gitee and original SHA-256");
+            Console.WriteLine(first);return 0;
+        }finally{MirrorRelease.BeforeRequest=null;}
+    }
+    static int UpdateTests(bool live){
+        string folder=Path.Combine(dir,"update-test-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);memoryPath=Path.Combine(folder,"profile.txt");
+        if(live){
+            var current=MirrorRelease.Latest(CancellationToken.None);
+            Console.WriteLine("Published "+current.tag_name);
+            Assert(current.CanDownload,"GitHub stable ZIP has SHA-256 metadata");
+            string saved=current.Download(folder,CancellationToken.None,null);
+            Assert(File.Exists(saved)&&Path.GetFileName(saved)==current.FileName,"real ZIP verified, versioned EXE extracted without execution");
+            Console.WriteLine(saved);return 0;
+        }
+        Assert(MirrorRelease.Newer("v1.14.10","v1.14.9")&&!MirrorRelease.Newer("v1.13.8","v1.14.0")&&
+            !MirrorRelease.Newer("v1.14.0","v1.14.0"),"numeric version ordering, no downgrades");
+        Assert(MirrorRelease.Number("v1.14.1-beta.1")==null&&MirrorRelease.Number("v01.2.3")==null&&
+            MirrorRelease.Number("v1.2.3/../")==null,"reject prerelease and path syntax");
+        var w=new Wizard();
+        Assert(w.updates.Enabled&&w.updates.Due,"defaults to automatic checks");
+        w.updates.Day=UpdateOptions.Today;w.SaveUpdates();
+        Assert(!UpdateOptions.Load(OptionsFile).Due,"check once per day");
+        w.updates.Day="";w.SetAutomatic(false);
+        Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
+        w.SetAutomatic(true);
+        string tag="v1.14.1";
+        byte[] data={1,2,3};
+        string hash=new string('B',64);
+        Assert(SampleGitee(tag,hash).CanDownload&&!SampleGitee(tag,"").CanDownload&&!SampleGitee(tag,hash+"\n- ZIP "+hash).CanDownload,
+            "require exactly one valid Gitee checksum");
+        bool previewRejected=false;
+        try{SampleGitee(tag,hash,true);}catch(InvalidDataException){previewRejected=true;}
+        Assert(previewRejected,"reject Gitee preview");
+        Assert(MirrorRelease.RedirectAllowed(new Uri("https://foruda.gitee.com/example"),true)&&
+            !MirrorRelease.RedirectAllowed(new Uri("https://foruda.gitee.com.example.org/"),true)&&
+            !MirrorRelease.RedirectAllowed(new Uri("http://gitee.com/"),true)&&
+            !MirrorRelease.RedirectAllowed(new Uri("https://gitee.com/"),false),"strict HTTPS redirect hosts");
+        int calls=0;
+        MirrorRelease.BeforeRequest=(mirror,asset)=>{calls++;throw new System.Net.WebException("offline");};
+        try{MirrorRelease.Latest(CancellationToken.None);}catch(System.Net.WebException){}
+        Assert(calls==2,"try each source just once");
+        try{MirrorRelease.Latest(new CancellationToken(true));}catch(OperationCanceledException){}
+        Assert(calls==2,"cancel does not switch source");
+        MirrorRelease.BeforeRequest=null;
+        w.update=SampleGitee(tag,hash);UpdatePicture(w,"update-gitee");
+        bool rejected=false;
+        try{SampleRelease(tag,data,true);}catch(InvalidDataException){rejected=true;}
+        Assert(rejected,"draft rejected");
+        Assert(!SampleRelease(tag,data,false,"").CanDownload&&!SampleRelease(tag,data,false,null,"https://example.invalid/").CanDownload,"reject invalid digest and off-repo URL");
+        w.update=SampleRelease(tag,data);w.updates.Available=tag;w.ShowBadge();
+        Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
+        w.updates.Skipped=tag;w.SaveUpdates();
+        Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
+        w.updates.Available="v1.14.2";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available=tag;w.updates.Skipped="";
+        w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
+        UpdatePicture(w,"update-offer");
+        w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
+        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.14.1.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=null;
+        rejected=false;
+        try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}
+        Assert(rejected,"reject modified archive");
+        using(var buffer=new MemoryStream()){
+            using(var z=new ZipArchive(buffer,ZipArchiveMode.Create,true))
+            using(var file=z.CreateEntry("便携版/"+w.update.FileName).Open())file.Write(data,0,data.Length);
+            rejected=false;
+            try{SampleRelease(tag,buffer.ToArray()).Extract(buffer,folder,CancellationToken.None);}
+            catch(BadImageFormatException){rejected=true;}
+            Assert(rejected&&!Directory.GetFiles(folder,"*.part").Any(),"reject non-assembly, remove temporary file");
+        }
+        var built=Path.Combine(dir,"verify","便携版","随手投屏 "+DisplayVersion+".exe");
+        if(File.Exists(built)){
+            using(var buffer=new MemoryStream()){
+                using(var z=new ZipArchive(buffer,ZipArchiveMode.Create,true))
+                using(var file=z.CreateEntry("便携版/"+Path.GetFileName(built)).Open())
+                using(var input=File.OpenRead(built))input.CopyTo(file);
+                var release=SampleRelease(DisplayVersion,buffer.ToArray());
+                string existing=Path.Combine(folder,release.FileName);
+                File.WriteAllText(existing,"existing file");
+                string got=release.Extract(buffer,folder,CancellationToken.None);
+                Assert(got!=existing&&File.ReadAllText(existing)=="existing file","preserve old file on name conflict");
+                Assert(release.Extract(buffer,folder,CancellationToken.None)==got,"reuse only identical downloaded file");
+                File.WriteAllText(got,"file changed");
+                rejected=false;
+                try{release.Launch(got,"v1.0.0");}catch(InvalidDataException){rejected=true;}
+                Assert(rejected,"changed file blocked at launch");
+                rejected=false;
+                try{release.Extract(buffer,folder,new CancellationToken(true));}catch(OperationCanceledException){rejected=true;}
+                Assert(rejected&&!Directory.GetFiles(folder,"*.part").Any(),"cancel leaves no temporary file");
+            }
+        }
+        w.update=null;UpdatePicture(w,"update-current");
+        w.MouseSettings();w.Draw("update-settings");w.CloseAdvanced();
+        w.update=SampleRelease(tag,data);w.ShowBadge();
+        w.win.WindowStartupLocation=WindowStartupLocation.Manual;w.win.Left=-12500;w.win.Top=-12500;w.win.ShowActivated=false;
+        w.win.Show();Spin(100);
+        w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+            var content=(FrameworkElement)w.updateDialog.Content;
+            var skip=PanelButton(content,"跳过此版本");
+            Assert(skip!=null&&PanelButton(content,"立即更新")!=null,"custom update window and actions");
+            skip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        });
+        w.Find<Button>("VersionButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(w.updateDialog==null&&w.updates.Skipped==tag&&!w.HasUpdate,"version button opens dialog and skip clears badge");
+        w.win.Close();
+        w.update=null;
+        w.updateError="GitHub 和 Gitee 均未返回可用版本。请检查网络连接，稍后再试。";UpdatePicture(w,"update-error");
+        return 0;
+    }
+}

@@ -147,8 +147,11 @@ internal partial class Wizard {
         info.TextWrapping=TextWrapping.Wrap;s.Children.Add(info);
         var warning=Txt("",13,"A24A19");warning.TextWrapping=TextWrapping.Wrap;warning.Margin=new Thickness(0,7,0,9);s.Children.Add(warning);
         var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
+        var autoCheck=new CheckBox{Content="启动时自动检查更新",IsChecked=updates.Enabled,ToolTip="每天自动检查一次。GitHub 连接失败时尝试 Gitee，下载前会询问你。",
+            Foreground=C("265A52"),FontSize=13,VerticalAlignment=VerticalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center};
         var cancel=Btn("取消",CloseAdvanced);cancel.Margin=new Thickness(0,0,10,0);
         var confirm=Btn("保存设置",()=>{
+            SetAutomatic(autoCheck.IsChecked==true);
             if(mode==ControlMode.Direct){ChooseMode(false);CloseAdvanced();return;}
             if(mode==ControlMode.Local){localCursor=true;ChooseMode(true);CloseAdvanced();return;}
             int a,b;
@@ -156,7 +159,10 @@ internal partial class Wizard {
             localCursor=false;baseDpi=a;targetDpi=b;ChooseMode(true);CloseAdvanced();
         },true);
         actions.Margin=new Thickness(0,10,0,0);actions.Children.Add(cancel);actions.Children.Add(confirm);
-        DockPanel.SetDock(actions,Dock.Bottom);layout.Children.Add(actions);layout.Children.Add(scroll);
+        var footer=new DockPanel();
+        DockPanel.SetDock(actions,Dock.Right);footer.Children.Add(actions);
+        autoCheck.Margin=new Thickness(0,10,0,0);footer.Children.Add(autoCheck);
+        DockPanel.SetDock(footer,Dock.Bottom);layout.Children.Add(footer);layout.Children.Add(scroll);
         bool updating=false;
         Action refresh=()=>{
             if(updating)return;

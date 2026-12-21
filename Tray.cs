@@ -100,6 +100,7 @@ internal partial class Wizard {
         trayMenu.Items.Add("打开随手投屏",null,delegate{ShowMain();});
         toggleItem=new Forms.ToolStripMenuItem("隐藏窗口");
         toggleItem.Click+=delegate{ToggleAll();};trayMenu.Items.Add(toggleItem);
+        trayMenu.Items.Add("检查更新…",null,delegate{ShowMain();ManualUpdate(true);});
         trayMenu.Items.Add("设置老板键…",null,delegate{ShowMain();if(win.IsEnabled&&win.OwnedWindows.Count==0)KeySettings();});
         trayMenu.Items.Add(new Forms.ToolStripSeparator());
         trayMenu.Items.Add("退出随手投屏",null,delegate{ExitTray();});
