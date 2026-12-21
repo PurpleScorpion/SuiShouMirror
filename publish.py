@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib import request, error
 import uuid
 import zipfile
@@ -133,12 +134,32 @@ def publish(args, token):
         elif not any(a['name'] == name for a in gh['assets']):
             require(digest in gh['body'].lower(), 'Conflicting GitHub release.')
             run('gh', 'release', 'upload', tag, str(package), '--repo', GH)
-    gh = github_release(tag)
-    require(gh and not gh['prerelease'] and any(a['name'] == name and a.get('digest') == 'sha256:'+digest
-            for a in gh['assets']), 'Check GitHub asset and retry with the same ZIP.')
-    require(gitee('/releases/latest')['tag_name'] == tag, 'Check latest Gitee version.')
-    require(run('gh', 'api', 'repos/'+GH+'/releases/latest', '--jq', '.tag_name') == tag, 'Check latest GitHub version.')
-    print('GitHub + Gitee verified', tag, digest)
+    verify_latest(tag, name, digest)
+
+
+def verify_latest(tag, name, digest):
+    # An immediate unauthenticated lookup can return a cached pre-publication 404.
+    # Poll metadata only. Never repeat an upload in response to a stale lookup.
+    for delay in (0, 2, 5, 10, 20):
+        time.sleep(delay)
+        try:
+            gh = json.loads(run('gh', 'api', 'repos/'+GH+'/releases/latest'))
+            ge = gitee('/releases/latest')
+        except (OSError, subprocess.CalledProcessError, ValueError):
+            continue
+        if gh.get('tag_name') != tag or ge.get('tag_name') != tag:
+            continue
+        if gh.get('prerelease') or ge.get('prerelease') or gh.get('draft'):
+            continue
+        if not any(a['name'] == name for a in ge.get('assets') or []):
+            continue
+        if not any(a['name'] == name and a.get('state') == 'uploaded' and
+                   a.get('digest') == 'sha256:'+digest for a in gh.get('assets') or []):
+            continue
+        require(digest in ge['body'].lower(), 'Check Gitee release checksum.')
+        print('GitHub + Gitee verified', tag, digest)
+        return
+    raise SystemExit('Latest release metadata not confirmed. Check both hosts and retry with the same ZIP.')
 
 
 if __name__ == '__main__':
