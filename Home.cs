@@ -81,6 +81,7 @@ internal partial class Wizard {
         };
         SetupRepository("GitHub",MirrorRelease.GitHubRepo);
         SetupRepository("Gitee",MirrorRelease.GiteeRepo);
+        SetupRepository("CNB",MirrorRelease.CNBRepo);
         ReadLast();MouseSetup();SetupDetails();
         Find<Button>("GameButton").Click+=delegate{EditGames();};
         Find<Button>("HomeHelp").Click+=delegate{Help();};

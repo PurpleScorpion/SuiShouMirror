@@ -1,33 +1,41 @@
 # 随手投屏 · SuiShouMirror
 
-[GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
+[GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[CNB 仓库](https://cnb.cool/purplescorpion-2026/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
 
-**最新版本 [v1.16.1](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.16.1)**　·　Windows 10 / 11 x64　·　Android 11 及以上
+**最新版本 [v1.17.0](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.17.0)**　·　Windows 10 / 11 x64　·　Android 11 及以上
 
 在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机。内置配对向导、兼容性检测和 scrcpy。
 
-## 下载 v1.16.1
+## 下载 v1.17.0
 
-| 版本 | 适合场景 | GitHub | Gitee |
-| --- | --- | --- | --- |
-| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.16.1/SuiShouMirror-v1.16.1-win-x64-setup.exe) | [下载安装程序](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.16.1/SuiShouMirror-v1.16.1-win-x64-setup.exe) |
-| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.16.1/SuiShouMirror-v1.16.1-win-x64.zip) | [下载 ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.16.1/SuiShouMirror-v1.16.1-win-x64.zip) |
+| 版本 | 适合场景 | CNB 国内下载 | GitHub | Gitee |
+| --- | --- | --- | --- | --- |
+| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64-setup.exe) | [下载安装程序](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64-setup.exe) |
+| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64.zip) | [下载 ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64.zip) |
 
-[安装版文件夹与校验值](./安装版/)　·　[便携版文件夹](./便携版/)　·　[单独下载便携 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.16.1/便携版/随手投屏%20v1.16.1.exe)　·　[使用说明](./使用说明.md)
+在 Gitee 的文件夹中直接下载 EXE 可能要求登录。可用上表中的发行版附件，无需登录 CNB。
 
-![随手投屏 v1.16.1 首页](docs/v1.16.1/home.png)
+[安装版文件夹与校验值](./安装版/)　·　[便携版文件夹](./便携版/)　·　[单独下载便携 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.17.0/便携版/随手投屏%20v1.17.0.exe)　·　[使用说明](./使用说明.md)
 
-## v1.16.1 卸载完成后可以直接重装
+![随手投屏 v1.17.0 首页](docs/v1.17.0/home.png)
+
+## v1.17.0 新增 CNB 下载
+
+自动下载会先尝试 CNB，失败后依次尝试 GitHub 和 Gitee。只想使用其中一个平台时，在「下载来源」选定它即可。客户端不会索取访问令牌。
+
+从旧版升级到 v1.17.0 时，旧版界面仍只有 GitHub 和 Gitee，也可以直接用上方的 CNB 链接。升级完成后，下次发现新版就能在软件中选择 CNB。
+
+### 卸载后重新安装
 
 卸载结果会在屏幕中央弹出，任务栏也会显示随手投屏图标。看到「已卸载随手投屏」时，即使还没点「完成」，也可以直接重新安装。
 
 普通成功提示会在 10 秒后自动关闭。如果有保留的文件路径需要核对，或者卸载失败，窗口会等你手动关闭。
 
-![卸载完成后可直接重装，提示会在 10 秒后关闭](docs/v1.16.1/removed.png)
+![卸载完成后可直接重装，提示会在 10 秒后关闭](docs/v1.17.0/removed.png)
 
-### 如何升级到 v1.16.1
+### 如何升级到 v1.17.0
 
-**升级无需卸载。** 已安装 v1.16.0 时，打开「使用帮助 → 检查更新」，选择检查和下载来源，再点「立即更新」。使用更早的版本时，可沿用旧版的更新流程，或从托盘退出后运行新版安装包。
+**升级无需卸载。** 已安装 v1.16.0 或更高版本时，打开「使用帮助 → 检查更新」，选择检查和下载来源，再点「立即更新」。使用更早的版本时，可沿用旧版的更新流程，或从托盘退出后运行新版安装包。
 
 | 版本 | 点击「立即更新」后 |
 | --- | --- |
@@ -39,11 +47,11 @@
 **正在投屏时可以先下载。** 选择「后台下载」或关闭下载窗口后，软件会继续下载。结束投屏后，打开「使用帮助 → 检查更新」，点「安装并重启」。
 
 <details>
-<summary>查看安装版更新和稍后重启界面（v1.16.2 为演示版本）</summary>
+<summary>查看安装版更新和稍后重启界面（v1.17.1 为演示版本）</summary>
 
-![安装版在 v1.16.1 选择下载来源并自动覆盖升级](docs/v1.16.1/upgrade.png)
+![安装版在 v1.17.0 选择下载来源并自动覆盖升级](docs/v1.17.0/upgrade.png)
 
-![后台下载完成后可选稍后安装或安装并重启](docs/v1.16.1/restart.png)
+![后台下载完成后可选稍后安装或安装并重启](docs/v1.17.0/restart.png)
 
 </details>
 
@@ -53,12 +61,12 @@
 
 结束投屏和下载后，在 **使用帮助 → 卸载** 或 Windows **控制面板 → 程序和功能** 中卸载安装版。确认窗口会列出涉及的目录，点击「取消」可继续使用。
 
-![彻底卸载默认勾选删除配置和键位](docs/v1.16.1/uninstall.png)
+![彻底卸载默认勾选删除配置和键位](docs/v1.17.0/uninstall.png)
 
 <details>
 <summary>查看保留配置的卸载方式</summary>
 
-![取消勾选后按钮变为保留配置并卸载](docs/v1.16.1/keep.png)
+![取消勾选后按钮变为保留配置并卸载](docs/v1.17.0/keep.png)
 
 </details>
 
@@ -70,61 +78,62 @@
 
 先从托盘退出正在运行的随手投屏，再打开安装程序。选择可写的安装目录，分别勾选需要的快捷方式，点「安装」。安装版默认把配置放在程序旁边。首次安装到空目录时会复制本机便携版的键位和设置，保留原件。之后两套配置独立保存。
 
-![安装向导第一步，选择安装目录](docs/v1.16.1/location.png)
+![安装向导第一步，选择安装目录](docs/v1.17.0/location.png)
 
-![安装向导第二步，独立选择桌面和开始菜单快捷方式](docs/v1.16.1/shortcuts.png)
+![安装向导第二步，独立选择桌面和开始菜单快捷方式](docs/v1.17.0/shortcuts.png)
 
 ### 配置与备份
 
-![使用帮助底部的配置文件夹与清理旧版按钮](docs/v1.16.1/guide.png)
+![使用帮助底部的配置文件夹与清理旧版按钮](docs/v1.17.0/guide.png)
 
 点 **使用帮助 → 配置文件夹** 打开当前目录，备份键位、老板键和鼠标设置等文件。安装版默认把配置放在程序旁边，便携版默认使用 %LOCALAPPDATA%\SuiShouMirror。
 
 要迁移配置，点 **使用帮助 → 配置与清理 → 更改位置**，选择文件夹后点「保存位置」。原文件会保留。若目标已有同名配置，确认后会先备份。
 
-![配置与清理页面中的配置路径和更改位置按钮](docs/v1.16.1/backup.png)
+![配置与清理页面中的配置路径和更改位置按钮](docs/v1.17.0/backup.png)
 
 ### 清理旧版
 
 在 **使用帮助 → 清理旧版** 中核对版本、路径和大小。列表默认不勾选，只有选中并确认的旧版程序、安装包和便携压缩包才会移至回收站。可手动添加其他文件夹检查。安装版自动升级只会清理本次替换的旧程序，手动下载的安装包可在这里清理。
 
-![清理旧版窗口，示例中保留了一个未勾选的旧程序](docs/v1.16.1/cleanup.png)
+![清理旧版窗口，示例中保留了一个未勾选的旧程序](docs/v1.17.0/cleanup.png)
 
 <details>
 <summary>查看小窗口和键鼠快捷键示例</summary>
 
-![小窗口中的细滚动条和底部操作区](docs/v1.16.1/compact.png)
+![小窗口中的细滚动条和底部操作区](docs/v1.17.0/compact.png)
 
-![使用帮助中的键鼠映射和快捷键](docs/v1.16.1/help.png)
+![使用帮助中的键鼠映射和快捷键](docs/v1.17.0/help.png)
 
 </details>
 
 ## 如何检查更新
 
-**检查版本和下载文件可以分别选仓库。** 例如，可以在 GitHub 检查版本，再从 Gitee 下载同一版本。程序会按 GitHub 提供的 SHA-256 校验所选版本的安装包或便携 ZIP。
+**检查版本和下载文件可以分别选仓库。** 例如，可以在 GitHub 检查版本，再从 CNB 下载同一版本。程序会按 GitHub 提供的 SHA-256 校验所选版本的安装包或便携 ZIP。
 
 1. 点「使用帮助 → 检查更新」，或右键托盘图标选择「检查更新」。选好 **检查来源**，点 **开始检查**。
 2. 无论是手动检查还是启动时自动发现新版，都可以选 **下载来源**，再点 **立即更新**。想重新查询另一平台的版本，可点「换源检查」。
 
 | 选择 | 检查版本 | 下载文件 |
 | --- | --- | --- |
-| 自动 | 优先检查 GitHub，失败时尝试 Gitee | 优先从查到新版的仓库下载，失败时换到另一平台 |
+| 自动 | 优先检查 GitHub，失败时尝试 Gitee | 依次尝试 CNB、GitHub、Gitee |
+| CNB | 仅提供下载 | 只从 CNB 下载 |
 | GitHub | 只检查 GitHub | 只从 GitHub 下载 |
 | Gitee | 只检查 Gitee | 只从 Gitee 下载 |
 
 手动选择只对本次操作生效。启动时仍按默认规则每天最多自动检查一次，投屏期间只显示更新标记。可在「高级设置」关闭自动检查。
 
-![随手投屏 v1.16.1 手动检查更新，检查来源选择 GitHub](docs/v1.16.1/check.png)
+![随手投屏 v1.17.0 手动检查更新，检查来源选择 GitHub](docs/v1.17.0/check.png)
 
-![随手投屏 v1.16.1 发现新版，下载来源选择 Gitee](docs/v1.16.1/download.png)
+![随手投屏 v1.17.0 发现新版，下载来源选择 CNB](docs/v1.17.0/download.png)
 
-截图使用模拟设备和示例路径，v1.16.2 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
+截图使用模拟设备和示例路径，v1.17.1 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 安装版按向导安装后启动。便携版解压 ZIP，双击 **`便携版\随手投屏 v1.16.1.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
+1. 安装版按向导安装后启动。便携版解压 ZIP，双击 **`便携版\随手投屏 v1.17.0.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
@@ -141,14 +150,14 @@
 - **快捷键**　F8 显示或隐藏键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。按住 Alt 暂时释放鼠标。
 - **分享**　复制、导出或导入独立的 JSON 布局。同名导入会新增副本，不包含底图或设备信息。新版能读取旧布局，分享新版布局时请使用 v1.13.1 或更新版本。
 
-![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/v1.16.1/layouts.png)
+![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/v1.17.0/layouts.png)
 
-![番茄小说竖屏布局](docs/v1.16.1/reading.png)
+![番茄小说竖屏布局](docs/v1.17.0/reading.png)
 
 <details>
 <summary>查看按键录入面板</summary>
 
-![直接按键盘或点击按键录入，已占用按键会变灰](docs/v1.16.1/assign.png)
+![直接按键盘或点击按键录入，已占用按键会变灰](docs/v1.17.0/assign.png)
 
 </details>
 
@@ -158,7 +167,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![随手投屏 v1.16.1 多机投屏，三台模拟设备同时投屏](docs/v1.16.1/multi.png)
+![随手投屏 v1.17.0 多机投屏，三台模拟设备同时投屏](docs/v1.17.0/multi.png)
 
 ## 品牌与兼容性
 
@@ -166,9 +175,9 @@
 
 连接后点击 **连接详情**，可查看 Android 版本和虚拟输入接口状态。启动可控投屏后还会检查手机是否识别到虚拟触屏或鼠标。若接口缺失或受限，软件会在本次投屏尝试普通点击，保留原来的偏好。
 
-[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.16.1/compatibility.png)
+[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.17.0/compatibility.png)
 
-![按手机品牌选择设置路径](docs/v1.16.1/brands.png)
+![按手机品牌选择设置路径](docs/v1.17.0/brands.png)
 
 ## 鼠标和窗口
 
@@ -182,7 +191,7 @@
 | 老板键 | 默认 Alt+Q，按一次隐藏窗口，再按恢复。全局快捷键可能与浏览器等应用冲突，可在「使用帮助 → 老板键设置」中修改或停用。 |
 | 托盘 | 关闭主窗口会收进托盘。右键选择「退出随手投屏」可结束投屏并关闭本程序的 ADB 服务。 |
 
-![高级设置中的鼠标模式和自动检查更新选项](docs/v1.16.1/preferences.png)
+![高级设置中的鼠标模式和自动检查更新选项](docs/v1.17.0/preferences.png)
 
 ## 从源码构建
 
@@ -194,7 +203,7 @@
 pwsh -File .\build.ps1
 ```
 
-第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.16.1.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 会在构建缓存目录同时生成便携 ZIP 和安装版 EXE。版本号来自 Wizard.cs 的程序集版本。
+第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.17.0.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 会在构建缓存目录同时生成便携 ZIP 和安装版 EXE。版本号来自 Wizard.cs 的程序集版本。
 
 ```powershell
 pwsh -File .\build.ps1 -Test
@@ -207,9 +216,9 @@ pwsh -File .\build.ps1 -Test
 
 默认测试使用模拟设备数据，无需连接手机。运行 `& .\.build\Check.exe layouts` 验证布局管理、多指协议、键位提示与隐藏时的触点释放。运行 `& .\.build\Check.exe multi` 可以用独立测试进程验证卡片、窗口排列、手机息屏与亮屏、老板键和单独关闭，测试使用模拟的 ADB 和投屏客户端。原生输入测试在编译定制客户端时运行。已配对且只连接一台测试手机时，可使用 `& .\.build\Check.exe live` 验证实际投屏和触屏设备识别。该测试会短暂打开投屏窗口，并验证快捷应用检测。请勿上传整个测试输出目录。
 
-运行 `& .\.build\Check.exe updates` 测试版本比较、更新界面和文件校验。`& .\.build\Check.exe dual-live` 会模拟 GitHub 连接失败，实际访问两个公开仓库并下载验证。运行 `& .\.build\Check.exe source-live` 可验证从 GitHub 检查后用 Gitee 下载，以及反向操作。这些测试不会运行下载的 EXE。
+运行 `& .\.build\Check.exe updates` 测试版本比较、更新界面和文件校验。`& .\.build\Check.exe dual-live` 会模拟 GitHub 连接失败，实际访问两个公开仓库并下载验证。运行 `& .\.build\Check.exe source-live` 可验证从 GitHub 检查后用 Gitee 下载，以及反向操作。运行 `& .\.build\Check.exe cnb-live`，可用 GitHub 的文件摘要验证 CNB 的两种安装包。这些测试不会运行下载的 EXE。
 
-维护者发布正式版时，请参照[双平台发布说明](发布说明.md)，将同一份安装包和便携 ZIP 同步到两个平台。
+维护者发布正式版时，请参照[三平台发布说明](发布说明.md)，将同一份安装包和便携 ZIP 同步到三个平台。
 
 ## 项目与许可
 

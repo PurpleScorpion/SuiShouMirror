@@ -450,6 +450,9 @@
    <Button Name="GitHubLink" Content="GitHub" BorderBrush="#273544">
     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource RepoTag}"><Setter Property="Background" Value="#E3EAEF"/></Style></Button.Style>
    </Button>
+   <Button Name="CNBLink" Content="CNB" BorderBrush="#B8490D">
+    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource RepoTag}"><Setter Property="Background" Value="#FFEADA"/></Style></Button.Style>
+   </Button>
    <Button Name="GiteeLink" Content="Gitee" BorderBrush="#B82431">
     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource RepoTag}"><Setter Property="Background" Value="#FCE6E6"/></Style></Button.Style>
    </Button>

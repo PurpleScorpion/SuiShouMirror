@@ -142,7 +142,7 @@ internal partial class Wizard {
         var panel=new StackPanel{Margin=new Thickness(0,16,0,0)};
         string label=download?"下载来源":"检查来源";
         panel.Children.Add(Txt(label,14,"154B44",true));
-        var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Rows=1};
+        var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=download?4:3,Rows=1};
         var track=Box(row,"EDF4F2",4);track.Margin=new Thickness(0,7,0,0);
         panel.Children.Add(track);
         var hint=Txt("",13,"4D6E69");hint.TextWrapping=TextWrapping.Wrap;
@@ -156,13 +156,15 @@ internal partial class Wizard {
                 System.Windows.Automation.AutomationProperties.SetName(button,label+" "+button.Content+(active?" 已选中":""));
             }
             if(selectedHost==UpdateHost.Auto){
-                hint.Text=download?"优先从 "+update.Source+" 下载，失败时自动切换仓库。":"优先检查 GitHub，连接失败时自动尝试 Gitee。";
+                hint.Text=download?"优先从 CNB 下载，失败时依次尝试 GitHub、Gitee。":"优先检查 GitHub，连接失败时自动尝试 Gitee。";
             }else{
                 hint.Text=download?"仅从 "+selectedHost+" 下载 "+update.tag_name+"，并按 "+update.Source+" 的校验值验证。":
                     "仅检查 "+selectedHost+"，不影响启动时的自动检查。";
             }
         };
-        foreach(UpdateHost host in new[]{UpdateHost.Auto,UpdateHost.GitHub,UpdateHost.Gitee}){
+        var choices=download?new[]{UpdateHost.Auto,UpdateHost.CNB,UpdateHost.GitHub,UpdateHost.Gitee}
+            :new[]{UpdateHost.Auto,UpdateHost.GitHub,UpdateHost.Gitee};
+        foreach(UpdateHost host in choices){
             var b=Btn(host==UpdateHost.Auto?"自动":host.ToString(),()=>{
                 if(download)downloadHost=host;else checkHost=host;
                 refresh();
@@ -260,7 +262,7 @@ internal partial class Wizard {
         return card;
     }
     string ProgressText(){
-        string host=downloadHost==UpdateHost.Auto?(update.DownloadSource??update.Source):downloadHost.ToString();
+        string host=downloadHost==UpdateHost.Auto?(update.DownloadSource??"CNB"):downloadHost.ToString();
         return downloadedPercent>=98?"下载完成，正在校验 SHA-256…":downloadedPercent==0?"正在连接 "+host+"…":host+"  ·  正在下载  "+downloadedPercent+"%";
     }
     async void StartDownload(){

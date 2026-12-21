@@ -14,7 +14,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-internal enum UpdateHost { Auto, GitHub, Gitee }
+internal enum UpdateHost { Auto, GitHub, Gitee, CNB }
 
 internal sealed class UpdateOptions {
     internal bool Enabled=true;
@@ -46,10 +46,12 @@ internal sealed class MirrorRelease {
     const string GiteeApi="https://gitee.com/api/v5/repos/fishsweet/SuiShouMirror/releases/latest";
     internal const string GiteeRepo="https://gitee.com/fishsweet/SuiShouMirror";
     internal const string GiteeReleases=GiteeRepo+"/releases/";
+    internal const string CNBRepo="https://cnb.cool/purplescorpion-2026/SuiShouMirror";
     internal bool Gitee {get;private set;}
     internal string Source {get{return Gitee?"Gitee":"GitHub";}}
     internal string Page {get{return Gitee?GiteeReleases:Releases+"tag/"+tag_name;}}
-    internal string DownloadSource {get;private set;}
+    UpdateHost downloadHost;
+    internal string DownloadSource {get{return downloadHost==UpdateHost.Auto?null:downloadHost.ToString();}}
     const int Limit=96*1024*1024;
     // Fields below are populated by DataContractJsonSerializer.
 #pragma warning disable 0649
@@ -96,15 +98,22 @@ internal sealed class MirrorRelease {
     }
     internal bool Installer {get;private set;}
     string AssetName {get{return "SuiShouMirror-"+tag_name+"-win-x64"+(Installer?"-setup.exe":".zip");}}
-    string AssetUrl(bool mirror){
-        return (mirror?GiteeReleases:Releases)+"download/"+tag_name+"/"+AssetName;
+    internal string AssetUrl(UpdateHost host){
+        string root;
+        switch(host){
+            case UpdateHost.CNB:root=CNBRepo+"/-/releases/";break;
+            case UpdateHost.GitHub:root=Releases;break;
+            case UpdateHost.Gitee:root=GiteeReleases;break;
+            default:throw new ArgumentOutOfRangeException("host");
+        }
+        return root+"download/"+tag_name+"/"+AssetName;
     }
     internal static MirrorRelease Parse(Stream stream,bool mirror=false,bool installer=false){
         var r=(MirrorRelease)new DataContractJsonSerializer(typeof(MirrorRelease)).ReadObject(stream);
         if(r==null||r.draft==true||(!mirror&&r.draft==null)||r.prerelease||Number(r.tag_name)==null)
             throw new InvalidDataException("无效的正式版本信息。");
         r.Gitee=mirror;r.Installer=installer;
-        var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&a.browser_download_url==r.AssetUrl(mirror));
+        var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&a.browser_download_url==r.AssetUrl(mirror?UpdateHost.Gitee:UpdateHost.GitHub));
         if(asset==null)return r;
         if(mirror){
             // Gitee omits the digest and byte count. Match exactly the requested package.
@@ -117,35 +126,37 @@ internal sealed class MirrorRelease {
         r.package=asset;
         return r;
     }
-    internal static bool RedirectAllowed(Uri next,bool mirror){
+    internal static bool RedirectAllowed(Uri next,UpdateHost host){
         if(next.Scheme!="https"||!next.IsDefaultPort||next.UserInfo!="")return false;
-        return mirror?(next.Host=="gitee.com"||next.Host=="foruda.gitee.com"):
+        if(host==UpdateHost.CNB)return next.Host=="asset.cnb.cool";
+        if(host==UpdateHost.Gitee)return next.Host=="gitee.com"||next.Host=="foruda.gitee.com";
+        return host==UpdateHost.GitHub&&
             (next.Host=="release-assets.githubusercontent.com"||next.Host=="objects.githubusercontent.com");
     }
 #if TEST
-    internal static Action<bool,bool> BeforeRequest;
+    internal static Action<UpdateHost,bool> BeforeRequest;
 #endif
     // Fixed public endpoints, no token, cookies, machine identifiers or ADB data.
-    static void Fetch(string address,Stream output,long max,bool asset,bool mirror,CancellationToken cancel,IProgress<int> progress){
+    static void Fetch(string address,Stream output,long max,bool asset,UpdateHost host,CancellationToken cancel,IProgress<int> progress){
         // The .NET Framework compiler targets legacy TLS defaults. Only change this process.
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         cancel.ThrowIfCancellationRequested();
 #if TEST
-        if(BeforeRequest!=null)BeforeRequest(mirror,asset);
+        if(BeforeRequest!=null)BeforeRequest(host,asset);
 #endif
         var uri=new Uri(address);
         for(int hop=0;hop<4;hop++){
             cancel.ThrowIfCancellationRequested();
             var req=(HttpWebRequest)WebRequest.Create(uri);
             req.UserAgent="SuiShouMirror/"+typeof(MirrorRelease).Assembly.GetName().Version.ToString(3);
-            req.Accept=asset?"application/octet-stream":mirror?"application/json":"application/vnd.github+json";
+            req.Accept=asset?"application/octet-stream":host==UpdateHost.Gitee?"application/json":"application/vnd.github+json";
             req.AllowAutoRedirect=false;req.Timeout=asset?20000:8000;req.ReadWriteTimeout=req.Timeout;
             using(cancel.Register(req.Abort))
             using(var response=(HttpWebResponse)req.GetResponse()){
                 int code=(int)response.StatusCode;
                 if(code>=300&&code<400&&asset){
                     var next=new Uri(uri,response.Headers["Location"]);
-                    if(!RedirectAllowed(next,mirror))
+                    if(!RedirectAllowed(next,host))
                         throw new InvalidDataException("下载地址验证失败。");
                     uri=next;continue;
                 }
@@ -174,11 +185,12 @@ internal sealed class MirrorRelease {
     }
     static MirrorRelease Query(bool mirror,CancellationToken cancel,bool installer){
         using(var json=new MemoryStream()){
-            Fetch(mirror?GiteeApi:Api,json,1024*1024,false,mirror,cancel,null);
+            Fetch(mirror?GiteeApi:Api,json,1024*1024,false,mirror?UpdateHost.Gitee:UpdateHost.GitHub,cancel,null);
             json.Position=0;return Parse(json,mirror,installer);
         }
     }
     internal static MirrorRelease Latest(CancellationToken cancel,UpdateHost source=UpdateHost.Auto,bool installer=false){
+        if(source==UpdateHost.CNB)throw new ArgumentException("CNB 只提供下载。","source");
         if(source!=UpdateHost.Auto)return Query(source==UpdateHost.Gitee,cancel,installer);
         MirrorRelease primary=null;
         try{
@@ -201,21 +213,21 @@ internal sealed class MirrorRelease {
         using(var zip=new MemoryStream((int)package.size)){
             // A retry always requests the SAME tag and verifies the ORIGINAL digest.
             // A manual choice overrides the host, never the release identity or digest.
-            bool first=source==UpdateHost.Auto?Gitee:source==UpdateHost.Gitee;
-            int attempts=source==UpdateHost.Auto?2:1;
-            for(int attempt=0;attempt<attempts;attempt++){
-                bool mirror=attempt==0?first:!first;
+            var hosts=source==UpdateHost.Auto
+                ?new[]{UpdateHost.CNB,UpdateHost.GitHub,UpdateHost.Gitee}:new[]{source};
+            for(int attempt=0;attempt<hosts.Length;attempt++){
+                var host=hosts[attempt];
                 cancel.ThrowIfCancellationRequested();
-                DownloadSource=mirror?"Gitee":"GitHub";
+                downloadHost=host;
                 if(progress!=null)progress.Report(0);
                 zip.SetLength(0);zip.Position=0;
                 try{
-                    Fetch(AssetUrl(mirror),zip,package.size>0?package.size:Limit,true,mirror,cancel,progress);
+                    Fetch(AssetUrl(host),zip,package.size>0?package.size:Limit,true,host,cancel,progress);
                     VerifyPackage(zip);
                     break;
                 }catch(Exception e){
                     cancel.ThrowIfCancellationRequested();
-                    if(attempt+1>=attempts||!Recoverable(e))throw;
+                    if(attempt+1>=hosts.Length||!Recoverable(e))throw;
                 }
             }
             cancel.ThrowIfCancellationRequested();
@@ -306,7 +318,7 @@ internal sealed class MirrorRelease {
         using(var h=CreateFile(file+":Zone.Identifier",0x40000000,0,IntPtr.Zero,2,0,IntPtr.Zero)){
             if(h.IsInvalid)throw new IOException("无法标记下载文件。");
             using(var writer=new StreamWriter(new FileStream(h,FileAccess.Write),Encoding.ASCII)){
-                writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+AssetUrl(DownloadSource=="Gitee")+"\r\n");
+                writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+AssetUrl(downloadHost==UpdateHost.Auto?(Gitee?UpdateHost.Gitee:UpdateHost.GitHub):downloadHost)+"\r\n");
             }
         }
     }

@@ -1,4 +1,4 @@
-"""Publish a matching portable ZIP and optional Windows installer on both hosts."""
+"""Publish a matching portable ZIP and Windows installer on GitHub, Gitee and CNB."""
 import argparse
 import base64
 from getpass import getpass
@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib import request, error
+from urllib import request, error, parse
 import uuid
 import zipfile
 
@@ -70,6 +70,82 @@ def github_release(tag):
         return None
 
 
+CN = 'purplescorpion-2026/SuiShouMirror'
+CNB = 'https://cnb.cool/' + CN
+CNB_API = 'https://api.cnb.cool/' + CN
+CNB_GIT = ('git', '-c', 'credential.useHttpPath=true', '-c', 'credential.username=cnb',
+           '-c', 'credential.provider=generic', '-c', 'http.followRedirects=false')
+
+
+def cnb_token():
+    # The same repository-scoped credential is used by Git and by the release API.
+    auth = subprocess.check_output([*CNB_GIT, 'credential', 'fill'], cwd=ROOT,
+                                   input=('url=' + CNB + '\n\n').encode())
+    creds = dict(line.split(b'=', 1) for line in auth.splitlines() if b'=' in line)
+    require(creds.get(b'username') == b'cnb' and creds.get(b'password'), 'CNB credential unavailable.')
+    return creds[b'password'].decode('ascii')
+
+
+def cnb_api(path, token, data=None):
+    require((not path or path.startswith('/')) and '..' not in path.split('/'), 'Invalid CNB endpoint.')
+    headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json',
+               'Content-Type': 'application/json', 'User-Agent': 'SuiShouMirror-Publisher'}
+    req = request.Request(CNB_API + path, data=None if data is None else json.dumps(data).encode(),
+                          headers=headers)
+    with request.build_opener(NoRedirect).open(req, timeout=60) as response:
+        raw = response.read()
+        return json.loads(raw) if raw.strip() else None
+
+
+def cnb_access(token):
+    info = cnb_api('', token)
+    require(info['path'].lower() == CN.lower() and info['visibility_level'].lower() == 'public',
+            'Check CNB repository path and visibility.')
+    cnb_api('/-/releases?page_size=1', token)
+
+
+def cnb_upload(release_id, name, payload, token):
+    prefix = '/-/releases/' + str(release_id)
+    slot = cnb_api(prefix + '/asset-upload-url', token,
+                   dict(asset_name=name, size=len(payload), overwrite=False, ttl=0))
+    dest = parse.urlsplit(slot['upload_url'])
+    require(dest.scheme == 'https' and dest.port in (None,443) and not dest.username and
+            dest.hostname.endswith(('.myqcloud.com', '.cnb.cool')), 'Unexpected CNB storage host.')
+    confirm = parse.urljoin(CNB_API + '/', slot['verify_url'])
+    require(confirm.startswith(CNB_API + prefix + '/asset-upload-confirmation/'),
+            'Unexpected CNB confirmation endpoint.')
+    # Storage receives only the signed URL, never the user's API token.
+    req = request.Request(slot['upload_url'], data=payload, method='PUT',
+                          headers={'Content-Type': 'application/octet-stream'})
+    with request.build_opener(NoRedirect).open(req, timeout=180) as response:
+        require(response.status in (200,201,204), 'CNB upload failed.')
+    cnb_api(confirm[len(CNB_API):], token, {})
+
+
+def cnb_release(tag, title, body, packages, token):
+    endpoint = '/-/releases/tags/' + tag
+    try:
+        release = cnb_api(endpoint, token)
+    except error.HTTPError as exc:
+        if exc.code != 404:
+            raise
+        release = cnb_api('/-/releases', token, dict(tag_name=tag, target_commitish='main',
+                          name=title, body=body, draft=False, prerelease=False, make_latest='true'))
+    require(release['tag_name'] == tag and not release.get('draft') and not release.get('prerelease')
+            and all(sha(data) in release['body'].lower() for data in packages.values()),
+            'Conflicting CNB release. Existing files were not replaced.')
+    for name, data in packages.items():
+        if not any(a['name'] == name for a in (release.get('assets') or [])):
+            cnb_upload(release['id'], name, data, token)
+        url = CNB + '/-/releases/download/' + tag + '/' + name
+        with request.urlopen(url, timeout=100) as response:
+            require(sha(response.read(len(data) + 1)) == sha(data), 'CNB hash mismatch: ' + name)
+        print('CNB verified', name, flush=True)
+    current = cnb_api('/-/releases/latest', token)
+    require(current.get('tag_name') == tag and set(packages).issubset(
+        a['name'] for a in (current.get('assets') or [])), 'Check CNB latest release and retry.')
+
+
 def push(tag, token):
     refs = ['refs/heads/main:refs/heads/main', 'refs/tags/' + tag]
     # Use fixed URLs; send the token only to this Gitee repo in the child process.
@@ -80,8 +156,16 @@ def push(tag, token):
                GIT_CONFIG_VALUE_0='Authorization: Basic ' + basic,
                GIT_CONFIG_KEY_1='credential.helper', GIT_CONFIG_VALUE_1='',
                GIT_CONFIG_KEY_2='http.followRedirects', GIT_CONFIG_VALUE_2='false')
+    run(*CNB_GIT, 'push', CNB, *refs)
     run('git', 'push', GIT, *refs, env=env)
-    run('git', 'push', '--atomic', 'https://github.com/' + GH + '.git', *refs)
+    github = 'https://github.com/' + GH + '.git'
+    run('git', 'push', '--atomic', github, *refs)
+    expected = run('git', 'rev-parse', 'HEAD')
+    for url in (CNB, GIT, github):
+        remote = run('git', 'ls-remote', url, 'refs/heads/main', 'refs/tags/' + tag)
+        require(set(remote.splitlines()) == {expected + '\trefs/heads/main',
+                run('git', 'rev-parse', 'refs/tags/' + tag) + '\trefs/tags/' + tag},
+                'Unexpected branch or tag on ' + url)
 
 
 def publish(args, token):
@@ -109,17 +193,21 @@ def publish(args, token):
     body = notes.strip() + f'\n\n### SHA-256\n\n- ZIP　{digest.upper()}\n- EXE　{exe_digest.upper()}\n'
     packages = {name: data}
     setup = args.archive.with_name(f'随手投屏 {tag} 安装版.exe')
-    if setup.is_file():
-        installer = setup.read_bytes()
-        require(installer.startswith(b'MZ') and (ROOT / exe).read_bytes() in installer,
-                'Installer does not embed the verified portable EXE.')
-        packages[f'SuiShouMirror-{tag}-win-x64-setup.exe'] = installer
-        body += f'- SETUP　{sha(installer).upper()}\n'
+    require(setup.is_file(), 'Missing installer.')
+    installer = setup.read_bytes()
+    require(installer.startswith(b'MZ') and (ROOT / exe).read_bytes() in installer,
+            'Installer does not embed the verified portable EXE.')
+    require(installer == (ROOT / '安装版' / setup.name).read_bytes(), 'Installer folder mismatch.')
+    packages[f'SuiShouMirror-{tag}-win-x64-setup.exe'] = installer
+    body += f'- SETUP　{sha(installer).upper()}\n'
     checks = {n: sha(b) for n, b in packages.items()}
-    require(gitee('', token).get('full_name') == GE, 'Check Gitee repository access.')
-    require(gitee('')['public'], 'Gitee mirror is not public.')
+    repo = gitee('', token)
+    require(repo.get('full_name') == GE and repo['public'], 'Check public Gitee repository.')
+    cn_token = cnb_token()
+    cnb_access(cn_token)
     require(run('gh', 'api', 'user', '--jq', '.login') == 'PurpleScorpion', 'Check GitHub account.')
     push(tag, token)
+    cnb_release(tag, title, body, packages, cn_token)
     release = next((r for r in gitee('/releases?per_page=100', token) if r['tag_name'] == tag), None)
     if not release:
         release = gitee('/releases', token, dict(tag_name=tag, name=title, body=body,
@@ -150,17 +238,17 @@ def publish(args, token):
             require(all(d in gh['body'].lower() for d in checks.values()), 'Conflicting GitHub release.')
             run('gh', 'release', 'upload', tag, *paths, '--repo', GH)
     for asset, checksum in checks.items():
-        verify_latest(tag, asset, checksum)
+        verify_latest(tag, asset, checksum, token)
 
 
-def verify_latest(tag, name, digest):
-    # An immediate unauthenticated lookup can return a cached pre-publication 404.
+def verify_latest(tag, name, digest, token):
+    # An immediate metadata lookup can return a cached pre-publication 404.
     # Poll metadata only. Never repeat an upload in response to a stale lookup.
     for delay in (0, 2, 5, 10, 20):
         time.sleep(delay)
         try:
             gh = json.loads(run('gh', 'api', 'repos/'+GH+'/releases/latest'))
-            ge = gitee('/releases/latest')
+            ge = gitee('/releases/latest', token)
         except (OSError, subprocess.CalledProcessError, ValueError):
             continue
         if gh.get('tag_name') != tag or ge.get('tag_name') != tag:
@@ -175,7 +263,7 @@ def verify_latest(tag, name, digest):
         require(digest in ge['body'].lower(), 'Check Gitee release checksum.')
         print('GitHub + Gitee verified', tag, digest)
         return
-    raise SystemExit('Latest release metadata not confirmed. Check both hosts and retry with the same ZIP.')
+    raise SystemExit('Latest release metadata not confirmed. Check all hosts and retry with the same ZIP.')
 
 
 if __name__ == '__main__':

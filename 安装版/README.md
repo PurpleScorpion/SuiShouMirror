@@ -1,6 +1,6 @@
-# 随手投屏 v1.16.1 安装版
+# 随手投屏 v1.17.0 安装版
 
-下载 [随手投屏 v1.16.1 安装版.exe](./随手投屏%20v1.16.1%20安装版.exe)，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
+从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64-setup.exe)、[GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64-setup.exe) 或 [Gitee](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.0/SuiShouMirror-v1.17.0-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
 
 从 v1.16.0 开始，安装版点「立即更新」即可下载安装包、校验文件并在原目录升级。选择后台下载时，结束投屏后点「安装并重启」。从 v1.15.x 或更早版本升级仍沿用原流程，无需卸载。
 
@@ -14,6 +14,6 @@
 
 | 文件 | 校验值 |
 | --- | --- |
-| 安装版 EXE | 7F79592BA98B75F886E5116388B03E519F7E027532601BB3C8D574C389AD826D |
-| 便携版 ZIP | 85D6C7A71D4E193F6E19042AB2FCD3CBA8589E7B7929175F4E2D32FAC96263EE |
-| 两个版本的主程序 | 9C879701A33714B18777B207B5E4C5C3A33D2BFA6992E66423F7F9E887260EB2 |
+| 安装版 EXE | 9DC945F05E78DF30C9EBD0F377292DA99E1BEA7BCA73AD5E46422C700CA04B87 |
+| 便携版 ZIP | 659D2B7AC61D73FB2ABD5648240E8F8EF7B765233EEB79AD1436396A25C2CD26 |
+| 两个版本的主程序 | 7E522C04FA5F50884CDA6D277D5F76E53751B54077484D032AC2DC03D9BB239A |

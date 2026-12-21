@@ -467,6 +467,7 @@ internal partial class Wizard {
                 return app.Run(dummy);
             }
             if(args.Contains("storage"))return StorageTests();
+            if(args.Contains("cnb-live"))return TestCnbLive();
             if(args.Contains("source-live"))return TestSourceLive();
             if(args.Contains("dual-live"))return TestMirrorLive();
             if(args.Contains("updates")||args.Contains("update-live"))return UpdateTests(args.Contains("update-live"));
@@ -527,7 +528,7 @@ internal partial class Wizard {
             Assert(w.win.Title=="随手投屏 "+DisplayVersion&&w.Find<TextBlock>("VersionLabel").Text==DisplayVersion,"version in title and header");
             var hits=new System.Collections.Generic.List<string>();
             w.openRepository=hits.Add;
-            foreach(string link in new[]{"GitHubLink","GiteeLink"}){
+            foreach(string link in new[]{"GitHubLink","CNBLink","GiteeLink"}){
                 var button=w.Find<Button>(link);
                 FocusManager.SetFocusedElement(w.win,button);
                 button.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
@@ -537,7 +538,7 @@ internal partial class Wizard {
                 Assert(button.Focusable&&button.IsTabStop&&button.FocusVisualStyle==null&&marker.BorderBrush==Brushes.Transparent,"no residual outline "+link);
                 Assert(button.ActualHeight>=28&&button.IsEnabled&&button.Cursor==Cursors.Hand,"clickable repository tag "+link);
             }
-            Assert(hits.SequenceEqual(new[]{"https://github.com/PurpleScorpion/SuiShouMirror","https://gitee.com/fishsweet/SuiShouMirror"}),"one correct browser request per repo tag");
+            Assert(hits.SequenceEqual(new[]{"https://github.com/PurpleScorpion/SuiShouMirror","https://cnb.cool/purplescorpion-2026/SuiShouMirror","https://gitee.com/fishsweet/SuiShouMirror"}),"one correct browser request per repo tag");
             Assert(w.Find<TextBlock>("Capability").Text=="虚拟输入接口可用","separate runtime verification");
             TileFocusTests(w);
             var minView=(Grid)w.win.Content;
