@@ -31,6 +31,28 @@ internal partial class Wizard {
             assets=new[]{new{name=name,browser_download_url=MirrorRelease.GiteeReleases+"download/"+tag+"/"+name}}});
         return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)),true);
     }
+    static int TestSourceLive(){
+        string folder=Path.Combine(dir,"cross-"+Guid.NewGuid().ToString("N"));
+        try{
+            string saved=null;
+            foreach(var host in new[]{UpdateHost.GitHub,UpdateHost.Gitee}){
+                var other=host==UpdateHost.GitHub?UpdateHost.Gitee:UpdateHost.GitHub;
+                int lookups=0,downloads=0;
+                MirrorRelease.BeforeRequest=(mirror,asset)=>{
+                    if(asset)downloads++;else lookups++;
+                    if(mirror!=((asset?other:host)==UpdateHost.Gitee))throw new Exception("Unexpected source");
+                };
+                var release=MirrorRelease.Latest(CancellationToken.None,host);
+                Assert(release.CanDownload&&release.Source==host.ToString()&&lookups==1,"only query "+host+" "+release.tag_name);
+                string path=release.Download(folder,CancellationToken.None,null,other);
+                Assert(downloads==1&&release.DownloadSource==other.ToString()&&File.Exists(path),"download "+host+" release from "+other);
+                if(saved!=null)Assert(saved==path,"both downloads match the original checksum and executable");
+                saved=path;
+                Console.WriteLine(path);
+            }
+            return 0;
+        }finally{MirrorRelease.BeforeRequest=null;}
+    }
     static int TestMirrorLive(){
         string folder=Path.Combine(dir,"mirror-"+Guid.NewGuid().ToString("N"));
         try{
@@ -69,7 +91,7 @@ internal partial class Wizard {
         w.updates.Day="";w.SetAutomatic(false);
         Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
         w.SetAutomatic(true);
-        string tag="v1.14.1";
+        string tag="v1.14.2";
         byte[] data={1,2,3};
         string hash=new string('B',64);
         Assert(SampleGitee(tag,hash).CanDownload&&!SampleGitee(tag,"").CanDownload&&!SampleGitee(tag,hash+"\n- ZIP "+hash).CanDownload,
@@ -87,7 +109,23 @@ internal partial class Wizard {
         Assert(calls==2,"try each source just once");
         try{MirrorRelease.Latest(new CancellationToken(true));}catch(OperationCanceledException){}
         Assert(calls==2,"cancel does not switch source");
+        foreach(var host in new[]{UpdateHost.GitHub,UpdateHost.Gitee}){
+            bool target=host==UpdateHost.Gitee;
+            calls=0;
+            MirrorRelease.BeforeRequest=(mirror,asset)=>{
+                if(mirror!=target)throw new Exception("Forced source must not fall back");
+                calls++;throw new System.Net.WebException("offline");
+            };
+            try{MirrorRelease.Latest(CancellationToken.None,host);}catch(System.Net.WebException){}
+            Assert(calls==1,"forced "+host+" check never fails over");
+            var offer=target?SampleRelease(tag,data):SampleGitee(tag,hash);
+            try{offer.Download(folder,CancellationToken.None,null,host);}catch(System.Net.WebException){}
+            Assert(calls==2&&offer.DownloadSource==host.ToString(),"forced "+host+" download never fails over");
+        }
         MirrorRelease.BeforeRequest=null;
+        w.ChooseCheck();UpdatePicture(w,"choose-check");
+        w.checkHost=UpdateHost.GitHub;UpdatePicture(w,"check-github");
+        w.pickingCheck=false;w.checkHost=UpdateHost.Auto;
         w.update=SampleGitee(tag,hash);UpdatePicture(w,"update-gitee");
         bool rejected=false;
         try{SampleRelease(tag,data,true);}catch(InvalidDataException){rejected=true;}
@@ -97,12 +135,14 @@ internal partial class Wizard {
         Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
         w.updates.Skipped=tag;w.SaveUpdates();
         Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
-        w.updates.Available="v1.14.2";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available="v1.14.3";Assert(w.HasUpdate,"skipped tag does not block next release");
         w.updates.Available=tag;w.updates.Skipped="";
         w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
         UpdatePicture(w,"update-offer");
+        w.downloadHost=UpdateHost.Gitee;UpdatePicture(w,"download-gitee");
+        w.downloadHost=UpdateHost.Auto;
         w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
-        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.14.1.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.14.2.exe";UpdatePicture(w,"update-ready");
         w.downloaded=null;
         rejected=false;
         try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}
@@ -145,12 +185,33 @@ internal partial class Wizard {
             var content=(FrameworkElement)w.updateDialog.Content;
             var skip=PanelButton(content,"跳过此版本");
             Assert(skip!=null&&PanelButton(content,"立即更新")!=null,"custom update window and actions");
+            PanelButton(content,"Gitee").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(w.downloadHost==UpdateHost.Gitee&&w.checkHost==UpdateHost.Auto,"download choice independent of check choice");
             skip.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         });
         w.Find<Button>("VersionButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert(w.updateDialog==null&&w.updates.Skipped==tag&&!w.HasUpdate,"version button opens dialog and skip clears badge");
+        int checks=0;
+        MirrorRelease.BeforeRequest=(mirror,asset)=>{
+            if(!mirror||asset)throw new Exception("wrong manual request");
+            Interlocked.Increment(ref checks);
+            throw new System.Net.WebException("offline");
+        };
+        w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+            Func<string,Button> action=name=>PanelButton((FrameworkElement)w.updateDialog.Content,name);
+            Assert(w.pickingCheck&&checks==0&&action("开始检查")!=null,"manual check waits for a selection");
+            action("Gitee").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(w.checkHost==UpdateHost.Gitee&&checks==0,"selecting a repository sends no request");
+            action("开始检查").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            for(int i=0;i<70&&w.checking;i++)Spin(25);
+            Assert(checks==1&&w.pickingCheck&&!w.checking&&w.updateError.Contains("Gitee"),"failure returns to repository selection");
+            Assert(w.updates.Due,"manual selection does not consume daily automatic check");
+            w.updateDialog.Close();
+        });
+        w.ManualUpdate(true);
+        MirrorRelease.BeforeRequest=null;
         w.win.Close();
-        w.update=null;
+        w.pickingCheck=false;w.update=null;
         w.updateError="GitHub 和 Gitee 均未返回可用版本。请检查网络连接，稍后再试。";UpdatePicture(w,"update-error");
         return 0;
     }

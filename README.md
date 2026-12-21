@@ -2,29 +2,40 @@
 
 [GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
 
-**最新版本 [v1.14.0](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.14.0)**　·　Windows 10 / 11 x64　·　Android 11 及以上
+**最新版本 [v1.14.1](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.14.1)**　·　Windows 10 / 11 x64　·　Android 11 及以上
 
 在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机。内置配对向导、兼容性检测和 scrcpy。
 
-**[GitHub 下载便携版](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.14.0/SuiShouMirror-v1.14.0-win-x64.zip)**　·　**[Gitee 下载便携版](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.14.0/SuiShouMirror-v1.14.0-win-x64.zip)**　·　[单独下载 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.14.0/便携版/随手投屏%20v1.14.0.exe)　·　[查看便携版文件夹](./便携版/)　·　[使用说明](./使用说明.md)
+**[GitHub 下载便携版](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.14.1/SuiShouMirror-v1.14.1-win-x64.zip)**　·　**[Gitee 下载便携版](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.14.1/SuiShouMirror-v1.14.1-win-x64.zip)**　·　[单独下载 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.14.1/便携版/随手投屏%20v1.14.1.exe)　·　[查看便携版文件夹](./便携版/)　·　[使用说明](./使用说明.md)
 
-![随手投屏 v1.14.0 首页，键鼠映射位于老板键左侧](docs/v1.14.0/home.png)
+![随手投屏 v1.14.1 首页，键鼠映射位于老板键左侧](docs/v1.14.1/home.png)
 
 ## 本次更新
 
-- **检查更新**　点击首页左上角的版本号，或右键托盘图标选择「检查更新」。启动时每天最多自动检查一次，可在「高级设置」中关闭。投屏期间只显示更新标记。
-- **双平台下载**　优先访问 GitHub，连接失败时自动尝试 Gitee。如果下载中断，会从另一平台重新下载同一版本，仍用最初取得的 SHA-256 校验 ZIP。
-- **保留旧版**　可选「跳过此版本」或「稍后提醒」。点击「立即更新」才开始下载。校验成功后，可以打开文件夹，也可以结束投屏再点「退出并启动新版」。手机配对记录和键位布局保留。
+**检查版本和下载文件可以分别选仓库。** 例如，你可以在 GitHub 检查版本，再从 Gitee 下载同一个版本。程序仍会按 GitHub 提供的 SHA-256 校验文件。
 
-从 v1.13.8 或更早版本升级时，请先下载本页的便携版。图中的 v1.14.1 用于演示更新提示，设备信息使用模拟数据。
+1. 点首页左上角的版本号，或右键托盘图标选择「检查更新」。选好 **检查来源**，点 **开始检查**。
+2. 无论是手动检查还是启动时自动发现新版，都可以选 **下载来源**，再点 **立即更新**。想重新查询另一平台的版本，可点「换源检查」。
 
-![随手投屏 v1.14.0 更新提示，示例使用 Gitee](docs/v1.14.0/update.png)
+| 选择 | 检查版本 | 下载文件 |
+| --- | --- | --- |
+| 自动 | 优先检查 GitHub，失败时尝试 Gitee | 优先从查到新版的仓库下载，失败时换到另一平台 |
+| GitHub | 只检查 GitHub | 只从 GitHub 下载 |
+| Gitee | 只检查 Gitee | 只从 Gitee 下载 |
+
+手动选择只对本次操作生效。启动时仍按默认规则每天最多自动检查一次，投屏期间只显示更新标记。可在「高级设置」关闭自动检查。
+
+![随手投屏 v1.14.1 手动检查更新，检查来源选择 GitHub](docs/v1.14.1/check.png)
+
+![随手投屏 v1.14.1 发现新版，下载来源选择 Gitee](docs/v1.14.1/download.png)
+
+截图中的 v1.14.2 用于演示更新提示，设备信息使用模拟数据。v1.14.0 用户可直接在软件内检查更新。更早版本请先下载本页的便携版。
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 解压 ZIP，双击 **`便携版\随手投屏 v1.14.0.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
+1. 解压 ZIP，双击 **`便携版\随手投屏 v1.14.1.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
@@ -41,14 +52,14 @@
 - **快捷键**　F8 显示或隐藏键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。按住 Alt 暂时释放鼠标。
 - **分享**　复制、导出或导入独立的 JSON 布局。同名导入会新增副本，不包含底图或设备信息。新版能读取旧布局，分享新版布局时请使用 v1.13.1 或更新版本。
 
-![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/v1.14.0/layouts.png)
+![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/v1.14.1/layouts.png)
 
-![番茄小说竖屏布局](docs/v1.14.0/reading.png)
+![番茄小说竖屏布局](docs/v1.14.1/reading.png)
 
 <details>
 <summary>查看按键录入面板</summary>
 
-![直接按键盘或点击按键录入，已占用按键会变灰](docs/v1.14.0/assign.png)
+![直接按键盘或点击按键录入，已占用按键会变灰](docs/v1.14.1/assign.png)
 
 </details>
 
@@ -58,7 +69,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![随手投屏 v1.14.0 多机投屏，三台模拟设备同时投屏](docs/v1.14.0/multi.png)
+![随手投屏 v1.14.1 多机投屏，三台模拟设备同时投屏](docs/v1.14.1/multi.png)
 
 ## 品牌与兼容性
 
@@ -66,9 +77,9 @@
 
 连接后点击 **连接详情**，可查看 Android 版本和虚拟输入接口状态。启动可控投屏后还会检查手机是否识别到虚拟触屏或鼠标。若接口缺失或受限，软件会在本次投屏尝试普通点击，保留原来的偏好。
 
-[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.14.0/compatibility.png)
+[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.14.1/compatibility.png)
 
-![按手机品牌选择设置路径](docs/v1.14.0/brands.png)
+![按手机品牌选择设置路径](docs/v1.14.1/brands.png)
 
 ## 鼠标和窗口
 
@@ -92,7 +103,7 @@
 pwsh -File .\build.ps1
 ```
 
-第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.14.0.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 可在构建缓存目录生成同名 ZIP，EXE 和 ZIP 的版本号均自动读取自 Wizard.cs 的程序集版本。
+第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.14.1.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 可在构建缓存目录生成同名 ZIP，EXE 和 ZIP 的版本号均自动读取自 Wizard.cs 的程序集版本。
 
 ```powershell
 pwsh -File .\build.ps1 -Test
@@ -105,7 +116,7 @@ pwsh -File .\build.ps1 -Test
 
 默认测试使用模拟设备数据，无需连接手机。运行 `& .\.build\Check.exe layouts` 验证布局管理、多指协议、键位提示与隐藏时的触点释放。运行 `& .\.build\Check.exe multi` 可以用独立测试进程验证卡片、窗口排列、手机息屏与亮屏、老板键和单独关闭，测试使用模拟的 ADB 和投屏客户端。原生输入测试在编译定制客户端时运行。已配对且只连接一台测试手机时，可使用 `& .\.build\Check.exe live` 验证实际投屏和触屏设备识别。该测试会短暂打开投屏窗口，并验证快捷应用检测。请勿上传整个测试输出目录。
 
-运行 `& .\.build\Check.exe updates` 测试版本比较、更新界面和文件校验。`& .\.build\Check.exe dual-live` 会模拟 GitHub 连接失败，实际访问两个公开仓库并下载验证，不会执行下载的文件。
+运行 `& .\.build\Check.exe updates` 测试版本比较、更新界面和文件校验。`& .\.build\Check.exe dual-live` 会模拟 GitHub 连接失败，实际访问两个公开仓库并下载验证。运行 `& .\.build\Check.exe source-live` 可验证从 GitHub 检查后用 Gitee 下载，以及反向操作。这些测试不会运行下载的 EXE。
 
 维护者发布正式版时，请参照[双平台发布说明](发布说明.md)，用同一个 ZIP 同步两个平台。
 

@@ -456,6 +456,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("source-live"))return TestSourceLive();
             if(args.Contains("dual-live"))return TestMirrorLive();
             if(args.Contains("updates")||args.Contains("update-live"))return UpdateTests(args.Contains("update-live"));
             if(args.Contains("adb-exit"))return AdbExitCheck();

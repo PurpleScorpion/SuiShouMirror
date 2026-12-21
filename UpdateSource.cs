@@ -14,6 +14,8 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
+internal enum UpdateHost { Auto, GitHub, Gitee }
+
 internal sealed class UpdateOptions {
     internal bool Enabled=true;
     internal string Day="",Skipped="",Available="";
@@ -173,7 +175,8 @@ internal sealed class MirrorRelease {
             json.Position=0;return Parse(json,mirror);
         }
     }
-    internal static MirrorRelease Latest(CancellationToken cancel){
+    internal static MirrorRelease Latest(CancellationToken cancel,UpdateHost source=UpdateHost.Auto){
+        if(source!=UpdateHost.Auto)return Query(source==UpdateHost.Gitee,cancel);
         MirrorRelease primary=null;
         try{
             primary=Query(false,cancel);
@@ -190,12 +193,15 @@ internal sealed class MirrorRelease {
         input.Position=0;
         using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(input)).Replace("-","").ToLowerInvariant();
     }
-    internal string Download(string folder,CancellationToken cancel,IProgress<int> progress){
+    internal string Download(string folder,CancellationToken cancel,IProgress<int> progress,UpdateHost source=UpdateHost.Auto){
         if(!CanDownload)throw new InvalidDataException();
         using(var zip=new MemoryStream((int)package.size)){
             // A retry always requests the SAME tag and verifies the ORIGINAL digest.
-            for(int attempt=0;attempt<2;attempt++){
-                bool mirror=attempt==0?Gitee:!Gitee;
+            // A manual choice overrides the host, never the release identity or digest.
+            bool first=source==UpdateHost.Auto?Gitee:source==UpdateHost.Gitee;
+            int attempts=source==UpdateHost.Auto?2:1;
+            for(int attempt=0;attempt<attempts;attempt++){
+                bool mirror=attempt==0?first:!first;
                 cancel.ThrowIfCancellationRequested();
                 DownloadSource=mirror?"Gitee":"GitHub";
                 if(progress!=null)progress.Report(0);
@@ -206,7 +212,7 @@ internal sealed class MirrorRelease {
                     break;
                 }catch(Exception e){
                     cancel.ThrowIfCancellationRequested();
-                    if(attempt!=0||!Recoverable(e))throw;
+                    if(attempt+1>=attempts||!Recoverable(e))throw;
                 }
             }
             cancel.ThrowIfCancellationRequested();
