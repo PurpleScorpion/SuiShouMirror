@@ -53,7 +53,17 @@ internal partial class Wizard {
         }
         return true;
     }
-    static void FinishRemoval(){
+    // Keep the mutex through confirmation and disk changes, never through the result dialog.
+    static int RunRemoval(System.Threading.Mutex gate,Func<string> operation){
+        string status;
+        bool failed=false;
+        try{status=operation();}
+        catch(Exception e){status=e.GetBaseException().Message;failed=true;}
+        finally{gate.ReleaseMutex();}
+        if(status!=null)new AppPrompt(failed?PromptKind.RemovalError:PromptKind.Removed,status).Show(null);
+        return failed?1:0;
+    }
+    static string FinishRemoval(){
         string active=Installation.Active;
         int parent;
         string choice;
@@ -72,8 +82,7 @@ internal partial class Wizard {
         }catch(ArgumentException){ /* Already exited. */ }
         if(Installation.Digest(active)!=Installation.Digest(Installation.Self))
             throw new IOException("安装版本已改变，请从控制面板重新卸载。");
-        string status=plan.Run(active,choice=="purge");
-        new AppPrompt(PromptKind.Removed,status).Show(null);
+        return plan.Run(active,choice=="purge");
     }
     static void ReleaseWorker(){
         if(!Removal.IsWorker(Installation.Self)||!Profile.Same(Installation.Here,Path.GetTempPath().TrimEnd('\\')))return;

@@ -94,7 +94,7 @@ internal sealed class Setup {
                 using(var gate=new Mutex(false,Installation.Gate)){
                     bool acquired;
                     try{acquired=gate.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
-                    if(!acquired)throw new IOException("请右键托盘图标，选择「退出随手投屏」，再点击安装。");
+                    if(!acquired)throw new IOException("随手投屏正在运行或安装、卸载中。请关闭相关窗口或从托盘退出后重试。");
                     try{
                         using(var file=Payload())
                             Installation.Install(file,Folder,version,Desktop,Menu);

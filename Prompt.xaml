@@ -47,6 +47,8 @@
      </StackPanel>
     </Border>
     <Grid Margin="0,23,0,0">
+     <TextBlock Name="Countdown" HorizontalAlignment="Left" VerticalAlignment="Center"
+       Foreground="#4D6E69" FontSize="13" Visibility="Collapsed"/>
      <Button HorizontalAlignment="Left" Name="Discard" Content="不保存" Background="#FFF1EE" Foreground="#A34034" Visibility="Collapsed"/>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
       <Button Name="Cancel" Content="取消" Margin="0,0,10,0"/>

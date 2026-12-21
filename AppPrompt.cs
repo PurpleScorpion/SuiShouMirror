@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError, UpdateFailed }
 internal enum PromptChoice { Cancel, Accept, Discard }
@@ -11,11 +12,13 @@ internal enum PromptChoice { Cancel, Accept, Discard }
 // The close button, Escape and Alt+F4 never commit a destructive action.
 internal sealed class AppPrompt {
     public readonly Window View;
+    readonly bool removal;
     internal bool Purge {get{return Get<CheckBox>("Purge").IsChecked==true;}}
     PromptChoice result=PromptChoice.Cancel;
     T Get<T>(string id) where T:FrameworkElement {return (T)View.FindName(id);}
     static Brush Ink(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
     public AppPrompt(PromptKind kind,string argument){
+        removal=kind==PromptKind.Removed||kind==PromptKind.RemovalInfo||kind==PromptKind.RemovalError||kind==PromptKind.Uninstall;
         using(var s=Bridge.Resource("prompt.xaml"))View=(Window)XamlReader.Load(s);
         var accept=Get<Button>("Accept");
         var cancel=Get<Button>("Cancel");
@@ -48,7 +51,12 @@ internal sealed class AppPrompt {
                 title=kind==PromptKind.Removed?"已卸载随手投屏":kind==PromptKind.RemovalError?"未能完成卸载":"卸载说明";
                 body=argument;
                 icon=kind==PromptKind.Removed?"M3 12 L9 18 L21 5":"M12 2 A10 10 0 1 1 11.99 2 M12 7 V8 M12 11 V17";
-                accept.Content="知道了";
+                accept.Content=kind==PromptKind.Removed?"完成":"知道了";
+                if(kind==PromptKind.Removed){
+                    // Multiline results list paths the user may want to inspect.
+                    if(!argument.Contains("\n"))CloseAfterSuccess();
+                    body+="\n现在可以重新安装随手投屏。";
+                }
                 break;
             case PromptKind.Uninstall:
                 title="卸载随手投屏？";
@@ -108,9 +116,44 @@ internal sealed class AppPrompt {
         View.PreviewKeyDown+=(sender,e)=>{if(e.Key==Key.Escape){e.Handled=true;View.Close();}};
         View.Loaded+=delegate{(destructive?cancel:accept).Focus();};
     }
+    void CloseAfterSuccess(){
+        var label=Get<TextBlock>("Countdown");
+        int seconds=10;
+        label.Visibility=Visibility.Visible;
+        label.Text=seconds+" 秒后自动关闭";
+        var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
+        timer.Tick+=delegate{
+            if(--seconds==0){timer.Stop();View.Close();return;}
+            label.Text=seconds+" 秒后自动关闭";
+        };
+        View.ContentRendered+=delegate{timer.Start();};
+        View.Closed+=delegate{timer.Stop();};
+    }
+    void ShowStandaloneRemoval(){
+        View.ShowInTaskbar=true;
+        View.ShowActivated=true;
+        using(var icon=System.Drawing.Icon.ExtractAssociatedIcon(Installation.Self)){
+            if(icon!=null)View.Icon=System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+                icon.Handle,Int32Rect.Empty,System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
+        }
+#if TEST
+        View.WindowStartupLocation=WindowStartupLocation.Manual;
+        View.Left=-14000;View.Top=-14000;
+#endif
+        // The worker is a separate process with no tray icon or visible owner.
+        // Bring it forward once, then allow normal stacking with other windows.
+        View.Topmost=true;
+        View.ContentRendered+=delegate{
+            View.Activate();
+            View.Topmost=false;
+        };
+    }
     public PromptChoice Show(Window owner){
         if(owner!=null&&owner.IsVisible)View.Owner=owner;
-        else if(View.WindowStartupLocation!=WindowStartupLocation.Manual)View.WindowStartupLocation=WindowStartupLocation.CenterScreen;
+        else{
+            if(View.WindowStartupLocation!=WindowStartupLocation.Manual)View.WindowStartupLocation=WindowStartupLocation.CenterScreen;
+            if(removal)ShowStandaloneRemoval();
+        }
         View.ShowDialog();
         return result;
     }

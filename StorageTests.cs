@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Win32;
 
 internal partial class Wizard {
@@ -13,6 +15,44 @@ internal partial class Wizard {
         if(root is T)yield return (T)root;
         for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)
             foreach(var el in Elements<T>(VisualTreeHelper.GetChild(root,i)))yield return el;
+    }
+    // A second wait on the same thread would succeed even if the mutex was never released.
+    static bool WithInstallerGate(Action operation){
+        return Task.Run(delegate{
+            using(var probe=new Mutex(false,Installation.Gate)){
+                if(!probe.WaitOne(0))return false;
+                try{operation();return true;}finally{probe.ReleaseMutex();}
+            }
+        }).GetAwaiter().GetResult();
+    }
+    static void CheckRemovalResult(string install,Version version,Func<Stream> content,bool fail){
+        using(var gate=new Mutex(false,Installation.Gate)){
+            Assert(gate.WaitOne(0),"uninstaller owns test gate");
+            bool inspected=false;
+            var dispatcher=Application.Current.Dispatcher;
+            dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                var view=Application.Current.Windows.OfType<Window>().Single(w=>w.IsVisible&&
+                    w.Title==(fail?"未能完成卸载":"已卸载随手投屏"));
+                Assert(view.ShowInTaskbar&&view.Owner==null&&view.Icon!=null&&!view.Topmost,"standalone uninstall result has taskbar icon and normal stacking");
+                Assert(((TextBlock)view.FindName("Countdown")).IsVisible!=fail,"countdown only on clean success");
+                if(!fail)Save((FrameworkElement)view.Content,"removed");
+                Assert(WithInstallerGate(delegate{
+                    if(!fail)using(var stream=content())Installation.Install(stream,install,version,false,false);
+                }),"installer lock released while result still open");
+                Assert(view.IsVisible&&File.Exists(Installation.Active),"installation works without closing result");
+                inspected=true;
+                if(fail)view.Close();
+            });
+            var elapsed=System.Diagnostics.Stopwatch.StartNew();
+            int code=RunRemoval(gate,delegate{
+                Assert(!WithInstallerGate(delegate{}),"installation remains blocked during changes");
+                if(fail)throw new IOException("模拟卸载失败");
+                Installation.Remove(Installation.Active);
+                return "已移除安装版、快捷方式，键位布局和其他配置已保留。";
+            });
+            Assert(inspected&&code==(fail?1:0),"uninstall status returned after release");
+            if(!fail)Assert(elapsed.Elapsed.TotalSeconds>=9,"clean success closes automatically");
+        }
     }
     static int StorageTests(){
         Application.Current.ShutdownMode=ShutdownMode.OnExplicitShutdown;
@@ -176,6 +216,12 @@ internal partial class Wizard {
             File.WriteAllText(Path.Combine(install,"hotkey.txt"),"1,81");
             using(var stream=content())Installation.Install(stream,install,version,false,false);
             Assert(File.ReadAllText(Path.Combine(install,"hotkey.txt"))=="1,81","reinstall keeps previous preferences");
+            CheckRemovalResult(install,version,content,true);
+            CheckRemovalResult(install,version,content,false);
+            Assert(File.ReadAllText(Path.Combine(install,"hotkey.txt"))=="1,81","reinstall during completion preserves preferences");
+            var keptPrompt=new AppPrompt(PromptKind.Removed,"已卸载。\n仍有备份。");
+            Assert(((TextBlock)keptPrompt.View.FindName("Countdown")).Visibility==Visibility.Collapsed,"paths retained for review do not time out");
+            keptPrompt.View.Close();
             var workTemp=Directory.CreateDirectory(Path.Combine(folder,"temp")).FullName;
             var local=Profile.Portable=Path.Combine(folder,"LocalData");
             var bin=Directory.CreateDirectory(Path.Combine(local,"scrcpy-5.1-x64")).FullName;
