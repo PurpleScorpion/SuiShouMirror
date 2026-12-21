@@ -49,6 +49,57 @@ internal partial class Wizard {
         t.Tick+=delegate{t.Stop();frame.Continue=false;};
         t.Start();System.Windows.Threading.Dispatcher.PushFrame(frame);
     }
+    // Two independent instances of the very same adb.exe. Do not use a phone.
+    static int AdbExitCheck(){
+        Bridge.Bin=Path.Combine(dir,"adb-exit-test");
+        memoryPath=Path.Combine(Bridge.Bin,"profile.txt");
+        Directory.CreateDirectory(Bridge.Bin);
+        File.WriteAllText(ShortcutFile,"off");
+        Environment.SetEnvironmentVariable("ADB_MDNS_AUTO_CONNECT","0");
+        Bridge.Prepare();
+        string adb=Path.Combine(Bridge.Bin,"adb.exe");
+        using(var other=new AdbSession()){
+            other.Start();
+            var check=other.Bind(new ProcessStartInfo(adb,"server-status"){
+                WorkingDirectory=Bridge.Bin,UseShellExecute=false,CreateNoWindow=true,
+                RedirectStandardOutput=true,RedirectStandardError=true});
+            string foreign=check.EnvironmentVariables["ADB_SERVER_SOCKET"];
+            Environment.SetEnvironmentVariable("ADB_SERVER_SOCKET",foreign);
+            Environment.SetEnvironmentVariable("ANDROID_ADB_SERVER_PORT","5037");
+            var phone=new Phone{Id="test-adb-isolation"};
+            var mirror=Bridge.MirrorInfo(phone,null,true,"Test",true,1);
+            string mine=mirror.EnvironmentVariables["ADB_SERVER_SOCKET"];
+            Assert(mine!=foreign&&mine.StartsWith("tcp:127.0.0.1:")&&!mine.EndsWith(":5037"),"private ADB listener distinct from peer");
+            Assert(mirror.EnvironmentVariables["ANDROID_ADB_SERVER_PORT"]==null&&
+                Bridge.MirrorInfo(phone,null,false,"Test",false,1).EnvironmentVariables["ADB_SERVER_SOCKET"]==mine,"both scrcpy clients use own server");
+            Assert(Bridge.Run("server-status").Contains("executable_absolute_path")&&
+                !Bridge.Run("mdns services").StartsWith("ERROR"),"real ADB client and wireless discovery");
+            int peerId=other.ServerId;
+            var wizard=new Wizard();
+            wizard.win.WindowStartupLocation=WindowStartupLocation.Manual;
+            wizard.win.Left=-12000;wizard.win.Top=-12000;wizard.win.ShowActivated=false;
+            wizard.win.SourceInitialized+=delegate{wizard.TraySetup();};
+            using(var owned=Process.GetProcessById(Bridge.Server.ServerId)){
+                wizard.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                    wizard.win.Close();
+                    wizard.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                        Assert(wizard.inTray&&!owned.HasExited&&!wizard.win.IsVisible,"close to tray keeps ADB");
+                        wizard.trayMenu.Items[wizard.trayMenu.Items.Count-1].PerformClick();
+                    });
+                });
+                wizard.RunWindow(Application.Current);
+                Assert(wizard.quit&&wizard.closed&&owned.HasExited,"tray exit stops owned ADB");
+            }
+            using(var peer=Process.Start(check)){
+                Assert(peer.WaitForExit(4000)&&peer.ExitCode==0&&other.ServerId==peerId&&
+                    peer.StandardOutput.ReadToEnd().Contains("executable_absolute_path"),"same-binary peer ADB still responds after exit");
+            }
+            bool denied=false;
+            try{Bridge.Run("devices");}catch(IOException){denied=true;}
+            Assert(denied,"late requests cannot restart ADB after exit");
+        }
+        return 0;
+    }
     static int TrayCheck(){
         memoryPath=Path.Combine(dir,"tray-tests","profile.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(memoryPath));
@@ -405,6 +456,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("adb-exit"))return AdbExitCheck();
             if(args.Contains("layouts"))return LayoutTests();
             if(args.Contains("multi"))return MultiCheck();
             if(args.Contains("tray"))return TrayCheck();Logo();

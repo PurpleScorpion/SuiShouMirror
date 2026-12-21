@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.13.7.0")]
+[assembly: AssemblyVersion("1.13.8.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -32,7 +32,7 @@ internal partial class Wizard {
 #if TEST
             AppContext.SetSwitch("Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable",true);
             AppContext.SetSwitch("Switch.System.Windows.Media.ShouldNotRenderInNonInteractiveWindowStation",false);
-            try{return Tests(args);}catch(Exception e){Console.Error.WriteLine(e);return 1;}
+            try{return Tests(args);}catch(Exception e){Console.Error.WriteLine(e);return 1;}finally{Bridge.Server.Dispose();}
 #else
             using(var gate=new Mutex(false,@"Local\SuiShouMirror-v1")){
                 bool owner=false;
@@ -46,12 +46,27 @@ internal partial class Wizard {
                 var wizard=new Wizard();
                 wizard.showPairing=args.Contains("--pair");
                 wizard.win.SourceInitialized+=delegate{wizard.TraySetup();};wizard.win.ContentRendered+=delegate{wizard.Init();};
-                application.Run(wizard.win);
+                wizard.RunWindow(application);
                 GC.KeepAlive(gate);
             }
             return 0;
 #endif
         }catch(Exception e){new AppPrompt(PromptKind.Error,e.GetBaseException().Message).Show(null);return 1;}
+    }
+    void RunWindow(Application application){
+        // Closing the launcher only hides it. The loop ends on real tray exit.
+        try{application.Run(win);}
+        finally{
+            try{
+                // Let scrcpy finish its last commands while the private server is alive.
+                var clock=Stopwatch.StartNew();
+                foreach(var p in sessions.Values.Select(s=>s.Client).Concat(new[]{startingMirror})){
+                    if(p==null||clock.ElapsedMilliseconds>=1000)continue;
+                    try{p.WaitForExit(Math.Max(0,1000-(int)clock.ElapsedMilliseconds));}
+                    catch(InvalidOperationException){}
+                }
+            }finally{Bridge.Server.Dispose();}
+        }
     }
     static void FocusWindow(Process proc){var h=proc.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);}
     static readonly string DisplayVersion="v"+typeof(Wizard).Assembly.GetName().Version.ToString(3);
@@ -417,7 +432,7 @@ internal partial class Wizard {
         var tips=new StackPanel{Margin=new Thickness(22,20,22,12)};
         var dialog=new Window{Owner=win,Title="随手投屏  ·  使用帮助",Width=560,Height=Math.Min(590,win.ActualHeight),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=C("FCFDFC"),FontFamily=win.FontFamily,Content=new ScrollViewer{Content=tips,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
         Action<string,string> add=(title,detail)=>{tips.Children.Add(Txt(title,16,"0B6C60",true));var t=Txt(detail,14);t.TextWrapping=TextWrapping.Wrap;t.Margin=new Thickness(0,4,0,15);tips.Children.Add(t);};
-        add("托盘与老板键","点击主窗口的关闭按钮后，左键单击托盘图标可恢复，右键可退出并结束本软件启动的投屏。点击首页「老板键」设置全局组合键。投屏窗口的关闭按钮仍会结束投屏。隐藏只切换电脑窗口的可见性，不会锁屏或断开手机。");add("下次连接","已配对的手机打开无线调试并连接同一 Wi-Fi 后，首页会自动更新。未发现手机时可以点「手动连接」。多台手机在线时，点手机卡片选择设备。");
+        add("托盘与老板键","点击主窗口的关闭按钮后，左键单击托盘图标可恢复，右键选择「退出随手投屏」会关闭本软件的投屏窗口和独立 ADB 服务，保留配对记录。点击首页「老板键」设置全局组合键。投屏窗口的关闭按钮仍会结束投屏。隐藏只切换电脑窗口的可见性，不会锁屏或断开手机。");add("下次连接","已配对的手机打开无线调试并连接同一 Wi-Fi 后，首页会自动更新。未发现手机时可以点「手动连接」。多台手机在线时，点手机卡片选择设备。");
         add("键鼠映射","投屏后点首页「键鼠映射」，选择布局即可启用。番茄小说用 ← 上一页、→ 或空格下一页。添加时直接按键，双击换键，滚轮调大小。需要保留修改时点「保存布局」。F8 显示键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。控制视角时按住 Alt 可临时释放鼠标，松开即恢复。小米可能需要 USB 调试（安全设置）并重启。");
         add("手机息屏","使用「手机投屏」或快捷打开应用后，在首页打开「手机息屏」开关。手机屏幕变黑，电脑继续显示和操作。关掉开关可恢复亮屏。也可以在投屏窗口按左 Alt + O 息屏，左 Alt + Shift + O 亮屏。「仅看画面」不支持控制。息屏不会主动锁屏，手机仍可能按系统设置自动休眠。");
         add("投屏置顶","在首页「高级设置」左侧点击「投屏置顶」，按钮变为「已置顶」。再点一次即可取消。投屏前或投屏中均可设置，各台手机独立，退出程序后重置。游戏建议使用无边框窗口。");

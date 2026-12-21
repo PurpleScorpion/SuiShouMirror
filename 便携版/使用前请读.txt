@@ -1,7 +1,7 @@
-随手投屏 v1.13.7   |   Windows 10 / 11 x64
+随手投屏 v1.13.8   |   Windows 10 / 11 x64
 https://github.com/PurpleScorpion/SuiShouMirror
 
-解压后双击「随手投屏 v1.13.7.exe」。程序未签名，请从项目仓库或其 Releases 下载。
+解压后双击「随手投屏 v1.13.8.exe」。程序未签名，请从项目仓库或其 Releases 下载。
 建议使用装有 .NET Framework 4.8 的 Windows。程序已内置所需投屏组件。
 
 首次连接
@@ -22,7 +22,9 @@ https://github.com/PurpleScorpion/SuiShouMirror
 投屏窗口快捷键为左 Alt + O 息屏、左 Alt + Shift + O 亮屏。息屏不会主动锁定手机。
 「投屏置顶」只影响选中手机。玩游戏时建议使用无边框窗口模式。
 在「高级设置」左侧点「投屏置顶」，再点「已置顶」即可取消。红果短剧可按住左键上拖切集。
-老板键默认 Alt+Q，可在首页修改或停用。关闭主窗口后，右键托盘图标可完全退出。
+老板键默认 Alt+Q，可在首页修改或停用。关闭主窗口会收进托盘，投屏会继续。
+右键托盘图标选择「退出随手投屏」，会关闭本软件的投屏窗口和独立 ADB 服务。
+其他软件的 ADB 服务会继续运行，手机配对记录会保留。
 无线调试会授权这台电脑调试手机。使用完毕可关闭无线调试。在借用的电脑上使用后，
 请在手机「无线调试 → 已配对的设备」中选中该电脑并取消配对。
 
@@ -37,4 +39,4 @@ https://github.com/PurpleScorpion/SuiShouMirror
 「载入原神预设」可恢复内置的 18 个键位（新增 M、B、C、J、V），已有的自定义方案会保留。
 
 文件校验（SHA-256）
-BBFD9CA141F09940CA2A474EFF83EEBD2184248A85B3007FC4ABD5FF9F8E576D
+CE735ACC4414A340C5D97F243C01C51FF47E1E17FD86CE97DB779C963EAF15C8

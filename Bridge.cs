@@ -29,6 +29,7 @@ internal class Snapshot {
 }
 internal static class Bridge {
     public static string Bin=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","scrcpy-5.1-x64");
+    internal static readonly AdbSession Server=new AdbSession();
     static string Adb {get{return Path.Combine(Bin,"adb.exe");}}
     public static Stream Resource(string name){return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);}
     static string Hash(Stream s){using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(s)).Replace("-","").ToLowerInvariant();}
@@ -59,7 +60,9 @@ internal static class Bridge {
         using(var reader=new StreamReader(stream))File.WriteAllText(Path.Combine(Bin,"QRCoder-LICENSE.txt"),reader.ReadToEnd());
         const string notice="scrcpy-smooth-15.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
         File.WriteAllText(Path.Combine(Bin,"scrcpy-smooth-NOTICE.txt"),notice);
-        InstallSmoothClient();Run("start-server",null,14000);
+        InstallSmoothClient();
+        Server.Start();
+        Run("start-server",null,14000);
     }
     static string SmoothExe {get{return Path.Combine(Bin,"scrcpy-smooth-15.exe");}}
     static void InstallSmoothClient(){
@@ -77,7 +80,7 @@ internal static class Bridge {
     }
     public static string Run(string args,string secret=null,int timeout=6000) {
         var psi=new ProcessStartInfo(Adb,args){WorkingDirectory=Bin,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
-        using(var p=Process.Start(psi)){
+        using(var p=Process.Start(Server.Bind(psi))){
             var stdout=p.StandardOutput.ReadToEndAsync();
             var stderr=p.StandardError.ReadToEndAsync();
             if(secret!=null){var buf=Encoding.ASCII.GetBytes(secret+"\n");p.StandardInput.BaseStream.Write(buf,0,buf.Length);p.StandardInput.BaseStream.Flush();Array.Clear(buf,0,buf.Length);}
@@ -212,7 +215,7 @@ internal static class Bridge {
             psi.EnvironmentVariables["SDL_MOUSE_RELATIVE_SYSTEM_SCALE"]="0";
             psi.EnvironmentVariables["SDL_MOUSE_INTEGER_MODE"]="1";psi.EnvironmentVariables["SDL_TIMER_RESOLUTION"]="1";
         }
-        return psi;
+        return Server.Bind(psi);
     }
     public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false){
         var start=MirrorInfo(p,app,control,title,useVirtual,scale,local);

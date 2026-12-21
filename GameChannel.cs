@@ -22,8 +22,8 @@ sealed class GameChannel : IDisposable {
         return "-s "+device.Id+" ";
     }
     static ProcessStartInfo StartInfo(string args){
-        return new ProcessStartInfo(Path.Combine(Bridge.Bin,"adb.exe"),args){
-            WorkingDirectory=Bridge.Bin,CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true};
+        return Bridge.Server.Bind(new ProcessStartInfo(Path.Combine(Bridge.Bin,"adb.exe"),args){
+            WorkingDirectory=Bridge.Bin,CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true});
     }
     public static BitmapSource Capture(Phone device){
         using(var p=Process.Start(StartInfo(Prefix(device)+"exec-out screencap -p")))
