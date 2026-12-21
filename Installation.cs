@@ -36,7 +36,7 @@ internal static class Installation {
         dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         return (string)shell.CreateShortcut(link).TargetPath;
     }
-    static bool Owned(string link){
+    internal static bool Owned(string link){
         string target=Target(link);
         return target!=""&&Profile.Same(Path.GetDirectoryName(target),Root)&&
                (Profile.Same(target,Active)||Get("File:"+Path.GetFileName(target))!="");
@@ -84,9 +84,17 @@ internal static class Installation {
         string[] links={Link(Desktop),Link(Menu)};
         var saved=links.Select(p=>File.Exists(p)&&Owned(p)?File.ReadAllBytes(p):null).ToArray();
         var existed=links.Select(p=>File.Exists(p)).ToArray();
+        // Restore both shell links and every touched registry value if a write fails mid-upgrade.
+        string[] fields={"DisplayName","Publisher","InstallLocation","DisplayVersion","DisplayIcon",
+                         "UninstallString","NoModify","NoRepair","File:"+Path.GetFileName(exe)};
+        object[] original=null;
+        using(var before=Registry.CurrentUser.OpenSubKey(Key))
+            if(before!=null)original=fields.Select(name=>before.GetValue(name)).ToArray();
+        bool changing=false;
         try{
             Shortcut(Desktop,exe,desktop);Shortcut(Menu,exe,menu);
             using(var key=Registry.CurrentUser.CreateSubKey(Key)){
+                changing=true;
                 key.SetValue("DisplayName","随手投屏");
                 key.SetValue("Publisher","PurpleScorpion");
                 key.SetValue("InstallLocation",dir);
@@ -97,6 +105,15 @@ internal static class Installation {
                 key.SetValue("File:"+Path.GetFileName(exe),digest);
             }
         }catch{
+            if(changing){
+                if(original==null)Registry.CurrentUser.DeleteSubKey(Key,false);
+                else using(var key=Registry.CurrentUser.OpenSubKey(Key,true)){
+                    for(int i=0;i<fields.Length;i++){
+                        if(original[i]==null)key.DeleteValue(fields[i],false);
+                        else key.SetValue(fields[i],original[i]);
+                    }
+                }
+            }
             for(int i=0;i<links.Length;i++){
                 if(saved[i]!=null)File.WriteAllBytes(links[i],saved[i]);
                 else if(!existed[i]&&File.Exists(links[i])&&Profile.Same(Target(links[i]),exe))File.Delete(links[i]);
@@ -110,20 +127,33 @@ internal static class Installation {
            !Version.TryParse(Get("DisplayVersion"),out old)||version<=old)return;
         Activate(exe,version,Owned(Link(Desktop)),Owned(Link(Menu)));
     }
+    internal static string Stage(Stream app,string path,Version version,out bool created){
+        created=false;
+        Profile.Probe(path);
+        string exe=Path.Combine(path,"随手投屏 v"+version.ToString(3)+".exe");
+        string temp=Path.Combine(path,".install-"+Guid.NewGuid().ToString("N")+".tmp");
+        try{
+            using(var file=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))app.CopyTo(file);
+            var id=AssemblyName.GetAssemblyName(temp);
+            if(id.Name!=Path.GetFileNameWithoutExtension(exe)||id.Version.ToString(3)!=version.ToString(3))
+                throw new InvalidDataException("安装文件版本不匹配。");
+            if(!File.Exists(exe)){File.Move(temp,exe);created=true;}
+            else{
+                Profile.Plain(exe);
+                if(Digest(temp)!=Digest(exe))throw new IOException("已有同名但内容不同的程序，请先备份并移开该文件。");
+            }
+            return exe;
+        }finally{if(File.Exists(temp))File.Delete(temp);}
+    }
     internal static void Install(Stream app,string path,Version version,bool desktop,bool menu){
         string dir=Profile.Normalize(path);
         Validate(dir,version);
         foreach(var link in new[]{desktop?Link(Desktop):null,menu?Link(Menu):null})
             if(link!=null&&File.Exists(link)&&!Owned(link))throw new IOException("已有其他同名快捷方式。请先改名或取消勾选。\n"+link);
         bool restore=Root==""&&(Profile.Files.Any(n=>File.Exists(Path.Combine(dir,n)))||File.Exists(Path.Combine(dir,Profile.Location)));
-        Profile.Probe(dir);
-        string exe=Path.Combine(dir,"随手投屏 v"+version.ToString(3)+".exe");
-        string temp=Path.Combine(dir,".install-"+Guid.NewGuid().ToString("N")+".tmp");
-        bool created=false;
+        bool created;
+        string exe=Stage(app,dir,version,out created);
         try{
-            using(var file=new FileStream(temp,FileMode.CreateNew,FileAccess.Write))app.CopyTo(file);
-            if(!File.Exists(exe)){File.Move(temp,exe);created=true;}
-            else if(Digest(temp)!=Digest(exe))throw new IOException("已有同名但内容不同的程序，请先备份并移开该文件。");
             if(Root==""&&!restore){
                 var source=Profile.Resolve(Profile.Portable);
                 Profile.CopyMissing(source,dir);
@@ -132,7 +162,7 @@ internal static class Installation {
         }catch{
             if(created&&File.Exists(exe)&&!Profile.Same(Active,exe))File.Delete(exe);
             throw;
-        }finally{if(File.Exists(temp))File.Delete(temp);}
+        }
     }
     internal static void Remove(string expected,Action cleanup=null){
         if(expected==""||!Profile.Same(Active,expected))throw new IOException("安装信息已改变，请重新打开卸载程序。");

@@ -101,7 +101,11 @@ internal partial class Wizard {
         listener=ThreadPool.RegisterWaitForSingleObject(wake,delegate(object o,bool timeout){
             if(!closed)win.Dispatcher.BeginInvoke((Action)ShowMain);
         },null,Timeout.Infinite,false);
-        if(Profile.Same(Installation.Active,Installation.Self)){
+        WatchUninstall();
+        InitTrayMenu();
+    }
+    void WatchUninstall(){
+        if(removeRequest==null&&Profile.Same(Installation.Active,Installation.Self)){
             // Only the registered installation handles Control Panel requests. Always ask in the UI.
             removeRequest=new EventWaitHandle(false,EventResetMode.AutoReset,RemoveName);
             removeListener=ThreadPool.RegisterWaitForSingleObject(removeRequest,delegate(object o,bool timeout){
@@ -111,6 +115,8 @@ internal partial class Wizard {
                 });
             },null,Timeout.Infinite,false);
         }
+    }
+    void InitTrayMenu(){
         trayMenu=new Forms.ContextMenuStrip();
         trayMenu.Items.Add("打开随手投屏",null,delegate{ShowMain();});
         toggleItem=new Forms.ToolStripMenuItem("隐藏窗口");

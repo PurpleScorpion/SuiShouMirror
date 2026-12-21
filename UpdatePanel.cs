@@ -14,7 +14,7 @@ internal partial class Wizard {
     readonly UpdateOptions updates=UpdateOptions.Load(OptionsFile);
     MirrorRelease update;
     Window updateDialog;
-    bool pickingCheck;
+    bool pickingCheck,installAfterDownload;
     UpdateHost checkHost,downloadHost;
     CancellationTokenSource query;
     bool checking {get{return query!=null;}}
@@ -30,7 +30,10 @@ internal partial class Wizard {
     void UpdateSetup(){
         ShowBadge();
         Find<Button>("VersionButton").Click+=delegate{ManualUpdate(false);};
-        win.Closed+=delegate{updateLife.Cancel();};
+        win.Closed+=delegate{
+            updateLife.Cancel();
+            if(update!=null&&transfer==null)update.DiscardSetup();
+        };
     }
     void ShowBadge(){
         var label=Find<TextBlock>("UpdateBadge");
@@ -64,7 +67,8 @@ internal partial class Wizard {
         if(!win.IsEnabled||win.OwnedWindows.Count!=0)return;
         if(transfer==null){
             checkHost=UpdateHost.Auto;
-            if(refresh||checking||downloaded==null&&(!HasUpdate||update==null))ChooseCheck();
+            if(downloaded!=null&&update!=null&&update.Installer)pickingCheck=false;
+            else if(refresh||checking||downloaded==null&&(!HasUpdate||update==null))ChooseCheck();
             else pickingCheck=false;
         }
         OpenUpdate();
@@ -78,9 +82,11 @@ internal partial class Wizard {
         if(auto){checkHost=UpdateHost.Auto;updates.Day=UpdateOptions.Today;SaveUpdates();}
         DrawUpdate();
         try{
-            var result=await Task.Run(()=>MirrorRelease.Latest(request.Token,source));
+            bool installed=Installation.Installed;
+            var result=await Task.Run(()=>MirrorRelease.Latest(request.Token,source,installed));
             if(quit||closed||query!=request||auto&&!updates.Enabled)return;
-            if(downloaded==null||update==null||result.tag_name!=update.tag_name){
+            if(downloaded==null||update==null||result.tag_name!=update.tag_name||result.Installer!=update.Installer){
+                if(update!=null)update.DiscardSetup();
                 downloaded=null;
                 update=MirrorRelease.Newer(result.tag_name,DisplayVersion)?result:null;
                 downloadHost=UpdateHost.Auto;
@@ -121,7 +127,7 @@ internal partial class Wizard {
         };
         dlg.PreviewKeyDown+=delegate(object s,KeyEventArgs e){if(e.Key==Key.Escape){e.Handled=true;dlg.Close();}};
         updateDialog=dlg;DrawUpdate();
-        try{dlg.ShowDialog();}finally{updateDialog=null;meter=null;progressLabel=null;}
+        try{dlg.ShowDialog();}finally{installAfterDownload=false;updateDialog=null;meter=null;progressLabel=null;}
     }
     void BrowseRelease(){BrowseUrl(update==null?MirrorRelease.Releases+"latest":update.Page);}
     void BrowseUrl(string url){
@@ -203,16 +209,21 @@ internal partial class Wizard {
             panel.Children.Add(new ProgressBar{IsIndeterminate=true,Height=5,Margin=new Thickness(0,22,0,0),Foreground=C("08796B")});
             info(checkHost==UpdateHost.Auto?"正在检查 GitHub，连接失败时会自动尝试 Gitee…":"正在检查 "+checkHost+"…","50716C");
             button("更换来源",ChooseCheck,false);
+        }else if(ready&&update.Installer){
+            info("安装包已通过 SHA-256 校验。继续后将退出随手投屏，在原目录升级并自动启动。","08695F");
+            info("保留配对、键位和配置。新版成功启动后会清理本次替换的程序和临时安装包。","435F61");
+            button("稍后安装",()=>updateDialog.Close(),false);
+            button("安装并重启",SwitchVersion,true);
         }else if(ready){
             info((update.DownloadSource??update.Source)+" 下载完成，已通过 SHA-256 校验。旧版和配置会保留。","08695F");
             info(downloaded,"435F61");
-            if(Installation.Installed)info("启动新版时会更新已有的桌面和开始菜单快捷方式。","08695F");
             button("打开所在文件夹",ShowDownload,false);
             button("退出并启动新版",SwitchVersion,true);
         }else if(getting){
             meter=new ProgressBar{Value=downloadedPercent,Height=8,Margin=new Thickness(0,24,0,0),Foreground=C("0C917F"),Background=C("E1EFEC"),BorderThickness=new Thickness(0)};
             progressLabel=Txt(ProgressText(),14,"42645F");progressLabel.Margin=new Thickness(0,10,0,0);
             panel.Children.Add(meter);panel.Children.Add(progressLabel);
+            if(update.Installer)info(installAfterDownload?"校验通过后将自动安装并重启随手投屏。选择后台下载可稍后安装。":"下载完成后，请结束投屏并点「安装并重启」。","435F61");
             button("取消下载",()=>{if(transfer!=null)transfer.Cancel();},false);
             button("后台下载",()=>updateDialog.Close(),true);
         }else if(update==null){
@@ -234,9 +245,11 @@ internal partial class Wizard {
             var box=Box(section,"F0F7F5",14);box.Margin=new Thickness(0,18,0,0);panel.Children.Add(box);
             if(update.CanDownload)panel.Children.Add(SourcePicker(true));
             else info("发布包或校验值暂不可用，请换源检查或前往发布页查看。","4D6E69");
+            if(update.Installer&&update.CanDownload)
+                info(Projecting||busy?"当前仅下载安装包，结束投屏或当前操作后再安装。":"安装版将在原目录升级并自动重启，保留配对、键位和配置。新版启动成功后清理被替换的程序。","08695F");
             button("跳过此版本",()=>{updates.Skipped=update.tag_name;SaveUpdates();updateDialog.Close();},false);
             button("稍后提醒",()=>updateDialog.Close(),false);
-            if(update.CanDownload)button("立即更新",StartDownload,true);
+            if(update.CanDownload)button(update.Installer&&(Projecting||busy)?"仅下载":"立即更新",StartDownload,true);
             else button("前往 "+update.Source,BrowseRelease,true);
         }
         panel.Children.Add(actions);
@@ -253,6 +266,7 @@ internal partial class Wizard {
     async void StartDownload(){
         if(transfer!=null||checking||update==null||!update.CanDownload||quit||closed)return;
         var candidate=update;var source=downloadHost;
+        installAfterDownload=candidate.Installer&&!Projecting&&!busy;
         var cts=CancellationTokenSource.CreateLinkedTokenSource(updateLife.Token);
         transfer=cts;downloadedPercent=0;updateError="";updates.Skipped="";SaveUpdates();DrawUpdate();
         var progress=new Progress<int>(value=>{
@@ -274,11 +288,14 @@ internal partial class Wizard {
             else updateError="下载未完成，请检查网络后重试，或从发布页下载。";
         }finally{
             transfer=null;cts.Dispose();downloadTask=null;
+            if(quit||closed)candidate.DiscardSetup();
             if(!quit&&!closed){
                 ShowBadge();DrawUpdate();
                 if(updateDialog==null&&updateError!="")Note(updateError+" 点「使用帮助 → 检查更新」重试。");
             }
         }
+        if(installAfterDownload&&downloaded!=null&&!quit&&!closed&&updateDialog!=null&&updateDialog.IsVisible&&
+            !concealed&&!inTray&&!Projecting&&!busy)SwitchVersion();
     }
     void ShowDownload(){
         try{Process.Start("explorer.exe","/select,\""+downloaded+"\"");}
@@ -286,10 +303,18 @@ internal partial class Wizard {
     }
     void SwitchVersion(){
         if(Projecting||busy){updateError="请先结束投屏和当前操作，再启动新版。";DrawUpdate();return;}
+        if(update.Installer!=Installation.Installed){
+            updateError="安装状态已改变，请退出并重新打开随手投屏。";DrawUpdate();return;
+        }
+        if(update.Installer&&!Profile.Same(Installation.Self,Installation.Active)){
+            updateError="请打开当前安装版再更新，原版本和配置均已保留。";DrawUpdate();return;
+        }
         try{update.Launch(downloaded,DisplayVersion);}
         catch(Exception e){
             if(e is IOException||e is InvalidDataException){
+                update.DiscardSetup();
                 downloaded=null;updateError="文件已丢失或发生变化，请重新下载。";ShowBadge();
+                if(e is InvalidDataException)updateError=e.Message;
             }else updateError="新版未启动，当前版本会保持运行。";
             DrawUpdate();return;
         }

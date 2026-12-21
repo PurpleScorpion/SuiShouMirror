@@ -49,6 +49,14 @@ internal partial class Wizard {
                 if(saved!=null)Assert(saved==path,"both downloads match the original checksum and executable");
                 saved=path;
                 Console.WriteLine(path);
+                lookups=downloads=0;
+                var setup=MirrorRelease.Latest(CancellationToken.None,host,true);
+                Assert(setup.CanDownload&&setup.Installer&&lookups==1,"installer metadata on "+host);
+                try{
+                    var installer=setup.Download(folder,CancellationToken.None,null,other);
+                    Assert(File.Exists(installer)&&setup.DownloadSource==other.ToString()&&downloads==1,
+                        "verified "+host+" setup via "+other+" without executing");
+                }finally{setup.DiscardSetup();}
             }
             return 0;
         }finally{MirrorRelease.BeforeRequest=null;}
@@ -68,6 +76,51 @@ internal partial class Wizard {
             Assert(primary.DownloadSource=="Gitee"&&first==second,"failed GitHub download uses Gitee and original SHA-256");
             Console.WriteLine(first);return 0;
         }finally{MirrorRelease.BeforeRequest=null;}
+    }
+    static MirrorRelease SetupRelease(string tag,bool mirror,string sum,string body,bool installer=true){
+        string name="SuiShouMirror-"+tag+"-win-x64-setup.exe";
+        string url=(mirror?MirrorRelease.GiteeReleases:MirrorRelease.Releases)+"download/"+tag+"/"+name;
+        var json=new JavaScriptSerializer().Serialize(new{tag_name=tag,draft=false,prerelease=false,body=body,
+            assets=new[]{new{name=name,browser_download_url=url,digest=sum,state="uploaded",size=1}}});
+        return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)),mirror,installer);
+    }
+    static void InstallerTests(Wizard w,string tag,string folder){
+        string sha=new string('A',64),other=new string('B',64);
+        string notes="## 本次更新\n- 安装版支持原位升级，保留现有配置。\n### SHA-256\n- ZIP　"+other+"\n- SETUP　"+sha+"\r\n";
+        var gh=SetupRelease(tag,false,"sha256:"+sha,notes);
+        Assert(gh.CanDownload&&gh.Installer&&!SetupRelease(tag,false,"sha256:"+sha,notes,false).CanDownload,"select installer only for installed users");
+        Assert(!SetupRelease(tag,true,null,"- ZIP "+sha).CanDownload&&!SetupRelease(tag,true,null,notes+"- SETUP "+sha).CanDownload,
+            "Gitee requires exactly one SETUP checksum, never substitutes ZIP");
+        w.update=gh;UpdatePicture(w,"installed-offer");
+        w.downloaded="test";UpdatePicture(w,"installed-ready");
+        var card=w.UpdateCard();card.Measure(new Size(514,690));card.Arrange(new Rect(0,0,514,card.DesiredSize.Height));card.UpdateLayout();
+        Assert(PanelButton(card,"安装并重启")!=null&&PanelButton(card,"退出并启动新版")==null,"installed ready actions");
+        w.downloaded=null;w.update=null;
+        var package=Path.Combine(dir,WindowCaption+" 安装版.exe");
+        if(!File.Exists(package))return;
+        var hash=Installation.Digest(package);
+        var real=SetupRelease(DisplayVersion,true,null,notes.Replace(sha,hash));
+        using(var data=File.OpenRead(package)){
+            bool rejected=false;
+            try{SetupRelease(DisplayVersion,true,null,notes).Extract(data,folder,CancellationToken.None);}
+            catch(InvalidDataException){rejected=true;}
+            Assert(rejected,"installer checksum mismatch rejected");
+            rejected=false;
+            try{SetupRelease(tag,true,null,notes.Replace(sha,hash)).Extract(data,folder,CancellationToken.None);}
+            catch(InvalidDataException){rejected=true;}
+            Assert(rejected,"wrong installer version rejected");
+            string path=real.Extract(data,folder,CancellationToken.None);
+            Assert(Installation.Digest(path)==hash&&Path.GetDirectoryName(path)==Path.GetTempPath().TrimEnd('\\'),"verified installer saved in temporary folder");
+            real.DiscardSetup();
+            Assert(!File.Exists(path),"clean pending installer on exit");
+            path=real.Extract(data,folder,CancellationToken.None);
+            File.AppendAllText(path,"changed");
+            rejected=false;
+            try{real.Launch(path,"v1.0.0");}catch(InvalidDataException){rejected=true;}
+            real.DiscardSetup();
+            Assert(rejected&&File.Exists(path),"block launch and preserve replaced temporary file");
+            File.Delete(path);
+        }
     }
     static int UpdateTests(bool live){
         string folder=Path.Combine(dir,"update-test-"+Guid.NewGuid().ToString("N"));
@@ -91,7 +144,8 @@ internal partial class Wizard {
         w.updates.Day="";w.SetAutomatic(false);
         Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
         w.SetAutomatic(true);
-        string tag="v1.15.3";
+        string tag="v1.16.1";
+        InstallerTests(w,tag,folder);
         byte[] data={1,2,3};
         string hash=new string('B',64);
         Assert(SampleGitee(tag,hash).CanDownload&&!SampleGitee(tag,"").CanDownload&&!SampleGitee(tag,hash+"\n- ZIP "+hash).CanDownload,
@@ -135,14 +189,14 @@ internal partial class Wizard {
         Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
         w.updates.Skipped=tag;w.SaveUpdates();
         Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
-        w.updates.Available="v1.15.4";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available="v1.16.2";Assert(w.HasUpdate,"skipped tag does not block next release");
         w.updates.Available=tag;w.updates.Skipped="";
         w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
         UpdatePicture(w,"update-offer");
         w.downloadHost=UpdateHost.Gitee;UpdatePicture(w,"download-gitee");
         w.downloadHost=UpdateHost.Auto;
         w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
-        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.15.3.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.16.1.exe";UpdatePicture(w,"update-ready");
         w.downloaded=null;
         rejected=false;
         try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}

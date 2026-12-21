@@ -133,6 +133,19 @@ internal partial class Wizard {
                 check.IsChecked=true;Assert(recycle.IsEnabled,"selecting a version enables cleanup");
                 cleanup.Close();wizard.win.Close();
                 Assert(File.Exists(prior),"closing cleanup without confirmation leaves old executable intact");
+                Installation.Activate(prior,info.Version,true,false);
+                var oldHash=Installation.Digest(prior);
+                bool created,blockedUpdate=false;
+                using(var stream=content())Assert(Installation.Stage(stream,install,version,out created)==app&&!created&&
+                    Installation.Active==prior&&target(Installation.Desktop)==prior,"staging leaves recovery target intact");
+                try{Upgrade.Commit(app,version,prior,new string('0',64));}catch(InvalidDataException){blockedUpdate=true;}
+                Assert(blockedUpdate&&Installation.Active==prior&&File.Exists(prior),"changed prior record blocks upgrade");
+                Upgrade.Commit(app,version,prior,oldHash);
+                Assert(Installation.Active==app&&target(Installation.Desktop)==app&&!File.Exists(Installation.Link(Installation.Menu))&&
+                    !File.Exists(prior)&&Installation.Get("File:"+Path.GetFileName(prior))==""&&
+                    Installation.Get("UninstallString")=="\""+app+"\" --uninstall","commit switches existing shortcuts, uninstall and only the prior registered file");
+                Assert(File.Exists(copy)&&File.Exists(Path.Combine(install,"game-layouts.v2")),"preserve unrelated downloads and layouts");
+                Installation.Activate(app,version,true,true);
             }
             string extra=Path.Combine(install,"personal.txt");
             File.WriteAllText(extra,"untouched");

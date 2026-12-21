@@ -94,20 +94,21 @@ internal sealed class MirrorRelease {
         var latest=Number(tag);var installed=Number(current);
         return latest!=null&&installed!=null&&latest>installed;
     }
-    string ZipUrl(bool mirror){
-        return (mirror?GiteeReleases:Releases)+"download/"+tag_name+"/SuiShouMirror-"+tag_name+"-win-x64.zip";
+    internal bool Installer {get;private set;}
+    string AssetName {get{return "SuiShouMirror-"+tag_name+"-win-x64"+(Installer?"-setup.exe":".zip");}}
+    string AssetUrl(bool mirror){
+        return (mirror?GiteeReleases:Releases)+"download/"+tag_name+"/"+AssetName;
     }
-    internal static MirrorRelease Parse(Stream stream,bool mirror=false){
+    internal static MirrorRelease Parse(Stream stream,bool mirror=false,bool installer=false){
         var r=(MirrorRelease)new DataContractJsonSerializer(typeof(MirrorRelease)).ReadObject(stream);
         if(r==null||r.draft==true||(!mirror&&r.draft==null)||r.prerelease||Number(r.tag_name)==null)
             throw new InvalidDataException("无效的正式版本信息。");
-        r.Gitee=mirror;
-        string expected="SuiShouMirror-"+r.tag_name+"-win-x64.zip";
-        var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==expected&&a.browser_download_url==r.ZipUrl(mirror));
+        r.Gitee=mirror;r.Installer=installer;
+        var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&a.browser_download_url==r.AssetUrl(mirror));
         if(asset==null)return r;
         if(mirror){
-            // Gitee omits the digest and byte count. Our publisher writes a single ZIP checksum line.
-            var sums=Regex.Matches(r.body??"", @"(?im)^-[ \t]+ZIP[ \t\u3000]+([a-f0-9]{64})[ \t]*\r?$");
+            // Gitee omits the digest and byte count. Match exactly the requested package.
+            var sums=Regex.Matches(r.body??"", @"(?im)^-[ \t]+"+(installer?"SETUP":"ZIP")+@"[ \t\u3000]+([a-f0-9]{64})[ \t]*\r?$");
             if(sums.Count!=1)return r;
             asset.digest="sha256:"+sums[0].Groups[1].Value;
             asset.size=0;
@@ -171,22 +172,22 @@ internal sealed class MirrorRelease {
         return e is WebException||e is IOException||e is InvalidDataException||e is SerializationException||
             e is System.Xml.XmlException||e is InvalidOperationException||e is FormatException||e is ArgumentException;
     }
-    static MirrorRelease Query(bool mirror,CancellationToken cancel){
+    static MirrorRelease Query(bool mirror,CancellationToken cancel,bool installer){
         using(var json=new MemoryStream()){
             Fetch(mirror?GiteeApi:Api,json,1024*1024,false,mirror,cancel,null);
-            json.Position=0;return Parse(json,mirror);
+            json.Position=0;return Parse(json,mirror,installer);
         }
     }
-    internal static MirrorRelease Latest(CancellationToken cancel,UpdateHost source=UpdateHost.Auto){
-        if(source!=UpdateHost.Auto)return Query(source==UpdateHost.Gitee,cancel);
+    internal static MirrorRelease Latest(CancellationToken cancel,UpdateHost source=UpdateHost.Auto,bool installer=false){
+        if(source!=UpdateHost.Auto)return Query(source==UpdateHost.Gitee,cancel,installer);
         MirrorRelease primary=null;
         try{
-            primary=Query(false,cancel);
+            primary=Query(false,cancel,installer);
             if(primary.CanDownload)return primary;
         }catch(Exception e){if(!Recoverable(e))throw;}
         cancel.ThrowIfCancellationRequested();
         try{
-            var secondary=Query(true,cancel);
+            var secondary=Query(true,cancel,installer);
             if(primary==null||primary.tag_name==secondary.tag_name&&secondary.CanDownload)return secondary;
         }catch(Exception e){if(primary==null||!Recoverable(e))throw;}
         return primary;
@@ -209,8 +210,8 @@ internal sealed class MirrorRelease {
                 if(progress!=null)progress.Report(0);
                 zip.SetLength(0);zip.Position=0;
                 try{
-                    Fetch(ZipUrl(mirror),zip,package.size>0?package.size:Limit,true,mirror,cancel,progress);
-                    VerifyZip(zip);
+                    Fetch(AssetUrl(mirror),zip,package.size>0?package.size:Limit,true,mirror,cancel,progress);
+                    VerifyPackage(zip);
                     break;
                 }catch(Exception e){
                     cancel.ThrowIfCancellationRequested();
@@ -218,6 +219,7 @@ internal sealed class MirrorRelease {
                 }
             }
             cancel.ThrowIfCancellationRequested();
+            if(Installer)return SaveSetup(zip,cancel);
             try{return Unpack(zip,folder,cancel);}
             catch(UnauthorizedAccessException){if(Installation.Installed)throw;}
             catch(IOException){if(Installation.Installed)throw;}
@@ -228,16 +230,39 @@ internal sealed class MirrorRelease {
         }
     }
     string verifiedHash;
-    void VerifyZip(Stream zip){
+    void VerifyPackage(Stream zip){
         if(!CanDownload||zip.Length<=0||zip.Length>Limit||(package.size>0&&zip.Length!=package.size)||
             !("sha256:"+Hash(zip)).Equals(package.digest,StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("安装包校验失败。");
     }
 #if TEST
     internal string Extract(Stream zip,string folder,CancellationToken cancel){
-        VerifyZip(zip);return Unpack(zip,folder,cancel);
+        VerifyPackage(zip);return Installer?SaveSetup(zip,cancel):Unpack(zip,folder,cancel);
     }
 #endif
+    string setupId;
+    string SaveSetup(Stream input,CancellationToken cancel){
+        string id=Guid.NewGuid().ToString("N"),path=Upgrade.Temp(id);
+        using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+            try{input.Position=0;input.CopyTo(output);}
+            catch{output.Dispose();File.Delete(path);throw;}
+        }
+        try{
+            cancel.ThrowIfCancellationRequested();
+            var info=AssemblyName.GetAssemblyName(path);
+            if(info.Name!=Title+" 安装版"||info.Version.ToString(3)!=tag_name.Substring(1)||
+               !package.digest.Equals("sha256:"+Installation.Digest(path),StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("安装程序与版本不匹配。");
+            MarkDownload(path);
+            cancel.ThrowIfCancellationRequested();
+            setupId=id;verifiedHash=package.digest.Substring(7);
+            return path;
+        }catch{File.Delete(path);throw;}
+    }
+    internal void DiscardSetup(){
+        if(setupId!=null)Upgrade.DeleteTemp(setupId,verifiedHash);
+        setupId=null;
+    }
     string Unpack(Stream zip,string folder,CancellationToken cancel){
         zip.Position=0;
         using(var archive=new ZipArchive(zip,ZipArchiveMode.Read,true)){
@@ -281,14 +306,20 @@ internal sealed class MirrorRelease {
         using(var h=CreateFile(file+":Zone.Identifier",0x40000000,0,IntPtr.Zero,2,0,IntPtr.Zero)){
             if(h.IsInvalid)throw new IOException("无法标记下载文件。");
             using(var writer=new StreamWriter(new FileStream(h,FileAccess.Write),Encoding.ASCII)){
-                writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+ZipUrl(DownloadSource=="Gitee")+"\r\n");
+                writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+AssetUrl(DownloadSource=="Gitee")+"\r\n");
             }
         }
     }
     internal void Launch(string path,string installed){
         if(!Newer(tag_name,installed)||verifiedHash==null)throw new InvalidDataException();
         using(var f=File.OpenRead(path)){
-            if(Hash(f)!=verifiedHash)throw new InvalidDataException("文件在下载后发生了变化。");
+            if(!Hash(f).Equals(verifiedHash,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("文件在下载后发生了变化。");
+            if(Installer){
+                if(setupId==null||!Profile.Same(path,Upgrade.Temp(setupId)))throw new InvalidDataException();
+                Upgrade.Launch(setupId,Number(tag_name));
+                setupId=null;
+                return;
+            }
             using(var next=Process.Start(new ProcessStartInfo(path,"--after-update"){
                 WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=true})){
                 if(next==null)throw new IOException("无法启动新版。");

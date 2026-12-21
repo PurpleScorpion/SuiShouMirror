@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError }
+internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError, UpdateFailed }
 internal enum PromptChoice { Cancel, Accept, Discard }
 
 // The close button, Escape and Alt+F4 never commit a destructive action.
@@ -23,7 +23,7 @@ internal sealed class AppPrompt {
         string title,body,icon;
         bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate;
         bool notice=kind==PromptKind.FolderError||kind==PromptKind.InUse||kind==PromptKind.Error||kind==PromptKind.RemovalInfo||
-            kind==PromptKind.RemovalError||kind==PromptKind.Removed;
+            kind==PromptKind.RemovalError||kind==PromptKind.Removed||kind==PromptKind.UpdateFailed;
         switch(kind){
             case PromptKind.Migrate:
                 title="目标文件夹已有配置";
@@ -37,8 +37,9 @@ internal sealed class AppPrompt {
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
                 accept.Content="移至回收站";
                 break;
+            case PromptKind.UpdateFailed:
             case PromptKind.FolderError:
-                title="无法打开配置文件夹";body=argument;
+                title=kind==PromptKind.UpdateFailed?"已恢复原版本":"无法打开配置文件夹";body=argument;
                 icon="M3 6 H10 L12 9 H21 V20 H3 Z";accept.Content="关闭";
                 break;
             case PromptKind.RemovalInfo:

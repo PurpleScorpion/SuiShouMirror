@@ -111,7 +111,15 @@ internal sealed class Setup {
         }
     }
 #if !TEST
-    [STAThread]public static int Main(){
+    [STAThread]public static int Main(string[] args){
+        if(args.Length>0&&args[0]=="--upgrade"){
+            if(args.Length!=3)return 1;
+            try{
+                var assembly=Assembly.GetExecutingAssembly();
+                return Upgrade.Run(args[1],args[2],Version.Parse(assembly.GetName().Version.ToString(3)),
+                    ()=>assembly.GetManifestResourceStream("portable.exe"));
+            }catch(Exception){return 1;}
+        }
         var app=Profile.CreateApp();var wizard=new Setup();
         return app.Run(wizard.View);
     }

@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.15.2.0")]
+[assembly: AssemblyVersion("1.16.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -28,6 +28,10 @@ internal partial class Wizard {
             if(new AssemblyName(e.Name).Name!="QRCoder")return null;
             using(var s=Bridge.Resource("qr.dll"))using(var b=new MemoryStream()){s.CopyTo(b);return Assembly.Load(b.ToArray());}
         };
+        bool trial=args.Length==3&&args[0]=="--finish-upgrade";
+#if !TEST
+        bool restored=args.Length==3&&args[0]=="--upgrade-failed";
+#endif
         try{
 #if TEST
             AppContext.SetSwitch("Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable",true);
@@ -37,7 +41,8 @@ internal partial class Wizard {
             using(var gate=new Mutex(false,Installation.Gate)){
                 bool owner=false;
                 bool removing=args.Contains("--uninstall")||args.Contains("--remove-confirm");
-                try {owner=gate.WaitOne(args.Contains("--after-update")||args.Contains("--remove-confirm")?30000:0);}catch(AbandonedMutexException){owner=true;}
+                try {owner=gate.WaitOne(trial||restored||args.Contains("--after-update")||args.Contains("--remove-confirm")?30000:0);}catch(AbandonedMutexException){owner=true;}
+                if((trial||restored)&&(!owner||!Installation.Installed))return 1;
                 if(!owner&&removing){
                     if(args.Contains("--uninstall")&&Profile.Same(Installation.Active,Installation.Self)&&WakeOther(RemoveName))return 0;
                     new AppPrompt(PromptKind.RemovalInfo,"请先从托盘退出正在运行的随手投屏，再从控制面板重试。").Show(null);
@@ -63,6 +68,16 @@ internal partial class Wizard {
                 profileHome=Installation.Installed?Installation.Here:Profile.Portable;
                 memoryPath=Path.Combine(Profile.Resolve(profileHome),"last-phone.txt");
                 var wizard=new Wizard();
+                if(trial)wizard.finishUpgrade=delegate{
+                    if(!Upgrade.Confirm(args[1]))throw new IOException("安装切换失败。");
+                    Upgrade.CleanupLater(args[1],args[2]);
+                };
+                if(restored){
+                    Upgrade.CleanupLater(args[1],args[2]);
+                    wizard.win.Loaded+=delegate{
+                        new AppPrompt(PromptKind.UpdateFailed,"新版安装或启动未完成，已恢复 "+DisplayVersion+"。请检查磁盘空间和安装目录权限后再试。").Show(wizard.win);
+                    };
+                }
                 wizard.showPairing=args.Contains("--pair");
                 wizard.win.SourceInitialized+=delegate{wizard.TraySetup();};wizard.win.ContentRendered+=delegate{wizard.Init();wizard.OnUpdateStartup();};
                 try{wizard.RunWindow(application);}finally{gate.ReleaseMutex();}
@@ -70,7 +85,7 @@ internal partial class Wizard {
             }
             return 0;
 #endif
-        }catch(Exception e){new AppPrompt(PromptKind.Error,e.GetBaseException().Message).Show(null);return 1;}
+        }catch(Exception e){if(!trial)new AppPrompt(PromptKind.Error,e.GetBaseException().Message).Show(null);return 1;}
     }
     void RunWindow(Application application){
         // Closing the launcher only hides it. The loop ends on real tray exit.
@@ -87,7 +102,9 @@ internal partial class Wizard {
             }finally{
                 updateLife.Cancel();
                 Bridge.Server.Dispose();
-                if(downloadTask!=null)try{downloadTask.Wait(2000);}catch(AggregateException){}
+                if(downloadTask!=null)try{
+                    if(downloadTask.Wait(2000)&&update!=null)update.DiscardSetup();
+                }catch(AggregateException){}
             }
         }
     }
@@ -201,6 +218,7 @@ internal partial class Wizard {
         if(n==2)PairQR();
 
     }
+    Action finishUpgrade;
     async void Init(){
         if(started||busy)return;
         Lock(true);
@@ -209,8 +227,13 @@ internal partial class Wizard {
             snapshot=await Task.Run(()=>Bridge.Scan());
             started=true;Find<Button>("ReturnHome").Visibility=Visibility.Visible;
             InitialPage();
+            if(finishUpgrade!=null){
+                if(quit||closed)return;
+                finishUpgrade();finishUpgrade=null;WatchUninstall();
+            }
             poll.Start();
         }catch(Exception e){
+            if(finishUpgrade!=null){ExitTray();return;}
             Layout(0,"暂时无法启动","正在检查组件");Find<StackPanel>("Steps").Children.Clear();Find<Button>("ReturnHome").Visibility=Visibility.Hidden;
             Find<TextBlock>("Intro").Text="请检查本机磁盘空间、调试服务和程序文件，再重试。";
             Note(e.GetBaseException().Message);right.Children.Clear();right.Children.Add(Btn("重新检查",Init,true));
