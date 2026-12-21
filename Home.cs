@@ -43,7 +43,17 @@ internal partial class Wizard {
             File.WriteAllLines(memoryPath,new[]{key,label},Encoding.UTF8);
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
-    const string ProjectAddress="github.com/PurpleScorpion/SuiShouMirror";
+    Action<string> openRepository=url=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
+    void SetupRepository(string platform,string url){
+        var button=Find<Button>(platform+"Link");
+        button.ToolTip="打开 "+platform+" 开源仓库\n"+url;
+        System.Windows.Automation.AutomationProperties.SetName(button,"打开 "+platform+" 开源仓库");
+        button.Click+=delegate{
+            try{openRepository(url);}
+            catch(System.ComponentModel.Win32Exception){Note("无法打开浏览器，请访问 "+url);}
+            catch(InvalidOperationException){Note("无法打开浏览器，请访问 "+url);}
+        };
+    }
     static void SetupButtonFocus(Window window){
         // Logical focus can survive a round trip to scrcpy. Only navigation keys opt in to a visible ring.
         var resources=window.Resources;
@@ -68,14 +78,8 @@ internal partial class Wizard {
             foreach(string name in new[]{"BossKey","GameIcon","HelpIcon"})
                 Find<FrameworkElement>(name).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
         };
-        Find<TextBlock>("RepositoryAddress").Text=ProjectAddress;
-        var project=Find<Button>("RepositoryLink");
-        System.Windows.Automation.AutomationProperties.SetName(project,"打开 "+ProjectAddress);
-        project.Click+=delegate{
-            try{Process.Start(new ProcessStartInfo("https://"+ProjectAddress){UseShellExecute=true});}
-            catch(System.ComponentModel.Win32Exception){Note("无法打开浏览器，请访问 "+ProjectAddress);}
-            catch(InvalidOperationException){Note("无法打开浏览器，请访问 "+ProjectAddress);}
-        };
+        SetupRepository("GitHub",MirrorRelease.GitHubRepo);
+        SetupRepository("Gitee",MirrorRelease.GiteeRepo);
         ReadLast();MouseSetup();SetupDetails();
         Find<Button>("GameButton").Click+=delegate{EditGames();};
         Find<Button>("HomeHelp").Click+=delegate{Help();};

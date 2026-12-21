@@ -2,22 +2,23 @@
 
 [GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
 
-**最新版本 [v1.14.2](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.14.2)**　·　Windows 10 / 11 x64　·　Android 11 及以上
+**最新版本 [v1.14.3](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.14.3)**　·　Windows 10 / 11 x64　·　Android 11 及以上
 
 在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机。内置配对向导、兼容性检测和 scrcpy。
 
-**[GitHub 下载便携版](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.14.2/SuiShouMirror-v1.14.2-win-x64.zip)**　·　**[Gitee 下载便携版](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.14.2/SuiShouMirror-v1.14.2-win-x64.zip)**　·　[单独下载 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.14.2/便携版/随手投屏%20v1.14.2.exe)　·　[查看便携版文件夹](./便携版/)　·　[使用说明](./使用说明.md)
+**[GitHub 下载便携版](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.14.3/SuiShouMirror-v1.14.3-win-x64.zip)**　·　**[Gitee 下载便携版](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.14.3/SuiShouMirror-v1.14.3-win-x64.zip)**　·　[单独下载 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.14.3/便携版/随手投屏%20v1.14.3.exe)　·　[查看便携版文件夹](./便携版/)　·　[使用说明](./使用说明.md)
 
-![随手投屏 v1.14.2 首页，检查更新和使用帮助位于右上方](docs/v1.14.2/home.png)
+![随手投屏 v1.14.3 首页，右下角可直接打开 GitHub 和 Gitee 开源仓库](docs/v1.14.3/home.png)
 
-## v1.14.2 更新内容
+## v1.14.3 更新内容
 
-- **检查更新**　首页顶部和「使用帮助」左下角都有独立入口。版本号和托盘菜单仍可用。
-- **使用帮助**　按连接手机、投屏操作、键鼠映射等 7 个主题查找说明。快捷键和对应操作分行显示。
-- **按钮焦点**　修复点击版本号等按钮后虚线框残留的问题。使用 Tab 键导航时仍会显示焦点位置。
-- **窄窗口**　空间不足时收起老板键组合文字，鼠标悬停即可查看当前组合键。
+首页右下角新增 **开源项目** 入口。点击 **GitHub ↗** 或 **Gitee ↗**，即可用默认浏览器打开对应仓库。鼠标悬停可查看完整地址，点击后不会留下虚线框。缩到最小窗口时，两个入口仍在同一行。
 
-![随手投屏 v1.14.2 使用帮助，键鼠映射与快捷键](docs/v1.14.2/help.png)
+## 使用帮助
+
+点击首页顶部的 **使用帮助**，可按主题查找连接步骤、投屏操作、键鼠快捷键和常见问题。
+
+![随手投屏 v1.14.3 使用帮助，键鼠映射与快捷键](docs/v1.14.3/help.png)
 
 ## 如何检查更新
 
@@ -34,17 +35,17 @@
 
 手动选择只对本次操作生效。启动时仍按默认规则每天最多自动检查一次，投屏期间只显示更新标记。可在「高级设置」关闭自动检查。
 
-![随手投屏 v1.14.2 手动检查更新，检查来源选择 GitHub](docs/v1.14.2/check.png)
+![随手投屏 v1.14.3 手动检查更新，检查来源选择 GitHub](docs/v1.14.3/check.png)
 
-![随手投屏 v1.14.2 发现新版，下载来源选择 Gitee](docs/v1.14.2/download.png)
+![随手投屏 v1.14.3 发现新版，下载来源选择 Gitee](docs/v1.14.3/download.png)
 
-截图使用模拟设备，v1.14.3 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
+截图使用模拟设备，v1.14.4 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 解压 ZIP，双击 **`便携版\随手投屏 v1.14.2.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
+1. 解压 ZIP，双击 **`便携版\随手投屏 v1.14.3.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
@@ -61,14 +62,14 @@
 - **快捷键**　F8 显示或隐藏键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。按住 Alt 暂时释放鼠标。
 - **分享**　复制、导出或导入独立的 JSON 布局。同名导入会新增副本，不包含底图或设备信息。新版能读取旧布局，分享新版布局时请使用 v1.13.1 或更新版本。
 
-![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/v1.14.2/layouts.png)
+![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/v1.14.3/layouts.png)
 
-![番茄小说竖屏布局](docs/v1.14.2/reading.png)
+![番茄小说竖屏布局](docs/v1.14.3/reading.png)
 
 <details>
 <summary>查看按键录入面板</summary>
 
-![直接按键盘或点击按键录入，已占用按键会变灰](docs/v1.14.2/assign.png)
+![直接按键盘或点击按键录入，已占用按键会变灰](docs/v1.14.3/assign.png)
 
 </details>
 
@@ -78,7 +79,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![随手投屏 v1.14.2 多机投屏，三台模拟设备同时投屏](docs/v1.14.2/multi.png)
+![随手投屏 v1.14.3 多机投屏，三台模拟设备同时投屏](docs/v1.14.3/multi.png)
 
 ## 品牌与兼容性
 
@@ -86,9 +87,9 @@
 
 连接后点击 **连接详情**，可查看 Android 版本和虚拟输入接口状态。启动可控投屏后还会检查手机是否识别到虚拟触屏或鼠标。若接口缺失或受限，软件会在本次投屏尝试普通点击，保留原来的偏好。
 
-[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.14.2/compatibility.png)
+[查看兼容性表和反馈方式](兼容性.md) · [查看连接详情示例](docs/v1.14.3/compatibility.png)
 
-![按手机品牌选择设置路径](docs/v1.14.2/brands.png)
+![按手机品牌选择设置路径](docs/v1.14.3/brands.png)
 
 ## 鼠标和窗口
 
@@ -112,7 +113,7 @@
 pwsh -File .\build.ps1
 ```
 
-第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.14.2.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 可在构建缓存目录生成同名 ZIP，EXE 和 ZIP 的版本号均自动读取自 Wizard.cs 的程序集版本。
+第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.14.3.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 可在构建缓存目录生成同名 ZIP，EXE 和 ZIP 的版本号均自动读取自 Wizard.cs 的程序集版本。
 
 ```powershell
 pwsh -File .\build.ps1 -Test

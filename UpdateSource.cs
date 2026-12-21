@@ -41,9 +41,11 @@ internal sealed class UpdateOptions {
 [DataContract]
 internal sealed class MirrorRelease {
     const string Api="https://api.github.com/repos/PurpleScorpion/SuiShouMirror/releases/latest";
-    internal const string Releases="https://github.com/PurpleScorpion/SuiShouMirror/releases/";
+    internal const string GitHubRepo="https://github.com/PurpleScorpion/SuiShouMirror";
+    internal const string Releases=GitHubRepo+"/releases/";
     const string GiteeApi="https://gitee.com/api/v5/repos/fishsweet/SuiShouMirror/releases/latest";
-    internal const string GiteeReleases="https://gitee.com/fishsweet/SuiShouMirror/releases/";
+    internal const string GiteeRepo="https://gitee.com/fishsweet/SuiShouMirror";
+    internal const string GiteeReleases=GiteeRepo+"/releases/";
     internal bool Gitee {get;private set;}
     internal string Source {get{return Gitee?"Gitee":"GitHub";}}
     internal string Page {get{return Gitee?GiteeReleases:Releases+"tag/"+tag_name;}}

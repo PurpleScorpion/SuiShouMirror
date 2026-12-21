@@ -525,12 +525,27 @@ internal partial class Wizard {
             Assert(((ImageBrush)w.Find<Border>("GenshinIcon").Background).ImageSource==w.View("genshin-cn"),"domestic icon");
             Assert(!w.Find<Button>("Fruit").IsEnabled&&w.Find<TextBlock>("FruitState").Text=="未安装","disable missing app");
             Assert(w.win.Title=="随手投屏 "+DisplayVersion&&w.Find<TextBlock>("VersionLabel").Text==DisplayVersion,"version in title and header");
-            Assert(w.Find<TextBlock>("RepositoryAddress").Text==ProjectAddress&&ProjectAddress=="github.com/PurpleScorpion/SuiShouMirror","public repository link");
+            var hits=new System.Collections.Generic.List<string>();
+            w.openRepository=hits.Add;
+            foreach(string link in new[]{"GitHubLink","GiteeLink"}){
+                var button=w.Find<Button>(link);
+                FocusManager.SetFocusedElement(w.win,button);
+                button.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent});
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                w.win.UpdateLayout();
+                var marker=(Border)button.Template.FindName("KeyboardRing",button);
+                Assert(button.Focusable&&button.IsTabStop&&button.FocusVisualStyle==null&&marker.BorderBrush==Brushes.Transparent,"no residual outline "+link);
+                Assert(button.ActualHeight>=28&&button.IsEnabled&&button.Cursor==Cursors.Hand,"clickable repository tag "+link);
+            }
+            Assert(hits.SequenceEqual(new[]{"https://github.com/PurpleScorpion/SuiShouMirror","https://gitee.com/fishsweet/SuiShouMirror"}),"one correct browser request per repo tag");
             Assert(w.Find<TextBlock>("Capability").Text=="虚拟输入接口可用","separate runtime verification");
             TileFocusTests(w);
             var minView=(Grid)w.win.Content;
             w.Find<TextBlock>("BossKey").Text="   Ctrl+Alt+Shift+F11";
             minView.Measure(new Size(730,466));minView.Arrange(new Rect(0,0,730,466));minView.UpdateLayout();Save(minView,"smallHeader");
+            var footer=w.Find<Grid>("HomeFooter");
+            var gitee=w.Find<Button>("GiteeLink");
+            Assert(w.Find<TextBlock>("TrayHint").ActualHeight<25&&gitee.TranslatePoint(new Point(gitee.ActualWidth,0),footer).X<=footer.ActualWidth+1,"compact footer fits on one line");
             Assert(w.page==3 && w.hasRecord && w.selected!=null,"remember authorized phone");
             w.Find<Button>("HomeAction").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(w.detailDevice==w.selected&&!w.Find<Grid>("Home").IsEnabled,"details open on device");

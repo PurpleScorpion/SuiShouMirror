@@ -91,7 +91,7 @@ internal partial class Wizard {
         w.updates.Day="";w.SetAutomatic(false);
         Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
         w.SetAutomatic(true);
-        string tag="v1.14.3";
+        string tag="v1.14.4";
         byte[] data={1,2,3};
         string hash=new string('B',64);
         Assert(SampleGitee(tag,hash).CanDownload&&!SampleGitee(tag,"").CanDownload&&!SampleGitee(tag,hash+"\n- ZIP "+hash).CanDownload,
@@ -135,14 +135,14 @@ internal partial class Wizard {
         Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
         w.updates.Skipped=tag;w.SaveUpdates();
         Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
-        w.updates.Available="v1.14.4";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available="v1.14.5";Assert(w.HasUpdate,"skipped tag does not block next release");
         w.updates.Available=tag;w.updates.Skipped="";
         w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
         UpdatePicture(w,"update-offer");
         w.downloadHost=UpdateHost.Gitee;UpdatePicture(w,"download-gitee");
         w.downloadHost=UpdateHost.Auto;
         w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
-        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.14.3.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.14.4.exe";UpdatePicture(w,"update-ready");
         w.downloaded=null;
         rejected=false;
         try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}

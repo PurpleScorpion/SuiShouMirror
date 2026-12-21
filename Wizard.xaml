@@ -94,6 +94,25 @@
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
+ <Style x:Key="RepoTag" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Setter Property="MinHeight" Value="29"/><Setter Property="Margin" Value="8,0,0,0"/>
+  <Setter Property="Padding" Value="11,3"/><Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+  <Setter Property="Foreground" Value="{Binding BorderBrush,RelativeSource={RelativeSource Self}}"/>
+  <Setter Property="ContentTemplate"><Setter.Value>
+   <DataTemplate>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <TextBlock Text="{Binding}" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     <Path Data="M1 9 L9 1 M2 1 H9 V8" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="6,0,0,0"/>
+    </StackPanel>
+   </DataTemplate>
+  </Setter.Value></Setter>
+  <Style.Triggers>
+   <Trigger Property="IsMouseOver" Value="True">
+    <Setter Property="Background" Value="{Binding BorderBrush,RelativeSource={RelativeSource Self}}"/>
+    <Setter Property="Foreground" Value="White"/>
+   </Trigger>
+  </Style.Triggers>
+ </Style>
  <Style x:Key="CardAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
   <Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="7,4"/><Setter Property="MinHeight" Value="31"/>
   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{Binding Link}"/>
@@ -426,21 +445,24 @@
  <TextBlock Name="HomeMessage" FontSize="14" Foreground="#45625F" Margin="0,9,0,1" LineHeight="22" AutomationProperties.LiveSetting="Polite"/>
 </StackPanel>
 </ScrollViewer>
-<StackPanel Grid.Row="2" Margin="32,4,32,15">
+<StackPanel Grid.Row="2" Margin="32,4,32,10">
  <ProgressBar Name="HomeProgress" IsIndeterminate="True" Height="3" Visibility="Hidden" Foreground="#078877" Background="#D8E9E6"/>
- <Border BorderBrush="#DAE7E3" BorderThickness="0,1,0,0" Padding="0,13,0,0">
- <Grid>
+ <Border BorderBrush="#DAE7E3" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+ <Grid Name="HomeFooter">
   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-  <TextBlock FontSize="13" Foreground="#52716C" VerticalAlignment="Center" Text="关闭后收进托盘，右键可退出"/>
+  <TextBlock Name="TrayHint" FontSize="13" Foreground="#52716C" VerticalAlignment="Center" Text="关闭后收进托盘，右键可退出"/>
   <TextBlock Grid.Column="1" FontSize="12" Foreground="#52716C" Text="Android 11+  ·  无线调试" VerticalAlignment="Center"/>
-  <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="#CDDEDB" Margin="15,0,0,0" Padding="13,0,0,0">
-   <Button Name="RepositoryLink" Background="Transparent" Foreground="#087267" Padding="2,1" MinHeight="21" ToolTip="用浏览器打开 GitHub 项目主页">
-    <StackPanel Orientation="Horizontal">
-     <TextBlock Name="RepositoryAddress" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" TextWrapping="NoWrap"/>
-     <Path Data="M2,10 L11,1 M4,1 H11 V8" Stroke="#087267" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="5,0,1,0" VerticalAlignment="Center"/>
-    </StackPanel>
+  <StackPanel Grid.Column="2" Orientation="Horizontal">
+   <Border Background="#CDDEDB" Width="1" Height="18" Margin="15,0"/>
+   <Path Data="M5 3 L1 7 L5 11 M12 1 L8 13 M15 3 L19 7 L15 11" Stroke="#08796B" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+   <TextBlock Text="开源项目" Foreground="#086B5E" FontSize="13" FontWeight="Bold" Margin="6,0,3,0" VerticalAlignment="Center"/>
+   <Button Name="GitHubLink" Content="GitHub" BorderBrush="#273544">
+    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource RepoTag}"><Setter Property="Background" Value="#E3EAEF"/></Style></Button.Style>
    </Button>
-  </Border>
+   <Button Name="GiteeLink" Content="Gitee" BorderBrush="#B82431">
+    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource RepoTag}"><Setter Property="Background" Value="#FCE6E6"/></Style></Button.Style>
+   </Button>
+  </StackPanel>
  </Grid>
  </Border>
 </StackPanel>
