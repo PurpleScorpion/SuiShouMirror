@@ -112,6 +112,8 @@ internal partial class Wizard {
             var win=setup.View;
             win.WindowStartupLocation=WindowStartupLocation.Manual;
             win.Left=-14000;win.Top=-14000;win.ShowActivated=false;win.Show();Spin(100);
+            setup.Get<TextBox>("Folder").Text=@"D:\Apps\SuiShouMirror";
+            win.UpdateLayout();Save((FrameworkElement)win.Content,"location");
             setup.Get<TextBox>("Folder").Text=install;
             Action next=()=>{setup.Get<Button>("Next").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));win.UpdateLayout();};
             for(int i=0;i<4;i++){
@@ -166,6 +168,9 @@ internal partial class Wizard {
                 var cleanup=wizard.CleanupDialog(new[]{install});
                 cleanup.ShowActivated=false;cleanup.Show();
                 for(int i=0;i<100&&!Elements<CheckBox>(cleanup).Any();i++)Spin(50);
+                foreach(var label in Elements<TextBlock>(cleanup))
+                    if(label.Text.StartsWith(install+"\\",StringComparison.OrdinalIgnoreCase))
+                        label.Text=@"D:\Apps\SuiShouMirror\"+Path.GetFileName(label.Text);
                 cleanup.UpdateLayout();Save((FrameworkElement)cleanup.Content,"cleanup");
                 var check=Elements<CheckBox>(cleanup).Single();
                 var recycle=PanelButton(cleanup,"移至回收站");
@@ -197,6 +202,7 @@ internal partial class Wizard {
                 var choice=(CheckBox)confirm.View.FindName("Purge");
                 Assert(confirm.Purge&&((Button)confirm.View.FindName("Accept")).Content.ToString()=="彻底卸载","purge explicitly shown");
                 choice.IsChecked=false;
+                confirm.View.UpdateLayout();Save((FrameworkElement)confirm.View.Content,"keep-settings");
                 Assert(!confirm.Purge&&((Button)confirm.View.FindName("Accept")).Content.ToString()=="保留配置并卸载","can retain settings");
                 ((Button)confirm.View.FindName("Cancel")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             });

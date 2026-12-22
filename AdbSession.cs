@@ -75,6 +75,12 @@ internal sealed class AdbSession : IDisposable {
             }catch{StopChild();throw;}
         }
     }
+    internal int FilePort(){
+        lock(gate){
+            Start();
+            return int.Parse(endpoint.Substring(endpoint.LastIndexOf(':')+1));
+        }
+    }
     public ProcessStartInfo Bind(ProcessStartInfo info){
         lock(gate){
 #if TEST

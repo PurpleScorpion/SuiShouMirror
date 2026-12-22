@@ -466,6 +466,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("files"))return FileTests();
             if(args.Contains("storage"))return StorageTests();
             if(args.Contains("cnb-live"))return TestCnbLive();
             if(args.Contains("source-live"))return TestSourceLive();
@@ -516,6 +517,11 @@ internal partial class Wizard {
             w.Manual("");w.Draw("manual");Assert(w.manualBox.Text=="192.168.1.2:43022","manual connection port");
             w.Ready();w.RenderApps(new[]{InstallState.Installed,InstallState.Installed,InstallState.Missing,InstallState.Installed,InstallState.Installed,InstallState.Installed});w.Draw("ready");
             w.Draw("ready");
+            string oldMemory=memoryPath;
+            try{
+                memoryPath=@"D:\备份\随手投屏\last-phone.txt";
+                w.MouseSettings();w.Draw("preferences");w.CloseAdvanced();
+            }finally{memoryPath=oldMemory;}
             Assert(w.Find<ScrollViewer>("HomeScroll").ScrollableHeight==0,"single phone and apps fit");
             w.Lock(true);
             w.RenderApps(new[]{InstallState.Installed,InstallState.Installed,InstallState.Missing,InstallState.Installed,InstallState.Installed,InstallState.Installed});

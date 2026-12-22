@@ -76,7 +76,7 @@ internal partial class Wizard {
         Find<Grid>("Home").SizeChanged+=delegate(object sender,SizeChangedEventArgs e){
             // Keep the action labels legible when the header has little space.
             bool compact=e.NewSize.Width<850;
-            foreach(string name in new[]{"GameIcon","HelpIcon"})
+            foreach(string name in new[]{"GameIcon","HelpIcon","FilesIcon"})
                 Find<FrameworkElement>(name).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
         };
         SetupRepository("GitHub",MirrorRelease.GitHubRepo);
@@ -84,6 +84,7 @@ internal partial class Wizard {
         SetupRepository("CNB",MirrorRelease.CNBRepo);
         ReadLast();MouseSetup();SetupDetails();
         Find<Button>("GameButton").Click+=delegate{EditGames();};
+        Find<Button>("FilesButton").Click+=delegate{OpenFiles();};
         Find<Button>("HomeHelp").Click+=delegate{Help();};
         Find<Button>("AddPhone").Click+=delegate{StartAdding();};
         Find<Button>("ReturnHome").Click+=delegate{Ready();};
@@ -234,6 +235,7 @@ internal partial class Wizard {
         Find<FrameworkElement>("SuccessStamp").Visibility=online?Visibility.Visible:Visibility.Collapsed;
         Find<Grid>("Art").Opacity=online?1:.78;
         Find<FrameworkElement>("Modes").IsEnabled=online&&!selected.Info.Blocked;
+        Find<Button>("FilesButton").IsEnabled=online&&!selected.Info.Blocked;
         RefreshApps();
         if(online&&selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         if(all.Count>1){CardHint();return;}

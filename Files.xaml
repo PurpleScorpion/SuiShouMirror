@@ -1,0 +1,228 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="随手投屏 · 文件管理" Width="1080" Height="695" MinWidth="820" MinHeight="525" WindowStartupLocation="CenterOwner"
+ Background="#F3F8F7" Foreground="#143B39" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#E4F2EF"/><Setter Property="Foreground" Value="#10685E"/>
+   <Setter Property="Padding" Value="11,7"/><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Face" CornerRadius="7" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".74"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".55"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".42"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="RadioButton">
+   <Setter Property="Foreground" Value="#446965"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+    <Border Name="Face" CornerRadius="7" Padding="12,5" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+     <ContentPresenter VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#D4EDE6"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="White"/><Setter Property="Foreground" Value="#08786A"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#7BB9AA"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".6"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="Row" CornerRadius="6" Padding="9,8" Background="Transparent" Margin="0,1">
+     <ContentPresenter/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#F1F7F6"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#D4F2EA"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <DataTemplate x:Key="Entry">
+   <Grid ToolTip="{Binding Name}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="81"/><ColumnDefinition Width="119"/></Grid.ColumnDefinitions>
+    <Grid>
+     <Path Name="FileIcon" Data="M3 1 H13 L18 6 V20 H3 Z M12 1 V7 H18 M7 11 H14 M7 15 H12" Fill="#EBF2FF" Stroke="#5284C7" StrokeThickness="1.25" StrokeLineJoin="Round"/>
+     <Path Name="DirIcon" Visibility="Collapsed" Data="M1 6 Q1 3 3 3 H9 L12 6 H19 Q21 6 21 8 V17 Q21 19 19 19 H3 Q1 19 1 17 Z" Fill="#F3B949" Stroke="#DCA038" StrokeThickness="1"/>
+    </Grid>
+    <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="#193B3A" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="2" Text="{Binding Length}" Foreground="#5A7473" HorizontalAlignment="Right" FontSize="12" VerticalAlignment="Center"/>
+    <TextBlock Grid.Column="3" Text="{Binding Date}" Foreground="#5A7473" HorizontalAlignment="Right" FontSize="12" VerticalAlignment="Center"/>
+   </Grid>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding Folder}" Value="True">
+     <Setter TargetName="DirIcon" Property="Visibility" Value="Visible"/><Setter TargetName="FileIcon" Property="Visibility" Value="Collapsed"/>
+    </DataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="Pane">
+   <Border Name="Panel" Background="White" CornerRadius="15" BorderThickness="1" BorderBrush="#D5E5E2" Padding="14">
+    <Grid>
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
+     <DockPanel LastChildFill="False" Margin="1,0,1,13">
+      <Border Background="#DCF4EC" Padding="9" CornerRadius="10" Margin="0,0,10,0">
+       <Path Name="Device" Data="M1 2 H21 V16 H1 Z M11 16 V21 M6 21 H16" Width="23" Height="23" Stroke="#057A67" StrokeThickness="1.75" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      </Border>
+      <TextBlock Name="Label" FontWeight="Bold" FontSize="17" VerticalAlignment="Center"/>
+      <Button Name="Send" DockPanel.Dock="Right" Background="#08796B" Foreground="White" VerticalAlignment="Center"/>
+     </DockPanel>
+     <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Button Name="Up" Content="↑" ToolTip="上一级 (Alt+↑)" Width="33" FontSize="17" Padding="2"/>
+      <Border Grid.Column="1" Background="#F3F7F6" CornerRadius="7" Padding="9,7" Margin="7,0">
+       <TextBox Name="Address" ToolTip="输入目录后按 Enter" BorderThickness="0" Background="Transparent" Foreground="#245755" FontSize="13" VerticalContentAlignment="Center"/>
+      </Border>
+      <Button Name="Refresh" Grid.Column="2" Content="⟳" FontSize="19" Width="33" Padding="1" ToolTip="刷新 (F5)"/>
+     </Grid>
+     <StackPanel Grid.Row="2" Name="Places" Orientation="Horizontal" Margin="0,8,0,9"/>
+     <Grid Grid.Row="3" Background="#F5F8F8" Height="31" TextElement.FontSize="12" TextElement.Foreground="#50706E">
+      <TextBlock Text="名称" VerticalAlignment="Center" Margin="10,0"/>
+      <TextBlock Text="大小" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,128,0"/>
+      <TextBlock Text="修改时间" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+     </Grid>
+     <Grid Grid.Row="4" Margin="0,3,0,7">
+      <ListBox Name="Entries" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource Entry}" SelectionMode="Extended"
+         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True" VirtualizingPanel.ScrollUnit="Item" VirtualizingPanel.VirtualizationMode="Recycling" AllowDrop="True"/>
+      <TextBlock Name="Empty" IsHitTestVisible="False" Foreground="#688481" TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="12"/>
+      <Border Name="DropHint" Visibility="Collapsed" IsHitTestVisible="False" Background="#DDF0FFF9" BorderBrush="#18A387" BorderThickness="2" CornerRadius="10">
+       <TextBlock Name="DropText" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#08796B" FontSize="16" FontWeight="Bold"/>
+      </Border>
+     </Grid>
+     <DockPanel Grid.Row="5" LastChildFill="False">
+      <Button Name="Delete" DockPanel.Dock="Right" Content="删除" Foreground="#A64834" Background="#FFF0EB" Padding="9,5"/>
+      <Button Name="Rename" DockPanel.Dock="Right" Content="重命名" Padding="9,5" Margin="0,0,6,0"/>
+      <Button Name="Create" DockPanel.Dock="Right" Content="新建文件夹" Padding="9,5" Margin="0,0,6,0"/>
+      <TextBlock Name="Count" VerticalAlignment="Center" FontSize="12" Foreground="#63817D"/>
+     </DockPanel>
+    </Grid>
+   </Border>
+  </DataTemplate>
+ </Window.Resources>
+ <Grid Background="#F3F8F7"><Grid Margin="20,14,20,17">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Margin="2,0,2,14">
+   <TextBlock DockPanel.Dock="Left" Text="文件管理" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Border Background="#E1EFEB" CornerRadius="10" Padding="3" Margin="0,0,9,0">
+     <StackPanel Orientation="Horizontal">
+      <RadioButton Name="Serial" Content="依次传输" IsChecked="True" ToolTip="每次传 1 个文件"/>
+      <RadioButton Name="Together" Content="同时传输" ToolTip="最多同时传 3 个文件，剩余的自动排队"/>
+     </StackPanel>
+    </Border>
+    <StackPanel Name="PolicyGroup" Orientation="Horizontal">
+    <TextBlock Text="同名时" Foreground="#546F6C" VerticalAlignment="Center" FontSize="13" Margin="8,0"/>
+    <Border Name="Policy" Background="#E1EFEB" CornerRadius="10" Padding="3">
+     <StackPanel Orientation="Horizontal">
+      <RadioButton Content="保留两份" IsChecked="True" ToolTip="给新副本自动编号，保留原文件"/>
+      <RadioButton Name="Skip" Content="跳过" ToolTip="整个跳过同名的文件或文件夹"/>
+      <RadioButton Name="Replace" Content="覆盖" ToolTip="合并同名文件夹，替换同名文件，无法撤销"/>
+     </StackPanel>
+    </Border>
+    </StackPanel>
+   </StackPanel>
+   <Border Background="#DBF2EA" CornerRadius="12" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="10,5" Margin="14,0">
+    <TextBlock Name="PhoneName" FontSize="13" Foreground="#097467" TextTrimming="CharacterEllipsis"/>
+   </Border>
+  </DockPanel>
+  <Grid Name="Browser" Grid.Row="1">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+   <Border CornerRadius="9" Background="#E1F2ED" Padding="14,9" Margin="0,0,0,10">
+    <StackPanel Orientation="Horizontal">
+     <Path Stroke="#08786A" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+       VerticalAlignment="Center" Margin="0,0,9,0" Data="M1 5 H18 L14 1 M18 12 H1 L5 16"/>
+     <TextBlock Foreground="#09685F" FontWeight="SemiBold" FontSize="13" Text="把文件或文件夹拖到另一栏即可复制"/>
+     <Border Margin="15,1" Width="1" Background="#B6D9D0"/>
+     <TextBlock Foreground="#396A65" FontSize="13" Text="也可以在 Windows 资源管理器和右侧手机栏之间直接互拖"/>
+    </StackPanel>
+   </Border>
+   <Grid Grid.Row="1" Name="Panes">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   </Grid>
+  </Grid>
+  <Border Grid.Row="1" Name="QueueView" Visibility="Collapsed" Background="White" CornerRadius="14" Padding="20,15" BorderBrush="#D2E6E1" BorderThickness="1">
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,13">
+     <Button Name="BackFiles" Content="←  返回文件" DockPanel.Dock="Right" ToolTip="返回后可继续拖入文件，加入当前列表"/>
+     <TextBlock FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Text="传输列表"/>
+     <Border Background="#DEF4ED" CornerRadius="10" Padding="9,3" Margin="10,0,16,0" VerticalAlignment="Center">
+      <TextBlock Name="QueueCount" FontSize="12" Foreground="#086D5F" Text="0 项"/>
+     </Border>
+     <TextBlock Name="ModeHint" FontSize="13" VerticalAlignment="Center" Foreground="#517672" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <Grid Grid.Row="1" Background="#F2F7F6" Height="30" TextElement.Foreground="#50706E" TextElement.FontSize="12">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+     <TextBlock Margin="12,0" VerticalAlignment="Center" Text="文件与传输方向"/>
+     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="传输进度"/>
+     <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="状态"/>
+     <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="操作"/>
+    </Grid>
+    <ListBox Grid.Row="2" Name="Jobs" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+     <ListBox.ItemContainerStyle>
+      <Style TargetType="ListBoxItem">
+       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border BorderBrush="#ECF2F1" BorderThickness="0,0,0,1" Padding="10,9"><ContentPresenter/></Border>
+       </ControlTemplate></Setter.Value></Setter>
+      </Style>
+     </ListBox.ItemContainerStyle>
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <Grid ToolTip="{Binding Hint}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="65"/></Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,20,0">
+         <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+         <TextBlock Name="PathLine" Text="{Binding Subtitle}" Foreground="#65807E" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,30,0">
+         <TextBlock Text="{Binding Amount}" FontSize="12" Foreground="#4B6B67"/>
+         <ProgressBar Height="5" Margin="0,6,0,0" BorderThickness="0" Foreground="#12947D" Background="#DFEEEA" Value="{Binding Percent,Mode=OneWay}"/>
+        </StackPanel>
+        <TextBlock Name="State" Grid.Column="2" Text="{Binding Label}" VerticalAlignment="Center" FontSize="13" Foreground="#08816F"/>
+        <Button Name="Action" Grid.Column="3" Content="{Binding ActionText}" Padding="10,5" VerticalAlignment="Center"/>
+       </Grid>
+       <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding ActionText}" Value=""><Setter TargetName="Action" Property="Visibility" Value="Hidden"/></DataTrigger>
+        <DataTrigger Binding="{Binding Label}" Value="等待中"><Setter TargetName="State" Property="Foreground" Value="#68817D"/></DataTrigger>
+        <DataTrigger Binding="{Binding Failed}" Value="True"><Setter TargetName="State" Property="Foreground" Value="#C34A29"/><Setter TargetName="PathLine" Property="Foreground" Value="#C34A29"/></DataTrigger>
+       </DataTemplate.Triggers>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Grid.Row="2" Name="EmptyQueue" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#67817D" Text="暂无传输任务，返回文件后拖到另一栏即可复制。"/>
+   </Grid>
+  </Border>
+  <Border Grid.Row="2" Background="#103F3F" Padding="18,12" CornerRadius="13" Margin="0,14,0,0">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Name="Cancel" Margin="18,0,0,0" Content="取消传输" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" Name="QueueButton" Margin="18,0,0,0" Content="传输列表" Padding="14,8" VerticalAlignment="Center"/>
+    <StackPanel>
+     <TextBlock Name="Status" FontWeight="SemiBold" Foreground="#EEFFFA" TextTrimming="CharacterEllipsis"/>
+     <ProgressBar Name="Progress" Height="5" Margin="0,8,0,2" Background="#346460" Foreground="#6FE3BF" BorderThickness="0" Visibility="Collapsed"/>
+     <TextBlock Name="Detail" Foreground="#B0D8D3" TextTrimming="CharacterEllipsis" FontSize="12" Margin="0,4,0,0"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Grid Name="Overlay" Grid.RowSpan="3" Visibility="Collapsed" Background="#650F302D">
+   <Border Width="400" Background="White" Padding="24" CornerRadius="16" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <StackPanel>
+     <TextBlock Name="PromptTitle" FontWeight="Bold" FontSize="19"/>
+     <TextBlock Name="PromptBody" TextWrapping="Wrap" Margin="0,10,0,12" Foreground="#516C69" MaxHeight="130" TextTrimming="CharacterEllipsis"/>
+     <TextBox Name="Input" Padding="8" BorderBrush="#B3D8D1"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button Name="Dismiss" Content="取消" Margin="0,0,9,0"/>
+      <Button Name="Accept" Background="#08796B" Foreground="White"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </Grid>
+ </Grid></Grid>
+</Window>

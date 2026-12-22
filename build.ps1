@@ -56,6 +56,8 @@ if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs
 $opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','/resource:assets\genshin-1.13.6.json,genshin-1.13.6.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','/r:System.Runtime.Serialization.dll','UpdateSource.cs','UpdatePanel.cs','AdbSession.cs','Bridge.cs','Wizard.cs','Help.cs','/resource:Help.xaml,help.xaml','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
 $opt+=@('/r:Microsoft.CSharp.dll','/r:Microsoft.VisualBasic.dll','Installation.cs','Profile.cs','Storage.cs','OldPackages.cs','Removal.cs','/resource:RemoveWorker.ps1,remove-worker.ps1')
 $opt+='Upgrade.cs'
+$opt+=@('FileTransfer.cs','TransferQueue.cs','FileChannel.cs','FileManager.cs','FileDrag.cs','/resource:Files.xaml,files.xaml')
+if($Test){$opt+='FileTests.cs'}
 if($Test){$opt+=@('Setup.cs','/resource:Setup.xaml,setup.xaml','StorageTests.cs')}
 if($Test){
  $native=Select-String -LiteralPath ($opt | Where-Object { $_ -like '*.cs' }) -Pattern '\b(MessageBox|TaskDialog|MsgBox)\s*(\.|\()'

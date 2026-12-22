@@ -2,16 +2,18 @@
 
 [GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[CNB 仓库](https://cnb.cool/purplescorpion-2026/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
 
-**最新版本 [v1.17.1](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.17.1)**　·　Windows 10 / 11 x64　·　Android 11 及以上
+**最新版本 [v1.18.1](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.18.1)**　·　Windows 10 / 11 x64　·　Android 11 及以上
 
-在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机。内置配对向导、兼容性检测和 scrcpy。
+在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机，或在电脑与手机之间拖拽传输文件和文件夹。内置配对向导、兼容性检测和 scrcpy。
 
-## 下载 v1.17.1
+## 下载 v1.18.1
 
 | 版本 | 适合场景 | CNB 国内下载 | GitHub | Gitee |
 | --- | --- | --- | --- | --- |
-| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) | [下载安装程序](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) |
-| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64.zip) | [下载 ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64.zip) |
+| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64-setup.exe) | [下载安装程序](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64-setup.exe) |
+| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64.zip) | [下载 ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64.zip) |
+
+Gitee 下载大文件可能需要登录，国内可优先选择 CNB。
 
 **请用上表的 Releases 附件安装或运行。** 安装版选 `-setup.exe`，便携版选 `-win-x64.zip`。仓库首页的「下载 ZIP」和发行页的「Source code」用于获取源码。
 
@@ -19,17 +21,28 @@
 
 [安装说明与 SHA-256 校验值](./docs/installation.md)　·　[使用说明](./使用说明.md)　·　[历史版本](https://github.com/PurpleScorpion/SuiShouMirror/releases)
 
-![随手投屏 v1.17.1 首页](docs/screenshots/home.png)
+![随手投屏 v1.18.1 首页](docs/screenshots/home.png)
 
-## 从 v1.17.0 通过 CNB 升级到 v1.17.1
+## v1.18.1 双向文件管理
 
-本次仅更新版本号和发布包，功能与 v1.17.0 一致。无需重新配对手机。
+手机连接后，点击首页 **文件管理**，无需先投屏。左侧是电脑，右侧是选中手机的共享存储。先在接收端打开目标目录，再把文件或文件夹拖到另一栏的列表中即可复制。按 Ctrl 或 Shift 可多选。
 
-1. 打开「使用帮助 → 检查更新」，选「GitHub」，点「开始检查」。
-2. 看到 v1.17.1 后，在「下载来源」中选 **CNB**，再点「立即更新」。手动指定后，下载失败时会提示重试，不会切换平台。
-3. 安装版升级后会重新打开。便携版下载完成后点「退出并启动新版」。在窗口左上角确认版本号为 v1.17.1。
+![双向文件管理，电脑与手机两栏之间可直接拖拽文件和文件夹](docs/screenshots/files.png)
 
-选择「自动」下载时，程序会依次尝试 CNB、GitHub 和 Gitee。v1.17.0 之前的客户端可使用原有来源更新，或通过上方的 CNB 链接直接下载。
+- **电脑传到手机**　可以直接从 Windows 资源管理器拖到右侧手机栏，例如先点右侧「下载」，再把整个文件夹拖进去。
+- **手机传回电脑**　可以拖到左栏，也可以拖到资源管理器。后者会在电脑上准备临时副本，传大文件时建议直接拖到左栏。
+- **返回上级**　点击 ↑ 或按鼠标后退键，两栏分别恢复上一次的滚动位置和选中项。
+- **重名和删除**　同名默认保留两份，也可选跳过或覆盖。删除需确认，确认后不经过回收站。
+
+### 传输列表
+
+默认 **依次传输**。选 **同时传输** 时最多一起传 3 个文件，其余排队。切回依次传输时，已开始的任务会继续传完。点击「返回文件」可继续浏览或追加文件。列表支持单项取消、重试和全部取消。
+
+![传输列表示例，10 项中有 3 项正在传输、7 项等待](docs/screenshots/transfers.png)
+
+图中使用模拟设备和示例数据，文件大小和速度仅用于展示界面。更多操作见[双向文件管理说明](使用说明.md#双向文件管理)。
+
+## 安装与升级
 
 ### 卸载后重新安装
 
@@ -39,7 +52,7 @@
 
 ![卸载完成后可直接重装，提示会在 10 秒后关闭](docs/screenshots/removed.png)
 
-### 如何升级到 v1.17.1
+### 如何升级到 v1.18.1
 
 **升级无需卸载。** 已安装 v1.16.0 或更高版本时，打开「使用帮助 → 检查更新」，选择检查和下载来源，再点「立即更新」。使用更早的版本时，可沿用旧版的更新流程，或从托盘退出后运行新版安装包。
 
@@ -53,9 +66,9 @@
 **正在投屏时可以先下载。** 选择「后台下载」或关闭下载窗口后，软件会继续下载。结束投屏后，打开「使用帮助 → 检查更新」，点「安装并重启」。
 
 <details>
-<summary>查看安装版更新和稍后重启界面（v1.17.2 为演示版本）</summary>
+<summary>查看安装版更新和稍后重启界面（v1.18.2 为演示版本）</summary>
 
-![安装版在 v1.17.1 选择下载来源并自动覆盖升级](docs/screenshots/upgrade.png)
+![安装版在 v1.18.1 选择下载来源并自动覆盖升级](docs/screenshots/upgrade.png)
 
 ![后台下载完成后可选稍后安装或安装并重启](docs/screenshots/restart.png)
 
@@ -129,17 +142,17 @@
 
 手动选择只对本次操作生效。启动时仍按默认规则每天最多自动检查一次，投屏期间只显示更新标记。可在「高级设置」关闭自动检查。
 
-![随手投屏 v1.17.1 手动检查更新，检查来源选择 GitHub](docs/screenshots/check.png)
+![随手投屏 v1.18.1 手动检查更新，检查来源选择 GitHub](docs/screenshots/check.png)
 
-![随手投屏 v1.17.1 发现新版，下载来源选择 CNB](docs/screenshots/download.png)
+![随手投屏 v1.18.1 发现新版，下载来源选择 CNB](docs/screenshots/download.png)
 
-截图使用模拟设备和示例路径，v1.17.2 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
+截图使用模拟设备和示例路径，v1.18.2 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
 
 ## 快速开始
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.17.1-win-x64.zip`，双击 **`便携版\随手投屏 v1.17.1.exe`**。两种版本都无需安装编译工具。
+1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.18.1-win-x64.zip`，双击 **`便携版\随手投屏 v1.18.1.exe`**。两种版本都无需安装编译工具。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
@@ -173,7 +186,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![随手投屏 v1.17.1 多机投屏，三台模拟设备同时投屏](docs/screenshots/multi.png)
+![随手投屏 v1.18.1 多机投屏，三台模拟设备同时投屏](docs/screenshots/multi.png)
 
 ## 品牌与兼容性
 
@@ -233,7 +246,7 @@
 pwsh -File .\build.ps1
 ```
 
-第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.17.1.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。加上 `-Package` 会在构建缓存目录同时生成便携 ZIP 和安装版 EXE。版本号来自 Wizard.cs 的程序集版本。
+第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.18.1.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。加上 `-Package` 会在构建缓存目录同时生成便携 ZIP 和安装版 EXE。版本号来自 Wizard.cs 的程序集版本。
 
 ```powershell
 pwsh -File .\build.ps1 -Test
@@ -241,6 +254,8 @@ pwsh -File .\build.ps1 -Test
 ```
 
 本版复用了 v1.10.1 的定制投屏客户端。已有该版本的构建缓存时可加 `-UseArchivedClient`，脚本会先校验客户端的 SHA-256，校验失败将停止构建。
+
+运行 `& .\.build\Check.exe files` 可用临时目录和本机模拟设备测试双向传输、目录回退和传输列表。
 
 运行 `& .\.build\Check.exe adb-exit` 可启动两套独立的 ADB 服务，验证关闭主窗口、托盘退出和另一套服务继续响应的行为。此测试无需连接手机。
 

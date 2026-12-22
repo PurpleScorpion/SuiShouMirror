@@ -198,6 +198,7 @@
  </StackPanel>
  <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right" VerticalAlignment="Center">
  <StackPanel Orientation="Horizontal">
+  <Button Name="FilesButton" Padding="13,8" Background="#E0F1EA" Foreground="#096459" ToolTip="连接手机后，可双向拖放文件和文件夹" ToolTipService.ShowOnDisabled="True"><StackPanel Orientation="Horizontal"><Path Name="FilesIcon" Data="M1 15 V2 Q1 1 2 1 H8 L10 4 H18 Q19 4 19 5 V15 Z M1 7 H19" Stroke="#08685D" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/><TextBlock Text="文件管理"/></StackPanel></Button>
   <Button Name="GameButton" Padding="13,8" Background="#E0F1EA" Foreground="#096459" Margin="8,0" ToolTip="管理横竖屏键位，导入或分享布局"><StackPanel Orientation="Horizontal"><Path Name="GameIcon" Data="M1 1 H19 V14 H1 Z M4 5 H6 M9 5 H11 M14 5 H16 M6 10 H14" Stroke="#08685D" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,7,0"/><TextBlock Name="GameText" Text="键鼠映射"/></StackPanel></Button>
   <Button Name="HomeHelp" AutomationProperties.Name="使用帮助" Background="Transparent" Foreground="#345C59" Margin="0,0,7,0" Padding="10,8">
    <StackPanel Orientation="Horizontal">
