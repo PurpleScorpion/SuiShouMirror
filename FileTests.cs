@@ -117,6 +117,21 @@ internal partial class Wizard {
         new TestCopy(transport,local,token,s=>{}).Copy(back,output,Conflict.Keep);
         var photo=Path.Combine(items.First(f=>f.Folder).Name,"照片.jpg");
         Assert(File.ReadAllBytes(Path.Combine(output,photo)).SequenceEqual(File.ReadAllBytes(Path.Combine(pc,photo))),"shell binary round trip and quoted directories");
+        var bytes=File.ReadAllBytes(Path.Combine(pc,photo));
+        var src=LocalFiles.Item(Path.Combine(pc,photo));
+        var up=new TransferJob{Source=local,Target=transport,Parent="/sdcard",Destination="/sdcard/resume.bin",Item=src};
+        int cut=bytes.Length/2;
+        up.Fingerprint=local.Hash(src.Path,-1,token);
+        transport.Write(up.Part,cut,0,outfile=>outfile.Write(bytes,0,cut),token);
+        up.Run(token,null,()=>{});
+        Assert(up.StartedAt==cut&&up.Done==bytes.Length,"phone verifies prefix and appends only missing bytes");
+        var mobile=transport.List("/sdcard",token).Single(i=>i.Name=="resume.bin");
+        var down=new TransferJob{Source=transport,Target=local,Parent=output,Destination=Path.Combine(output,"resume.bin"),Item=mobile};
+        down.Fingerprint=up.Fingerprint;
+        File.WriteAllBytes(down.Part,bytes.Take(cut).ToArray());
+        down.Run(token,null,()=>{});
+        Assert(down.StartedAt==cut&&File.ReadAllBytes(down.Destination).SequenceEqual(bytes),"phone tail and local seek restore exact download");
+        transport.Delete(up.Destination,false,token);
         string file=back.First(f=>!f.Folder).Path;
         transport.Move(file,"/sdcard/改名",false,false,token);
         transport.Delete("/sdcard/改名",false,token);
@@ -160,6 +175,26 @@ internal partial class Wizard {
         manager.Mobile.Entries.ScrollIntoView(manager.Mobile.Entries.Items[0]);
         Spin(80);Save((FrameworkElement)manager.Window.Content,"files");
     }
+    static void ResumeSample(FileManager m){
+        var w=m.Window;
+        var hash=m.jobs.First(j=>j.Status==JobStatus.Done&&j.Fingerprint!=null).Fingerprint;
+        m.jobs.Clear();
+        long[] amounts={5120,3072,1280,0,0};
+        for(int i=0;i<amounts.Length;i++){
+            string name="旅行视频 0"+(i+1)+".mp4";
+            m.jobs.Add(new TransferJob{
+                Item=new FileItem{Name=name,Path=@"D:\旅行\"+name,Size=5L*1024*1024*1024},
+                Source=m.PC.Store,Target=m.Mobile.Store,Destination="/sdcard/Movies/"+name,
+                Direction="电脑  →  手机    ·    /sdcard/Movies",Done=amounts[i]*1024*1024,
+                Status=i==0?JobStatus.Done:i==2?JobStatus.Paused:JobStatus.Offline,
+                Fingerprint=i==0?hash:null
+            });
+        }
+        var list=(ListBox)w.FindName("Jobs");
+        list.ItemsSource=m.jobs;list.Items.Refresh();
+        ((Button)w.FindName("QueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        m.Disconnect();Spin(120);Save((FrameworkElement)w.Content,"resume");
+    }
     static void FileWindowTest(string pc,string phone){
         var manager=new FileManager("Xiaomi 14 Pro   ·   192.168.1.16",pc,new LocalFiles(),phone);
         var view=manager.Window;
@@ -193,14 +228,15 @@ internal partial class Wizard {
         var exported=manager.Export(selection);
         Assert(exported.Length==1&&File.Exists(Path.Combine(exported[0],"照片.jpg")),"Explorer staging preserves nested files");
         FileSample(manager);
+        ResumeSample(manager);
         view.Close();
     }
     sealed class HeldFiles:LocalFiles {
         public readonly ManualResetEventSlim Gate=new ManualResetEventSlim();
         public int Count;
-        public override void Write(string path,long size,Action<Stream> produce,CancellationToken token){
+        public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
             Interlocked.Increment(ref Count);
-            try{Gate.Wait(token);base.Write(path,size,produce,token);}
+            try{Gate.Wait(token);base.Write(path,size,offset,produce,token);}
             finally{Interlocked.Decrement(ref Count);}
         }
     }
@@ -256,14 +292,14 @@ internal partial class Wizard {
         foreach(var job in m.jobs){job.Item=LocalFiles.Item(job.Item.Path);job.Done=0;job.Refresh();}
         var first=(ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
         var button=FindJobAction(first);
-        Assert(button!=null&&button.Content.ToString()=="取消","per-file action bound");
+        Assert(button!=null&&button.Content.ToString()=="暂停","per-file pause bound");
         ((RadioButton)w.FindName("Serial")).IsChecked=true;
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        WaitFiles(()=>store.Count==2&&m.jobs[0].Status==JobStatus.Canceled,"cancel one without interrupting other two");
+        WaitFiles(()=>store.Count==2&&m.jobs[0].Status==JobStatus.Paused,"pause one without interrupting other two");
         m.ChangeJob(m.jobs[5]);Assert(m.jobs[5].Status==JobStatus.Canceled,"remove waiting job");
         store.Gate.Set();
         WaitFiles(()=>m.jobs.All(j=>!j.Pending)&&m.jobs.Count(j=>j.Status==JobStatus.Done)==8,"drain remaining queue");
-        m.ChangeJob(m.jobs[0]);m.ChangeJob(m.jobs[5]);
+        m.ToggleJob(m.jobs[0]);m.ChangeJob(m.jobs[5]);
         WaitFiles(()=>m.jobs.All(j=>j.Status==JobStatus.Done),"retry canceled jobs");
         Assert(Directory.GetFiles(Path.Combine(phone,"视频")).Length==10&&
             Enumerable.Range(1,10).All(n=>File.ReadAllText(Path.Combine(phone,"视频",n+".mp4"))=="part"+n),"10 distinct files, no duplicate retries");
@@ -292,6 +328,145 @@ internal partial class Wizard {
             var result=FindJobAction(VisualTreeHelper.GetChild(element,i));if(result!=null)return result;
         }
         return null;
+    }
+    sealed class BreakStream:MemoryStream {
+        internal Stream Target;
+        internal CancellationToken Token;
+        internal bool Pause;
+        public override void Write(byte[] data,int offset,int count){
+            Target.Write(data,offset,count);
+            if(Target.Position<524288)return;
+            Target.Flush();
+            if(Pause){Token.WaitHandle.WaitOne(10000);Token.ThrowIfCancellationRequested();}
+            throw new FileLinkLost("simulated disconnect");
+        }
+    }
+    sealed class BreakFiles:LocalFiles {
+        internal bool Pause;
+        public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
+            base.Write(path,size,offset,f=>produce(new BreakStream{Target=f,Token=token,Pause=Pause}),token);
+        }
+    }
+    static void ResumeTests(string root,byte[] bytes){
+        var pc=Directory.CreateDirectory(Path.Combine(root,"resume-pc")).FullName;
+        var phone=Directory.CreateDirectory(Path.Combine(root,"resume-phone")).FullName;
+        var journal=new TransferHistory(new string('a',64),Path.Combine(root,"state"));
+        var path=Path.Combine(pc,"数据.bin");File.WriteAllBytes(path,bytes);
+        var dest=Path.Combine(phone,"数据.bin");
+        Func<FileStore,FileManager> open=nextStore=>{
+            var view=new FileManager("Demo",pc,nextStore,phone,journal);
+            var w=view.Window;w.ShowActivated=false;w.WindowStartupLocation=WindowStartupLocation.Manual;
+            w.Left=-9000;w.Top=-9000;w.Show();Spin(300);return view;
+        };
+        var m=open(new BreakFiles());
+        DropTest(m.Mobile.Entries,new DataObject(DataFormats.FileDrop,new[]{path}));
+        var job=m.jobs.Single();
+        WaitFiles(()=>m.Offline&&job.Status==JobStatus.Offline,"broken link suspends running job");
+        Assert(!File.Exists(dest)&&new FileInfo(job.Part).Length==524288,"partial data retained without publishing incomplete file");
+        Assert(!m.Reconnect(new string('b',64),new LocalFiles(),"Different")&&!File.Exists(dest),"different device cannot inherit queue");
+        Assert(m.Reconnect(journal.Key,new LocalFiles(),"Demo, new port"),"original device reconnects at new address");
+        WaitFiles(()=>job.Status==JobStatus.Done,"automatic resume completes");
+        Assert(job.StartedAt==524288&&File.ReadAllBytes(dest).SequenceEqual(bytes),"resumes from on-disk length, not optimistic counter");
+        m.Window.Close();
+        var half=new BreakFiles{Pause=true};
+        m=open(half);
+        DropTest(m.Mobile.Entries,new DataObject(DataFormats.FileDrop,new[]{path}));
+        job=m.jobs.Single();
+        WaitFiles(()=>job.Done>0,"partial upload in progress");
+        m.ToggleJob(job);WaitFiles(()=>job.Status==JobStatus.Paused,"manual pause retains partial data");
+        m.Window.Close();
+        Assert(!Encoding.Unicode.GetString(File.ReadAllBytes(journal.PathName)).Contains(path),"history is not plaintext");
+        m=open(new LocalFiles());
+        job=m.jobs.Single();
+        Assert(m.recent.Count==1&&m.recent[0].Status==JobStatus.Done,"prior batch history survives restart");
+        Assert(job.Status==JobStatus.Paused&&File.Exists(job.Part),"manual pause survives manager restart");
+        m.Disconnect();
+        Assert(m.Reconnect(journal.Key,new LocalFiles(),"Demo")&&job.Status==JobStatus.Paused,"manual pause survives reconnect");
+        m.ToggleJob(job);WaitFiles(()=>job.Status==JobStatus.Done,"manual resume after restart");
+        Assert(job.StartedAt==524288&&File.ReadAllBytes(job.Destination).SequenceEqual(bytes),"manual resume reused prefix");
+        m.Window.Close();
+        m=open(new BreakFiles());
+        DropTest(m.Mobile.Entries,new DataObject(DataFormats.FileDrop,new[]{path}));
+        WaitFiles(()=>m.Offline,"interrupted job for startup");
+        m.Window.Close();
+        m=open(new LocalFiles());job=m.jobs.Single();
+        WaitFiles(()=>job.Status==JobStatus.Done&&job.StartedAt==524288,"startup automatically resumes interrupted upload");
+        m.Window.Close();
+        m=open(new BreakFiles{Pause=true});
+        DropTest(m.Mobile.Entries,new DataObject(DataFormats.FileDrop,new[]{path}));
+        job=m.jobs.Single();
+        WaitFiles(()=>job.Done>0,"cancel case writing");
+        var pauseAll=(Button)m.Window.FindName("PauseAll");
+        pauseAll.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        WaitFiles(()=>job.Status==JobStatus.Paused,"pause-all suspends work");
+        m.Disconnect();m.ChangeJob(job);
+        Assert(job.Status==JobStatus.Removing&&File.Exists(job.Part),"offline cancellation queues cleanup");
+        Assert(m.Reconnect(journal.Key,new LocalFiles(),"Demo"),"connect for deferred cleanup");
+        WaitFiles(()=>job.Status==JobStatus.Canceled&&!File.Exists(job.Part),"cancel removes only partial file after reconnect");
+        m.Window.Close();
+        var store=new LocalFiles();
+        var test=new TransferJob{Source=store,Target=store,Parent=phone,Destination=dest,Item=LocalFiles.Item(path),Replace=true};
+        test.Fingerprint=store.Hash(path,-1,CancellationToken.None);
+        File.WriteAllBytes(test.Part,bytes.Take(1024).ToArray());
+        var modified=(byte[])bytes.Clone();modified[modified.Length-1]^=1;File.WriteAllBytes(path,modified);
+        try{test.Run(CancellationToken.None,null,()=>{});throw new Exception("changed source accepted");}
+        catch(FileChanged){Assert(File.ReadAllBytes(dest).SequenceEqual(bytes),"same-size change rejected before overwrite");}
+        File.WriteAllBytes(path,bytes);File.WriteAllBytes(test.Part,new byte[1024]);
+        try{test.Run(CancellationToken.None,null,()=>{});throw new Exception("corrupt prefix accepted");}
+        catch(FileChanged){Assert(File.ReadAllBytes(dest).SequenceEqual(bytes),"corrupt prefix rejected");}
+        File.Delete(test.Part);
+        test.Fingerprint=null;test.Status=JobStatus.Paused;
+        test.Target=new CorruptFiles();
+        try{test.Run(CancellationToken.None,null,()=>{});throw new Exception("bad target checksum accepted");}
+        catch(FileChanged){Assert(File.ReadAllBytes(dest).SequenceEqual(bytes),"SHA-256 mismatch protects destination");}
+    }
+    sealed class CorruptFiles:LocalFiles {
+        public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
+            base.Write(path,size,offset,produce,token);
+            var b=File.ReadAllBytes(path);b[0]^=1;File.WriteAllBytes(path,b);
+        }
+    }
+    [DllImport("kernel32.dll",SetLastError=true)]
+    static extern bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle handle,uint code,
+        IntPtr input,int inputSize,IntPtr output,int outputSize,out int used,IntPtr overlapped);
+    static void Sparse(string file,long length){
+        using(var f=new FileStream(file,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)){
+            int used;
+            if(!DeviceIoControl(f.SafeFileHandle,0x900c4,IntPtr.Zero,0,IntPtr.Zero,0,out used,IntPtr.Zero))
+                throw new IOException("Test requires sparse file support");
+            f.SetLength(length);
+        }
+    }
+    // Two invocations ensure that no offset, queue or file handle can be carried in memory.
+    static int LargeResume(bool seed){
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
+        Application.Current.ShutdownMode=ShutdownMode.OnExplicitShutdown;
+        const long size=5L*1024*1024*1024,offset=size-1048576;
+        string root=Directory.CreateDirectory(Path.Combine(dir,"large-resume")).FullName;
+        string destination=Path.Combine(root,"copy.bin"),source=Path.Combine(root,"original.bin");
+        var saved=new TransferHistory(new string('c',64),root);
+        var pc=new LocalFiles();
+        if(seed){
+            Sparse(source,size);
+            using(var f=File.OpenWrite(source)){
+                f.Position=offset;var bytes=new byte[1048576];new Random(7).NextBytes(bytes);f.Write(bytes,0,bytes.Length);
+            }
+            var j=new TransferJob{Source=pc,Target=new LocalFiles(),Parent=root,Destination=destination,Item=LocalFiles.Item(source),
+                Status=JobStatus.Running,Done=offset-12345,Fingerprint=pc.Hash(source,-1,CancellationToken.None)};
+            Sparse(j.Part,offset);
+            saved.Save(new[]{j},j.Target,true);
+            Assert(File.Exists(saved.PathName)&&new FileInfo(j.Part).Length==offset,"persisted 5 GiB job with stale counter and 5119 MiB partial file");
+        }else{
+            var fm=new FileManager("Large simulation",root,new LocalFiles(),root,saved);
+            var j=fm.jobs.Single();
+            for(int i=0;i<6000&&j.Pending;i++)Spin(50);
+            Assert(j.Status==JobStatus.Done&&j.StartedAt==offset&&j.Done-j.StartedAt==1048576,"fresh process resumed above 4 GiB and copied only remaining 1 MiB");
+            Assert(new FileInfo(destination).Length==size&&pc.Hash(destination,-1,CancellationToken.None)==j.Fingerprint,
+                "5 GiB restored file matched source SHA-256");
+            fm.Window.Close();
+            File.Delete(source);File.Delete(destination);File.Delete(saved.PathName);
+        }
+        return 0;
     }
     static int FileTests(){
         SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
@@ -345,6 +520,7 @@ internal partial class Wizard {
         TestPhoneFiles(pc,root);
         FileWindowTest(pc,phone);
         QueueTests(root);
+        ResumeTests(root,bytes);
         return 0;
     }
 }

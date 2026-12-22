@@ -153,14 +153,16 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
     <DockPanel Margin="0,0,0,13">
      <Button Name="BackFiles" Content="←  返回文件" DockPanel.Dock="Right" ToolTip="返回后可继续拖入文件，加入当前列表"/>
-     <TextBlock FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Text="传输列表"/>
+     <Button Name="History" DockPanel.Dock="Right" Content="历史记录" Margin="0,0,8,0"/>
+     <Button Name="ClearHistory" DockPanel.Dock="Right" Content="清空记录" Margin="0,0,8,0" Visibility="Collapsed"/>
+     <TextBlock Name="QueueTitle" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Text="传输列表"/>
      <Border Background="#DEF4ED" CornerRadius="10" Padding="9,3" Margin="10,0,16,0" VerticalAlignment="Center">
       <TextBlock Name="QueueCount" FontSize="12" Foreground="#086D5F" Text="0 项"/>
      </Border>
      <TextBlock Name="ModeHint" FontSize="13" VerticalAlignment="Center" Foreground="#517672" TextTrimming="CharacterEllipsis"/>
     </DockPanel>
     <Grid Grid.Row="1" Background="#F2F7F6" Height="30" TextElement.Foreground="#50706E" TextElement.FontSize="12">
-     <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="156"/></Grid.ColumnDefinitions>
      <TextBlock Margin="12,0" VerticalAlignment="Center" Text="文件与传输方向"/>
      <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="传输进度"/>
      <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="状态"/>
@@ -177,7 +179,7 @@
      <ListBox.ItemTemplate>
       <DataTemplate>
        <Grid ToolTip="{Binding Hint}">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="65"/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="131"/></Grid.ColumnDefinitions>
         <StackPanel Margin="0,0,20,0">
          <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
          <TextBlock Name="PathLine" Text="{Binding Subtitle}" Foreground="#65807E" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
@@ -187,10 +189,14 @@
          <ProgressBar Height="5" Margin="0,6,0,0" BorderThickness="0" Foreground="#12947D" Background="#DFEEEA" Value="{Binding Percent,Mode=OneWay}"/>
         </StackPanel>
         <TextBlock Name="State" Grid.Column="2" Text="{Binding Label}" VerticalAlignment="Center" FontSize="13" Foreground="#08816F"/>
-        <Button Name="Action" Grid.Column="3" Content="{Binding ActionText}" Padding="10,5" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+         <Button Name="Action" Content="{Binding ActionText}" MinWidth="56" Padding="7,5" Margin="0,0,6,0"/>
+         <Button Name="CancelOne" Content="{Binding CancelText}" Foreground="#B04932" Background="#FFF1EB" Padding="9,5" ToolTip="取消并删除未完成的临时副本"/>
+        </StackPanel>
        </Grid>
        <DataTemplate.Triggers>
         <DataTrigger Binding="{Binding ActionText}" Value=""><Setter TargetName="Action" Property="Visibility" Value="Hidden"/></DataTrigger>
+        <DataTrigger Binding="{Binding CancelText}" Value=""><Setter TargetName="CancelOne" Property="Visibility" Value="Collapsed"/></DataTrigger>
         <DataTrigger Binding="{Binding Label}" Value="等待中"><Setter TargetName="State" Property="Foreground" Value="#68817D"/></DataTrigger>
         <DataTrigger Binding="{Binding Failed}" Value="True"><Setter TargetName="State" Property="Foreground" Value="#C34A29"/><Setter TargetName="PathLine" Property="Foreground" Value="#C34A29"/></DataTrigger>
        </DataTemplate.Triggers>
@@ -202,7 +208,8 @@
   </Border>
   <Border Grid.Row="2" Background="#103F3F" Padding="18,12" CornerRadius="13" Margin="0,14,0,0">
    <DockPanel>
-    <Button DockPanel.Dock="Right" Name="Cancel" Margin="18,0,0,0" Content="取消传输" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" Name="Cancel" Margin="10,0,0,0" Content="取消传输" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" Name="PauseAll" Margin="10,0,0,0" Content="全部暂停" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
     <Button DockPanel.Dock="Right" Name="QueueButton" Margin="18,0,0,0" Content="传输列表" Padding="14,8" VerticalAlignment="Center"/>
     <StackPanel>
      <TextBlock Name="Status" FontWeight="SemiBold" Foreground="#EEFFFA" TextTrimming="CharacterEllipsis"/>

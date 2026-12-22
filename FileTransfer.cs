@@ -5,6 +5,7 @@ using System.Threading;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
 
 internal sealed class FileItem {
     public string Name {get;set;}
@@ -38,8 +39,10 @@ internal abstract class FileStore {
     public abstract void Make(string path,CancellationToken token);
     public abstract void Move(string from,string to,bool folder,bool replace,CancellationToken token);
     public abstract void Delete(string path,bool folder,CancellationToken token);
-    public abstract void Read(string path,Action<Stream> consume,CancellationToken token);
-    public abstract void Write(string path,long size,Action<Stream> produce,CancellationToken token);
+    public abstract long Length(string path,CancellationToken token);
+    public abstract string Hash(string path,long length,CancellationToken token);
+    public abstract void Read(string path,long offset,Action<Stream> consume,CancellationToken token);
+    public abstract void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token);
 }
 
 internal class LocalFiles : FileStore {
@@ -76,11 +79,39 @@ internal class LocalFiles : FileStore {
     public override void Delete(string path,bool folder,CancellationToken token){
         if(folder)Directory.Delete(path,true);else File.Delete(path);
     }
-    public override void Read(string path,Action<Stream> consume,CancellationToken token){
-        using(var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,131072,FileOptions.SequentialScan))consume(f);
+    public override long Length(string path,CancellationToken token){
+        token.ThrowIfCancellationRequested();
+        try{Profile.Plain(path);return new FileInfo(path).Length;}
+        catch(FileNotFoundException){return -1;}
     }
-    public override void Write(string path,long size,Action<Stream> produce,CancellationToken token){
-        using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))produce(f);
+    public override string Hash(string path,long length,CancellationToken token){
+        Profile.Plain(path);
+        using(var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,131072,FileOptions.SequentialScan))
+        using(var sha=new SHA256Cng()){
+            long left=length<0?f.Length:length;
+            byte[] b=new byte[262144];
+            while(left>0){
+                token.ThrowIfCancellationRequested();
+                int n=f.Read(b,0,(int)Math.Min(left,b.Length));
+                if(n==0)throw new IOException("待校验的文件已改变。");
+                sha.TransformBlock(b,0,n,null,0);left-=n;
+            }
+            sha.TransformFinalBlock(b,0,0);
+            return BitConverter.ToString(sha.Hash).Replace("-","").ToLowerInvariant();
+        }
+    }
+    public override void Read(string path,long offset,Action<Stream> consume,CancellationToken token){
+        Profile.Plain(path);
+        using(var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,131072,FileOptions.SequentialScan)){
+            f.Position=offset;consume(f);
+        }
+    }
+    public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
+        if(offset>0)Profile.Plain(path);
+        using(var f=new FileStream(path,offset>0?FileMode.Open:FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+            if(f.Length!=offset)throw new IOException("临时文件已变化，请重试。");
+            f.Position=offset;produce(f);f.Flush(true);
+        }
     }
 }
 
@@ -89,9 +120,28 @@ internal sealed class PhoneFiles : FileStore {
     public const string Root="/sdcard";
     readonly string selector;
     int endpoint;
+    internal readonly string Connection;
+    internal string DeviceKey {get;private set;}
     internal PhoneFiles(Phone p){
         if(!Regex.IsMatch(p.Id,@"\A[A-Za-z0-9_.:-]+\z"))throw new IOException("手机连接信息无效。");
+        Connection=p.Id+"#"+p.Transport;
         selector=Regex.IsMatch(p.Transport??"",@"\A[0-9]+\z")?"host:transport-id:"+p.Transport:"host:transport:"+p.Id;
+    }
+    internal void Identify(){
+        if(!selector.StartsWith("host:transport-id:"))throw new IOException("请重新连接手机以确认设备。");
+        using(var deadline=new CancellationTokenSource(8500)){
+            string[] fields=Text("settings get secure android_id; getprop ro.serialno; getprop persist.adb.wifi.guid",deadline.Token)
+                .Replace("\r","").Split('\n');
+            string id=fields[0].Trim();
+            string serial=fields.Length>1?fields[1].Trim():"";
+            string guid=fields.Length>2?fields[2].Trim():"";
+            if(!Regex.IsMatch(id,@"\A[0-9a-fA-F]{8,32}\z")||id.All(c=>c=='0')||id=="9774d56d682e549c")id="";
+            if(!Regex.IsMatch(serial,@"\A[a-zA-Z0-9_.-]{5,96}\z")||serial=="unknown")serial="";
+            if(id==""&&serial==""&&!Regex.IsMatch(guid,@"\Aadb-[a-zA-Z0-9_.-]{8,120}\z"))
+                throw new IOException("无法确认原手机，未自动恢复传输。请重新连接。");
+            string stable=id!=""?"android:"+id:serial!=""?"serial:"+serial:"wifi:"+guid;
+            using(var hash=SHA256.Create())DeviceKey=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(stable))).Replace("-","").ToLowerInvariant();
+        }
     }
     public override string Child(string parent,string name){
         if(string.IsNullOrEmpty(name)||name=="."||name==".."||name.Contains("/")||name.Any(char.IsControl))
@@ -114,7 +164,7 @@ internal sealed class PhoneFiles : FileStore {
 #endif
         current=Bridge.Server.FilePort();
         Interlocked.CompareExchange(ref endpoint,current,0);
-        if(endpoint!=current)throw new IOException("连接已变化，请重新打开文件管理。");
+        if(endpoint!=current)throw new FileLinkLost("等待重新连接。");
         FileChannel.Run(current,selector,script,token,input,output);
     }
     // Refuse symlinks below /sdcard, including ancestors of folders refreshed after navigation.
@@ -182,19 +232,34 @@ if [ $# -gt 0 ]; then batch ""$@""; fi";
     public override void Delete(string path,bool folder,CancellationToken token){
         Run(Guard(Parent(path))+(folder?"rm -r ":"rm -f ")+Quote(path),token,null,null);
     }
-    public override void Read(string path,Action<Stream> consume,CancellationToken token){
+    public override long Length(string path,CancellationToken token){
         string q=Quote(path);
-        Run(Guard(Parent(path))+"[ -f "+q+" ] && [ ! -L "+q+" ] && cat "+q,token,null,consume);
+        string s=Text(Guard(Parent(path))+"[ ! -L "+q+" ] || exit 1; if [ -f "+q+" ]; then stat -c %s "+q+"; else echo -1; fi",token);
+        return long.Parse(s.Trim());
     }
-    public override void Write(string path,long size,Action<Stream> produce,CancellationToken token){
+    public override string Hash(string path,long length,CancellationToken token){
         string q=Quote(path);
-        Run(Guard(Parent(path))+"set -C; cat > "+q+" && [ \"$(stat -c %s "+q+")\" = "+size+" ]",token,produce,null);
+        string cmd=length<0?"sha256sum < "+q:"head -c "+length+" < "+q+" | sha256sum";
+        string s=Text(Guard(Parent(path))+"[ -f "+q+" ] && [ ! -L "+q+" ] && "+cmd,token);
+        if(!Regex.IsMatch(s,@"^[a-fA-F0-9]{64}\s"))throw new IOException("手机无法完成 SHA-256 校验。");
+        return s.Substring(0,64).ToLowerInvariant();
+    }
+    public override void Read(string path,long offset,Action<Stream> consume,CancellationToken token){
+        string q=Quote(path);
+        string read=offset==0?"cat ":"tail -c +"+(offset+1)+" ";
+        Run(Guard(Parent(path))+"[ -f "+q+" ] && [ ! -L "+q+" ] && "+read+q,token,null,consume);
+    }
+    public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
+        string q=Quote(path);
+        string write=offset==0?"set -C; cat > "+q:
+            "[ -f "+q+" ] && [ ! -L "+q+" ] && [ \"$(stat -c %s "+q+")\" = "+offset+" ] && cat >> "+q;
+        Run(Guard(Parent(path))+write+" && [ \"$(stat -c %s "+q+")\" = "+size+" ]",token,produce,null);
     }
 }
 
 internal enum Conflict { Keep, Skip, Replace }
-internal enum JobStatus { Waiting, Running, Done, Skipped, Failed, Canceled }
-internal sealed class TransferJob : System.ComponentModel.INotifyPropertyChanged {
+internal enum JobStatus { Waiting, Running, Done, Skipped, Failed, Canceled, Paused, Offline, Changed, Removing }
+internal sealed partial class TransferJob : System.ComponentModel.INotifyPropertyChanged {
     public FileStore Source,Target;
     public FileItem Item;
     public string Destination,Error;
@@ -205,17 +270,26 @@ internal sealed class TransferJob : System.ComponentModel.INotifyPropertyChanged
     public readonly System.Diagnostics.Stopwatch Clock=new System.Diagnostics.Stopwatch();
     public string Name {get{return Item.Name;}}
     public string Direction {get;set;}
-    public string Subtitle {get{return string.IsNullOrEmpty(Error)?Direction:Error;}}
+    public bool Past;
+    public long Created=DateTime.UtcNow.Ticks;
+    public string Stage;
+    public string Subtitle {get{return (Past?new DateTime(Created,DateTimeKind.Utc).ToLocalTime().ToString("MM-dd HH:mm")+"    ":"")+
+        (string.IsNullOrEmpty(Error)?(Stage!=null&&Status==JobStatus.Done?"已恢复到临时目录，请打开目录取回文件":Direction):Error);}}
     public string Route {get{return Item.Path+"  →  "+Destination;}}
     public long Size {get{return Item.Folder||Status==JobStatus.Skipped?0:Item.Size;}}
     public double Percent {get{return Status==JobStatus.Done?100:Size==0?0:Math.Min(100,Done*100.0/Size);}}
     public string Amount {get{return Item.Folder?(Status==JobStatus.Done?"空文件夹":"文件夹"):FileItem.Units(Done)+" / "+FileItem.Units(Item.Size);}}
-    public double Speed {get{return Status==JobStatus.Running?Done/Math.Max(.1,Clock.Elapsed.TotalSeconds):0;}}
-    public string Hint {get{return string.IsNullOrEmpty(Error)?Route:Error;}}
+    public double Speed {get{return Status==JobStatus.Running&&Phase==null?Math.Max(0,Done-StartedAt)/Math.Max(.1,Clock.Elapsed.TotalSeconds):0;}}
+    public string Hint {get{return string.IsNullOrEmpty(Error)?Route+
+        (Status==JobStatus.Done&&Fingerprint!=null?"\nSHA-256  "+Fingerprint:""):Error;}}
     public string Label {get{
         switch(Status){
-            case JobStatus.Running:return Cancel!=null&&Cancel.IsCancellationRequested?"正在取消":(Done>0&&Percent<.1?"<0.1":Percent.ToString("0.#"))+"%   ·   "+FileItem.Units(Speed)+"/s";
-            case JobStatus.Done:return "已完成";
+            case JobStatus.Running:return Cancel!=null&&Cancel.IsCancellationRequested?"正在停止":Phase??((Done>0&&Percent<.1?"<0.1":Percent.ToString("0.#"))+"%   ·   "+FileItem.Units(Speed)+"/s");
+            case JobStatus.Paused:return "已暂停";
+            case JobStatus.Offline:return "等待手机连接";
+            case JobStatus.Changed:return "需要重新传输";
+            case JobStatus.Removing:return "待清理";
+            case JobStatus.Done:return Fingerprint==null?"已完成":"已完成 · 已校验";
             case JobStatus.Skipped:return "已跳过";
             case JobStatus.Failed:return "传输失败";
             case JobStatus.Canceled:return "已取消";
@@ -223,34 +297,79 @@ internal sealed class TransferJob : System.ComponentModel.INotifyPropertyChanged
         }
     }}
     public bool Pending {get{return Status==JobStatus.Running||Status==JobStatus.Waiting;}}
-    public bool Failed {get{return Status==JobStatus.Failed;}}
+    public bool Failed {get{return Status==JobStatus.Failed||Status==JobStatus.Changed;}}
     public bool CanRetry {get{return !NoRetry&&(Failed||Status==JobStatus.Canceled);}}
-    public string ActionText {get{return Pending?"取消":CanRetry?"重试":"";}}
+    public string ActionText {get{return Status==JobStatus.Done&&Stage!=null?"打开目录":Past?"":Pending||Status==JobStatus.Offline?"暂停":Status==JobStatus.Paused?"继续":Status==JobStatus.Changed?"从头传":CanRetry?"重试":"";}}
+    public string CancelText {get{return ActiveRecord?"取消":"";}}
     public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
     public void Refresh(){
         if(PropertyChanged!=null)PropertyChanged(this,new System.ComponentModel.PropertyChangedEventArgs(""));
     }
-    public void Run(CancellationToken token,Action tick){
+    public string PartId=Guid.NewGuid().ToString("N");
+    public string Part {get{return Target.Child(Parent,".ssm-r-"+PartId+".part");}}
+    public string Fingerprint,PreviousHash;
+    public volatile string Phase;
+    public long StartedAt;
+    public volatile JobStatus StopAs=JobStatus.Canceled;
+    public bool ActiveRecord {get{return Pending||Status==JobStatus.Paused||Status==JobStatus.Offline||CanRetry&&Status!=JobStatus.Canceled;}}
+    public void Run(CancellationToken token,Action tick,Action checkpoint=null){
         token.ThrowIfCancellationRequested();
-        string temp=Target.Child(Parent,".ssm-"+Guid.NewGuid().ToString("N")+".part");
+        string temp=Part;
         try{
-            Source.Read(Item.Path,input=>Target.Write(temp,Size,output=>{
-                byte[] buffer=new byte[131072];int count;
-                while((count=input.Read(buffer,0,buffer.Length))>0){
-                    token.ThrowIfCancellationRequested();
-                    if(count>Size-Done)throw new IOException("文件大小已变化，请刷新后重试。");
-                    output.Write(buffer,0,count);
-                    Interlocked.Add(ref Done,count);
-                    if(tick!=null)tick();
-                }
-            },token),token);
+            Phase="校验原文件";
+            if(Source.Length(Item.Path,token)!=Size)throw new FileChanged("原文件大小已变化，请确认后重新传输。");
+            string hash=Source.Hash(Item.Path,-1,token);
+            if(Fingerprint!=null&&Fingerprint!=hash)throw new FileChanged("原文件内容已变化，请确认后重新传输。");
+            long offset=Target.Length(temp,token);
+            if(offset<0&&Fingerprint!=null&&Target.Length(Destination,token)==Size&&Target.Hash(Destination,-1,token)==hash){
+                Done=Size;return;
+            }
+            if(Replace){
+                string current=Target.Length(Destination,token)<0?"":Target.Hash(Destination,-1,token);
+                if(PreviousHash!=null&&PreviousHash!=current)throw new FileChanged("目标文件已被改动，未覆盖原文件。");
+                PreviousHash=current;
+            }
+            if(Fingerprint==null&&offset>=0)throw new FileChanged("已存在其他临时文件。");
+            Fingerprint=hash;
+            if(checkpoint!=null)checkpoint();
             token.ThrowIfCancellationRequested();
-            if(Done!=Size)throw new IOException("文件大小已变化，请刷新后重试。");
-            Target.Move(temp,Destination,false,Replace,token);
+            if(offset>Size)throw new FileChanged("临时文件长度异常。");
+            if(offset>0){
+                Phase="核对续传位置";
+                if(Target.Hash(temp,-1,token)!=(offset==Size?hash:Source.Hash(Item.Path,offset,token)))
+                    throw new FileChanged("已传部分校验不一致，未继续写入。");
+            }
+            if(offset==0){Target.Delete(temp,false,token);offset=-1;}
+            Done=StartedAt=Math.Max(0,offset);
+            Clock.Restart();Phase=null;
+            if(offset<Size){
+                Source.Read(Item.Path,StartedAt,input=>Target.Write(temp,Size,StartedAt,output=>{
+                    byte[] buffer=new byte[131072];int count;
+                    while((count=input.Read(buffer,0,buffer.Length))>0){
+                        token.ThrowIfCancellationRequested();
+                        if(count>Size-Done)throw new FileChanged("原文件大小已变化。");
+                        output.Write(buffer,0,count);
+                        Interlocked.Add(ref Done,count);
+                        if(tick!=null)tick();
+                    }
+                },token),token);
+            }
+            Phase="校验接收文件";
+            token.ThrowIfCancellationRequested();
+            if(Done!=Size||Target.Length(temp,token)!=Size||Target.Hash(temp,-1,token)!=hash)
+                throw new FileChanged("文件未通过 SHA-256 校验，原文件已保留。");
+            if(Replace){
+                string current=Target.Length(Destination,token)<0?"":Target.Hash(Destination,-1,token);
+                if(current!=PreviousHash)throw new FileChanged("目标文件已变化，未覆盖。");
+            }
+            token.ThrowIfCancellationRequested();
+            Target.Move(temp,Destination,false,Replace&&PreviousHash!="",token);
         }catch{
-            try{Target.Delete(temp,false,CancellationToken.None);}catch{}
+            if(checkpoint==null&&Fingerprint!=null){
+                try{Target.Delete(temp,false,CancellationToken.None);}catch{}
+            }
             throw;
-        }
+        }finally{Phase=null;}
     }
     public string Parent;
 }

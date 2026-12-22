@@ -133,6 +133,7 @@ internal sealed class Removal {
             Updates(install,false);
             OldWorkers();
             if(purge){
+                TransferHistory.Purge();
                 foreach(var path in custom)Preferences(path,true);
                 Preferences(install,false);
                 Preferences(local,false);

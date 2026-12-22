@@ -1,6 +1,6 @@
-# 随手投屏 v1.18.1 安装版
+# 随手投屏 v1.19.0 安装版
 
-从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64-setup.exe)、[GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64-setup.exe) 或 [Gitee](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.18.1/SuiShouMirror-v1.18.1-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
+从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.19.0/SuiShouMirror-v1.19.0-win-x64-setup.exe)、[GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.19.0/SuiShouMirror-v1.19.0-win-x64-setup.exe) 或 [Gitee](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.19.0/SuiShouMirror-v1.19.0-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
 
 如遇「Windows 已保护你的电脑」，请先看[疑难解答](../README.md#疑难解答)。本页下方列出了安装包、便携 ZIP 和主程序的 SHA-256 校验值。
 
@@ -16,6 +16,6 @@
 
 | 文件 | 校验值 |
 | --- | --- |
-| 安装版 EXE | A75319D775B92286053B274C135D93279BE0FC171E017BBF0756E3DC7E10ACC0 |
-| 便携版 ZIP | D1C8007F98B9C62D89EF6A9051DBD7A4A5AAD1D2DB05C22620F53C0F8E8EDB27 |
-| 两个版本的主程序 | F883371D63FF7EE8F7CE84122EE4DDB3278D8A88D4F980821B75D6318B2D2E91 |
+| 安装版 EXE | CB6097E287170DD97C5A411866995685927B3C59122D0B10CBCD68F46A311D51 |
+| 便携版 ZIP | C88A9B5A3AB36A2400677640CD2D5526F474CC96D455ECEF79406A55D74501A7 |
+| 两个版本的主程序 | 05861A644743A87D21BCC6E2B1107F1DECC56C2CD0E1A66506FD0D60A841722B |

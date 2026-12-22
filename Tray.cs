@@ -159,7 +159,7 @@ internal partial class Wizard {
         win.Dispatcher.BeginInvoke((Action)delegate{
             if(closed||quit)return;
             inTray=true;win.Hide();
-            if(!busy)poll.Stop();
+            if(!busy&&!TransferPolling)poll.Stop();
         });
     }
     void ShowMain(){
@@ -238,7 +238,7 @@ internal partial class Wizard {
         if(concealed){Uncover(true);return;}
         previousFocus=GetForegroundWindow();HideVisible();
         if(hidden.Count==0 && startingMirror==null && !busy){ShowMain();return;}
-        concealed=true;hideGuard.Start();if(!busy)poll.Stop();UpdateTray();
+        concealed=true;hideGuard.Start();if(!busy&&!TransferPolling)poll.Stop();UpdateTray();
     }
     void MirrorStarting(Process p){
         win.Dispatcher.Invoke((Action)delegate{startingMirror=p;if(concealed)HideProjection(p);});

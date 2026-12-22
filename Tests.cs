@@ -467,6 +467,7 @@ internal partial class Wizard {
                 return app.Run(dummy);
             }
             if(args.Contains("files"))return FileTests();
+            if(args.Contains("large-seed")||args.Contains("large-restore"))return LargeResume(args.Contains("large-seed"));
             if(args.Contains("storage"))return StorageTests();
             if(args.Contains("cnb-live"))return TestCnbLive();
             if(args.Contains("source-live"))return TestSourceLive();

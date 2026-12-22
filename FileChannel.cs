@@ -7,6 +7,9 @@ using System.Threading;
 
 // Use the dedicated loopback server directly. Windows adb.exe shell pipes may
 // translate CR/LF and treat 0x1a as EOF even with a raw terminal on the device.
+internal sealed class FileLinkLost:IOException {
+    internal FileLinkLost(string message):base(message){}
+}
 internal sealed class FileChannel : Stream {
     readonly NetworkStream wire;
     readonly byte[] header=new byte[5];
@@ -17,7 +20,7 @@ internal sealed class FileChannel : Stream {
     void Exact(byte[] bytes,int offset,int count){
         while(count>0){
             int n=wire.Read(bytes,offset,count);
-            if(n==0)throw new EndOfStreamException("手机连接中断，请重新连接后打开文件管理。");
+            if(n==0)throw new FileLinkLost("等待原手机重新连接。");
             count-=n;offset+=n;
         }
     }
@@ -31,7 +34,7 @@ internal sealed class FileChannel : Stream {
         wire.Write(Encoding.ASCII.GetBytes(bytes.Length.ToString("X4")),0,4);
         wire.Write(bytes,0,bytes.Length);
         string result=ReadText(4);
-        if(result=="FAIL")throw new IOException("手机连接不可用，请重新打开文件管理。"+ReadText(Convert.ToInt32(ReadText(4),16)));
+        if(result=="FAIL")throw new FileLinkLost("手机连接不可用。"+ReadText(Convert.ToInt32(ReadText(4),16)));
         if(result!="OKAY")throw new IOException("ADB 服务响应异常。");
     }
     void Header(byte type,int count){
@@ -79,12 +82,17 @@ internal sealed class FileChannel : Stream {
                 var channel=new FileChannel(client.GetStream());
                 channel.Request(selector);
                 channel.Request("shell,v2,raw:"+script);
+                if(script.Contains("sha256sum"))client.ReceiveTimeout=600000;
                 if(input!=null)input(channel);
                 channel.Header(4,0); // CLOSE_STDIN, without closing stdout or losing shell status.
                 if(output!=null)output(channel);
                 if(!channel.exited)channel.CopyTo(Stream.Null);
                 token.ThrowIfCancellationRequested();
-            }catch{token.ThrowIfCancellationRequested();throw;}
+            }catch(Exception ex){
+                token.ThrowIfCancellationRequested();
+                if(ex.GetBaseException() is SocketException)throw new FileLinkLost("手机连接中断，等待重新连接。");
+                throw;
+            }
         }
     }
     public override bool CanRead{get{return true;}}

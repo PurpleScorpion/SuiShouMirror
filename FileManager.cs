@@ -14,24 +14,61 @@ using System.Windows.Threading;
 
 internal partial class Wizard {
     readonly Dictionary<string,FileManager> managers=new Dictionary<string,FileManager>();
+    readonly Dictionary<string,Task<PhoneFiles>> fileDevices=new Dictionary<string,Task<PhoneFiles>>();
+    bool TransferPolling {get{return managers.Values.Any(m=>m.NeedsConnection);}}
     void OpenFiles(){
-        var device=selected;
-        if(device==null||device.Info.Blocked)return;
-        string key=device.Id+"#"+device.Transport;
-        FileManager fm;
-        if(managers.TryGetValue(key,out fm)){
-            if(fm.Window.WindowState==WindowState.Minimized)fm.Window.WindowState=WindowState.Normal;
-            fm.Window.Activate();return;
+        if(selected!=null&&!selected.Info.Blocked)ConnectFiles(selected,true);
+    }
+    static string FileConnection(Phone p){return p.Id+"#"+p.Transport;}
+    void UpdateFileDevices(Snapshot scan){
+#if TEST
+        if(!started)return;
+#endif
+        if(managers.Count==0&&!TransferHistory.Any)return;
+        var connections=new HashSet<string>(scan.Phones.Where(p=>!p.Info.Blocked).Select(FileConnection));
+        foreach(var key in fileDevices.Keys.Where(s=>!connections.Contains(s)).ToList())fileDevices.Remove(key);
+        foreach(var fm in managers.Values.ToArray()){
+            var mobile=fm.Mobile.Store as PhoneFiles;
+            if(mobile==null)continue;
+            if(!connections.Contains(mobile.Connection))fm.Disconnect();
+            Task<PhoneFiles> stale;
+            if(fm.Offline&&fileDevices.TryGetValue(mobile.Connection,out stale)&&stale.Status==TaskStatus.RanToCompletion&&stale.Result==mobile)
+                fileDevices.Remove(mobile.Connection);
         }
+        foreach(var p in scan.Phones.Where(p=>!p.Info.Blocked))ConnectFiles(p,false);
+    }
+    async void ConnectFiles(Phone device,bool show){
+        string link=FileConnection(device);
+        Task<PhoneFiles> found;
+        if(!fileDevices.TryGetValue(link,out found)){
+            found=Task.Run(()=>{var phone=new PhoneFiles(device);phone.Identify();return phone;});
+            fileDevices.Add(link,found);
+        }else if(!show&&!found.IsCompleted)return;
         try{
-            string local=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");
-            if(!Directory.Exists(local))local=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            fm=new FileManager(Model(device)+"   ·   "+DeviceAddress(device),local,new PhoneFiles(device),PhoneFiles.Root);
-            fm.Window.Owner=win;fm.Window.Icon=win.Icon;
-            fm.Window.Closed+=delegate{managers.Remove(key);};
-            fm.Window.Show();
-            managers.Add(key,fm);
-        }catch(Exception ex){Note(ex.GetBaseException().Message);}
+            var remote=await found;
+            Task<PhoneFiles> current;
+            if(quit||closed||!fileDevices.TryGetValue(link,out current)||current!=found||
+                !snapshot.Phones.Any(p=>FileConnection(p)==link&&!p.Info.Blocked))return;
+            string key=remote.DeviceKey,title=Model(device)+"   ·   "+DeviceAddress(device);
+            FileManager fm;
+            if(!managers.TryGetValue(key,out fm)){
+                var history=new TransferHistory(key);
+                if(!show&&!File.Exists(history.PathName))return;
+                string local=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");
+                if(!Directory.Exists(local))local=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                fm=new FileManager(title,local,remote,PhoneFiles.Root,history);
+                fm.Window.Owner=win;fm.Window.Icon=win.Icon;
+                fm.Window.Closed+=delegate{managers.Remove(key);};
+                managers.Add(key,fm);
+            }else if(fm.Offline)fm.Reconnect(key,remote,title);
+            if(!show)return;
+            if(!fm.Window.IsVisible)fm.Window.Show();
+            if(fm.Window.WindowState==WindowState.Minimized)fm.Window.WindowState=WindowState.Normal;
+            fm.Window.Activate();
+        }catch(Exception ex){
+            if(found.IsFaulted)fileDevices.Remove(link);
+            if(show)Note("无法打开文件管理。"+ex.GetBaseException().Message);
+        }
     }
 }
 
@@ -101,7 +138,8 @@ internal sealed partial class FileManager {
     T Get<T>(string id) where T:FrameworkElement{return (T)Window.FindName(id);}
     Button B(string id){return Get<Button>(id);}
     bool Busy {get{return active!=null||accept!=null||life.IsCancellationRequested;}}
-    public FileManager(string title,string local,FileStore remote,string root){
+    public FileManager(string title,string local,FileStore remote,string root,TransferHistory history=null){
+        journal=history;
         using(var stream=Bridge.Resource("files.xaml"))Window=(Window)XamlReader.Load(stream);
         Window.MaxHeight=SystemParameters.WorkArea.Height;Window.MaxWidth=SystemParameters.WorkArea.Width;
         Window.MinHeight=Math.Min(Window.MinHeight,Window.MaxHeight);Window.MinWidth=Math.Min(Window.MinWidth,Window.MaxWidth);
@@ -109,7 +147,7 @@ internal sealed partial class FileManager {
         Get<TextBlock>("PhoneName").Text=title;
         PC=Create(new LocalFiles(),local,false);
         Mobile=Create(remote,root,true);
-        SetupQueue();
+        restoring=true;SetupQueue();restoring=false;
         B("Dismiss").Click+=delegate{Dismiss();};
         B("Accept").Click+=delegate{Confirm();};
         Window.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
@@ -120,16 +158,18 @@ internal sealed partial class FileManager {
             }
         };
         Window.Loaded+=delegate{
-            Status("已就绪","双击进入文件夹，按住 Ctrl 或 Shift 多选。传输时可打开列表查看每个文件的进度。");
+            if(jobs.Count==0)Status("已就绪","双击进入文件夹，按住 Ctrl 或 Shift 多选。传输中断后连接原手机可自动续传。");
+            else PaintQueue();
             Load(PC,local);Load(Mobile,root);
         };
         Window.Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e){
             if((active!=null||batch!=null)&&!Window.Dispatcher.HasShutdownStarted){
                 e.Cancel=true;closing=true;
-                Window.Dispatcher.BeginInvoke((Action)CancelAll);return;
+                Window.Dispatcher.BeginInvoke((Action)Suspend);return;
             }
         };
-        Window.Closed+=delegate{timer.Stop();life.Cancel();};
+        Window.Closed+=delegate{timer.Stop();Persist();life.Cancel();};
+        Restore();
     }
     void Status(string title,string detail,bool error=false){
         var label=Get<TextBlock>("Status");
@@ -236,7 +276,7 @@ internal sealed partial class FileManager {
         p.Button("Up").IsEnabled=!p.Loading&&p.Folder!=""&&(p!=Mobile||p.Folder!=p.Root);
         p.Button("Send").IsEnabled=ok&&count>0&&CanReceive(p==PC?Mobile:PC);
     }
-    bool CanReceive(Pane p){return p!=null&&p.Ready&&p.Folder!=""&&!p.Loading&&!Busy&&!planning&&!staging&&!closing&&(batch==null||!batch.IsCancellationRequested);}
+    bool CanReceive(Pane p){return p!=null&&p.Ready&&p.Folder!=""&&!p.Loading&&!Busy&&!planning&&!staging&&!closing&&!offline&&(batch==null||!batch.IsCancellationRequested);}
     async void Load(Pane p,string path){
         if(Busy||p.Loading)return;
         p.Loading=true;
@@ -259,7 +299,7 @@ internal sealed partial class FileManager {
             p.Remember();
             string previous=p.Ready?p.Folder:null;
             p.Folder=path;p.Ready=true;
-            var ordered=items.OrderByDescending(x=>x.Folder).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ToList();
+            var ordered=items.Where(i=>!System.Text.RegularExpressions.Regex.IsMatch(i.Name,@"^\.ssm-r-[0-9a-f]{32}\.part$")).OrderByDescending(x=>x.Folder).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ToList();
             p.Entries.ItemsSource=ordered;
             p.Restore(ordered,previous);
             empty.Text="此文件夹为空，可拖入文件或文件夹";
@@ -397,22 +437,29 @@ internal sealed partial class FileManager {
         };
     }
     internal string[] Export(List<FileItem> items){
-        if(Busy||batch!=null){
+        if(Busy||batch!=null||jobs.Any(j=>j.ActiveRecord||j.Status==JobStatus.Removing)){
             Status("请先完成当前传输","也可以把文件拖到左栏，加入传输列表。");return null;
         }
         string folder=FileDrag.StagingFolder();
-        staging=true;
+        staging=true;bool delivered=false;
         try{
             var frame=new DispatcherFrame();
             exportFrame=frame;
             Enqueue(Mobile.Store,items,PC.Store,folder,Conflict.Keep);
             if(batch!=null)Dispatcher.PushFrame(frame);
-            if(batch!=null||planningError!=null||jobs.Any(j=>j.Status!=JobStatus.Done))return null;
+            if(batch!=null||planningError!=null||jobs.Any(j=>j.Status!=JobStatus.Done)){
+                ShowQueue(true);return null;
+            }
             Status("文件已准备好","请在资源管理器中完成复制。");
-            return Directory.GetFileSystemEntries(folder);
+            string[] result=Directory.GetFileSystemEntries(folder);
+            delivered=true;
+            foreach(var job in jobs){job.Stage=null;job.Refresh();}
+            Persist();
+            return result;
         }catch(Exception ex){Status("拖放未完成",ex.GetBaseException().Message,true);return null;}
         finally{
-            exportFrame=null;staging=false;FileDrag.ScheduleCleanup(folder);
+            exportFrame=null;staging=false;
+            if(delivered||!jobs.Any(j=>j.Stage==folder&&j.Status!=JobStatus.Canceled))FileDrag.ScheduleCleanup(folder);
             Update(PC);Update(Mobile);
         }
     }

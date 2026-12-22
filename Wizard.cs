@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.18.1.0")]
+[assembly: AssemblyVersion("1.19.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -234,6 +234,7 @@ internal partial class Wizard {
                 finishUpgrade();finishUpgrade=null;WatchUninstall();
             }
             poll.Start();
+            UpdateFileDevices(snapshot);
         }catch(Exception e){
             if(finishUpgrade!=null){ExitTray();return;}
             Layout(0,"暂时无法启动","正在检查组件");Find<StackPanel>("Steps").Children.Clear();Find<Button>("ReturnHome").Visibility=Visibility.Hidden;
@@ -372,7 +373,7 @@ internal partial class Wizard {
         }finally{pass=null;Lock(false);}
     }
     async void Refresh(){
-        if(busy||scanning||closed||concealed||inTray)return;
+        if(busy||scanning||closed||((concealed||inTray)&&!TransferPolling))return;
         scanning=true;
         int rev=revision;
         try{
@@ -387,7 +388,7 @@ internal partial class Wizard {
                 updated=await Task.Run(()=>Bridge.Scan());
                 if(busy||closed||rev!=revision)return;
             }
-            snapshot=updated;Status();UpdateDetails();
+            snapshot=updated;UpdateFileDevices(snapshot);Status();UpdateDetails();
             if(qrName!=null){
                 if(DateTime.UtcNow>=qrExpiry){PairQR();Note("二维码已自动刷新，请扫描新码。",false);return;}
                 PairingState();
