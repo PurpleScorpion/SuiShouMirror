@@ -2,6 +2,8 @@
 
 从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe)、[GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) 或 [Gitee](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
 
+如遇「Windows 已保护你的电脑」，请先看[疑难解答](../README.md#疑难解答)。本页下方列出了安装包、便携 ZIP 和主程序的 SHA-256 校验值。
+
 从 v1.16.0 开始，安装版点「立即更新」即可下载安装包、校验文件并在原目录升级。选择后台下载时，结束投屏后点「安装并重启」。从 v1.15.x 或更早版本升级仍沿用原流程，无需卸载。
 
 首次安装到空目录时会复制便携版配置，保留原文件。配置默认保存在安装目录中，可在「使用帮助 → 配置与清理」更改。

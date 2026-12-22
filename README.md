@@ -15,6 +15,8 @@
 
 在 Gitee 的文件夹中直接下载 EXE 可能要求登录。可用上表中的发行版附件，无需登录 CNB。
 
+> 启动时看到蓝色的「Windows 已保护你的电脑」？请先看[疑难解答](#疑难解答)，也可以[下载源码自行编译](#从源码构建)。
+
 [安装版文件夹与校验值](./安装版/)　·　[便携版文件夹](./便携版/)　·　[单独下载便携 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.17.1/便携版/随手投屏%20v1.17.1.exe)　·　[使用说明](./使用说明.md)
 
 ![随手投屏 v1.17.1 首页](docs/v1.17.1/home.png)
@@ -142,7 +144,7 @@
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
 
-> 无线调试会授权电脑调试手机。请只配对自己信任的电脑，不要分享二维码或配对码。使用结束可关闭无线调试。在借用的电脑上使用后，请在手机的「已配对的设备」中取消配对。程序未做代码签名，建议从本仓库下载并对照[安装版和 ZIP 校验值](./安装版/)或[便携版 EXE 校验值](./便携版/使用前请读.txt)核对文件。
+> 无线调试会授权电脑调试手机。请只配对自己信任的电脑，不要分享二维码或配对码。使用结束可关闭无线调试。在借用的电脑上使用后，请在手机的「已配对的设备」中取消配对。
 
 ## 键鼠映射
 
@@ -197,7 +199,31 @@
 
 ![高级设置中的鼠标模式和自动检查更新选项](docs/v1.17.1/preferences.png)
 
+## 疑难解答
+
+### 为什么打开安装包或便携版时，Windows 提示「已保护你的电脑」？
+
+随手投屏的安装程序和主程序目前都没有 Windows 代码签名，所以 Windows 会显示「发布者未知」。[Microsoft Defender SmartScreen](https://learn.microsoft.com/zh-cn/windows/apps/package-and-deploy/smartscreen-reputation) 还会参考下载文件的信誉。新版本尚未积累足够信誉时，可能出现下图中的蓝色提示。
+
+![SmartScreen 提示「Windows 已保护你的电脑」，以 v1.15.2 为例](docs/troubleshooting/windows-smartscreen.png)
+
+**不确定文件是否可信时，请先选「不运行」。** 这条提示本身不能证明文件有害或安全。
+
+- **核对下载文件**　从本页列出的项目发行版下载，用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath "文件路径"` 计算校验值，与[同版本的校验表](./安装版/README.md#sha-256)对照。安装包、便携 ZIP 和解压后的主程序各有一行。校验值不符时请勿运行。
+- **自行编译**　如果对预编译程序有疑虑，可以下载对应版本的源代码，检查代码和构建脚本，再按下方的[构建步骤](#从源码构建)生成自己的程序。
+
+<details>
+<summary>为什么暂时没有代码签名？查看 SignPath Foundation 审核回复（已脱敏）</summary>
+
+项目曾申请 SignPath Foundation 的免费开源签名服务。基金会认为项目目前的社区使用情况和独立公开评价还不足以支持申请，欢迎在获得更广泛认可后再次申请。
+
+![SignPath Foundation 审核回复节选，已裁去姓名、邮箱和引用邮件](docs/troubleshooting/signpath-decision.png)
+
+</details>
+
 ## 从源码构建
+
+[下载 v1.17.1 源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/archive/refs/tags/v1.17.1.zip)，解压后打开包含 `build.ps1` 的目录。请使用根目录下构建出的程序，仓库中 `安装版` 和 `便携版` 文件夹里的 EXE 是预编译文件。
 
 需要 Windows x64、.NET Framework 4.8、PowerShell 7、Windows tar 以及 x64 MinGW 工具链。开发环境使用 TDM-GCC-64。确认 `gcc.exe`、`windres.exe`、`objdump.exe` 在 PATH 中。
 
