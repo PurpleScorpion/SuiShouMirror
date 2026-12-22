@@ -72,9 +72,9 @@ if($Package){
  $exe=Join-Path $PSScriptRoot "$product.exe"
  $hash=(Get-FileHash -LiteralPath $exe).Hash
  Copy-Item -LiteralPath $exe -Destination $portable
- Copy-Item -LiteralPath '.\便携版\许可与第三方声明.txt' -Destination $portable
- $readme=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '便携版\使用前请读.txt'))
- $readme=$readme -replace '随手投屏 v\d+\.\d+\.\d+',$product -replace '(?m)^[A-F0-9]{64}\r?$',$hash
+ Copy-Item -LiteralPath '.\packaging\许可与第三方声明.txt' -Destination $portable
+ $readme=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'packaging\使用前请读.txt'))
+ $readme=$readme.Replace('{{tag}}',"v$version").Replace('{{sha256}}',$hash)
  if(!$readme.Contains($hash)){throw 'Missing portable SHA-256'}
  [IO.File]::WriteAllText((Join-Path $portable '使用前请读.txt'),$readme)
  $bundle=Join-Path $Cache "$product.zip"

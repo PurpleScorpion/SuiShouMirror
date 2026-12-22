@@ -26,5 +26,4 @@ hotkey.txt
 tray-tests/
 test-*.txt
 /*.png
-!/便携版/随手投屏 v*.*.*.exe
-!/安装版/随手投屏 v*.*.* 安装版.exe
+__pycache__/

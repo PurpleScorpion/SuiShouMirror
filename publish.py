@@ -3,6 +3,7 @@ import argparse
 import base64
 from getpass import getpass
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -168,38 +169,62 @@ def push(tag, token):
                 'Unexpected branch or tag on ' + url)
 
 
-def publish(args, token):
+def prepare_release(args):
+    """Validate the exact bytes to upload against the source tree and published checksums."""
     tag = args.tag
-    require(re.fullmatch(r'v\d+\.\d+\.\d+', tag), 'Expected vX.Y.Z')
-    require(run('git', 'branch', '--show-current') == 'main' and not run('git', 'status', '--porcelain'),
-            'Commit the release on a clean main branch first.')
-    require(run('git', 'rev-parse', tag + '^{commit}') == run('git', 'rev-parse', 'HEAD'),
-            'Tag must point to HEAD.')
+    require(re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', tag), 'Expected vX.Y.Z')
+    source = (ROOT / 'Wizard.cs').read_text(encoding='utf-8-sig')
+    require(f'[assembly: AssemblyVersion("{tag[1:]}.0")]' in source, 'Version mismatch in Wizard.cs.')
+    require(not run('git', 'ls-files', '--', ':(icase)*.exe', ':(icase)*.zip'),
+            'Publish EXE and ZIP files as release assets only.')
     name = f'SuiShouMirror-{tag}-win-x64.zip'
     data = args.archive.read_bytes()
     digest = sha(data)
     exe = f'便携版/随手投屏 {tag}.exe'
-    with zipfile.ZipFile(args.archive) as z:
-        files = [i.filename.replace('\\', '/') for i in z.infolist()]
-        expected = [exe, '便携版/许可与第三方声明.txt', '便携版/使用前请读.txt']
-        require(sorted(files) == sorted(expected), 'Unexpected package contents.')
-        for i, path in zip(z.infolist(), files):
-            require(z.read(i) == (ROOT / path).read_bytes(), 'Portable folder mismatch: ' + path)
-    exe_digest = sha((ROOT / exe).read_bytes())
-    require(exe_digest.upper() in (ROOT / expected[-1]).read_text(encoding='utf-8'), 'EXE hash mismatch.')
+    templates = ROOT / 'packaging'
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        files = {i.filename.replace('\\', '/'): i for i in z.infolist()}
+        expected = {exe, '便携版/许可与第三方声明.txt', '便携版/使用前请读.txt'}
+        require(len(z.infolist()) == len(expected) and files.keys() == expected, 'Unexpected package contents.')
+        app = z.read(files[exe])
+        require(app.startswith(b'MZ'), 'Invalid portable executable.')
+        exe_digest = sha(app)
+        readme = (templates / '使用前请读.txt').read_bytes()
+        readme = readme.replace(b'{{tag}}', tag.encode()).replace(b'{{sha256}}', exe_digest.upper().encode())
+        require(z.read(files['便携版/使用前请读.txt']) == readme, 'Portable instructions or EXE hash mismatch.')
+        require(z.read(files['便携版/许可与第三方声明.txt']) == (templates / '许可与第三方声明.txt').read_bytes(),
+                'Portable license mismatch.')
     title, notes = args.notes.read_text(encoding='utf-8-sig').strip().split('\n', 1)
     title = title.lstrip('# ').strip()
-    require(tag in title and not re.search(r'(?im)^-\s+ZIP\s+', notes), 'Use the tag in the title and omit checksum lines.')
+    require(re.search(r'(?<![\w.])' + re.escape(tag) + r'(?![\w.])', title)
+            and not re.search(r'(?im)^\s*-\s+(ZIP|EXE|SETUP)\s+', notes),
+            'Use the tag in the title and omit checksum lines.')
     body = notes.strip() + f'\n\n### SHA-256\n\n- ZIP　{digest.upper()}\n- EXE　{exe_digest.upper()}\n'
     packages = {name: data}
     setup = args.archive.with_name(f'随手投屏 {tag} 安装版.exe')
     require(setup.is_file(), 'Missing installer.')
     installer = setup.read_bytes()
-    require(installer.startswith(b'MZ') and (ROOT / exe).read_bytes() in installer,
+    require(installer.startswith(b'MZ') and app in installer,
             'Installer does not embed the verified portable EXE.')
-    require(installer == (ROOT / '安装版' / setup.name).read_bytes(), 'Installer folder mismatch.')
+    # Only hashes are committed. Pin both whole packages, including the installer wrapper.
+    guide = (ROOT / 'docs' / 'installation.md').read_text(encoding='utf-8')
+    require(guide.startswith(f'# 随手投屏 {tag} 安装版\n'), 'Installation guide version mismatch.')
+    setup_digest = sha(installer)
+    for label, value in [('安装版 EXE', setup_digest), ('便携版 ZIP', digest), ('两个版本的主程序', exe_digest)]:
+        rows = [row for row in guide.splitlines() if row.startswith(f'| {label} |')]
+        require(rows == [f'| {label} | {value.upper()} |'],
+                f'docs/installation.md checksum mismatch: {label} {value.upper()}')
     packages[f'SuiShouMirror-{tag}-win-x64-setup.exe'] = installer
-    body += f'- SETUP　{sha(installer).upper()}\n'
+    body += f'- SETUP　{setup_digest.upper()}\n'
+    return title, body, packages
+
+
+def publish(tag, title, body, packages):
+    require(run('git', 'branch', '--show-current') == 'main' and not run('git', 'status', '--porcelain'),
+            'Commit the release on a clean main branch first.')
+    require(run('git', 'rev-parse', tag + '^{commit}') == run('git', 'rev-parse', 'HEAD'),
+            'Tag must point to HEAD.')
+    token = getpass('Gitee token (not saved): ')
     checks = {n: sha(b) for n, b in packages.items()}
     repo = gitee('', token)
     require(repo.get('full_name') == GE and repo['public'], 'Check public Gitee repository.')
@@ -271,9 +296,18 @@ if __name__ == '__main__':
     parser.add_argument('tag')
     parser.add_argument('archive', type=Path)
     parser.add_argument('notes', type=Path)
+    parser.add_argument('--check', action='store_true', help='Check local packages only. No credentials, network or publication.')
     options = parser.parse_args()
     try:
-        publish(options, getpass('Gitee token (not saved): '))
+        title, body, packages = prepare_release(options)
+        if options.check:
+            print(title, body, sep='\n')
+        else:
+            publish(options.tag, title, body, packages)
+    except zipfile.BadZipFile:
+        sys.exit('Invalid portable ZIP.')
     except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+        if options.check:
+            sys.exit('Local package check failed: ' + str(exc))
         sys.exit('Publication incomplete: '+type(exc).__name__+' '+str(getattr(exc, 'code', ''))+
                  '. Check the network and permissions, then retry with the original ZIP.')

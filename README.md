@@ -13,11 +13,11 @@
 | **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) | [下载安装程序](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64-setup.exe) |
 | **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64.zip) | [下载 ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.17.1/SuiShouMirror-v1.17.1-win-x64.zip) |
 
-在 Gitee 的文件夹中直接下载 EXE 可能要求登录。可用上表中的发行版附件，无需登录 CNB。
+**请用上表的 Releases 附件安装或运行。** 安装版选 `-setup.exe`，便携版选 `-win-x64.zip`。仓库首页的「下载 ZIP」和发行页的「Source code」用于获取源码。
 
 > 启动时看到蓝色的「Windows 已保护你的电脑」？请先看[疑难解答](#疑难解答)，也可以[下载源码自行编译](#从源码构建)。
 
-[安装版文件夹与校验值](./安装版/)　·　[便携版文件夹](./便携版/)　·　[单独下载便携 EXE](https://github.com/PurpleScorpion/SuiShouMirror/raw/refs/tags/v1.17.1/便携版/随手投屏%20v1.17.1.exe)　·　[使用说明](./使用说明.md)
+[安装说明与 SHA-256 校验值](./docs/installation.md)　·　[使用说明](./使用说明.md)　·　[历史版本](https://github.com/PurpleScorpion/SuiShouMirror/releases)
 
 ![随手投屏 v1.17.1 首页](docs/v1.17.1/home.png)
 
@@ -139,7 +139,7 @@
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 安装版按向导安装后启动。便携版解压 ZIP，双击 **`便携版\随手投屏 v1.17.1.exe`**。如果下载的是整个仓库，同样打开根目录下的 `便携版` 文件夹。无需安装编译工具。
+1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.17.1-win-x64.zip`，双击 **`便携版\随手投屏 v1.17.1.exe`**。两种版本都无需安装编译工具。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
@@ -209,7 +209,7 @@
 
 **不确定文件是否可信时，请先选「不运行」。** 这条提示本身不能证明文件有害或安全。
 
-- **核对下载文件**　从本页列出的项目发行版下载，用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath "文件路径"` 计算校验值，与[同版本的校验表](./安装版/README.md#sha-256)对照。安装包、便携 ZIP 和解压后的主程序各有一行。校验值不符时请勿运行。
+- **核对下载文件**　从本页列出的项目发行版下载，用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath "文件路径"` 计算校验值，与[同版本的校验表](./docs/installation.md#sha-256)对照。安装包、便携 ZIP 和解压后的主程序各有一行。校验值不符时请勿运行。
 - **自行编译**　如果对预编译程序有疑虑，可以下载对应版本的源代码，检查代码和构建脚本，再按下方的[构建步骤](#从源码构建)生成自己的程序。
 
 <details>
@@ -223,7 +223,7 @@
 
 ## 从源码构建
 
-[下载 v1.17.1 源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/archive/refs/tags/v1.17.1.zip)，解压后打开包含 `build.ps1` 的目录。请使用根目录下构建出的程序，仓库中 `安装版` 和 `便携版` 文件夹里的 EXE 是预编译文件。
+[下载主分支源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/archive/refs/heads/main.zip)，解压后打开包含 `build.ps1` 的目录。如需编译特定版本，请在[发行页](https://github.com/PurpleScorpion/SuiShouMirror/releases)选择相应版本的 **Source code (zip)**。旧标签的源码包可能包含预编译文件，自行构建时请使用下方命令生成的程序。
 
 需要 Windows x64、.NET Framework 4.8、PowerShell 7、Windows tar 以及 x64 MinGW 工具链。开发环境使用 TDM-GCC-64。确认 `gcc.exe`、`windres.exe`、`objdump.exe` 在 PATH 中。
 
@@ -233,7 +233,7 @@
 pwsh -File .\build.ps1
 ```
 
-第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.17.1.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。构建不会覆盖仓库里的便携版。加上 `-Package` 会在构建缓存目录同时生成便携 ZIP 和安装版 EXE。版本号来自 Wizard.cs 的程序集版本。
+第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下的 `随手投屏 v1.17.1.exe`。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。加上 `-Package` 会在构建缓存目录同时生成便携 ZIP 和安装版 EXE。版本号来自 Wizard.cs 的程序集版本。
 
 ```powershell
 pwsh -File .\build.ps1 -Test
@@ -254,4 +254,4 @@ pwsh -File .\build.ps1 -Test
 
 - 本项目自写代码采用 [MIT 许可证](LICENSE)。项目为独立开发，与各手机厂商、番茄小说及 scrcpy 官方无隶属关系。
 - [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) 提供投屏和控制功能。定制客户端的修改见 [构建脚本](build-mouse.ps1)、[本地触屏](local-touch.h) 和 [兼容模式输入](motion.h)。
-- [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) 用于生成配对二维码。第三方组件、应用图标及手机设置界面素材保留原有权利，详见 [许可与第三方声明](./便携版/许可与第三方声明.txt)。
+- [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) 用于生成配对二维码。第三方组件、应用图标及手机设置界面素材保留原有权利，详见 [许可与第三方声明](./packaging/许可与第三方声明.txt)。
