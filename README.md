@@ -217,7 +217,7 @@
 
 项目曾申请 SignPath Foundation 的免费开源签名服务。基金会认为项目目前的社区使用情况和独立公开评价还不足以支持申请，欢迎在获得更广泛认可后再次申请。
 
-![SignPath Foundation 审核回复节选，已裁去姓名、邮箱和引用邮件](docs/troubleshooting/signpath-decision.png)
+![SignPath Foundation 审核回复及申请回执，双方姓名均已遮挡](docs/troubleshooting/signpath-decision.png)
 
 </details>
 
