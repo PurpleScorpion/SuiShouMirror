@@ -27,7 +27,15 @@ internal partial class Wizard {
         ((TextBlock)dialog.FindName("HelpHotkey")).Text=HotText;
         ((Button)dialog.FindName("HelpBoss")).Click+=delegate{select(KeySettings);dialog.DialogResult=true;};
         ((Button)dialog.FindName("HelpUpdate")).Click+=delegate{select(()=>ManualUpdate(true));dialog.DialogResult=true;};
-        ((Button)dialog.FindName("HelpUninstall")).Click+=delegate{select(RequestRemoval);dialog.DialogResult=true;};
+        var remove=(Button)dialog.FindName("HelpUninstall");
+        Action removeAction=RequestRemoval;
+        if(!Installation.Installed){
+            ((TextBlock)dialog.FindName("RemovalLabel")).SetResourceReference(TextBlock.TextProperty,"Ui.Adb.Remove");
+            remove.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty,"Ui.Adb.Remove");
+            remove.SetResourceReference(FrameworkElement.ToolTipProperty,"Ui.Adb.PortableHint");
+            removeAction=RequestAdbRemoval;
+        }
+        remove.Click+=delegate{select(removeAction);dialog.DialogResult=true;};
         ((Button)dialog.FindName("HelpFolder")).Click+=delegate{
             try{OpenProfileFolder();}
             catch(Exception e){new AppPrompt(PromptKind.FolderError,e.Message).Show(dialog);}

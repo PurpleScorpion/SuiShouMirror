@@ -6,7 +6,8 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError, UpdateFailed }
+internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError, UpdateFailed,
+    RemoveAdb, AdbBusy, AdbRemoved, AdbFailed }
 internal enum PromptChoice { Cancel, Accept, Discard }
 
 // The close button, Escape and Alt+F4 never commit a destructive action.
@@ -24,10 +25,26 @@ internal sealed class AppPrompt {
         var cancel=Get<Button>("Cancel");
         var discard=Get<Button>("Discard");
         string title,body,icon;
-        bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate;
+        bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate||kind==PromptKind.RemoveAdb;
         bool notice=kind==PromptKind.FolderError||kind==PromptKind.InUse||kind==PromptKind.Error||kind==PromptKind.RemovalInfo||
-            kind==PromptKind.RemovalError||kind==PromptKind.Removed||kind==PromptKind.UpdateFailed;
+            kind==PromptKind.RemovalError||kind==PromptKind.Removed||kind==PromptKind.UpdateFailed||
+            kind==PromptKind.AdbBusy||kind==PromptKind.AdbRemoved||kind==PromptKind.AdbFailed;
         switch(kind){
+            case PromptKind.RemoveAdb:
+                title=L.T("Ui.Adb.Confirm");
+                body=argument;
+                icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
+                accept.Content=L.T("Ui.Adb.RemoveExit");
+                break;
+            case PromptKind.AdbBusy:
+            case PromptKind.AdbFailed:
+            case PromptKind.AdbRemoved:
+                title=L.T(kind==PromptKind.AdbRemoved?"Ui.Adb.Removed":kind==PromptKind.AdbBusy?"Ui.Adb.Busy":"Ui.Adb.Failed");
+                body=argument;
+                icon=kind==PromptKind.AdbRemoved?"M3 12 L9 18 L21 5":"M12 2 A10 10 0 1 1 11.99 2 M12 7 V8 M12 11 V17";
+                accept.Content=L.T(kind==PromptKind.AdbBusy?"Ui.UpdatePanel.OK":"Ui.AppPrompt.Finish");
+                if(kind==PromptKind.AdbRemoved)CloseAfterSuccess(3);
+                break;
             case PromptKind.Migrate:
                 title=L.T("Ui.AppPrompt.SettingsFoundInDestination");
                 body=L.T("Ui.AppPrompt.ExistingSettingsWillBeBackedUp")+argument;
@@ -103,7 +120,7 @@ internal sealed class AppPrompt {
         Get<TextBlock>("Heading").Text=title;
         Get<TextBlock>("Detail").Text=body;
         var glyph=Get<System.Windows.Shapes.Path>("Icon");glyph.Data=Geometry.Parse(icon);
-        if(destructive||kind==PromptKind.Error||kind==PromptKind.RemovalError){
+        if(destructive||kind==PromptKind.Error||kind==PromptKind.RemovalError||kind==PromptKind.AdbFailed){
             Get<Border>("IconBox").Background=Ink("FFECE8");glyph.Stroke=Ink("C83D36");
             if(destructive)accept.Background=Ink("C63F37");
         }
@@ -116,9 +133,8 @@ internal sealed class AppPrompt {
         View.PreviewKeyDown+=(sender,e)=>{if(e.Key==Key.Escape){e.Handled=true;View.Close();}};
         View.Loaded+=delegate{(destructive?cancel:accept).Focus();};
     }
-    void CloseAfterSuccess(){
+    void CloseAfterSuccess(int seconds=10){
         var label=Get<TextBlock>("Countdown");
-        int seconds=10;
         label.Visibility=Visibility.Visible;
         label.Text=L.F("Ui.AppPrompt.ClosesInS",seconds);
         var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};

@@ -11,7 +11,45 @@ using System.Windows.Interop;
 using System.Threading.Tasks;
 
 internal partial class Wizard {
-    bool removalOpen;
+    bool removalOpen,removingAdb;
+    static AppPrompt AdbRemovalPrompt(bool shared){
+        string message=L.T("Ui.Adb.Detail");
+        if(shared)message+="\n"+L.T("Ui.Adb.Shared");
+        return new AppPrompt(PromptKind.RemoveAdb,message);
+    }
+    bool CanRemoveAdb(){
+        var other=win.OwnedWindows.Cast<Window>().LastOrDefault(w=>w.IsVisible);
+        if(other==null&&!Projecting&&!busy&&transfer==null&&managers.Count==0)return true;
+        new AppPrompt(PromptKind.AdbBusy,L.T("Ui.Adb.BusyDetail")).Show(other??win);
+        return false;
+    }
+    async void RequestAdbRemoval(){
+        if(removalOpen||quit||closed||Installation.Installed)return;
+        removalOpen=true;
+        try{
+            if(!CanRemoveAdb()||AdbRemovalPrompt(Installation.Root!="").Show(win)!=PromptChoice.Accept)return;
+            if(quit||closed||!CanRemoveAdb())return;
+            // Keep the application mutex until the private server and its files
+            // are gone. A disposed AdbSession must never be reused in this app.
+            removingAdb=true;
+            poll.Stop();watch.Stop();Lock(true);win.IsEnabled=false;
+            Note(L.T("Ui.Adb.Removing"),false);
+            Exception failure=null;
+            try{
+                await Task.Run(()=>{
+                    Bridge.Server.Dispose();
+                    Removal.RemoveAdb();
+                });
+            }catch(Exception ex){failure=ex;}
+            if(closed||quit)return;
+            win.IsEnabled=true;
+            if(failure==null)new AppPrompt(PromptKind.AdbRemoved,L.T("Ui.Adb.Done")).Show(win);
+            else new AppPrompt(PromptKind.AdbFailed,L.F("Ui.Adb.FailedDetail",failure.Message)).Show(win);
+        }finally{
+            removalOpen=false;
+            if(removingAdb){removingAdb=false;ExitTray();}
+        }
+    }
     void RequestRemoval(){
         if(removalOpen||quit||closed)return;
         removalOpen=true;

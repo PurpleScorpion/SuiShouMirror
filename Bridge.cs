@@ -28,7 +28,12 @@ internal class Snapshot {
     public List<Service> Services=new List<Service>();
 }
 internal static class Bridge {
-    public static string Bin {get{return PlatformTools.Folder;}set{PlatformTools.Folder=value;}}
+    public static string Bin {
+        get{return PlatformTools.Folder;}
+#if TEST
+        set{PlatformTools.Folder=value;}
+#endif
+    }
     internal static readonly AdbSession Server=new AdbSession();
     static string Adb {get{return Path.Combine(Bin,"adb.exe");}}
     public static Stream Resource(string name){return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);}

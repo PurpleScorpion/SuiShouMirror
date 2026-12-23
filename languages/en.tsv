@@ -976,7 +976,7 @@ Ui.Tools.Title	Set up the Android connection
 Ui.Tools.Kicker	GET STARTED   /   THIS PC
 Ui.Tools.Intro	This PC needs Android Debug Bridge (ADB). Set it up once. Existing pairings are kept.
 Ui.Tools.Online	Get it from Google  ·  8 MB
-Ui.Tools.OnlineDetail	Read and accept the terms first. The app tries Google’s China server, then the global server if needed. It verifies the ZIP and extracts only three files.
+Ui.Tools.OnlineDetail	Read and accept the terms first. The app verifies the official ZIP and extracts only the three required files.
 Ui.Tools.Offline	Already have a ZIP? Import it offline
 Ui.Tools.OfflineDetail	Choose the original Windows ZIP for Platform Tools 37.0.4 or scrcpy 5.1 (x64).
 Ui.Tools.Terms	Read the Android SDK terms  ↗
@@ -997,7 +997,7 @@ Ui.Notices.HowTo	SuiShouMirror {0}  ·  Library sources\n\nBoth downloads includ
 Ui.Tools.Pending	ADB setup needed
 Ui.Tools.PickZip	Choose a local ZIP
 Ui.Tools.Direct	Download now
-Ui.Tools.Source	Google China first  ·  8 MB
+Ui.Tools.Source	Google  ·  8 MB
 Ui.Tools.Save	Save offline ADB ZIP
 Ui.Tools.SaveDetail	Save the original ZIP from Google. Copy it to the other PC and select “Import ZIP” without extracting it. This won’t change ADB on this PC.
 Ui.Tools.GoogleArchive	Platform Tools 37.0.4  ·  Windows  ·  8 MB
@@ -1005,12 +1005,12 @@ Ui.Tools.PickSave	Choose folder and download
 Ui.Tools.SaveFolder	Choose where to save the offline ADB ZIP
 Ui.Tools.Saved	Verified and saved to {0}
 Ui.Tools.ZipExists	A different ZIP with the same name already exists. Choose another folder.
-Ui.Tools.Consent	Read and accept the Android SDK terms first. If the China download fails, the app tries Google’s global server.
+Ui.Tools.Consent	Read and accept the Android SDK terms before downloading.
 Ui.Tools.Downloading	Downloading ADB  ·  Google China  ·  {0}%
-Ui.Tools.DownloadingGlobal	Downloading ADB  ·  Google global  ·  {0}%
+Ui.Tools.DownloadingGlobal	Downloading ADB  ·  Google Global  ·  {0}%
 Ui.Tools.Cancelled	Download canceled.
 Ui.Setup.AdbOnline	Download ADB from Google during setup (8 MB)
-Ui.Setup.AdbConsent	Read the terms first. If the China download fails, setup tries the global server.
+Ui.Setup.AdbConsent	Read and accept the Android SDK terms before downloading.
 Ui.Setup.AdbLocal	Offline ZIP  ·  {0}
 Ui.Setup.AdbReset	Use Google instead
 Ui.Setup.AdbAccept	Agree and install
@@ -1020,3 +1020,32 @@ Ui.Setup.AdbPrepare	Verifying ADB…
 Ui.Setup.AdbTerms	Android SDK terms  ↗
 Ui.Setup.AdbCheck	The ADB files changed. Review the download options.
 Ui.Setup.AdbLater	Install the app only. Set up ADB at first launch.
+Ui.Tools.Server	Download from
+Ui.Tools.Automatic	Auto
+Ui.Tools.China	China
+Ui.Tools.Global	Global
+Ui.Tools.AutoHint	Try China first, then Global if the download fails.
+Ui.Tools.ChinaHint	Use only Google’s China server (googledownloads.cn).
+Ui.Tools.GlobalHint	Use only Google’s global server (dl.google.com).
+Ui.Tools.SwitchSource	Slow download? Choose another source to restart the download.
+Ui.Tools.SourceError	Download or verification failed. Pick another source or try again.
+Ui.Tools.ConnectingGlobal	Connecting to Google’s global server…
+Ui.Tools.StreamGlobal	Downloading ADB  ·  Google Global
+Ui.Tools.StreamChina	Downloading ADB  ·  Google China
+Ui.Tools.Stop	Cancel download
+Ui.Adb.Remove	Remove ADB
+Ui.Adb.PortableHint	Remove the ADB files used by SuiShouMirror. You can delete the portable app after it exits.
+Ui.Adb.Confirm	Remove ADB and exit?
+Ui.Adb.Detail	This stops SuiShouMirror’s ADB server and removes its adb.exe and two DLLs. Pairings, settings, key layouts, saved ZIPs and other apps’ copies of ADB stay intact.\nDownload or import ADB again next time.
+Ui.Adb.Shared	The installed app shares this copy and will also need ADB.
+Ui.Adb.RemoveExit	Remove and exit
+Ui.Adb.Busy	ADB is in use
+Ui.Adb.BusyDetail	Finish mirroring, transfers and downloads. Close File Manager and any other dialogs, then try again.
+Ui.Adb.Removing	Stopping SuiShouMirror’s ADB server and removing its files…
+Ui.Adb.Removed	ADB removed
+Ui.Adb.Done	Your pairings, settings and key layouts are intact. You can delete the portable app after it exits.
+Ui.Adb.Failed	ADB removal incomplete
+Ui.Adb.FailedDetail	{0}\nSuiShouMirror will exit. Check the files and try again.
+Ui.Adb.Unsafe	Removal stopped because the folder contains a link or is inaccessible.
+Ui.Adb.Unknown	Removal stopped because {0} was changed, is read-only or could not be verified.
+Ui.Adb.InUse	Close any program using these ADB files and check your file permissions.

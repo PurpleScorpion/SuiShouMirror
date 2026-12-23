@@ -1,6 +1,6 @@
-# 随手投屏 v1.20.5 安装版
+# 随手投屏 v1.20.6 安装版
 
-从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.5/SuiShouMirror-v1.20.5-win-x64-setup.exe) 或 [GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.5/SuiShouMirror-v1.20.5-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
+从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64-setup.exe) 或 [GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
 
 可在安装向导中选择简体中文或 English。安装后，点击首页「文件管理」左侧的地球按钮即可更改语言。
 
@@ -10,7 +10,7 @@
 
 首次安装到空目录时会复制便携版配置，保留原文件。配置默认保存在安装目录中，可在「使用帮助 → 配置与清理」更改。
 
-本机会自动复用校验通过的 ADB。从 v1.20.4 起，若缺少 ADB，可以在确认安装时下载，选择「离线导入 ZIP」，或取消自动下载并在首次启动时准备。在线获取先尝试 Google 中国区，失败后自动切换到国际区。详见[首次准备 ADB](../README.md#首次准备-adb)。
+本机会自动复用校验通过的 ADB。从 v1.20.4 起，若缺少 ADB，可以在确认安装时下载，选择「离线导入 ZIP」，或取消自动下载并在首次启动时准备。选择「自动」会先试 Google 中国区，失败后切换到国际区。也可指定「中国区」或「国际区」。下载偏慢时可点其他来源，从头下载。点「取消下载」即可返回确认页。安装版与同一 Windows 账户的便携版共用 ADB。详见[首次准备 ADB](../README.md#首次准备-adb)。
 
 **第三方源码 ZIP** 供查阅、构建和替换 FFmpeg 与 libusb 等库使用，详见[库源码与替换](third-party-sources.md)。日常安装不需要下载源码包。
 
@@ -22,7 +22,7 @@
 
 | 文件 | 校验值 |
 | --- | --- |
-| 安装版 EXE | 4F297CF42BCFA538C1E89FCACCE89A98D3BEEDE296EA3C419A4772DCE131DC9F |
-| 便携版 ZIP | 1EF77CE82504E0C7EB2F6FC07A9E45F89C2283A56520284F63F9416BB35359C4 |
-| 两个版本的主程序 | 94AD2A707F4B5205B609BE586E31A4CD3BF77597942F3310D94DF6F7B1DE2493 |
-| 第三方源码 ZIP | 1D992DDE2E6D55BF307C18E70AD03AAF1D9CF00632359F659D07CA540C0CD073 |
+| 安装版 EXE | 2A86FBD0D8834ED7F9307A41ED221CA3AD02D43662FEB4EC78BCE90F9410728E |
+| 便携版 ZIP | D0C2A32CB62C0275F953BF2F9D93A1B18B06699948CA4B8FDFCEBA83EB91BE6B |
+| 两个版本的主程序 | C9F60A3499BFE9AC92D07442636892A7D503C58F4F4ED0868E42A5C5101086E4 |
+| 第三方源码 ZIP | D2615E5501E5C46F81FC69AC8769D2F31848EF68236BD83091B09DBFEFD41296 |

@@ -22,6 +22,7 @@ internal sealed class Setup {
     bool languageChanged,needsTools,closing;
     string archive;
     CancellationTokenSource download;
+    internal readonly AdbSourcePicker Source=new AdbSourcePicker();
     internal bool Fetching {get{return download!=null;}}
     bool AutoAdb {get{return Get<CheckBox>("AutoAdb").IsChecked==true;}}
     internal Func<Stream> Payload=()=>Assembly.GetExecutingAssembly().GetManifestResourceStream("portable.exe");
@@ -31,6 +32,9 @@ internal sealed class Setup {
     internal Setup(){
         using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("setup.xaml"))View=L.Load(s);
         View.MaxWidth=SystemParameters.WorkArea.Width;View.MaxHeight=SystemParameters.WorkArea.Height;
+        Get<StackPanel>("SourceRow").Children.Add(Source.View);
+        Source.Changed+=delegate{if(!Fetching)Get<TextBlock>("Error").Text="";};
+        Get<Button>("AdbStop").Click+=delegate{if(Fetching)download.Cancel();};
         language=new LanguageMenu(View,"InstallerLanguage",ChooseLanguage);
         string root=Installation.Root;
         Get<TextBox>("Folder").Text=root==""?Installation.DefaultDir:root;
@@ -62,7 +66,7 @@ internal sealed class Setup {
             if(choose.ShowDialog(View)==true)SetArchive(choose.FileName);
         };
         Get<Button>("AdbOnline").Click+=delegate{SetArchive(null);};
-        Get<CheckBox>("AutoAdb").Click+=delegate{RefreshTools();};
+        Get<CheckBox>("AutoAdb").Click+=delegate{Get<TextBlock>("Error").Text="";RefreshTools();};
         View.Closing+=(sender,e)=>{
             if(!Fetching)return;
             e.Cancel=true;closing=true;
@@ -127,7 +131,11 @@ internal sealed class Setup {
     }
     void RefreshTools(){
         bool confirm=page==2,required=confirm&&needsTools,local=archive!=null;
-        Get<StackPanel>("AdbOptions").Visibility=required&&!Fetching?Visibility.Visible:Visibility.Collapsed;
+        Get<StackPanel>("AdbOptions").Visibility=required?Visibility.Visible:Visibility.Collapsed;
+        Get<CheckBox>("AutoAdb").IsEnabled=!Fetching;
+        Get<StackPanel>("AdbActions").Visibility=required&&!Fetching?Visibility.Visible:Visibility.Collapsed;
+        Get<StackPanel>("SourceRow").Visibility=required&&!local&&AutoAdb?Visibility.Visible:Visibility.Collapsed;
+        Get<Button>("AdbStop").Visibility=Fetching&&!local?Visibility.Visible:Visibility.Collapsed;
         Get<StackPanel>("AdbProgress").Visibility=Fetching?Visibility.Visible:Visibility.Collapsed;
         Get<Border>("Plan").Margin=new Thickness(0,required?0:14,0,0);
         Get<TextBlock>("SummaryLabel").Visibility=required?Visibility.Collapsed:Visibility.Visible;
@@ -155,20 +163,19 @@ internal sealed class Setup {
         var op=download=new CancellationTokenSource();
         Get<TextBlock>("Error").Text="";
         var state=Get<TextBlock>("AdbStatus");
-        state.Text=L.T(archive==null?"Ui.Tools.Working":"Ui.Setup.AdbPrepare");
+        state.Text=archive==null?"":L.T("Ui.Setup.AdbPrepare");
         var bar=Get<ProgressBar>("AdbBar");bar.IsIndeterminate=true;bar.Value=0;
         RefreshTools();
-        var progress=new Progress<PlatformTools.DownloadProgress>(value=>{
-            if(download!=op||op.IsCancellationRequested)return;
-            state.Text=value.Message;
-            bar.IsIndeterminate=value.Percent<0;bar.Value=Math.Max(0,value.Percent);
-        });
         try{
-            string path=archive;
-            await Task.Run(()=>PlatformTools.Prepare(path,op.Token,progress));
-            return !closing;
+            await Source.Acquire(archive,op.Token,value=>{
+                if(download!=op||op.IsCancellationRequested)return;
+                state.Text=value.Message;
+                bar.IsIndeterminate=value.Percent<0;bar.Value=Math.Max(0,value.Percent);
+                if(value.Percent==100)Get<Button>("AdbStop").Visibility=Visibility.Collapsed;
+            });
+            return !closing&&!op.IsCancellationRequested;
         }catch(Exception ex){
-            if(!closing)Error(PlatformTools.Error(ex));
+            if(!closing&&!op.IsCancellationRequested)Error(PlatformTools.Error(ex,Source.Mode));
             return false;
         }finally{
             download=null;op.Dispose();RefreshTools();

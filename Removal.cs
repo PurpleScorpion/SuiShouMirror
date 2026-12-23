@@ -89,6 +89,54 @@ internal sealed class Removal {
         if(Directory.EnumerateFileSystemEntries(folder).Any()){kept.Add(folder);return;}
         Directory.Delete(folder,false);
     }
+    // The portable edition has no installation record. Never run the full
+    // uninstaller or enumerate unrelated programs, preferences or adb keys.
+    internal static void RemoveAdb(){
+        string folder=PlatformTools.Folder;
+#if TEST
+        if(Profile.Same(folder,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SuiShouMirror","scrcpy-5.1-x64")))throw new InvalidOperationException("Test runtime must be isolated");
+#endif
+        RetryAdbCleanup(delegate{
+            if(!SafeFolder(folder))throw new IOException(L.T("Ui.Adb.Unsafe"));
+            var files=new List<string>();
+            foreach(string name in PlatformTools.PartNames.Reverse()){
+                string path=Path.Combine(folder,name);
+                FileAttributes flags;
+                try{flags=File.GetAttributes(path);}
+                catch(FileNotFoundException){continue;}
+                if((flags&(FileAttributes.ReparsePoint|FileAttributes.Directory|FileAttributes.ReadOnly))!=0||
+                    !PlatformTools.OwnedFile(path))throw new IOException(L.F("Ui.Adb.Unknown",name));
+                // Check all three before deleting any. A locked DLL should
+                // leave the executable usable after the next launch.
+                using(File.Open(path,FileMode.Open,FileAccess.ReadWrite,FileShare.None)){}
+                files.Add(path);
+            }
+            foreach(var path in files){
+                if(!SafeFolder(folder)||!PlatformTools.OwnedFile(path))
+                    throw new IOException(L.F("Ui.Adb.Unknown",Path.GetFileName(path)));
+                File.Delete(path);
+                if(File.Exists(path))throw new IOException(L.T("Ui.Adb.InUse"));
+            }
+        });
+    }
+    // Closing a mapping releases its control process asynchronously. A mapped
+    // executable may briefly return ERROR_ACCESS_DENIED instead of a sharing
+    // violation. Never terminate an external process to release a file lock.
+    internal static void RetryAdbCleanup(Action cleanup){
+        for(int attempt=0;;attempt++){
+            try{cleanup();return;}
+            catch(UnauthorizedAccessException ex){
+                if((ex.HResult&65535)!=5)throw;
+                if(attempt>=20)throw new IOException(L.T("Ui.Adb.InUse"),ex);
+            }catch(IOException ex){
+                int code=ex.HResult&65535;
+                if(code!=32&&code!=33)throw;
+                if(attempt>=20)throw new IOException(L.T("Ui.Adb.InUse"),ex);
+            }
+            System.Threading.Thread.Sleep(100);
+        }
+    }
     void Components(){
         var folder=Path.Combine(local,"scrcpy-5.1-x64");
         if(!SafeFolder(folder))return;

@@ -162,6 +162,7 @@ internal partial class Wizard {
     }
     void OnClosing(object sender,CancelEventArgs e){
         if(quit||sessionEnding||tray==null||!tray.Visible)return;
+        if(removingAdb){e.Cancel=true;return;}
         e.Cancel=true;
         win.Dispatcher.BeginInvoke((Action)delegate{
             if(closed||quit)return;
@@ -176,12 +177,12 @@ internal partial class Wizard {
         inTray=false;
         if(!win.IsVisible)win.Show();
         if(minimized)win.WindowState=WindowState.Normal;
-        if(started){poll.Start();Refresh();}
+        if(started&&!removingAdb){poll.Start();Refresh();}
         var dialog=win.OwnedWindows.Cast<Window>().LastOrDefault(w=>w.IsVisible);
         if(dialog!=null)dialog.Activate();else win.Activate();
     }
     void ExitTray(){
-        if(quit)return;
+        if(quit||removingAdb)return;
         quit=true;
         CloseAllProjections();
         if(concealed)Uncover(false);

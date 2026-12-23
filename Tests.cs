@@ -476,6 +476,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("adb-management"))return AdbManagementTests();
             if(args.Contains("distribution"))return DistributionTests(args.Contains("live"));
             if(args.Contains("languages"))return LanguageTests();
             if(args.Contains("files"))return FileTests();

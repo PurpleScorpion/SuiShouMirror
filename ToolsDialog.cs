@@ -2,15 +2,13 @@ using System;
 using System.IO;
 using System.Diagnostics;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
 internal static partial class PlatformTools {
-    internal static string Export(string folder,CancellationToken cancel,IProgress<DownloadProgress> progress){
-        var zip=Fetch(cancel,progress);
+    internal static string Export(string folder,CancellationToken cancel,Package zip){
         // Preserve both the original ZIP bytes and the URL that supplied them.
         cancel.ThrowIfCancellationRequested();
         var path=Path.Combine(folder,ArchiveName);
@@ -40,6 +38,7 @@ internal static partial class PlatformTools {
 internal sealed class ToolsDialog {
     internal readonly Window View;
     internal readonly LanguageMenu Language;
+    internal readonly AdbSourcePicker Source=new AdbSourcePicker();
     readonly bool exportOnly;
     CancellationTokenSource pending;
     bool closed,ready;
@@ -62,6 +61,8 @@ internal sealed class ToolsDialog {
         using(var data=Bridge.Resource("tools.xaml"))View=L.Load(data);
         View.MaxWidth=SystemParameters.WorkArea.Width;
         View.MaxHeight=SystemParameters.WorkArea.Height;
+        Get<StackPanel>("SourceRow").Children.Add(Source.View);
+        Source.Changed+=delegate{if(!Busy)Status("",false);};
         Language=new LanguageMenu(View,"ToolLanguage",SelectLanguage);
         Get<Button>("ToolLanguage").Visibility=saveOnly?Visibility.Collapsed:Visibility.Visible;
         Get<Grid>("Actions").Visibility=saveOnly?Visibility.Collapsed:Visibility.Visible;
@@ -122,26 +123,29 @@ internal sealed class ToolsDialog {
         var progress=Get<ProgressBar>("Progress");
         progress.Value=0;progress.IsIndeterminate=true;
         Working(true);
-        Status(L.T(file==null?"Ui.Tools.Working":"Ui.Tools.Checking"),false);
-        var report=new Progress<PlatformTools.DownloadProgress>(value=>{
+        Status(file==null?"":L.T("Ui.Tools.Checking"),false);
+        var stop=Get<Button>("Stop");
+        stop.Visibility=file==null?Visibility.Visible:Visibility.Collapsed;
+        Action<PlatformTools.DownloadProgress> report=value=>{
             if(closed||pending!=op||op.IsCancellationRequested)return;
             progress.IsIndeterminate=value.Percent<0;progress.Value=Math.Max(0,value.Percent);
+            if(value.Percent==100)stop.Visibility=Visibility.Collapsed;
             Status(value.Message,false);
-        });
+        };
         try{
             if(exportFolder!=null){
-                savedPath=await Task.Run(()=>PlatformTools.Export(exportFolder,op.Token,report));
+                await Source.Acquire(null,op.Token,report,zip=>savedPath=PlatformTools.Export(exportFolder,op.Token,zip));
                 if(!closed)Status(L.F("Ui.Tools.Saved",savedPath),false);
             }else{
-                await Task.Run(()=>PlatformTools.Prepare(file,op.Token,report));
+                await Source.Acquire(file,op.Token,report);
                 if(!closed){ready=true;View.Close();}
             }
         }catch(Exception e){
             if(!closed){
-                string message=PlatformTools.Error(e);
+                string message=PlatformTools.Error(e,Source.Mode);
                 if(op.IsCancellationRequested)message=L.T("Ui.Tools.Cancelled");
                 else if(e.Message==L.T("Ui.Tools.ZipExists"))message=e.Message;
-                else if(exportOnly&&e is System.Net.WebException)message=L.T("Ui.Tools.ExportError");
+                else if(exportOnly&&Source.Mode==AdbSource.Auto&&e is System.Net.WebException)message=L.T("Ui.Tools.ExportError");
                 Status(message,!op.IsCancellationRequested);
             }
         }finally{

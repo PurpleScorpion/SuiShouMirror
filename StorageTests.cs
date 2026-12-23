@@ -169,6 +169,18 @@ internal partial class Wizard {
             }
             win.Close();
             string app=Path.Combine(install,WindowCaption+".exe");
+            // Test only the registered Help action, never remove the test runner.
+            using(var key=Registry.CurrentUser.OpenSubKey(Installation.Key,true)){
+                key.SetValue("InstallLocation",Installation.Here);
+                try{
+                    var helpOwner=new Wizard();Offscreen(helpOwner.win);
+                    var help=helpOwner.HelpDialog(action=>{});
+                    Offscreen(help);
+                    Assert(((TextBlock)help.FindName("RemovalLabel")).Text==L.T("Ui.Help.Uninstall"),
+                           "installed Help retains the full uninstaller");
+                    help.Close();helpOwner.win.Close();
+                }finally{key.SetValue("InstallLocation",install);}
+            }
             Assert(Installation.Active==app&&File.Exists(app)&&Installation.Get("UninstallString")=="\""+app+"\" --uninstall","installed and registered under test key");
             Assert(File.Exists(Path.Combine(install,"game-layouts.v2"))&&Profile.Resolve(install)==install,"installed settings next to EXE");
             Func<string,string> target=path=>{

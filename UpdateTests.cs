@@ -406,7 +406,9 @@ internal partial class Wizard {
                 w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
                     var target=w.win.OwnedWindows.OfType<Window>().Single();
                     opened=action=="HelpBoss"?target.Title.Contains("老板键"):
-                        target.Title=="卸载说明"&&((TextBlock)target.FindName("Detail")).Text.Contains("便携版");
+                        target.Title==L.T("Ui.Adb.Confirm")&&((TextBlock)target.FindName("Detail")).Text.Contains("adb.exe")&&
+                        ((Button)target.FindName("Accept")).Content.ToString()==L.T("Ui.Adb.RemoveExit");
+                    if(action=="HelpUninstall")Save((FrameworkElement)target.Content,"remove-adb-prompt");
                     target.Close();
                 });
             });

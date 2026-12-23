@@ -1,13 +1,21 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Threading;
 
+internal enum AdbSource { Auto, China, Global }
+
 // These three files are acquired by the user, never from the embedded payload.
 // Match the whole original download AND every permitted member before installing.
 internal static partial class PlatformTools {
-    internal static string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","scrcpy-5.1-x64");
+#if TEST
+    internal static string Folder=DefaultFolder();
+#else
+    internal static readonly string Folder=DefaultFolder();
+#endif
+    static string DefaultFolder(){return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","scrcpy-5.1-x64");}
     internal const string Terms="https://developer.android.com/studio/terms";
     internal const string ArchiveName="platform-tools_r37.0.4-win.zip";
     const string China="https://googledownloads.cn/android/repository/"+ArchiveName;
@@ -29,6 +37,9 @@ internal static partial class PlatformTools {
         new Part("AdbWinUsbApi.dll",73368,"fbdd4b8e9646df7c8bfbefae742727feb0ec23a364c33885de62dab86af902a5"),
         new Part("adb.exe",8680600,"850de62ff164027a78f23f4ff3e38b1c0b697d84b3271e72f27c345aac02bb5a")
     };
+    internal static System.Collections.Generic.IEnumerable<string> PartNames {
+        get{foreach(var part in Parts)yield return part.Name;}
+    }
     internal static bool OwnedFile(string path){
         foreach(var part in Parts)if(String.Equals(part.Name,Path.GetFileName(path),StringComparison.OrdinalIgnoreCase))return part.Matches(path);
         return false;
@@ -39,24 +50,34 @@ internal static partial class PlatformTools {
             return true;
         }
     }
-    internal static string Error(Exception e){
+    internal static string Error(Exception e,AdbSource mode){
         if(e is InvalidDataException)return L.T("Ui.Tools.BadZip");
-        if(e is WebException||e is TimeoutException)return L.T("Ui.Tools.DownloadError");
+        if(e is WebException||e is TimeoutException)return L.T(mode==AdbSource.Auto?"Ui.Tools.DownloadError":"Ui.Tools.SourceError");
         return L.T("Ui.Tools.FolderError");
     }
     internal struct DownloadProgress {
-        readonly bool global;
+        readonly bool global,fallback;
         internal readonly int Percent;
-        internal DownloadProgress(string url,int value){global=url==International;Percent=value;}
+        internal readonly long BytesPerSecond;
+        internal DownloadProgress(string url,int value,AdbSource mode,long rate=0){
+            global=url==International;fallback=global&&mode==AdbSource.Auto;
+            Percent=value;BytesPerSecond=rate;
+        }
         internal string Message {
             get{
-                if(Percent<0)return L.T(global?"Ui.Tools.Fallback":"Ui.Tools.Working");
+                if(Percent==-1)return L.T(fallback?"Ui.Tools.Fallback":global?"Ui.Tools.ConnectingGlobal":"Ui.Tools.Working");
                 if(Percent==100)return L.T("Ui.Setup.AdbPrepare");
-                return L.F(global?"Ui.Tools.DownloadingGlobal":"Ui.Tools.Downloading",Percent);
+                string message=Percent<0?L.T(global?"Ui.Tools.StreamGlobal":"Ui.Tools.StreamChina"):
+                    L.F(global?"Ui.Tools.DownloadingGlobal":"Ui.Tools.Downloading",Percent);
+                if(BytesPerSecond<=0)return message;
+                double rate=BytesPerSecond;
+                string speed=rate<1024?rate+" B/s":rate<1048576?
+                    (rate/1024).ToString("0.#",L.Culture)+" KB/s":(rate/1048576).ToString("0.#",L.Culture)+" MB/s";
+                return message+"  ·  "+speed;
             }
         }
     }
-    sealed class Package {
+    internal sealed class Package {
         internal string Source;
         internal byte[] Bytes;
     }
@@ -66,22 +87,20 @@ internal static partial class PlatformTools {
     internal static void Import(string file){
         using(var input=File.OpenRead(file))Install(input);
     }
-    internal static void Prepare(string archive,CancellationToken cancel,IProgress<DownloadProgress> progress){
-        cancel.ThrowIfCancellationRequested();
-        if(archive!=null){Import(archive);return;}
-        var zip=Fetch(cancel,progress);
-        cancel.ThrowIfCancellationRequested();
+    internal static void Install(Package zip){
         using(var data=new MemoryStream(zip.Bytes,false))Install(data);
     }
     // Only the request and the pinned ZIP check can trigger a second source.
     // Keep offline imports, extraction and local writes outside this retry loop.
-    static Package Fetch(CancellationToken cancel,IProgress<DownloadProgress> progress){
+    internal static Package Fetch(CancellationToken cancel,IProgress<DownloadProgress> progress,AdbSource mode){
         Exception lastFailure=null;
-        foreach(string source in new[]{China,International}){
+        var sources=mode==AdbSource.Auto?new[]{China,International}:new[]{mode==AdbSource.China?China:International};
+        foreach(string source in sources){
             cancel.ThrowIfCancellationRequested();
-            Action<int> report=value=>{
-                if(progress!=null)progress.Report(new DownloadProgress(source,value));
+            Action<int,long> measured=(value,rate)=>{
+                if(progress!=null)progress.Report(new DownloadProgress(source,value,mode,rate));
             };
+            Action<int> report=value=>measured(value,0);
             report(-1);
             byte[] bytes;
             try{
@@ -89,7 +108,7 @@ internal static partial class PlatformTools {
                 if(TestDownload!=null)bytes=TestDownload(source,cancel,report);
                 else
 #endif
-                bytes=ReadGoogle(source,cancel,report);
+                bytes=ReadGoogle(source,cancel,measured);
                 cancel.ThrowIfCancellationRequested();
                 CheckGoogle(bytes);
             }catch(Exception ex){
@@ -100,10 +119,9 @@ internal static partial class PlatformTools {
                 continue;
             }
             cancel.ThrowIfCancellationRequested();
-            report(100);
             return new Package{Bytes=bytes,Source=source};
         }
-        throw new WebException(L.T("Ui.Tools.DownloadError"),lastFailure);
+        throw new WebException(L.T(mode==AdbSource.Auto?"Ui.Tools.DownloadError":"Ui.Tools.SourceError"),lastFailure);
     }
     static void CheckGoogle(byte[] bytes){
         using(var data=new MemoryStream(bytes,false)){
@@ -111,7 +129,12 @@ internal static partial class PlatformTools {
                 throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
         }
     }
+#if TEST
     internal static byte[] ReadGoogle(string url,CancellationToken cancel,Action<int> report){
+        return ReadGoogle(url,cancel,(value,rate)=>report(value));
+    }
+#endif
+    static byte[] ReadGoogle(string url,CancellationToken cancel,Action<int,long> report){
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         var request=(HttpWebRequest)WebRequest.Create(url);
         request.Timeout=url==China?10000:25000;
@@ -123,18 +146,28 @@ internal static partial class PlatformTools {
                 throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
             using(var input=response.GetResponseStream())
             using(var data=new MemoryStream()){
-                var buffer=new byte[65536];int count,last=-1;
-                while((count=input.Read(buffer,0,buffer.Length))>0){
-                    cancel.ThrowIfCancellationRequested();
-                    if(data.Length+count>MaxBytes)throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
-                    data.Write(buffer,0,count);
-                    if(response.ContentLength>0){
-                        int value=(int)Math.Min(99,data.Length*100/response.ContentLength);
-                        if(value!=last){report(value);last=value;}
-                    }
-                }
+                ReadResponse(input,data,response.ContentLength,cancel,report);
                 return data.ToArray();
             }
+        }
+    }
+    // Sample by time too: at 1 KB/s it can take more than a minute to reach 1%.
+    internal static void ReadResponse(Stream input,MemoryStream data,long total,CancellationToken cancel,Action<int,long> report){
+        var buffer=new byte[65536];int count,last=-1;
+        var watch=Stopwatch.StartNew();
+        long previous=0,rate=0;
+        while((count=input.Read(buffer,0,buffer.Length))>0){
+            cancel.ThrowIfCancellationRequested();
+            if(data.Length+count>MaxBytes)throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
+            data.Write(buffer,0,count);
+            int value=total>0?(int)Math.Min(99,data.Length*100/total):-2;
+            long elapsed=watch.ElapsedMilliseconds;
+            if(value==last&&elapsed<500)continue;
+            if(elapsed>=500){
+                rate=Math.Max(1,(data.Length-previous)*1000/elapsed);
+                previous=data.Length;watch.Restart();
+            }
+            report(value,rate);last=value;
         }
     }
     static void Install(Stream data){

@@ -12,6 +12,7 @@
     <ControlTemplate.Triggers>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".82"/></Trigger>
      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".65"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".5"/></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
@@ -79,13 +80,16 @@
         <TextBlock Name="SummaryLabel" Foreground="#4D6966"/>
         <Border Name="Plan" Background="#EFF7F4" CornerRadius="11" Padding="16,10" Margin="0,14,0,0">
          <StackPanel>
-          <TextBlock Name="SummaryPath" FontWeight="SemiBold"/>
+          <TextBlock Name="SummaryPath" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
           <TextBlock Name="SummaryLinks" Margin="0,6,0,0" Foreground="#0D6C60"/>
          </StackPanel>
         </Border>
         <StackPanel Name="AdbOptions" Margin="0,10,0,0" Visibility="Collapsed">
          <CheckBox Name="AutoAdb" Content="{DynamicResource Ui.Setup.AdbOnline}" FontSize="14" IsChecked="True" Padding="7,1" FontWeight="SemiBold"/>
          <TextBlock Name="AdbFile" Visibility="Collapsed" Foreground="#08695D" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontWeight="SemiBold"/>
+        </StackPanel>
+        <StackPanel Name="SourceRow" Margin="0,10,0,2" Visibility="Collapsed"/>
+        <StackPanel Name="AdbActions" Visibility="Collapsed">
          <TextBlock Name="AdbConsent" FontSize="13" LineHeight="20" Foreground="#45635F" Margin="0,4,0,5"/>
          <DockPanel LastChildFill="False">
           <Button Name="AdbTerms" Content="{DynamicResource Ui.Setup.AdbTerms}" DockPanel.Dock="Left" Background="Transparent" Padding="0,6" FontSize="13"/>
@@ -95,7 +99,10 @@
         </StackPanel>
         <StackPanel Name="AdbProgress" Margin="0,15,0,0" Visibility="Collapsed">
          <TextBlock Name="AdbStatus" FontWeight="SemiBold" Foreground="#08695D"/>
-         <ProgressBar Name="AdbBar" Height="7" Foreground="#078070" Background="#DFEEE9" BorderThickness="0" Margin="0,9,0,6"/>
+         <DockPanel Margin="0,6,0,0">
+          <Button Name="AdbStop" Content="{DynamicResource Ui.Tools.Stop}" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="12,6" FontSize="13"/>
+          <ProgressBar Name="AdbBar" Height="7" Foreground="#078070" Background="#DFEEE9" BorderThickness="0"/>
+         </DockPanel>
         </StackPanel>
         <TextBlock Name="SummaryHint" Foreground="#45635F" FontSize="13" Margin="0,10,0,0"/>
        </StackPanel>

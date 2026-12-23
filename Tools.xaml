@@ -45,6 +45,7 @@
     </DockPanel>
     <TextBlock Name="Heading" FontSize="23" LineHeight="33" FontWeight="Bold" Margin="0,18,0,5"/>
     <TextBlock Name="Intro" Foreground="#486864" Margin="0,0,0,15"/>
+    <StackPanel Name="SourceRow" Margin="0,0,0,14"/>
     <Grid Name="Actions">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Button Name="Import" Padding="12,16" AutomationProperties.Name="{DynamicResource Ui.Tools.Import}">
@@ -73,7 +74,7 @@
     <Grid Name="ProgressRow" Visibility="Collapsed" Margin="0,4,0,0">
      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <ProgressBar Name="Progress" Height="6" Foreground="#078070" Background="#E3F1EB" BorderThickness="0"/>
-     <Button Name="Stop" Grid.Column="1" Content="{DynamicResource Ui.Tray.Cancel}" Margin="12,0,0,0" FontSize="13" Padding="10,4"/>
+     <Button Name="Stop" Grid.Column="1" Content="{DynamicResource Ui.Tools.Stop}" Margin="12,0,0,0" FontSize="13" Padding="10,4"/>
     </Grid>
     <TextBlock Text="{DynamicResource Ui.Tools.Consent}" Foreground="#566F6A" Margin="0,5,0,4" FontSize="13"/>
     <DockPanel LastChildFill="False">

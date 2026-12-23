@@ -976,7 +976,7 @@ Ui.Tools.Title	准备手机连接工具
 Ui.Tools.Kicker	首次使用   /   电脑准备
 Ui.Tools.Intro	首次连接需要 Android 调试桥（ADB）。在这台电脑上准备一次即可。
 Ui.Tools.Online	从 Google 获取  ·  约 8 MB
-Ui.Tools.OnlineDetail	请先阅读并同意条款。下载时优先使用 Google 中国区，失败后自动切换到国际区。校验通过后只提取连接所需的 3 个文件。
+Ui.Tools.OnlineDetail	请先阅读并同意条款。下载并校验官方 ZIP 后，只提取连接所需的 3 个文件。
 Ui.Tools.Offline	已有压缩包？可以离线导入
 Ui.Tools.OfflineDetail	选择 Windows 官方原包。支持 Platform Tools 37.0.4 或 scrcpy 5.1（x64）。
 Ui.Tools.Terms	查看 Android SDK 许可条款  ↗
@@ -997,7 +997,7 @@ Ui.Notices.HowTo	随手投屏 {0}  ·  第三方源码\n\n两个下载入口提�
 Ui.Tools.Pending	等待准备 ADB
 Ui.Tools.PickZip	选择本地原包
 Ui.Tools.Direct	直接下载
-Ui.Tools.Source	Google 中国区优先  ·  约 8 MB
+Ui.Tools.Source	Google  ·  约 8 MB
 Ui.Tools.Save	保存 ADB 离线包
 Ui.Tools.SaveDetail	在这台联网电脑上从 Google 下载原始 ZIP，复制到另一台电脑后选「离线导入 ZIP」。无需解压，不会改动本机的 ADB。
 Ui.Tools.GoogleArchive	Platform Tools 37.0.4  ·  Windows  ·  约 8 MB
@@ -1005,12 +1005,12 @@ Ui.Tools.PickSave	选择文件夹并下载
 Ui.Tools.SaveFolder	选择用于保存 ADB 离线包的文件夹
 Ui.Tools.Saved	已校验并保存到 {0}
 Ui.Tools.ZipExists	此文件夹中已有不同内容的同名 ZIP。请选择其他文件夹。
-Ui.Tools.Consent	请先阅读并同意 Android SDK 条款。中国区下载失败时将自动切换至国际区。
+Ui.Tools.Consent	下载前请阅读并同意 Android SDK 许可条款。
 Ui.Tools.Downloading	正在下载 ADB  ·  Google 中国区  ·  {0}%
 Ui.Tools.DownloadingGlobal	正在下载 ADB  ·  Google 国际区  ·  {0}%
 Ui.Tools.Cancelled	已取消下载。
-Ui.Setup.AdbOnline	安装时从 Google 自动下载 ADB（约 8 MB）
-Ui.Setup.AdbConsent	请先阅读条款。优先从中国区下载，失败后自动切换到国际区。
+Ui.Setup.AdbOnline	安装时从 Google 下载 ADB（约 8 MB）
+Ui.Setup.AdbConsent	下载前请阅读并同意 Android SDK 许可条款。
 Ui.Setup.AdbLocal	离线导入  ·  {0}
 Ui.Setup.AdbReset	改用在线下载
 Ui.Setup.AdbAccept	同意并安装
@@ -1020,3 +1020,32 @@ Ui.Setup.AdbPrepare	正在校验 ADB…
 Ui.Setup.AdbTerms	Android SDK 条款  ↗
 Ui.Setup.AdbCheck	工具状态已改变，请确认下载方式。
 Ui.Setup.AdbLater	仅安装程序，首次启动时再准备 ADB。
+Ui.Tools.Server	下载来源
+Ui.Tools.Automatic	自动
+Ui.Tools.China	中国区
+Ui.Tools.Global	国际区
+Ui.Tools.AutoHint	优先使用中国区，失败后自动切换到国际区。
+Ui.Tools.ChinaHint	仅使用 Google 中国区（googledownloads.cn）。
+Ui.Tools.GlobalHint	仅使用 Google 国际区（dl.google.com）。
+Ui.Tools.SwitchSource	下载慢？点击其他来源即可切换，下载将从头开始。
+Ui.Tools.SourceError	所选来源下载或校验失败。请选择其他来源或重试。
+Ui.Tools.ConnectingGlobal	正在连接 Google 国际区…
+Ui.Tools.StreamGlobal	正在下载 ADB  ·  Google 国际区
+Ui.Tools.StreamChina	正在下载 ADB  ·  Google 中国区
+Ui.Tools.Stop	取消下载
+Ui.Adb.Remove	移除 ADB
+Ui.Adb.PortableHint	移除随手投屏下载或导入的 ADB。退出后可自行删除便携版文件。
+Ui.Adb.Confirm	移除 ADB 并退出？
+Ui.Adb.Detail	将停止随手投屏的 ADB 服务，移除 adb.exe 和两个配套 DLL。保留配对、配置、键位和另存的离线包。其他软件的 ADB 不受影响。\n下次使用需重新下载或离线导入。
+Ui.Adb.Shared	安装版与便携版共用这份 ADB，移除后两者都需重新获取。
+Ui.Adb.RemoveExit	移除并退出
+Ui.Adb.Busy	ADB 正在使用中
+Ui.Adb.BusyDetail	请先结束投屏、文件传输和下载，关闭文件管理及其他对话框，再移除 ADB。
+Ui.Adb.Removing	正在停止随手投屏的 ADB 服务并移除组件…
+Ui.Adb.Removed	已移除 ADB
+Ui.Adb.Done	已保留配对、配置和键位。退出后如不再使用，可直接删除便携版文件。
+Ui.Adb.Failed	ADB 未能完全移除
+Ui.Adb.FailedDetail	{0}\n随手投屏将退出。请检查文件状态后重试。
+Ui.Adb.Unsafe	组件目录包含链接或无法访问，已停止移除。
+Ui.Adb.Unknown	{0} 已更改、只读或来源不明，已停止移除。
+Ui.Adb.InUse	无法移除 ADB 文件。请关闭占用文件的程序并检查文件权限。

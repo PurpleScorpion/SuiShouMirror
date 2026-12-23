@@ -14,6 +14,9 @@ internal partial class Wizard {
     }
     const string AdbChina="https://googledownloads.cn/android/repository/platform-tools_r37.0.4-win.zip";
     const string AdbGlobal="https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip";
+    static string FetchOffline(string folder,CancellationToken cancel){
+        return PlatformTools.Export(folder,cancel,PlatformTools.Fetch(cancel,null,AdbSource.Auto));
+    }
     static void TestAdbSources(string root,byte[] archive){
         var calls=new List<string>();
         var folder=Path.Combine(root,"sources");
@@ -26,7 +29,7 @@ internal partial class Wizard {
                     if(calls.Count==1&&failure!=null)throw failure;
                     return archive;
                 };
-                var file=PlatformTools.Export(folder,CancellationToken.None,null);
+                var file=FetchOffline(folder,CancellationToken.None);
                 var expected=failure==null?new[]{AdbChina}:new[]{AdbChina,AdbGlobal};
                 Assert(calls.SequenceEqual(expected)&&File.ReadAllBytes(file).SequenceEqual(archive)&&!PlatformTools.Ready,
                     failure==null?"China source succeeds without contacting global":"global retry after "+failure.GetType().Name);
@@ -38,13 +41,13 @@ internal partial class Wizard {
                     calls.Add(url);stop.Cancel();
                     throw new WebException("aborted",WebExceptionStatus.RequestCanceled);
                 };
-                try{PlatformTools.Export(folder,stop.Token,null);throw new Exception("ignored cancellation");}
+                try{FetchOffline(folder,stop.Token);throw new Exception("ignored cancellation");}
                 catch(OperationCanceledException){}
                 Assert(calls.SequenceEqual(new[]{AdbChina})&&Directory.GetFiles(folder).Length==0,"cancelled request does not fall back or write a ZIP");
             }
             calls.Clear();
             PlatformTools.TestDownload=(url,token,report)=>{calls.Add(url);return archive;};
-            try{PlatformTools.Export(Path.Combine(folder,"missing"),CancellationToken.None,null);throw new Exception("unexpected save");}
+            try{FetchOffline(Path.Combine(folder,"missing"),CancellationToken.None);throw new Exception("unexpected save");}
             catch(DirectoryNotFoundException){}
             Assert(calls.SequenceEqual(new[]{AdbChina}),"local file error does not trigger another download");
         }finally{PlatformTools.TestDownload=null;}
@@ -53,7 +56,7 @@ internal partial class Wizard {
         var real=Path.Combine(dir,PlatformTools.ArchiveName);
         if(!File.Exists(real)){
             if(!online)throw new FileNotFoundException("Place the original Windows Platform Tools ZIP next to Check.exe or run distribution live first.",real);
-            PlatformTools.Export(dir,CancellationToken.None,null);
+            FetchOffline(dir,CancellationToken.None);
         }
         var archive=File.ReadAllBytes(real);
         TestAdbSources(root,archive);
@@ -117,11 +120,11 @@ internal partial class Wizard {
             save.View.Close();
             PlatformTools.TestDownload=(url,token,report)=>archive;
             File.WriteAllText(zip,"unrelated");
-            try{PlatformTools.Export(dest,cancel,null);throw new Exception("overwrote file");}catch(IOException){}
+            try{FetchOffline(dest,cancel);throw new Exception("overwrote file");}catch(IOException){}
             Assert(File.ReadAllText(zip)=="unrelated","offline export preserves a different file");
             var cts=new System.Threading.CancellationTokenSource();
             cts.Cancel();
-            try{PlatformTools.Export(dest,cts.Token,null);throw new Exception("ignored cancellation");}catch(OperationCanceledException){}
+            try{FetchOffline(dest,cts.Token);throw new Exception("ignored cancellation");}catch(OperationCanceledException){}
             Assert(Directory.GetFiles(dest).Length==1,"cancelled export leaves no temporary files");
             cts.Dispose();
         }finally{PlatformTools.TestDownload=null;}
@@ -167,7 +170,7 @@ internal partial class Wizard {
                     if(url==AdbChina)throw new WebException("simulated outage");
                     return PlatformTools.ReadGoogle(url,token,report);
                 };
-                try{PlatformTools.Prepare(null,CancellationToken.None,null);}
+                try{PlatformTools.Install(PlatformTools.Fetch(CancellationToken.None,null,AdbSource.Auto));}
                 finally{PlatformTools.TestDownload=null;}
                 Assert(PlatformTools.Ready,"real global HTTPS download and validation after simulated China outage");
             }

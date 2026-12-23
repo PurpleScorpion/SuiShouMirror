@@ -270,7 +270,9 @@ internal partial class Wizard {
         Assert(GameChannel.Size("Physical size: 1080x2400","",true)[0]==1080,"layout fallback when orientation unknown");
         Assert(!json.Contains("192.168.")&&!json.Contains("Bitmap")&&!json.Contains(folder),"export data is portable");
         GameWireTest(folder,book.Items[0]);
-        foreach(string item in new[]{"games.json","events","adb.exe","scrcpy.exe"})File.Delete(Path.Combine(folder,item));
+        // GameChannel.Dispose lets the control process exit in the background.
+        Removal.RetryAdbCleanup(()=>File.Delete(Path.Combine(folder,"adb.exe")));
+        foreach(string item in new[]{"games.json","events","scrcpy.exe"})File.Delete(Path.Combine(folder,item));
         Directory.Delete(folder);
         return 0;
     }
