@@ -9,11 +9,11 @@ FFmpeg and libusb are used under the GNU Lesser General Public License
 version 2.1 or later. See the sections below for copyright, license texts,
 source code access and replacement instructions.
 
-Download SuiShouMirror-v1.20.3-third-party-sources.zip from the same
-v1.20.3 release as your installer or portable ZIP. This contains complete
+Download SuiShouMirror-v1.20.4-third-party-sources.zip from the same
+v1.20.4 release as your installer or portable ZIP. This contains complete
 upstream FFmpeg and libusb source archives, dav1d, zlib and library
 build scripts. No local changes were made to these libraries.
-https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.3
+https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.4
 https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases
 https://gitee.com/fishsweet/SuiShouMirror/releases
 
@@ -3183,6 +3183,7 @@ complete upstream package notice for reference. It covers other programs
 too. SuiShouMirror only uses adb.exe, AdbWinApi.dll and AdbWinUsbApi.dll.
 https://developer.android.com/studio/terms
 https://android.googlesource.com/platform/packages/modules/adb/
+https://googledownloads.cn/android/repository/platform-tools_r37.0.4-win.zip
 https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip
 
 ==============================================================================

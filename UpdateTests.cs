@@ -362,11 +362,22 @@ internal partial class Wizard {
             var list=(ScrollViewer)help.FindName("TopicList");
             Assert(list.ScrollableHeight==0&&((TextBlock)help.FindName("HelpHotkey")).Text=="Alt+Q","all help topics and current key visible");
             Assert(((Button)help.FindName("HelpFolder")).IsVisible&&((Button)help.FindName("HelpCleanup")).IsVisible,"configuration and cleanup shortcuts always available");
+            var saveAdb=(Button)help.FindName("HelpAdb");
+            bool openedExport=false;
+            help.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                var popup=help.OwnedWindows.OfType<Window>().Single();
+                openedExport=popup.Owner==help&&((Button)popup.FindName("SaveZip")).IsVisible&&
+                    !((Grid)popup.FindName("Actions")).IsVisible;
+                popup.Close();
+            });
+            saveAdb.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(openedExport&&help.IsVisible,"open offline ADB export and return to help");
             int index=0;
             foreach(Button item in topics.Children){
                 item.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 help.UpdateLayout();
                 var scroll=(ScrollViewer)help.FindName("TopicScroll");
+                Assert(saveAdb.IsVisible==(index==0),"ADB export belongs to connection help only "+index);
                 if(index==6)Assert(PanelButton(help,"更改位置")!=null,"configuration location editable in help");
                 Save((FrameworkElement)help.Content,"help-"+index++);
                 Assert(((TextBlock)help.FindName("TopicTitle")).Text==System.Windows.Automation.AutomationProperties.GetName(item)

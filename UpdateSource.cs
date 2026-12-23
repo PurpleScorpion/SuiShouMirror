@@ -335,10 +335,13 @@ internal sealed class MirrorRelease {
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
     static extern SafeFileHandle CreateFile(string path,uint access,int share,IntPtr security,int creation,int flags,IntPtr template);
     void MarkDownload(string file){
+        MarkDownload(file,AssetUrl(downloadHost==UpdateHost.Auto?(Gitee?UpdateHost.Gitee:UpdateHost.GitHub):downloadHost));
+    }
+    internal static void MarkDownload(string file,string source){
         using(var h=CreateFile(file+":Zone.Identifier",0x40000000,0,IntPtr.Zero,2,0,IntPtr.Zero)){
             if(h.IsInvalid)throw new IOException(L.T("Ui.UpdateSource.CouldntMarkTheDownloadedFile"));
             using(var writer=new StreamWriter(new FileStream(h,FileAccess.Write),Encoding.ASCII)){
-                writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+AssetUrl(downloadHost==UpdateHost.Auto?(Gitee?UpdateHost.Gitee:UpdateHost.GitHub):downloadHost)+"\r\n");
+                writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+source+"\r\n");
             }
         }
     }

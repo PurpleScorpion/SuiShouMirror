@@ -3,14 +3,15 @@ using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Threading;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
 
 // These three files are acquired by the user, never from the embedded payload.
 // Match the whole original download AND every permitted member before installing.
-internal static class PlatformTools {
-    const string Google="https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip";
+internal static partial class PlatformTools {
+    internal static string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","scrcpy-5.1-x64");
+    internal const string Terms="https://developer.android.com/studio/terms";
+    internal const string ArchiveName="platform-tools_r37.0.4-win.zip";
+    const string China="https://googledownloads.cn/android/repository/"+ArchiveName;
+    const string International="https://dl.google.com/android/repository/"+ArchiveName;
     const string GoogleHash="03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a";
     const string UpstreamHash="c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4";
     const int MaxBytes=16*1024*1024;
@@ -20,7 +21,7 @@ internal static class PlatformTools {
         internal Part(string name,int bytes,string digest){Name=name;Bytes=bytes;Digest=digest;}
         internal bool Matches(string path){
             var f=new FileInfo(path);
-            return f.Exists && f.Length==Bytes && (f.Attributes&FileAttributes.ReparsePoint)==0 && Bridge.Valid(path,Digest);
+            return f.Exists && f.Length==Bytes && (f.Attributes&FileAttributes.ReparsePoint)==0 && Installation.Digest(path).Equals(Digest,StringComparison.OrdinalIgnoreCase);
         }
     }
     static readonly Part[] Parts={
@@ -34,41 +35,115 @@ internal static class PlatformTools {
     }
     internal static bool Ready {
         get{
-            foreach(var part in Parts)if(!part.Matches(Path.Combine(Bridge.Bin,part.Name)))return false;
+            foreach(var part in Parts)if(!part.Matches(Path.Combine(Folder,part.Name)))return false;
             return true;
         }
     }
+    internal static string Error(Exception e){
+        if(e is InvalidDataException)return L.T("Ui.Tools.BadZip");
+        if(e is WebException||e is TimeoutException)return L.T("Ui.Tools.DownloadError");
+        return L.T("Ui.Tools.FolderError");
+    }
+    internal struct DownloadProgress {
+        readonly bool global;
+        internal readonly int Percent;
+        internal DownloadProgress(string url,int value){global=url==International;Percent=value;}
+        internal string Message {
+            get{
+                if(Percent<0)return L.T(global?"Ui.Tools.Fallback":"Ui.Tools.Working");
+                if(Percent==100)return L.T("Ui.Setup.AdbPrepare");
+                return L.F(global?"Ui.Tools.DownloadingGlobal":"Ui.Tools.Downloading",Percent);
+            }
+        }
+    }
+    sealed class Package {
+        internal string Source;
+        internal byte[] Bytes;
+    }
+#if TEST
+    internal static Func<string,CancellationToken,Action<int>,byte[]> TestDownload;
+#endif
     internal static void Import(string file){
         using(var input=File.OpenRead(file))Install(input);
     }
-    internal static void Download(CancellationToken cancel){
+    internal static void Prepare(string archive,CancellationToken cancel,IProgress<DownloadProgress> progress){
+        cancel.ThrowIfCancellationRequested();
+        if(archive!=null){Import(archive);return;}
+        var zip=Fetch(cancel,progress);
+        cancel.ThrowIfCancellationRequested();
+        using(var data=new MemoryStream(zip.Bytes,false))Install(data);
+    }
+    // Only the request and the pinned ZIP check can trigger a second source.
+    // Keep offline imports, extraction and local writes outside this retry loop.
+    static Package Fetch(CancellationToken cancel,IProgress<DownloadProgress> progress){
+        Exception lastFailure=null;
+        foreach(string source in new[]{China,International}){
+            cancel.ThrowIfCancellationRequested();
+            Action<int> report=value=>{
+                if(progress!=null)progress.Report(new DownloadProgress(source,value));
+            };
+            report(-1);
+            byte[] bytes;
+            try{
+#if TEST
+                if(TestDownload!=null)bytes=TestDownload(source,cancel,report);
+                else
+#endif
+                bytes=ReadGoogle(source,cancel,report);
+                cancel.ThrowIfCancellationRequested();
+                CheckGoogle(bytes);
+            }catch(Exception ex){
+                // Aborting HttpWebRequest may surface as WebException or IOException.
+                cancel.ThrowIfCancellationRequested();
+                if(!(ex is WebException||ex is IOException||ex is InvalidDataException||ex is TimeoutException))throw;
+                lastFailure=ex;
+                continue;
+            }
+            cancel.ThrowIfCancellationRequested();
+            report(100);
+            return new Package{Bytes=bytes,Source=source};
+        }
+        throw new WebException(L.T("Ui.Tools.DownloadError"),lastFailure);
+    }
+    static void CheckGoogle(byte[] bytes){
+        using(var data=new MemoryStream(bytes,false)){
+            if(bytes.Length>MaxBytes||!Installation.Digest(data).Equals(GoogleHash,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
+        }
+    }
+    internal static byte[] ReadGoogle(string url,CancellationToken cancel,Action<int> report){
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-        var request=(HttpWebRequest)WebRequest.Create(Google);
-        request.Timeout=25000;request.ReadWriteTimeout=20000;
+        var request=(HttpWebRequest)WebRequest.Create(url);
+        request.Timeout=url==China?10000:25000;
+        request.ReadWriteTimeout=url==China?12000:20000;
         request.AllowAutoRedirect=false;
         using(cancel.Register(request.Abort))
         using(var response=(HttpWebResponse)request.GetResponse()){
             if(response.StatusCode!=HttpStatusCode.OK||response.ContentLength>MaxBytes)
-                throw new IOException(L.T("Ui.Tools.DownloadError"));
+                throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
             using(var input=response.GetResponseStream())
             using(var data=new MemoryStream()){
-                var buffer=new byte[65536];int count;
+                var buffer=new byte[65536];int count,last=-1;
                 while((count=input.Read(buffer,0,buffer.Length))>0){
+                    cancel.ThrowIfCancellationRequested();
                     if(data.Length+count>MaxBytes)throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
                     data.Write(buffer,0,count);
+                    if(response.ContentLength>0){
+                        int value=(int)Math.Min(99,data.Length*100/response.ContentLength);
+                        if(value!=last){report(value);last=value;}
+                    }
                 }
-                cancel.ThrowIfCancellationRequested();
-                data.Position=0;Install(data);
+                return data.ToArray();
             }
         }
     }
     static void Install(Stream data){
         if(data.Length>MaxBytes)throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
-        string digest=Bridge.Hash(data);
+        string digest=Installation.Digest(data).ToLowerInvariant();
         string prefix=digest==GoogleHash?"platform-tools/":digest==UpstreamHash?"scrcpy-win64-v5.1/":null;
         if(prefix==null)throw new InvalidDataException(L.T("Ui.Tools.BadZip"));
         data.Position=0;
-        string folder=Bridge.Bin;
+        string folder=Folder;
         Directory.CreateDirectory(folder);
         if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)throw new IOException(L.T("Ui.Tools.FolderError"));
         string stage=Path.Combine(folder,"adb-"+Guid.NewGuid().ToString("N"));
@@ -95,49 +170,5 @@ internal static class PlatformTools {
             foreach(var part in Parts)File.Delete(Path.Combine(stage,part.Name));
             Directory.Delete(stage,false);
         }
-    }
-}
-
-internal partial class Wizard {
-    bool needsTools;
-    void ShowTools(){
-        needsTools=true;startError=null;
-        Layout(0,L.T("Ui.Tools.Title"),L.T("Ui.Tools.Intro"));
-        Find<TextBlock>("Kicker").Text=L.T("Ui.Tools.Kicker");
-        Find<StackPanel>("Steps").Children.Clear();
-        Find<Button>("ReturnHome").Visibility=Visibility.Hidden;
-        Find<TextBlock>("Connection").Text=L.T("Ui.Tools.Pending");
-        Item("A",L.T("Ui.Tools.Online"),L.T("Ui.Tools.OnlineDetail"));
-        Item("B",L.T("Ui.Tools.Offline"),L.T("Ui.Tools.OfflineDetail"));
-        var link=Btn(L.T("Ui.Tools.Terms"),delegate{
-            try{openRepository("https://developer.android.com/studio/terms");}
-            catch{Note(L.T("Ui.Tools.OpenFailed"));}
-        });
-        link.HorizontalAlignment=HorizontalAlignment.Left;
-        link.Background=System.Windows.Media.Brushes.Transparent;
-        body.Children.Add(link);
-        Bar(null,null,L.T("Ui.Tools.Download"),delegate{AcquireTools(null);},
-            L.T("Ui.Tools.Import"),delegate{
-                var picker=new Microsoft.Win32.OpenFileDialog{Filter="ZIP (*.zip)|*.zip",CheckFileExists=true};
-                if(picker.ShowDialog(win)==true)AcquireTools(picker.FileName);
-            });
-        ((Button)right.Children[right.Children.Count-1]).IsDefault=false;
-    }
-    async void AcquireTools(string archive){
-        if(!needsTools||busy||closed||quit)return;
-        Lock(true);
-        Note(archive==null?L.T("Ui.Tools.Working"):L.T("Ui.Tools.Checking"),false);
-        try{
-            var cancel=updateLife.Token;
-            await Task.Run(delegate{
-                if(archive==null)PlatformTools.Download(cancel);else PlatformTools.Import(archive);
-            });
-        }catch(InvalidDataException){Note(L.T("Ui.Tools.BadZip"));return;}
-        catch(WebException){Note(L.T("Ui.Tools.DownloadError"));return;}
-        catch(Exception){Note(L.T("Ui.Tools.FolderError"));return;}
-        finally{Lock(false);}
-        if(closed||quit)return;
-        needsTools=false;Note(L.T("Ui.Tools.Checking"),false);
-        Init();
     }
 }

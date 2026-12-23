@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="{DynamicResource Ui.Setup.AppSetup}" Width="726" Height="456" WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+ Title="{DynamicResource Ui.Setup.AppSetup}" Width="726" Height="476" WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
  FontFamily="Microsoft YaHei UI" FontSize="14" TextOptions.TextFormattingMode="Display" Foreground="#193D3A" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="Button">
@@ -77,15 +77,33 @@
        </StackPanel>
        <StackPanel Name="Summary">
         <TextBlock Name="SummaryLabel" Foreground="#4D6966"/>
-        <Border Background="#EFF7F4" CornerRadius="11" Padding="16,12" Margin="0,14,0,0">
+        <Border Name="Plan" Background="#EFF7F4" CornerRadius="11" Padding="16,10" Margin="0,14,0,0">
          <StackPanel>
           <TextBlock Name="SummaryPath" FontWeight="SemiBold"/>
           <TextBlock Name="SummaryLinks" Margin="0,6,0,0" Foreground="#0D6C60"/>
          </StackPanel>
         </Border>
+        <StackPanel Name="AdbOptions" Margin="0,10,0,0" Visibility="Collapsed">
+         <CheckBox Name="AutoAdb" Content="{DynamicResource Ui.Setup.AdbOnline}" FontSize="14" IsChecked="True" Padding="7,1" FontWeight="SemiBold"/>
+         <TextBlock Name="AdbFile" Visibility="Collapsed" Foreground="#08695D" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontWeight="SemiBold"/>
+         <TextBlock Name="AdbConsent" FontSize="13" LineHeight="20" Foreground="#45635F" Margin="0,4,0,5"/>
+         <DockPanel LastChildFill="False">
+          <Button Name="AdbTerms" Content="{DynamicResource Ui.Setup.AdbTerms}" DockPanel.Dock="Left" Background="Transparent" Padding="0,6" FontSize="13"/>
+          <Button Name="AdbImport" DockPanel.Dock="Right" Content="{DynamicResource Ui.Tools.Import}" FontSize="13" Padding="12,6" ToolTip="{DynamicResource Ui.Tools.OfflineDetail}"/>
+          <Button Name="AdbOnline" DockPanel.Dock="Right" Visibility="Collapsed" Content="{DynamicResource Ui.Setup.AdbReset}" FontSize="13" Background="Transparent" Padding="10,6"/>
+         </DockPanel>
+        </StackPanel>
+        <StackPanel Name="AdbProgress" Margin="0,15,0,0" Visibility="Collapsed">
+         <TextBlock Name="AdbStatus" FontWeight="SemiBold" Foreground="#08695D"/>
+         <ProgressBar Name="AdbBar" Height="7" Foreground="#078070" Background="#DFEEE9" BorderThickness="0" Margin="0,9,0,6"/>
+        </StackPanel>
         <TextBlock Name="SummaryHint" Foreground="#45635F" FontSize="13" Margin="0,10,0,0"/>
        </StackPanel>
-       <TextBlock Name="Error" Foreground="#AA411F" FontSize="13" Margin="0,9,0,0"/>
+       <TextBlock Name="Error" Foreground="#AA411F" FontSize="13" Margin="0,9,0,0">
+        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+         <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+        </Style></TextBlock.Style>
+       </TextBlock>
       </StackPanel>
      </ScrollViewer>
      <DockPanel Grid.Row="3" LastChildFill="False" Margin="0,6,0,0">

@@ -934,7 +934,6 @@ Ui.Setup.None	None
 Ui.Setup.AppVIsInstalledHere	SuiShouMirror v{0} is installed here.
 Ui.Setup.ReviewYourChoicesAndSelectInstall	Review your choices and select Install to install for your Windows account.
 Ui.Setup.UninstallFromHelpOrControlPanel	Uninstall from Help or Control Panel. You can choose to keep settings.
-Ui.Setup.IfAppIsRunningQuitIt	If SuiShouMirror is running, quit it from the tray before installing.
 Ui.Setup.OpenApp	Open SuiShouMirror
 Ui.Setup.Install	Install
 Ui.Setup.Next	Next  →
@@ -977,20 +976,47 @@ Ui.Tools.Title	Set up the Android connection
 Ui.Tools.Kicker	GET STARTED   /   THIS PC
 Ui.Tools.Intro	This PC needs Android Debug Bridge (ADB). Set it up once. Existing pairings are kept.
 Ui.Tools.Online	Get it from Google  ·  8 MB
-Ui.Tools.OnlineDetail	Review the terms below. If you agree, select “Get from Google”. We verify the archive and extract only the three ADB files.
+Ui.Tools.OnlineDetail	Read and accept the terms first. The app tries Google’s China server, then the global server if needed. It verifies the ZIP and extracts only three files.
 Ui.Tools.Offline	Already have a ZIP? Import it offline
 Ui.Tools.OfflineDetail	Choose the original Windows ZIP for Platform Tools 37.0.4 or scrcpy 5.1 (x64).
 Ui.Tools.Terms	Read the Android SDK terms  ↗
 Ui.Tools.OpenFailed	Open developer.android.com/studio/terms in a browser.
 Ui.Tools.Download	Get from Google
 Ui.Tools.Import	Import ZIP
-Ui.Tools.Working	Downloading and verifying Platform Tools from Google…
+Ui.Tools.Working	Connecting to Google’s China server…
+Ui.Tools.Fallback	China download failed. Switching to Google’s global server…
 Ui.Tools.Checking	Checking local components…
 Ui.Tools.BadZip	Verification failed. Choose an unmodified official ZIP of either version listed above.
-Ui.Tools.DownloadError	Couldn’t reach Google. Retry or import the ZIP from another PC.
+Ui.Tools.DownloadError	Neither server returned a valid ADB package. Try again or import an official ZIP offline.
+Ui.Tools.ExportError	Neither server returned a valid offline ZIP. Check your connection and try again.
 Ui.Tools.FolderError	Couldn’t read or save the tools. Check file access and write permissions.
 Ui.Notices.LibrarySources	Library sources
 Ui.Notices.Download	Download source ZIP
 Ui.Notices.External	Separate
 Ui.Notices.HowTo	SuiShouMirror {0}  ·  Library sources\n\nAll three links include the same FFmpeg, libusb, dav1d and zlib sources and build scripts. FFmpeg and libusb use LGPL 2.1 or later. You may modify the software for your own use and reverse engineer it to debug those changes.\n\nOptional DLL replacement\n\n1. Quit from the tray. In a shortcut to the main EXE, append a space and the following flag after the quoted target path. Start once, then quit from the tray.\n--use-local-libraries\n\n2. Put compatible Windows x64 builds in this directory.\n{1}\n\nYou can replace avcodec-63.dll, avformat-63.dll, avutil-61.dll, swresample-7.dll and libusb-1.0.dll.\n\n3. Start with the shortcut. Only use trusted DLLs, since they run on your PC. Normal launches use the stock libraries and preserve this directory.
 Ui.Tools.Pending	ADB setup needed
+Ui.Tools.PickZip	Choose a local ZIP
+Ui.Tools.Direct	Download now
+Ui.Tools.Source	Google China first  ·  8 MB
+Ui.Tools.Save	Save offline ADB ZIP
+Ui.Tools.SaveDetail	Save the original ZIP from Google. Copy it to the other PC and select “Import ZIP” without extracting it. This won’t change ADB on this PC.
+Ui.Tools.GoogleArchive	Platform Tools 37.0.4  ·  Windows  ·  8 MB
+Ui.Tools.PickSave	Choose folder and download
+Ui.Tools.SaveFolder	Choose where to save the offline ADB ZIP
+Ui.Tools.Saved	Verified and saved to {0}
+Ui.Tools.ZipExists	A different ZIP with the same name already exists. Choose another folder.
+Ui.Tools.Consent	Read and accept the Android SDK terms first. If the China download fails, the app tries Google’s global server.
+Ui.Tools.Downloading	Downloading ADB  ·  Google China  ·  {0}%
+Ui.Tools.DownloadingGlobal	Downloading ADB  ·  Google global  ·  {0}%
+Ui.Tools.Cancelled	Download canceled.
+Ui.Setup.AdbOnline	Download ADB from Google during setup (8 MB)
+Ui.Setup.AdbConsent	Read the terms first. If the China download fails, setup tries the global server.
+Ui.Setup.AdbLocal	Offline ZIP  ·  {0}
+Ui.Setup.AdbReset	Use Google instead
+Ui.Setup.AdbAccept	Agree and install
+Ui.Setup.AdbReady	ADB is ready. No download needed.
+Ui.Setup.AdbDone	ADB is ready. You can connect your phone.
+Ui.Setup.AdbPrepare	Verifying ADB…
+Ui.Setup.AdbTerms	Android SDK terms  ↗
+Ui.Setup.AdbCheck	The ADB files changed. Review the download options.
+Ui.Setup.AdbLater	Install the app only. Set up ADB at first launch.

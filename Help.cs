@@ -33,6 +33,13 @@ internal partial class Wizard {
             catch(Exception e){new AppPrompt(PromptKind.FolderError,e.Message).Show(dialog);}
         };
         ((Button)dialog.FindName("HelpCleanup")).Click+=delegate{CleanupDialog(null,dialog).ShowDialog();};
+        var saveAdb=(Button)dialog.FindName("HelpAdb");
+        saveAdb.Click+=delegate{
+            var box=new ToolsDialog(true);
+            box.View.Owner=dialog;
+            box.View.WindowStartupLocation=WindowStartupLocation.CenterOwner;
+            box.View.ShowDialog();
+        };
         var topics=(StackPanel)dialog.FindName("Topics");
         var sections=(StackPanel)dialog.FindName("TopicBody");
         Action<bool> active=null;
@@ -55,6 +62,7 @@ internal partial class Wizard {
             Action show=()=>{
                 if(active!=null)active(false);
                 active=highlight;highlight(true);
+                saveAdb.Visibility=name==L.T("Ui.Home.Connect")?Visibility.Visible:Visibility.Collapsed;
                 ((TextBlock)dialog.FindName("TopicTitle")).Text=name;
                 ((TextBlock)dialog.FindName("TopicTip")).Text=tip;
                 notices.CloseText();

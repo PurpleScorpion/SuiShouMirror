@@ -349,6 +349,8 @@ internal partial class Wizard {
             }
             prompt.View.Close();
         }
+        var originalFolder=Bridge.Bin;
+        Bridge.Bin=Path.Combine(root,"empty-tools");
         var setup=new Setup();
         setup.Get<TextBox>("Folder").Text=@"C:\Apps\SuiShouMirror";
         Offscreen(setup.View);
@@ -359,6 +361,21 @@ internal partial class Wizard {
         Assert(setup.Get<CheckBox>("Desktop").IsChecked==false&&setup.Get<TextBox>("Folder").Text==@"C:\Apps\SuiShouMirror","the installer keeps the folder and shortcut choices");
         for(int i=0;i<4;i++){setup.ShowPage(i);InspectLocale(setup.View,"setup-"+i);}
         setup.View.Close();
+        Bridge.Bin=originalFolder;
+        foreach(var code in new[]{"zh-CN","en"}){
+            L.Select(code);
+            foreach(bool saving in new[]{false,true}){
+                var tool=new ToolsDialog(saving);
+                Offscreen(tool.View);
+                InspectLocale(tool.View,saving?"tools-export":"tools-dialog");
+                if(!saving){
+                    SelectLanguage(tool.Language,code=="en"?"zh-CN":"en");
+                    InspectLocale(tool.View,"tools-language",false);
+                    SelectLanguage(tool.Language,code);
+                }
+                tool.View.Close();
+            }
+        }
         var cleanup=w.CleanupDialog(new[]{root});Offscreen(cleanup);Spin(300);
         InspectLocale(cleanup,"cleanup");cleanup.Close();
         var shortcuts=w.ShortcutDialog();

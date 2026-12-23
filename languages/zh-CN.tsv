@@ -934,7 +934,6 @@ Ui.Setup.None	不创建
 Ui.Setup.AppVIsInstalledHere	随手投屏 v{0} 已安装到以下位置。
 Ui.Setup.ReviewYourChoicesAndSelectInstall	确认以下选项后，点「安装」为当前 Windows 账户安装。
 Ui.Setup.UninstallFromHelpOrControlPanel	可从「使用帮助」或控制面板卸载，按需保留配置。
-Ui.Setup.IfAppIsRunningQuitIt	安装前请从系统托盘退出正在运行的随手投屏。
 Ui.Setup.OpenApp	启动随手投屏
 Ui.Setup.Install	安装
 Ui.Setup.Next	下一步  →
@@ -977,20 +976,47 @@ Ui.Tools.Title	准备手机连接工具
 Ui.Tools.Kicker	首次使用   /   电脑准备
 Ui.Tools.Intro	首次连接需要 Android 调试桥（ADB）。在这台电脑上准备一次即可。
 Ui.Tools.Online	从 Google 获取  ·  约 8 MB
-Ui.Tools.OnlineDetail	请先阅读下方条款，同意后再点「从 Google 获取」。程序会校验官方工具包，只提取连接所需的 3 个文件。
+Ui.Tools.OnlineDetail	请先阅读并同意条款。下载时优先使用 Google 中国区，失败后自动切换到国际区。校验通过后只提取连接所需的 3 个文件。
 Ui.Tools.Offline	已有压缩包？可以离线导入
 Ui.Tools.OfflineDetail	选择 Windows 官方原包。支持 Platform Tools 37.0.4 或 scrcpy 5.1（x64）。
 Ui.Tools.Terms	查看 Android SDK 许可条款  ↗
 Ui.Tools.OpenFailed	无法打开链接。请访问 developer.android.com/studio/terms。
 Ui.Tools.Download	从 Google 获取
 Ui.Tools.Import	离线导入 ZIP
-Ui.Tools.Working	正在从 Google 下载并校验 Android 连接工具…
+Ui.Tools.Working	正在连接 Google 中国区…
+Ui.Tools.Fallback	中国区暂不可用，正在切换到 Google 国际区…
 Ui.Tools.Checking	正在检查本机组件…
 Ui.Tools.BadZip	校验未通过。请使用上面指定版本的官方原始 ZIP。
-Ui.Tools.DownloadError	无法从 Google 获取工具包。请重试，或在另一台电脑下载后离线导入。
+Ui.Tools.DownloadError	从中国区和国际区下载 ADB 均失败。请重试，或离线导入官方 ZIP。
+Ui.Tools.ExportError	两个下载源都未能提供有效的离线包。请检查网络后重试。
 Ui.Tools.FolderError	无法读取或保存连接工具。请检查文件是否被占用，以及本机目录的写入权限。
 Ui.Notices.LibrarySources	库源码与替换
 Ui.Notices.Download	下载第三方源码
 Ui.Notices.External	单独获取
 Ui.Notices.HowTo	随手投屏 {0}  ·  第三方源码\n\n上方三个入口提供相同的 FFmpeg、libusb、dav1d、zlib 源码和构建脚本。FFmpeg 和 libusb 采用 LGPL 2.1 或更高版本。允许为自己使用而修改软件，也允许为调试这些修改而进行逆向工程。\n\n替换兼容库（可选）\n\n1. 从托盘退出。在主程序快捷方式的「目标」路径后加一个空格和以下参数，启动一次，再从托盘退出。\n--use-local-libraries\n\n2. 在此目录放入可信的 Windows x64 兼容版本。\n{1}\n\n可替换 avcodec-63.dll、avformat-63.dll、avutil-61.dll、swresample-7.dll 和 libusb-1.0.dll。\n\n3. 用该快捷方式启动。自定义库在本机运行，请仅使用可信文件。正常启动可切回原版，保留自定义目录。
 Ui.Tools.Pending	等待准备 ADB
+Ui.Tools.PickZip	选择本地原包
+Ui.Tools.Direct	直接下载
+Ui.Tools.Source	Google 中国区优先  ·  约 8 MB
+Ui.Tools.Save	保存 ADB 离线包
+Ui.Tools.SaveDetail	在这台联网电脑上从 Google 下载原始 ZIP，复制到另一台电脑后选「离线导入 ZIP」。无需解压，不会改动本机的 ADB。
+Ui.Tools.GoogleArchive	Platform Tools 37.0.4  ·  Windows  ·  约 8 MB
+Ui.Tools.PickSave	选择文件夹并下载
+Ui.Tools.SaveFolder	选择用于保存 ADB 离线包的文件夹
+Ui.Tools.Saved	已校验并保存到 {0}
+Ui.Tools.ZipExists	此文件夹中已有不同内容的同名 ZIP。请选择其他文件夹。
+Ui.Tools.Consent	请先阅读并同意 Android SDK 条款。中国区下载失败时将自动切换至国际区。
+Ui.Tools.Downloading	正在下载 ADB  ·  Google 中国区  ·  {0}%
+Ui.Tools.DownloadingGlobal	正在下载 ADB  ·  Google 国际区  ·  {0}%
+Ui.Tools.Cancelled	已取消下载。
+Ui.Setup.AdbOnline	安装时从 Google 自动下载 ADB（约 8 MB）
+Ui.Setup.AdbConsent	请先阅读条款。优先从中国区下载，失败后自动切换到国际区。
+Ui.Setup.AdbLocal	离线导入  ·  {0}
+Ui.Setup.AdbReset	改用在线下载
+Ui.Setup.AdbAccept	同意并安装
+Ui.Setup.AdbReady	ADB 已就绪  ·  无需再次下载
+Ui.Setup.AdbDone	ADB 已就绪，可直接连接手机。
+Ui.Setup.AdbPrepare	正在校验 ADB…
+Ui.Setup.AdbTerms	Android SDK 条款  ↗
+Ui.Setup.AdbCheck	工具状态已改变，请确认下载方式。
+Ui.Setup.AdbLater	仅安装程序，首次启动时再准备 ADB。

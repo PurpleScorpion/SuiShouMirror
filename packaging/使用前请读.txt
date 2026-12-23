@@ -6,7 +6,8 @@ Extract the ZIP and open “随手投屏 {{tag}}.exe”. This build is unsigned.
 Compare the SHA-256 below with the executable before use.
 Click the globe marked 中文 or EN to switch languages. Your choice is saved.
 On first use the app follows your PC’s time zone. Unknown zones use English.
-If ADB setup appears, review the Android SDK terms before getting the tools from Google.
+If ADB setup appears, read and accept the Android SDK terms before selecting Download now.
+The app tries Google’s China server first, then the global server if the download or verification fails.
 You can also import the original Windows ZIP for Platform Tools 37.0.4 or scrcpy 5.1 x64 offline.
 1. Connect your PC and Android 11+ phone to the same trusted network.
 2. Select Pair phone and follow the guide to enable Wireless debugging.
@@ -20,8 +21,9 @@ Full guide  https://github.com/PurpleScorpion/SuiShouMirror/blob/main/README.en.
 点击地球按钮可切换「简体中文」和「English」，选择会随配置保存。
 解压后双击「随手投屏 {{tag}}.exe」。程序未签名，请从项目仓库或其 Releases 下载。
 建议使用装有 .NET Framework 4.8 的 Windows。已有的 ADB 通过校验后可直接复用。
-如出现「准备手机连接工具」，请阅读并同意 Android SDK 条款后从 Google 获取，或离线导入
-Platform Tools 37.0.4 Windows / scrcpy 5.1 Windows x64 原始 ZIP。
+如出现「准备手机连接工具」，请阅读并同意 Android SDK 条款后点「直接下载」。
+优先从 Google 中国区下载。下载或校验失败时，自动切换到 Google 国际区。
+也可以点「离线导入 ZIP」，选择原始的 Platform Tools 37.0.4 Windows 或 scrcpy 5.1 Windows x64 压缩包，无需解压。
 
 检查更新
 点「使用帮助 → 检查更新」，或右键托盘图标选择同名选项。默认每天启动时自动检查一次，

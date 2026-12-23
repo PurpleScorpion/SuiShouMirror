@@ -24,10 +24,18 @@
    <Grid Grid.Column="1" Margin="27,0,23,24">
     <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition/></Grid.RowDefinitions>
     <Grid Background="Transparent" Name="TitleDrag">
-     <Viewbox Margin="0,0,44,0" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Viewbox Margin="0,0,12,0" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
       <TextBlock Name="TopicTitle" FontWeight="Bold" FontSize="22" Foreground="#123834" AutomationProperties.LiveSetting="Polite"/>
      </Viewbox>
-     <Button Name="HelpClose" Width="32" Height="32" MinHeight="32" Padding="0" Background="#F0F5F4" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{DynamicResource Ui.Wizard.CloseEsc}" IsCancel="True" AutomationProperties.Name="{DynamicResource Ui.Help.Close}">
+     <Button Name="HelpAdb" Grid.Column="1" Visibility="Collapsed" Height="33" MinHeight="32" Margin="0,0,12,0" Padding="12,6" FontSize="13"
+       Background="#E3F3EF" Foreground="#07695E" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource Ui.Tools.Save}">
+      <StackPanel Orientation="Horizontal">
+       <Path Data="M8 1 V11 M4 7 L8 11 12 7 M1 10 V15 H15 V10" Stroke="#07695E" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center"/>
+       <TextBlock Text="{DynamicResource Ui.Tools.Save}" VerticalAlignment="Center"/>
+      </StackPanel>
+     </Button>
+     <Button Name="HelpClose" Grid.Column="2" Width="32" Height="32" MinHeight="32" Padding="0" Background="#F0F5F4" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{DynamicResource Ui.Wizard.CloseEsc}" IsCancel="True" AutomationProperties.Name="{DynamicResource Ui.Help.Close}">
       <Path Data="M1 1 L12 12 M1 12 L12 1" Stroke="#41615C" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
      </Button>
     </Grid>

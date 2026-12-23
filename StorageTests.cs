@@ -55,12 +55,15 @@ internal partial class Wizard {
         }
     }
     static int StorageTests(){
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         Application.Current.ShutdownMode=ShutdownMode.OnExplicitShutdown;
         string id=Guid.NewGuid().ToString("N");
         string folder=Path.Combine(dir,"storage-"+id);
         string portable=Path.Combine(folder,"便携");
         string moved=Path.Combine(folder,"配置 库");
         string install=Path.Combine(folder,"自定义 安装路径");
+        string previousRuntime=Bridge.Bin;
+        Bridge.Bin=Path.Combine(folder,"tools");
         Installation.Key=@"Software\SuiShouMirror-Tests-"+id;
         Installation.Desktop=Path.Combine(folder,"Desktop");
         Installation.Menu=Path.Combine(folder,"Programs");
@@ -108,6 +111,38 @@ internal partial class Wizard {
                 close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert(!view.IsVisible&&Installation.Root=="","closing setup cancels without install "+page);
             }
+            int requests=0;
+            var sourceUrls=new List<string>();
+            PlatformTools.TestDownload=(url,token,progress)=>{
+                System.Threading.Interlocked.Increment(ref requests);
+                sourceUrls.Add(url);
+                if(url==AdbChina)throw new System.Net.WebException("offline");
+                return File.ReadAllBytes(Path.Combine(dir,PlatformTools.ArchiveName));
+            };
+            var failing=new Setup{Payload=content};
+            failing.Get<TextBox>("Folder").Text=install;
+            failing.ShowPage(2);
+            Offscreen(failing.View);
+            var success=PlatformTools.TestDownload;
+            PlatformTools.TestDownload=(url,token,report)=>{sourceUrls.Add(url);throw new System.Net.WebException("offline");};
+            LocaleClick(failing.Get<Button>("Next"));
+            for(int k=0;k<250&&failing.Fetching;k++)Spin(20);
+            Assert(!failing.Fetching&&failing.Get<TextBlock>("Error").Text==L.T("Ui.Tools.DownloadError")&&Installation.Root==""&&!PlatformTools.Ready&&
+                failing.Get<Button>("AdbImport").IsEnabled&&sourceUrls.SequenceEqual(new[]{AdbChina,AdbGlobal}),
+                "failure of both sources leaves setup uncommitted with offline retry");
+            sourceUrls.Clear();
+            failing.SetArchive(Path.Combine(dir,"Check.exe"));
+            LocaleClick(failing.Get<Button>("Next"));
+            for(int k=0;k<250&&failing.Fetching;k++)Spin(20);
+            Assert(!PlatformTools.Ready&&Installation.Root==""&&sourceUrls.Count==0&&failing.Get<TextBlock>("Error").Text==L.T("Ui.Tools.BadZip"),"bad offline ZIP blocks install without a request");
+            failing.SetArchive(null);
+            PlatformTools.TestDownload=(url,token,report)=>{token.WaitHandle.WaitOne(4000);token.ThrowIfCancellationRequested();return new byte[0];};
+            LocaleClick(failing.Get<Button>("Next"));
+            Assert(failing.Fetching,"installer download is cancellable");
+            LocaleClick(failing.Get<Button>("CloseSetup"));
+            for(int k=0;k<250&&failing.Fetching;k++)Spin(20);
+            Assert(!failing.Fetching&&!failing.View.IsVisible&&Installation.Root==""&&!PlatformTools.Ready,"close cancels before install");
+            PlatformTools.TestDownload=success;
             var setup=new Setup{Payload=content};
             var win=setup.View;
             win.WindowStartupLocation=WindowStartupLocation.Manual;
@@ -119,8 +154,18 @@ internal partial class Wizard {
             for(int i=0;i<4;i++){
                 win.UpdateLayout();Save((FrameworkElement)win.Content,"installer-"+i);
                 string error=setup.Get<TextBlock>("Error").Text;
-                Assert(error==""&&setup.Get<ScrollViewer>("Scroll").ScrollableHeight==0,"installer step "+i+" "+error);
+                Assert(error==""&&setup.Get<ScrollViewer>("Scroll").ScrollableHeight==0,"installer step "+i+" "+error+" scroll "+setup.Get<ScrollViewer>("Scroll").ScrollableHeight);
+                if(i==2){
+                    Assert(!PlatformTools.Ready&&requests==0&&setup.Get<StackPanel>("AdbOptions").IsVisible,"no ADB fetch until confirm");
+                    setup.Get<TextBox>("Folder").Text=@"D:\Apps\SuiShouMirror";
+                    setup.ShowPage(2);win.UpdateLayout();Save((FrameworkElement)win.Content,"setup-tools");
+                    setup.Get<TextBox>("Folder").Text=install;setup.ShowPage(2);
+                }
                 if(i<3)next();
+                if(i==2){
+                    for(int j=0;j<250&&setup.Fetching;j++)Spin(20);
+                    Assert(requests==2&&sourceUrls.SequenceEqual(new[]{AdbChina,AdbGlobal})&&PlatformTools.Ready&&!setup.Fetching,"installer recovers from China outage via global");
+                }
             }
             win.Close();
             string app=Path.Combine(install,WindowCaption+".exe");
@@ -274,6 +319,7 @@ internal partial class Wizard {
                 &&!File.Exists(Path.Combine(install,L.FileName)),"language change preserves installer state without writing before install");
             LocaleClick(english.Get<Button>("Next"));
             LocaleClick(english.Get<Button>("Next"));
+            Assert(requests==2&&!english.Get<StackPanel>("AdbOptions").IsVisible,"cached ADB does not require another download");
             Assert(english.Get<TextBlock>("Error").Text==""&&L.ReadChoice(install)=="en"&&Installation.Get("DisplayName")=="SuiShouMirror",
                 "installer passes language to first launch and Control Panel");
             english.View.Close();
@@ -283,10 +329,22 @@ internal partial class Wizard {
             Assert(Installation.Link(Installation.Desktop)==shortcut&&Installation.Owned(shortcut),"changing language retains installed shortcut");
             new Removal(workTemp).Run(app,true);
             Assert(!File.Exists(shortcut)&&!Directory.Exists(install)&&Installation.Root=="","remove English links and preference in a different language");
+            File.Delete(Path.Combine(Bridge.Bin,"adb.exe"));
+            PlatformTools.TestDownload=(url,token,report)=>{throw new Exception("offline install made a network request");};
+            var offlineSetup=new Setup{Payload=content};
+            Offscreen(offlineSetup.View);
+            offlineSetup.Get<TextBox>("Folder").Text=install;
+            offlineSetup.ShowPage(2);
+            offlineSetup.SetArchive(Path.Combine(dir,"scrcpy-win64-v5.1.zip"));
+            LocaleClick(offlineSetup.Get<Button>("Next"));
+            for(int j=0;j<250&&offlineSetup.Fetching;j++)Spin(20);
+            Assert(PlatformTools.Ready&&Installation.Active==app&&offlineSetup.Get<TextBlock>("Error").Text=="","install with offline ZIP and no network");
+            offlineSetup.View.Close();
+            new Removal(workTemp).Run(app,true);
             return 0;
         }catch(Exception e){
             Console.WriteLine(e.GetType().FullName+" code="+e.HResult.ToString("X")+" "+e.Message);
             Console.WriteLine(e.StackTrace);return 1;
-        }finally{Registry.CurrentUser.DeleteSubKey(Installation.Key,false);}
+        }finally{Bridge.Bin=previousRuntime;PlatformTools.TestDownload=null;Registry.CurrentUser.DeleteSubKey(Installation.Key,false);}
     }
 }

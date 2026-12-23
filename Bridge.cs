@@ -28,7 +28,7 @@ internal class Snapshot {
     public List<Service> Services=new List<Service>();
 }
 internal static class Bridge {
-    public static string Bin=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror","scrcpy-5.1-x64");
+    public static string Bin {get{return PlatformTools.Folder;}set{PlatformTools.Folder=value;}}
     internal static readonly AdbSession Server=new AdbSession();
     static string Adb {get{return Path.Combine(Bin,"adb.exe");}}
     public static Stream Resource(string name){return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);}

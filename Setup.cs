@@ -4,6 +4,7 @@ using System.Linq;
 using System.Diagnostics;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -18,7 +19,11 @@ internal sealed class Setup {
     internal readonly Window View;
     int page;
     internal readonly LanguageMenu language;
-    bool languageChanged;
+    bool languageChanged,needsTools,closing;
+    string archive;
+    CancellationTokenSource download;
+    internal bool Fetching {get{return download!=null;}}
+    bool AutoAdb {get{return Get<CheckBox>("AutoAdb").IsChecked==true;}}
     internal Func<Stream> Payload=()=>Assembly.GetExecutingAssembly().GetManifestResourceStream("portable.exe");
     readonly Version version=Version.Parse(Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
     internal T Get<T>(string id) where T:FrameworkElement{return (T)View.FindName(id);}
@@ -47,6 +52,21 @@ internal sealed class Setup {
                     field.Text=selected;field.ScrollToEnd();
                 }catch(Exception e){Get<TextBlock>("Error").Text=e.Message;}
             }
+        };
+        Get<Button>("AdbTerms").Click+=delegate{
+            try{Process.Start(new ProcessStartInfo(PlatformTools.Terms){UseShellExecute=true});}
+            catch{Error(L.T("Ui.Tools.OpenFailed"));}
+        };
+        Get<Button>("AdbImport").Click+=delegate{
+            var choose=new Microsoft.Win32.OpenFileDialog{Filter="ZIP (*.zip)|*.zip",CheckFileExists=true};
+            if(choose.ShowDialog(View)==true)SetArchive(choose.FileName);
+        };
+        Get<Button>("AdbOnline").Click+=delegate{SetArchive(null);};
+        Get<CheckBox>("AutoAdb").Click+=delegate{RefreshTools();};
+        View.Closing+=(sender,e)=>{
+            if(!Fetching)return;
+            e.Cancel=true;closing=true;
+            download.Cancel();
         };
         Get<Button>("Next").Click+=delegate{Next();};
         View.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape)View.Close();};
@@ -91,13 +111,71 @@ internal sealed class Setup {
         Get<TextBlock>("SummaryPath").Text=Folder;
         Get<TextBlock>("SummaryLinks").Text=L.T("Ui.Setup.Shortcuts2")+(Desktop&&Menu?L.T("Ui.Setup.DesktopStartMenu"):Desktop?L.T("Ui.FileManager.Desktop"):Menu?L.T("Ui.Setup.StartMenu"):L.T("Ui.Setup.None"));
         Get<TextBlock>("SummaryLabel").Text=index==3?L.F("Ui.Setup.AppVIsInstalledHere",version):L.T("Ui.Setup.ReviewYourChoicesAndSelectInstall");
-        Get<TextBlock>("SummaryHint").Text=index==3?L.T("Ui.Setup.UninstallFromHelpOrControlPanel"):L.T("Ui.Setup.IfAppIsRunningQuitIt");
+        Get<TextBlock>("SummaryHint").Text=index==3?L.T("Ui.Setup.UninstallFromHelpOrControlPanel"):L.T("Ui.Setup.AdbReady");
         Get<Button>("Next").Content=index==3?L.T("Ui.Setup.OpenApp"):index==2?L.T("Ui.Setup.Install"):L.T("Ui.Setup.Next");
         Get<Button>("Back").Visibility=index==1||index==2?Visibility.Visible:Visibility.Collapsed;
         Get<Button>("Cancel").Content=index==3?L.T("Ui.AppPrompt.Finish"):L.T("Ui.Tray.Cancel");
+        if(page==2)needsTools=!PlatformTools.Ready;
+        RefreshTools();
         Get<ScrollViewer>("Scroll").ScrollToTop();
     }
-    void Next(){
+    internal void SetArchive(string path){
+        archive=path;
+        Get<CheckBox>("AutoAdb").IsChecked=true;
+        Get<TextBlock>("Error").Text="";
+        RefreshTools();
+    }
+    void RefreshTools(){
+        bool confirm=page==2,required=confirm&&needsTools,local=archive!=null;
+        Get<StackPanel>("AdbOptions").Visibility=required&&!Fetching?Visibility.Visible:Visibility.Collapsed;
+        Get<StackPanel>("AdbProgress").Visibility=Fetching?Visibility.Visible:Visibility.Collapsed;
+        Get<Border>("Plan").Margin=new Thickness(0,required?0:14,0,0);
+        Get<TextBlock>("SummaryLabel").Visibility=required?Visibility.Collapsed:Visibility.Visible;
+        Get<TextBlock>("SummaryHint").Visibility=required?Visibility.Collapsed:Visibility.Visible;
+        if(page==3&&PlatformTools.Ready)Get<TextBlock>("SummaryHint").Text=L.T("Ui.Setup.AdbDone");
+        if(!confirm)return;
+        Get<CheckBox>("AutoAdb").Visibility=local?Visibility.Collapsed:Visibility.Visible;
+        var file=Get<TextBlock>("AdbFile");
+        file.Visibility=local?Visibility.Visible:Visibility.Collapsed;
+        file.Text=local?L.F("Ui.Setup.AdbLocal",Path.GetFileName(archive)):"";file.ToolTip=archive;
+        Get<TextBlock>("AdbConsent").Text=L.T(local?"Ui.Tools.OfflineDetail":AutoAdb?"Ui.Setup.AdbConsent":"Ui.Setup.AdbLater");
+        Get<Button>("AdbOnline").Visibility=local?Visibility.Visible:Visibility.Collapsed;
+        Get<Button>("AdbTerms").Visibility=local?Visibility.Collapsed:Visibility.Visible;
+        Get<Button>("Next").Content=L.T(required&&!local&&AutoAdb?"Ui.Setup.AdbAccept":"Ui.Setup.Install");
+        foreach(var id in new[]{"Back","Next","InstallerLanguage"})Get<Button>(id).IsEnabled=!Fetching;
+    }
+    void Error(string message){
+        Get<TextBlock>("Error").Text=message;
+        Get<ScrollViewer>("Scroll").ScrollToBottom();
+    }
+    async Task<bool> PrepareTools(){
+        if(PlatformTools.Ready)return true;
+        if(!needsTools){needsTools=true;RefreshTools();Error(L.T("Ui.Setup.AdbCheck"));return false;}
+        if(archive==null&&!AutoAdb)return true;
+        var op=download=new CancellationTokenSource();
+        Get<TextBlock>("Error").Text="";
+        var state=Get<TextBlock>("AdbStatus");
+        state.Text=L.T(archive==null?"Ui.Tools.Working":"Ui.Setup.AdbPrepare");
+        var bar=Get<ProgressBar>("AdbBar");bar.IsIndeterminate=true;bar.Value=0;
+        RefreshTools();
+        var progress=new Progress<PlatformTools.DownloadProgress>(value=>{
+            if(download!=op||op.IsCancellationRequested)return;
+            state.Text=value.Message;
+            bar.IsIndeterminate=value.Percent<0;bar.Value=Math.Max(0,value.Percent);
+        });
+        try{
+            string path=archive;
+            await Task.Run(()=>PlatformTools.Prepare(path,op.Token,progress));
+            return !closing;
+        }catch(Exception ex){
+            if(!closing)Error(PlatformTools.Error(ex));
+            return false;
+        }finally{
+            download=null;op.Dispose();RefreshTools();
+        }
+    }
+    async void Next(){
+        if(Fetching||closing)return;
         try{
             if(page==0){
                 string dir=Profile.Normalize(Folder);
@@ -109,6 +187,8 @@ internal sealed class Setup {
                     try{acquired=gate.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
                     if(!acquired)throw new IOException(L.T("Ui.Setup.AppIsRunningInstallingOrUninstalling"));
                     try{
+                        Installation.Validate(Profile.Normalize(Folder),version);
+                        if(!await PrepareTools())return;
                         using(var file=Payload())
                             Installation.Install(file,Folder,version,Desktop,Menu);
                     }finally{gate.ReleaseMutex();}
@@ -120,9 +200,8 @@ internal sealed class Setup {
             ShowPage(page+1);
             if(page==3)SaveLanguage();
         }catch(Exception e){
-            Get<TextBlock>("Error").Text=e.GetBaseException().Message;
-            Get<ScrollViewer>("Scroll").ScrollToBottom();
-        }
+            Error(e.GetBaseException().Message);
+        }finally{if(closing)View.Close();}
     }
 #if !TEST
     [STAThread]public static int Main(string[] args){

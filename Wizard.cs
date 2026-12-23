@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.20.3.0")]
+[assembly: AssemblyVersion("1.20.4.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -71,7 +71,9 @@ internal partial class Wizard {
                     Installation.Promote(Installation.Self,MirrorRelease.Number(DisplayVersion));
                 profileHome=Installation.Installed?Installation.Here:Profile.Portable;
                 memoryPath=Path.Combine(Profile.Resolve(profileHome),"last-phone.txt");
+                if(!Installation.Installed&&!ToolsDialog.EnsurePortable())return 0;
                 var wizard=new Wizard();
+                application.MainWindow=wizard.win;
                 if(trial)wizard.finishUpgrade=delegate{
                     if(!Upgrade.Confirm(args[1]))throw new IOException(L.T("Ui.Wizard.CouldntSwitchToTheNewVersion"));
                     Upgrade.CleanupLater(args[1],args[2]);

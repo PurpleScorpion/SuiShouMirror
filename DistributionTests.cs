@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading;
 using System.IO.Compression;
 using System.Linq;
 using System.Windows.Controls;
@@ -9,7 +12,122 @@ internal partial class Wizard {
         PlatformTools.Import(Path.Combine(dir,"scrcpy-win64-v5.1.zip"));
         Assert(PlatformTools.Ready,"verified offline ADB");
     }
+    const string AdbChina="https://googledownloads.cn/android/repository/platform-tools_r37.0.4-win.zip";
+    const string AdbGlobal="https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip";
+    static void TestAdbSources(string root,byte[] archive){
+        var calls=new List<string>();
+        var folder=Path.Combine(root,"sources");
+        Directory.CreateDirectory(folder);
+        try{
+            foreach(var failure in new Exception[]{null,new WebException("DNS"),new TimeoutException(),new IOException("interrupted"),new InvalidDataException("invalid response")}){
+                calls.Clear();
+                PlatformTools.TestDownload=(url,token,report)=>{
+                    calls.Add(url);
+                    if(calls.Count==1&&failure!=null)throw failure;
+                    return archive;
+                };
+                var file=PlatformTools.Export(folder,CancellationToken.None,null);
+                var expected=failure==null?new[]{AdbChina}:new[]{AdbChina,AdbGlobal};
+                Assert(calls.SequenceEqual(expected)&&File.ReadAllBytes(file).SequenceEqual(archive)&&!PlatformTools.Ready,
+                    failure==null?"China source succeeds without contacting global":"global retry after "+failure.GetType().Name);
+                File.Delete(file);
+            }
+            calls.Clear();
+            using(var stop=new CancellationTokenSource()){
+                PlatformTools.TestDownload=(url,token,report)=>{
+                    calls.Add(url);stop.Cancel();
+                    throw new WebException("aborted",WebExceptionStatus.RequestCanceled);
+                };
+                try{PlatformTools.Export(folder,stop.Token,null);throw new Exception("ignored cancellation");}
+                catch(OperationCanceledException){}
+                Assert(calls.SequenceEqual(new[]{AdbChina})&&Directory.GetFiles(folder).Length==0,"cancelled request does not fall back or write a ZIP");
+            }
+            calls.Clear();
+            PlatformTools.TestDownload=(url,token,report)=>{calls.Add(url);return archive;};
+            try{PlatformTools.Export(Path.Combine(folder,"missing"),CancellationToken.None,null);throw new Exception("unexpected save");}
+            catch(DirectoryNotFoundException){}
+            Assert(calls.SequenceEqual(new[]{AdbChina}),"local file error does not trigger another download");
+        }finally{PlatformTools.TestDownload=null;}
+    }
+    static void TestAcquireDialog(string root,bool online){
+        var real=Path.Combine(dir,PlatformTools.ArchiveName);
+        if(!File.Exists(real)){
+            if(!online)throw new FileNotFoundException("Place the original Windows Platform Tools ZIP next to Check.exe or run distribution live first.",real);
+            PlatformTools.Export(dir,CancellationToken.None,null);
+        }
+        var archive=File.ReadAllBytes(real);
+        TestAdbSources(root,archive);
+        var cancel=System.Threading.CancellationToken.None;
+        int hits=0;
+        try{
+            PlatformTools.TestDownload=(url,token,report)=>{hits++;return archive;};
+            var prompt=new ToolsDialog(false);
+            Offscreen(prompt.View);
+            Assert(!PlatformTools.Ready&&hits==0&&prompt.Get<System.Windows.Controls.Button>("Fetch").IsVisible&&
+                prompt.Get<System.Windows.Controls.Button>("Import").IsVisible,"portable asks before network on first use");
+            string bad=Path.Combine(root,"fake.zip");
+            File.WriteAllText(bad,"not an archive");
+            prompt.Acquire(bad,null);
+            for(int i=0;i<250&&prompt.Busy;i++)Spin(20);
+            Assert(!PlatformTools.Ready&&hits==0&&prompt.Get<TextBlock>("Status").Text==L.T("Ui.Tools.BadZip"),"reject damaged offline ZIP without network");
+            prompt.Acquire(real,null);
+            for(int i=0;i<250&&prompt.Busy;i++)Spin(20);
+            Assert(PlatformTools.Ready&&hits==0&&!prompt.View.IsVisible,"import succeeds and closes startup prompt");
+            Assert(ToolsDialog.EnsurePortable()&&hits==0,"cached tools bypass portable prompt and download");
+            File.Delete(Path.Combine(Bridge.Bin,"adb.exe"));
+            PlatformTools.TestDownload=(url,token,report)=>{hits++;return new byte[]{1,2};};
+            var retry=new ToolsDialog(false);Offscreen(retry.View);
+            LocaleClick(retry.Get<Button>("Fetch"));
+            for(int i=0;i<250&&retry.Busy;i++)Spin(20);
+            Assert(hits==2&&!PlatformTools.Ready&&retry.View.IsVisible&&retry.Get<Button>("Import").IsEnabled&&
+                retry.Get<TextBlock>("Status").Text==L.T("Ui.Tools.DownloadError"),"two invalid downloads keep offline import available");
+            var urls=new List<string>();
+            using(var resume=new ManualResetEventSlim()){
+                PlatformTools.TestDownload=(url,token,report)=>{
+                    urls.Add(url);
+                    if(url==AdbChina){report(83);return new byte[]{0};}
+                    resume.Wait(5000,token);
+                    return archive;
+                };
+                LocaleClick(retry.Get<Button>("Fetch"));
+                for(int i=0;i<150&&retry.Busy&&retry.Get<TextBlock>("Status").Text!=L.T("Ui.Tools.Fallback");i++)Spin(20);
+                bool switched=retry.Get<TextBlock>("Status").Text==L.T("Ui.Tools.Fallback")&&
+                    retry.Get<ProgressBar>("Progress").IsIndeterminate&&retry.Get<ProgressBar>("Progress").Value==0;
+                resume.Set();
+                for(int i=0;i<250&&retry.Busy;i++)Spin(20);
+                Assert(switched&&urls.SequenceEqual(new[]{AdbChina,AdbGlobal})&&PlatformTools.Ready&&!retry.View.IsVisible,
+                    "portable restarts at China, discards a bad ZIP, resets progress and uses global");
+            }
+            File.Delete(Path.Combine(Bridge.Bin,"adb.exe"));
+            string dest=Path.Combine(root,"offline");
+            Directory.CreateDirectory(dest);
+            urls.Clear();
+            PlatformTools.TestDownload=(url,token,report)=>{
+                urls.Add(url);
+                return online?PlatformTools.ReadGoogle(url,token,report):archive;
+            };
+            var save=new ToolsDialog(true);Offscreen(save.View);
+            save.Acquire(null,dest);
+            for(int i=0;i<6000&&save.Busy;i++)Spin(20);
+            string zip=Path.Combine(dest,PlatformTools.ArchiveName);
+            Assert(!save.Busy&&File.Exists(zip)&&File.ReadAllBytes(zip).SequenceEqual(archive)&&!PlatformTools.Ready,
+                "save official ZIP intact without installing");
+            Assert(urls.SequenceEqual(new[]{AdbChina})||urls.SequenceEqual(new[]{AdbChina,AdbGlobal}),
+                "offline export uses China first, completed via "+new Uri(urls.Last()).Host);
+            save.View.Close();
+            PlatformTools.TestDownload=(url,token,report)=>archive;
+            File.WriteAllText(zip,"unrelated");
+            try{PlatformTools.Export(dest,cancel,null);throw new Exception("overwrote file");}catch(IOException){}
+            Assert(File.ReadAllText(zip)=="unrelated","offline export preserves a different file");
+            var cts=new System.Threading.CancellationTokenSource();
+            cts.Cancel();
+            try{PlatformTools.Export(dest,cts.Token,null);throw new Exception("ignored cancellation");}catch(OperationCanceledException){}
+            Assert(Directory.GetFiles(dest).Length==1,"cancelled export leaves no temporary files");
+            cts.Dispose();
+        }finally{PlatformTools.TestDownload=null;}
+    }
     static int DistributionTests(bool online){
+        System.Windows.Application.Current.ShutdownMode=System.Windows.ShutdownMode.OnExplicitShutdown;
         System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         string root=Path.Combine(dir,"distribution-"+Guid.NewGuid().ToString("N"));
         var saved=Bridge.Bin;
@@ -22,6 +140,7 @@ internal partial class Wizard {
                        "filtered mirror runtime omits Platform Tools");
             }
             Assert(!PlatformTools.Ready,"clean machine needs Platform Tools");
+            TestAcquireDialog(root,online);
             var page=new Wizard();
             page.Init();
             for(int i=0;i<250&&page.busy;i++)Spin(20);
@@ -44,8 +163,13 @@ internal partial class Wizard {
             ImportTestTools();
             if(online){
                 File.Delete(adb);
-                PlatformTools.Download(System.Threading.CancellationToken.None);
-                Assert(PlatformTools.Ready,"Google HTTPS download and validation");
+                PlatformTools.TestDownload=(url,token,report)=>{
+                    if(url==AdbChina)throw new WebException("simulated outage");
+                    return PlatformTools.ReadGoogle(url,token,report);
+                };
+                try{PlatformTools.Prepare(null,CancellationToken.None,null);}
+                finally{PlatformTools.TestDownload=null;}
+                Assert(PlatformTools.Ready,"real global HTTPS download and validation after simulated China outage");
             }
             string official=Path.Combine(dir,"platform-tools_r37.0.4-win.zip");
             if(File.Exists(official)){
@@ -82,6 +206,7 @@ internal partial class Wizard {
             return 0;
         }finally{
             Bridge.UseLocalLibraries=false;
+            PlatformTools.TestDownload=null;
             Bridge.Bin=saved;
             Directory.Delete(root,true);
         }

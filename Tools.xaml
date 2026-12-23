@@ -1,0 +1,87 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Width="558" SizeToContent="Height" WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+ FontFamily="Microsoft YaHei UI" FontSize="14" TextOptions.TextFormattingMode="Display" Foreground="#143F3C" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="21"/></Style>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="#E7F4EF"/><Setter Property="Foreground" Value="#09675C"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="12,7"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="Surface" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="9" BorderThickness="1" BorderBrush="Transparent">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".82"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".65"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#5CC7AD"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+ <Border Background="White" CornerRadius="18" Margin="14" Padding="24,20,24,18">
+  <Border.Effect><DropShadowEffect ShadowDepth="3" BlurRadius="15" Opacity=".2"/></Border.Effect>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+   <StackPanel>
+    <DockPanel LastChildFill="True">
+     <Button Name="Dismiss" DockPanel.Dock="Right" Height="32" Width="32" Padding="0" Background="#F1F6F4" ToolTip="{DynamicResource Ui.Help.Close}" AutomationProperties.Name="{DynamicResource Ui.Help.Close}">
+      <Path Data="M1 1 L12 12 M1 12 L12 1" Stroke="#45655F" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     </Button>
+     <Button Name="ToolLanguage" DockPanel.Dock="Right" Margin="0,0,10,0" Height="32" Padding="9,3" />
+     <Grid Name="Drag" Background="Transparent" Height="38">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <Border Background="#08796B" Width="35" Height="35" CornerRadius="10" Margin="0,0,10,0">
+        <Canvas Width="24" Height="21">
+         <Rectangle Canvas.Top="1" Width="20" Height="14" RadiusX="3" RadiusY="3" Stroke="White" StrokeThickness="1.6"/>
+         <Path Data="M8 15 V18 M4 18 H11" Stroke="White" StrokeThickness="1.6"/>
+         <Rectangle Canvas.Left="14" Canvas.Top="7" Width="9" Height="14" Fill="#08796B" RadiusX="2" RadiusY="2" Stroke="#A1F5D6" StrokeThickness="1.6"/>
+         <Path Data="M17.5 18 H20" Stroke="#A1F5D6" StrokeThickness="1.4"/>
+        </Canvas>
+       </Border>
+       <TextBlock Text="{DynamicResource Ui.Wizard.ProductName}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+      </StackPanel>
+     </Grid>
+    </DockPanel>
+    <TextBlock Name="Heading" FontSize="23" LineHeight="33" FontWeight="Bold" Margin="0,18,0,5"/>
+    <TextBlock Name="Intro" Foreground="#486864" Margin="0,0,0,15"/>
+    <Grid Name="Actions">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Button Name="Import" Padding="12,16" AutomationProperties.Name="{DynamicResource Ui.Tools.Import}">
+      <StackPanel>
+       <Path Data="M1 5 H9 L12 8 H25 V22 H1 Z M13 11 V19 M9 15 L13 19 17 15" Stroke="#07695E" StrokeThickness="1.7" StrokeLineJoin="Round" HorizontalAlignment="Center" Height="27"/>
+       <TextBlock Text="{DynamicResource Ui.Tools.Import}" FontSize="17" FontWeight="Bold" TextAlignment="Center" Margin="0,5,0,4" LineHeight="24"/>
+       <TextBlock Text="{DynamicResource Ui.Tools.PickZip}" FontSize="13" FontWeight="Normal" TextAlignment="Center"/>
+      </StackPanel>
+     </Button>
+     <Button Name="Fetch" Grid.Column="2" Background="#08796B" Foreground="White" Padding="12,16" AutomationProperties.Name="{DynamicResource Ui.Tools.Direct}">
+      <StackPanel>
+       <Path Data="M13 2 V16 M7 10 L13 16 19 10 M2 15 V21 H24 V15" Stroke="#DAFFF1" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" Height="27"/>
+       <TextBlock Text="{DynamicResource Ui.Tools.Direct}" FontSize="17" FontWeight="Bold" TextAlignment="Center" Margin="0,5,0,4" LineHeight="24"/>
+       <TextBlock Text="{DynamicResource Ui.Tools.Source}" FontSize="13" FontWeight="Normal" Foreground="#DEFFF4" TextAlignment="Center"/>
+      </StackPanel>
+     </Button>
+    </Grid>
+    <Border Name="SaveArea" CornerRadius="12" Padding="16,14" Background="#EDF7F4">
+     <StackPanel>
+      <TextBlock Text="{DynamicResource Ui.Tools.GoogleArchive}" FontWeight="SemiBold"/>
+      <Button Name="SaveZip" Background="#08796B" Foreground="White" Content="{DynamicResource Ui.Tools.PickSave}" Height="39" Margin="0,12,0,0"/>
+     </StackPanel>
+    </Border>
+    <TextBlock Name="Archives" Text="{DynamicResource Ui.Tools.OfflineDetail}" Foreground="#486864" Margin="0,12,0,0" FontSize="13"/>
+    <TextBlock Name="Status" Visibility="Collapsed" Margin="0,12,0,0" FontSize="13"/>
+    <Grid Name="ProgressRow" Visibility="Collapsed" Margin="0,4,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <ProgressBar Name="Progress" Height="6" Foreground="#078070" Background="#E3F1EB" BorderThickness="0"/>
+     <Button Name="Stop" Grid.Column="1" Content="{DynamicResource Ui.Tray.Cancel}" Margin="12,0,0,0" FontSize="13" Padding="10,4"/>
+    </Grid>
+    <TextBlock Text="{DynamicResource Ui.Tools.Consent}" Foreground="#566F6A" Margin="0,5,0,4" FontSize="13"/>
+    <DockPanel LastChildFill="False">
+     <Button Name="Terms" DockPanel.Dock="Left" Background="Transparent" Padding="0,6" Content="{DynamicResource Ui.Tools.Terms}" FontSize="13"/>
+     <Button Name="SaveLink" DockPanel.Dock="Right" Background="Transparent" Padding="0,6" Content="{DynamicResource Ui.Tools.Save}" FontSize="13"/>
+    </DockPanel>
+   </StackPanel>
+  </ScrollViewer>
+ </Border>
+ </Grid>
+</Window>
