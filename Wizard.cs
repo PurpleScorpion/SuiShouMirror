@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.20.0.0")]
+[assembly: AssemblyVersion("1.20.1.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -157,6 +157,11 @@ internal partial class Wizard {
     internal void ChangeLanguage(string choice){
         string oldCode=L.Code;
         L.Select(choice);win.Title=WindowCaption;
+        if(updateDialog!=null&&oldCode!=L.Code){
+            updateDialog.Title=L.T("Ui.UpdatePanel.AppUpdates");
+            updateDialog.FontFamily=win.FontFamily;
+            DrawUpdate();
+        }
         homeLanguage.Refresh();guideLanguage.Refresh();
         FitHome(Find<Grid>("Home").ActualWidth);
         RepositoryLabels();UpdateTray();ShowBadge();ResetCopyButtons();

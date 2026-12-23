@@ -277,7 +277,8 @@ internal partial class Wizard {
         w.pickingCheck=true;
         UpdatePicture(w,"lang-en-update");
         w.pickingCheck=false;
-        w.update=SampleRelease("v1.20.1",new byte[256],notes:"- Sample update for the language test.");
+        w.update=SampleRelease(SampleTag(),new byte[256]);
+        CheckLabels("release notes",w.update.Summary);
         UpdatePicture(w,"lang-en-offer");
         w.update=null;
     }

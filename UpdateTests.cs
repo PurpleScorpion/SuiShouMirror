@@ -9,12 +9,46 @@ using System.Threading;
 using System.Web.Script.Serialization;
 
 internal partial class Wizard {
+    static string SampleTag(int ahead=1){
+        var v=MirrorRelease.Number(DisplayVersion);
+        return "v"+new Version(v.Major,v.Minor,v.Build+ahead);
+    }
+    const string BilingualNotes=
+        "## 简体中文\n- 更新说明会跟随软件语言切换。\n- 没有对应语言的更新说明时，显示原文。\n\n"+
+        "## English\n- Release notes now follow the app language.\n- If a translation is missing, you’ll see the original.\n\n"+
+        "## 下载 / Downloads\n- Installer and portable ZIP";
+    static void ReleaseNotesTests(string tag){
+        byte[] data={1,2,3};
+        string hash=new string('A',64);
+        string notes=BilingualNotes.Replace("\n","\r\n")+"\r\n### SHA-256\r\n- ZIP　"+hash+"\r\n- SETUP　"+hash+"\r\n";
+        var github=SampleRelease(tag,data,notes:notes);
+        var gitee=SetupRelease(tag,true,null,notes);
+        Assert(github.CanDownload&&gitee.CanDownload,"bilingual notes preserve GitHub and Gitee download metadata");
+        Assert(github.Summary==gitee.Summary&&github.Summary.StartsWith("•  更新说明")&&!github.Summary.Contains("Release notes")&&
+            !github.Summary.Contains("Installer")&&!github.Summary.Contains(hash),"show only Chinese notes, no download section or checksum");
+        var reverse=SampleRelease(tag,data,notes:"Intro\n## English\n- **Fix** `A`\n## 简体中文\n- 修复 A\n### SHA-256\n- ZIP "+hash);
+        var old=SampleRelease(tag,data,notes:"## 本次更新\n- 保留旧版说明\n## 下载\n- ignored");
+        var only=SampleRelease(tag,data,notes:"## 简体中文\n- 仅有原文\n## English\n\n### SHA-256\n- ZIP "+hash);
+        var missing=SampleRelease(tag,data,notes:"### SHA-256\n- ZIP "+hash);
+        var longNotes=SampleRelease(tag,data,notes:"## 简体中文\n- "+new string('文',2500)+"\n## English\n- Short");
+        Assert(reverse.Summary=="•  修复 A"&&longNotes.Summary.Length==2401&&longNotes.Summary.EndsWith("…"),
+            "select a language before trimming long notes, including English-first releases");
+        try{
+            L.Select("en");
+            Assert(github.Summary==gitee.Summary&&github.Summary.StartsWith("•  Release notes")&&!github.Summary.Contains("更新说明")&&
+                !github.Summary.Contains(hash)&&!github.Summary.Contains("Installer"),"reuse the same GitHub and Gitee response in English");
+            Assert(reverse.Summary=="•  Fix A"&&longNotes.Summary=="•  Short","handle Markdown and long preceding translations");
+            Assert(old.ShowOriginalNotes&&only.ShowOriginalNotes&&!github.ShowOriginalNotes&&old.Summary=="•  保留旧版说明"&&only.Summary=="•  仅有原文","keep older or untranslated notes readable");
+            Assert(!missing.ShowOriginalNotes&&missing.Summary==L.T("Ui.UpdateSource.NoReleaseNotesWereProvided"),"empty release uses localized fallback");
+        }finally{L.Select("zh-CN");}
+        Assert(github.Summary==gitee.Summary&&gitee.Summary.StartsWith("•  更新说明")&&gitee.CanDownload,"switch a cached release back to Chinese");
+    }
     static MirrorRelease SampleRelease(string tag,byte[] bytes,bool draft=false,string digest=null,string host=null,string notes=null){
         string name="SuiShouMirror-"+tag+"-win-x64.zip";
         using(var sha=System.Security.Cryptography.SHA256.Create()){
             var hash="sha256:"+BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
             var json=new JavaScriptSerializer().Serialize(new{tag_name=tag,draft=draft,prerelease=false,
-                body=notes??"## 本次更新\n- 优先通过 GitHub 检查更新，连接失败时自动切换到 Gitee。\n- 投屏时只显示版本提示，不打断当前画面。\n- 下载后保留原有的配对记录和键位布局。",
+                body=notes??BilingualNotes,
                 assets=new[]{new{name=name,size=bytes.Length,state="uploaded",digest=digest??hash,
                     browser_download_url=(host??MirrorRelease.Releases)+"download/"+tag+"/"+name}}});
             return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)));
@@ -27,7 +61,7 @@ internal partial class Wizard {
     static MirrorRelease SampleGitee(string tag,string hash,bool preview=false){
         string name="SuiShouMirror-"+tag+"-win-x64.zip";
         var json=new JavaScriptSerializer().Serialize(new{tag_name=tag,prerelease=preview,
-            body="## 本次更新\n- 检查更新时可自动切换至 Gitee。\n- 下载中断时会从另一平台重新下载同一版本。\n### SHA-256\n- ZIP　"+hash+"\r\n",
+            body=BilingualNotes+"\n### SHA-256\n- ZIP　"+hash+"\r\n",
             assets=new[]{new{name=name,browser_download_url=MirrorRelease.GiteeReleases+"download/"+tag+"/"+name}}});
         return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)),true);
     }
@@ -97,7 +131,7 @@ internal partial class Wizard {
     }
     static void InstallerTests(Wizard w,string tag,string folder){
         string sha=new string('A',64),other=new string('B',64);
-        string notes="## 本次更新\n- 安装版支持原位升级，保留现有配置。\n### SHA-256\n- ZIP　"+other+"\n- SETUP　"+sha+"\r\n";
+        string notes=BilingualNotes+"\n### SHA-256\n- ZIP　"+other+"\n- SETUP　"+sha+"\r\n";
         var gh=SetupRelease(tag,false,"sha256:"+sha,notes);
         Assert(gh.CanDownload&&gh.Installer&&!SetupRelease(tag,false,"sha256:"+sha,notes,false).CanDownload,"select installer only for installed users");
         Assert(!SetupRelease(tag,true,null,"- ZIP "+sha).CanDownload&&!SetupRelease(tag,true,null,notes+"- SETUP "+sha).CanDownload,
@@ -155,7 +189,8 @@ internal partial class Wizard {
         w.updates.Day="";w.SetAutomatic(false);
         Assert(!UpdateOptions.Load(OptionsFile).Due,"automatic check opt-out persists");
         w.SetAutomatic(true);
-        string tag="v1.20.1";
+        string tag=SampleTag();
+        ReleaseNotesTests(tag);
         InstallerTests(w,tag,folder);
         byte[] data={1,2,3};
         string hash=new string('B',64);
@@ -220,7 +255,7 @@ internal partial class Wizard {
         Assert(w.HasUpdate&&w.Find<TextBlock>("UpdateBadge").Visibility==Visibility.Visible,"update badge");
         w.updates.Skipped=tag;w.SaveUpdates();
         Assert(!w.HasUpdate&&new Wizard().updates.Skipped==tag,"skip version persists");
-        w.updates.Available="v1.20.2";Assert(w.HasUpdate,"skipped tag does not block next release");
+        w.updates.Available=SampleTag(2);Assert(w.HasUpdate,"skipped tag does not block next release");
         w.updates.Available=tag;w.updates.Skipped="";
         w.Lock(false);w.InitialPage();w.ShowBadge();w.Draw("update-home");
         UpdatePicture(w,"update-offer");
@@ -228,7 +263,7 @@ internal partial class Wizard {
         w.downloadHost=UpdateHost.Gitee;UpdatePicture(w,"download-gitee");
         w.downloadHost=UpdateHost.Auto;
         w.downloadedPercent=52;w.transfer=new CancellationTokenSource();UpdatePicture(w,"update-progress");w.transfer.Dispose();w.transfer=null;
-        w.downloaded=@"C:\Users\Public\Desktop\随手投屏 v1.20.1.exe";UpdatePicture(w,"update-ready");
+        w.downloaded=@"C:\Users\Public\Desktop\"+w.update.FileName;UpdatePicture(w,"update-ready");
         w.downloaded=null;
         rejected=false;
         try{w.update.Extract(new MemoryStream(new byte[]{4,5,6}),folder,CancellationToken.None);}catch(InvalidDataException){rejected=true;}
@@ -268,6 +303,17 @@ internal partial class Wizard {
         w.win.WindowStartupLocation=WindowStartupLocation.Manual;w.win.Left=-12500;w.win.Top=-12500;w.win.ShowActivated=false;
         w.win.Show();Spin(100);
         w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+            var cached=w.update;
+            w.ChangeLanguage("en");w.updateDialog.UpdateLayout();
+            var labels=Visuals<TextBlock>(w.updateDialog).Select(t=>t.Text).ToArray();
+            Assert(labels.Contains("Release notes")&&labels.Contains(cached.Summary)&&cached.Summary.Contains("Release notes now")&&
+                !labels.Any(t=>t.Contains("更新说明")),"open update window renders English notes and header");
+            UpdatePicture(w,"notes-en");
+            w.ChangeLanguage("zh-CN");w.updateDialog.UpdateLayout();
+            labels=Visuals<TextBlock>(w.updateDialog).Select(t=>t.Text).ToArray();
+            Assert(ReferenceEquals(w.update,cached)&&labels.Contains("更新说明")&&labels.Contains(cached.Summary)&&
+                !labels.Any(t=>t.Contains("Release notes")),"same open dialog renders Chinese notes without another query");
+            UpdatePicture(w,"notes-zh");
             var content=(FrameworkElement)w.updateDialog.Content;
             var skip=PanelButton(content,"跳过此版本");
             Assert(skip!=null&&PanelButton(content,"立即更新")!=null,"custom update window and actions");

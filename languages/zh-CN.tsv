@@ -781,6 +781,7 @@ Ui.UpdatePanel.NoUpdateNeeded	无需更新。
 Ui.UpdatePanel.CheckedOn	  检查来源 ·\s
 Ui.UpdatePanel.OK	知道了
 Ui.UpdatePanel.ChangeSource2	换源检查
+Ui.UpdatePanel.ReleaseNotes	更新说明
 Ui.UpdatePanel.ReleaseNotesOriginal	更新说明（原文）
 Ui.UpdatePanel.PackageOrChecksumUnavailableCheckAnother	发布包或校验值暂不可用，请换源检查或前往发布页查看。
 Ui.UpdatePanel.OnlyTheInstallerWillDownloadNow	当前仅下载安装包，结束投屏或当前操作后再安装。

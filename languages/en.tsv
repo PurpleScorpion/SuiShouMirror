@@ -781,6 +781,7 @@ Ui.UpdatePanel.NoUpdateNeeded	No update needed.
 Ui.UpdatePanel.CheckedOn	  Checked on ·\s
 Ui.UpdatePanel.OK	OK
 Ui.UpdatePanel.ChangeSource2	Change source
+Ui.UpdatePanel.ReleaseNotes	Release notes
 Ui.UpdatePanel.ReleaseNotesOriginal	Release notes (original)
 Ui.UpdatePanel.PackageOrChecksumUnavailableCheckAnother	Package or checksum unavailable. Check another source or open the release page.
 Ui.UpdatePanel.OnlyTheInstallerWillDownloadNow	Only the installer will download now. Finish mirroring or the current operation before installing.

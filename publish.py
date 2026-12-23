@@ -169,6 +169,31 @@ def push(tag, token):
                 'Unexpected branch or tag on ' + url)
 
 
+def validate_notes(notes):
+    """The updater reads these Markdown sections from a single shared release body."""
+    languages = ('## 简体中文', '## English')
+    downloads = '## 下载 / Downloads'
+    sections = {}
+    current = None
+    require(not re.search(r'(?im)^\s*-\s+(ZIP|EXE|SETUP)\s+', notes),
+            'Omit checksum lines. The publisher adds them.')
+    for raw in notes.splitlines():
+        line = raw.strip()
+        if line.startswith('## '):
+            require(line in (*languages, downloads) and line not in sections and current != downloads,
+                    'Use each language heading once and put ## 下载 / Downloads last.')
+            current = line
+            sections[current] = False
+        elif line.startswith('### SHA'):
+            raise SystemExit('Omit the SHA-256 heading. The publisher adds it.')
+        elif line and not line.startswith(('#', '[')):
+            require(current is not None, 'Put release notes under ## 简体中文 and ## English.')
+            if line.replace('**', '').replace('`', '').strip() not in ('', '-', '*'):
+                sections[current] = True
+    require(all(sections.get(h) for h in languages),
+            'Provide visible release notes under both ## 简体中文 and ## English.')
+
+
 def prepare_release(args):
     """Validate the exact bytes to upload against the source tree and published checksums."""
     tag = args.tag
@@ -196,9 +221,8 @@ def prepare_release(args):
                 'Portable license mismatch.')
     title, notes = args.notes.read_text(encoding='utf-8-sig').strip().split('\n', 1)
     title = title.lstrip('# ').strip()
-    require(re.search(r'(?<![\w.])' + re.escape(tag) + r'(?![\w.])', title)
-            and not re.search(r'(?im)^\s*-\s+(ZIP|EXE|SETUP)\s+', notes),
-            'Use the tag in the title and omit checksum lines.')
+    require(re.search(r'(?<![\w.])' + re.escape(tag) + r'(?![\w.])', title), 'Use the tag in the title.')
+    validate_notes(notes)
     body = notes.strip() + f'\n\n### SHA-256\n\n- ZIP　{digest.upper()}\n- EXE　{exe_digest.upper()}\n'
     packages = {name: data}
     setup = args.archive.with_name(f'随手投屏 {tag} 安装版.exe')

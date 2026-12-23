@@ -240,7 +240,8 @@ internal partial class Wizard {
             DockPanel.SetDock(source,Dock.Right);header.Children.Add(source);
             var again=Btn(L.T("Ui.UpdatePanel.ChangeSource2"),ChooseCheck);again.Background=Brushes.Transparent;again.Padding=new Thickness(9,3,9,3);again.MinHeight=26;
             DockPanel.SetDock(again,Dock.Right);header.Children.Add(again);
-            header.Children.Add(Txt(L.T("Ui.UpdatePanel.ReleaseNotesOriginal"),15,"0A5F54",true));section.Children.Add(header);
+            string headingKey=update.ShowOriginalNotes?"Ui.UpdatePanel.ReleaseNotesOriginal":"Ui.UpdatePanel.ReleaseNotes";
+            header.Children.Add(Txt(L.T(headingKey),15,"0A5F54",true));section.Children.Add(header);
             var bodyText=Txt(update.Summary,14,"264E4B");bodyText.TextWrapping=TextWrapping.Wrap;
             section.Children.Add(new ScrollViewer{Content=bodyText,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
                 MaxHeight=Math.Min(186,SystemParameters.WorkArea.Height*.22),Margin=new Thickness(0,6,0,0)});

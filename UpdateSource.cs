@@ -70,22 +70,41 @@ internal sealed class MirrorRelease {
     internal string Title {get{return "随手投屏 "+tag_name;}}
     internal string FileName {get{return Title+".exe";}}
     internal bool CanDownload {get{return package!=null;}}
-    internal string Summary {
-        get{
-            var notes=new StringBuilder();
-            foreach(string raw in (body??"").Split('\n')){
-                var line=raw.Trim();
-                if(line.StartsWith("## 下载")||line.StartsWith("### SHA")||line.StartsWith("## SHA"))break;
-                if(line==""||line.StartsWith("Windows ")||line.StartsWith("#")||line.StartsWith("["))continue;
-                line=line.Replace("**","").Replace("\u0060","");
-                if(line.StartsWith("- "))line="•  "+line.Substring(2);
-                notes.AppendLine(line);
-                if(notes.Length>2400)break;
-            }
-            var text=notes.ToString().Trim();
-            if(text.Length>2400)text=text.Substring(0,2400)+"…";
-            return text==""?L.T("Ui.UpdateSource.NoReleaseNotesWereProvided"):text;
+    // Keep the release body intact for download verification. Parse both languages
+    // once, then select the visible text when the update window is drawn.
+    string chineseNotes,englishNotes,originalNotes;
+    string LocalNotes {get{return L.Chinese?chineseNotes:englishNotes;}}
+    internal bool ShowOriginalNotes {get{return LocalNotes==null&&originalNotes!=null;}}
+    internal string Summary {get{return LocalNotes??originalNotes??L.T("Ui.UpdateSource.NoReleaseNotesWereProvided");}}
+
+    static string NoteText(StringBuilder lines){
+        string text=lines.ToString().Trim();
+        if(text.Length==0)return null;
+        if(text.Length<=2400)return text;
+        return text.Substring(0,char.IsHighSurrogate(text[2399])?2399:2400)+"…";
+    }
+    void ReadNotes(){
+        var legacy=new StringBuilder();
+        var zh=new StringBuilder();
+        var en=new StringBuilder();
+        var target=legacy;
+        foreach(string raw in (body??"").Split('\n')){
+            string line=raw.Trim();
+            if(line=="## 简体中文"){target=zh;continue;}
+            if(line.Equals("## English",StringComparison.OrdinalIgnoreCase)){target=en;continue;}
+            if(line.StartsWith("## 下载")||line.StartsWith("## Downloads",StringComparison.OrdinalIgnoreCase)||
+                line.StartsWith("### SHA")||line.StartsWith("## SHA"))break;
+            if(target!=legacy&&line.StartsWith("## ")){target=null;continue;}
+            // Keep scanning for the second language even after the first one fills up.
+            if(target==null||target.Length>2400||line==""||line.StartsWith("#")||line.StartsWith("[")||
+                (target==legacy&&line.StartsWith("Windows ")))continue;
+            line=line.Replace("**","").Replace("\u0060","").Trim();
+            if(line.StartsWith("- "))line="•  "+line.Substring(2);
+            target.AppendLine(line);
         }
+        chineseNotes=NoteText(zh);
+        englishNotes=NoteText(en);
+        originalNotes=chineseNotes??englishNotes??NoteText(legacy);
     }
     internal static Version Number(string tag){
         Version n;
@@ -112,6 +131,7 @@ internal sealed class MirrorRelease {
         var r=(MirrorRelease)new DataContractJsonSerializer(typeof(MirrorRelease)).ReadObject(stream);
         if(r==null||r.draft==true||(!mirror&&r.draft==null)||r.prerelease||Number(r.tag_name)==null)
             throw new InvalidDataException(L.T("Ui.UpdateSource.InvalidStableReleaseInformation"));
+        r.ReadNotes();
         r.Gitee=mirror;r.Installer=installer;
         var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&a.browser_download_url==r.AssetUrl(mirror?UpdateHost.Gitee:UpdateHost.GitHub));
         if(asset==null)return r;
