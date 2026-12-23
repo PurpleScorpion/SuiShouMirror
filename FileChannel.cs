@@ -20,7 +20,7 @@ internal sealed class FileChannel : Stream {
     void Exact(byte[] bytes,int offset,int count){
         while(count>0){
             int n=wire.Read(bytes,offset,count);
-            if(n==0)throw new FileLinkLost("等待原手机重新连接。");
+            if(n==0)throw new FileLinkLost(L.T("Ui.FileChannel.WaitingForTheOriginalPhoneTo"));
             count-=n;offset+=n;
         }
     }
@@ -30,12 +30,12 @@ internal sealed class FileChannel : Stream {
     }
     void Request(string service){
         byte[] bytes=Encoding.UTF8.GetBytes(service);
-        if(bytes.Length>65535)throw new IOException("文件路径太长。");
+        if(bytes.Length>65535)throw new IOException(L.T("Ui.FileChannel.TheFilePathIsTooLong"));
         wire.Write(Encoding.ASCII.GetBytes(bytes.Length.ToString("X4")),0,4);
         wire.Write(bytes,0,bytes.Length);
         string result=ReadText(4);
-        if(result=="FAIL")throw new FileLinkLost("手机连接不可用。"+ReadText(Convert.ToInt32(ReadText(4),16)));
-        if(result!="OKAY")throw new IOException("ADB 服务响应异常。");
+        if(result=="FAIL")throw new FileLinkLost(L.T("Ui.FileChannel.PhoneConnectionUnavailable")+ReadText(Convert.ToInt32(ReadText(4),16)));
+        if(result!="OKAY")throw new IOException(L.T("Ui.FileChannel.UnexpectedADBResponse"));
     }
     void Header(byte type,int count){
         header[0]=type;
@@ -54,19 +54,19 @@ internal sealed class FileChannel : Stream {
         while(remaining==0){
             Exact(header,0,5);
             int n=BitConverter.ToInt32(header,1);
-            if(n<0||n>1024*1024)throw new IOException("无效的 ADB 数据长度。");
+            if(n<0||n>1024*1024)throw new IOException(L.T("Ui.FileChannel.InvalidADBDataLength"));
             if(header[0]==1){remaining=n;continue;}
             if(header[0]==2&&errors.Length+n<=1024*1024){
                 var bytes=new byte[n];Exact(bytes,0,n);errors.Write(bytes,0,n);continue;
             }
-            if(header[0]!=3||n!=1)throw new IOException("无效的手机传输响应。");
+            if(header[0]!=3||n!=1)throw new IOException(L.T("Ui.FileChannel.InvalidTransferResponseFromThePhone"));
             Exact(header,0,1);
             exited=true;
             if(header[0]==0)return 0;
             string error=Encoding.UTF8.GetString(errors.ToArray()).Trim();
-            if(error.Contains("Permission denied"))throw new IOException("手机系统限制访问，请换一个目录。");
-            if(error.Contains("No space left"))throw new IOException("手机存储空间不足。");
-            throw new IOException(error==""?"手机操作失败，请刷新或重新连接。":error);
+            if(error.Contains("Permission denied"))throw new IOException(L.T("Ui.FileChannel.AndroidRestrictsAccessHereChooseAnother"));
+            if(error.Contains("No space left"))throw new IOException(L.T("Ui.FileChannel.NotEnoughSpaceOnThePhone"));
+            throw new IOException(error==""?L.T("Ui.FileChannel.PhoneOperationFailedRefreshOrReconnect"):error);
         }
         int length=Math.Min(count,remaining);
         Exact(data,offset,length);remaining-=length;
@@ -90,7 +90,7 @@ internal sealed class FileChannel : Stream {
                 token.ThrowIfCancellationRequested();
             }catch(Exception ex){
                 token.ThrowIfCancellationRequested();
-                if(ex.GetBaseException() is SocketException)throw new FileLinkLost("手机连接中断，等待重新连接。");
+                if(ex.GetBaseException() is SocketException)throw new FileLinkLost(L.T("Ui.FileChannel.PhoneDisconnectedWaitingToReconnect"));
                 throw;
             }
         }

@@ -9,15 +9,18 @@ using System.Windows.Media;
 internal enum InstallState { Unknown, Installed, Missing }
 
 internal sealed class AppLink {
-    public readonly string Key,Title,Package,Edition;
-    AppLink(string key,string title,string package,string edition=""){Key=key;Title=title;Package=package;Edition=edition;}
+    public readonly string Key,Package;
+    readonly string titleKey,editionKey;
+    public string Title {get{return L.T(titleKey);}}
+    public string Edition {get{return L.Caption(editionKey);}}
+    AppLink(string key,string title,string package,string edition=""){Key=key;titleKey=title;Package=package;editionKey=edition;}
     public static readonly AppLink[] All={
-        new AppLink("Novel","番茄小说","com.dragon.read"),
-        new AppLink("Douyin","抖音","com.ss.android.ugc.aweme"),
-        new AppLink("Fruit","红果短剧","com.phoenix.read"),
-        new AppLink("Bili","哔哩哔哩","tv.danmaku.bili"),
-        new AppLink("Genshin","原神","com.miHoYo.Yuanshen","国服"),
-        new AppLink("Genshin","原神","com.miHoYo.GenshinImpact","国际服")
+        new AppLink("Novel","Ui.Wizard.FanqieReader","com.dragon.read"),
+        new AppLink("Douyin","Ui.Wizard.Douyin","com.ss.android.ugc.aweme"),
+        new AppLink("Fruit","Ui.Wizard.Hongguo","com.phoenix.read"),
+        new AppLink("Bili","Ui.Wizard.Bilibili","tv.danmaku.bili"),
+        new AppLink("Genshin","Ui.Wizard.GenshinImpact","com.miHoYo.Yuanshen","Ui.Apps.China"),
+        new AppLink("Genshin","Ui.Wizard.GenshinImpact","com.miHoYo.GenshinImpact","Ui.Apps.GlobalEdition")
     };
     // Keep the query scoped to the fixed package names, in one ADB round trip.
     public static InstallState[] Probe(Phone phone,AppLink[] apps){
@@ -62,11 +65,13 @@ internal partial class Wizard {
         }
         Find<Button>("RetryApps").Click+=delegate{RefreshApps(true);};
     }
+    InstallState[] lastApps;
     void RenderApps(InstallState[] states){
+        lastApps=states;
         bool online=selected!=null&&!selected.Info.Blocked;
         var refresh=Find<Button>("RetryApps");
         refresh.IsEnabled=online&&!checkingApps;
-        Find<TextBlock>("RefreshText").Text=checkingApps?"检测中…":"重新检测";
+        Find<TextBlock>("RefreshText").Text=checkingApps?L.T("Ui.Apps.Checking"):L.T("Ui.Wizard.CheckAgain");
         foreach(var group in Enumerable.Range(0,AppLink.All.Length).GroupBy(i=>AppLink.All[i].Key)){
             // Prefer the domestic client if both editions are present.
             int index=group.First();
@@ -75,7 +80,7 @@ internal partial class Wizard {
                 if(states[i]==InstallState.Unknown)index=i;
             }
             var item=AppLink.All[index];
-            string asset=item.Key=="Genshin"?(item.Edition=="国际服"&&states!=null&&states[index]==InstallState.Installed?"genshin":"genshin-cn"):item.Key.ToLowerInvariant();
+            string asset=item.Key=="Genshin"?(item.Package=="com.miHoYo.GenshinImpact"&&states!=null&&states[index]==InstallState.Installed?"genshin":"genshin-cn"):item.Key.ToLowerInvariant();
             Find<Border>(item.Key+"Icon").Background=new ImageBrush(View(asset)){Stretch=Stretch.Uniform};
             var button=Find<Button>(item.Key);
             var label=Find<TextBlock>(item.Key+"State");
@@ -83,14 +88,15 @@ internal partial class Wizard {
             // An enclosing overlay or busy state may temporarily disable the entire Home panel.
             bool available=online&&!checkingApps&&state==InstallState.Installed;
             button.IsEnabled=available;
-            label.Text=selected==null?"待连接":!online?"暂不支持":checkingApps?"检测中…":
-                state==InstallState.Installed?"已安装":state==InstallState.Missing?"未安装":"检测失败";
+            label.Text=selected==null?L.T("Ui.Apps.Offline"):!online?L.T("Ui.Apps.Unsupported"):checkingApps?L.T("Ui.Apps.Checking"):
+                state==InstallState.Installed?L.T("Ui.Apps.Installed"):state==InstallState.Missing?L.T("Ui.Apps.NotInstalled"):L.T("Ui.Apps.CheckFailed");
             button.Tag=available?item:null;
-            if(available&&item.Edition!="")label.Text=item.Edition+"已安装";
-            label.Foreground=C(available?"08796B":label.Text=="检测失败"?"99460F":"526563");
-            button.ToolTip=available?"在当前手机上打开"+item.Title+"并投屏":
-                label.Text=="检测失败"?"请解锁手机后重新检测":item.Title+" · "+label.Text;
-            AutomationProperties.SetName(button,item.Title+"，"+label.Text);
+            if(available&&item.Edition!="")label.Text=L.F("Ui.Apps.EditionInstalled",item.Edition);
+            bool failed=online&&!checkingApps&&state==InstallState.Unknown;
+            label.Foreground=C(available?"08796B":failed?"99460F":"526563");
+            button.ToolTip=available?L.F("Ui.Apps.OpenOnThisPhoneAndStart",item.Title):
+                failed?L.T("Ui.Apps.UnlockYourPhoneAndCheckAgain"):item.Title+" · "+label.Text;
+            AutomationProperties.SetName(button,item.Title+(L.Chinese?"，":", ")+label.Text);
         }
     }
     async void RefreshApps(bool force=false){

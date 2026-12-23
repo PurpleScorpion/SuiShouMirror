@@ -18,14 +18,14 @@ internal partial class Wizard {
     }
     string DeviceAddress(Phone phone){
         var ep=Bridge.Address(phone,snapshot);
-        if(ep==null)return "设备 "+(snapshot.Phones.FindIndex(p=>p.Id==phone.Id)+1).ToString("00");
+        if(ep==null)return L.T("Ui.Devices.Device")+(snapshot.Phones.FindIndex(p=>p.Id==phone.Id)+1).ToString("00");
         string ip=ep.Split(':')[0];
         return snapshot.Phones.Any(p=>p.Id!=phone.Id&&(Bridge.Address(p,snapshot)??"").StartsWith(ip+":"))?ep:ip;
     }
     void CardHint(){
         var s=SessionFor(selected);
-        Note(s==null?"选中手机后选择投屏方式。换一张卡片，可以同时打开另一台手机。":
-            "这台手机正在使用「"+s.Mode+"」。选择其他手机可继续投屏，关闭一个窗口不影响其他手机。",false);
+        Note(s==null?L.T("Ui.Devices.SelectAPhoneAndAMirror"):
+            L.F("Ui.Devices.ThisPhoneIsUsingSelectAnother",s.Mode),false);
     }
     void UpdateCards(bool reveal=true){
         var all=snapshot.Phones;
@@ -38,7 +38,7 @@ internal partial class Wizard {
         row.Children.Clear();
         if(!multi){firstCard=0;return;}
         var count=all.Count(p=>SessionFor(p)!=null);
-        Find<TextBlock>("DeviceCount").Text=all.Count+" 台在线    ·    "+count+" 台投屏中";
+        Find<TextBlock>("DeviceCount").Text=L.F("Ui.Devices.OnlineMirroring",all.Count,count);
         Find<Button>("TileWindowsButton").Visibility=count>=2?Visibility.Visible:Visibility.Collapsed;
         Find<StackPanel>("PageTools").Visibility=all.Count>columns?Visibility.Visible:Visibility.Collapsed;
         int index=selected==null?-1:all.FindIndex(p=>p.Id==selected.Id);
@@ -61,7 +61,7 @@ internal partial class Wizard {
         bool active=selected!=null&&selected.Id==p.Id;
         bool blocked=p.Info.Blocked;
         int palette=index%3;
-        string status=blocked?"暂不支持":session==null?"已连接":"投屏中  ·  "+session.Mode;
+        string status=blocked?L.T("Ui.Apps.Unsupported"):session==null?L.T("Ui.Devices.Connected"):L.T("Ui.Devices.Mirroring")+session.Mode;
         string hint=Model(p)+"   "+(Bridge.Address(p,snapshot)??DeviceAddress(p))+"\n"+status+"   ·   "+p.Info.Status;
         root.DataContext=new {
             Name=Model(p),Address=DeviceAddress(p),System=p.Info.Release==""?"Android":"Android "+p.Info.Release,

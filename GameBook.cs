@@ -11,8 +11,8 @@ sealed class GameKey {
     // Marker size affects the editor and F8 guide. Android receives a single point at X,Y.
     public double Diameter {get{return 40*Scale;}}
     public GameKey(string key,double x,double y){Key=key;X=x;Y=y;}
-    public string Label {get{return Key=="Left"?"←":Key=="Right"?"→":Key=="Up"?"↑":Key=="Down"?"↓":Key=="MouseLeft"?"左键":Key=="MouseRight"?"右键":Key=="Look"?"视角":
-        Key=="Space"?"空格":Key=="LeftShift"?"Shift":Key=="LeftCtrl"?"Ctrl":
+    public string Label {get{return Key=="Left"?"←":Key=="Right"?"→":Key=="Up"?"↑":Key=="Down"?"↓":Key=="MouseLeft"?L.T("Ui.GameBook.LMB"):Key=="MouseRight"?L.T("Ui.GameBook.RMB"):Key=="Look"?L.T("Ui.GameBook.Look"):
+        Key=="Space"?L.T("Ui.GameBook.Space"):Key=="LeftShift"?"Shift":Key=="LeftCtrl"?"Ctrl":
         Key.Length==2&&Key[0]=='D'&&char.IsDigit(Key[1])?Key.Substring(1):Key;}}
 }
 
@@ -21,7 +21,16 @@ sealed class GameLayout {
     public double Radius=.10,Speed=1;
     public bool Portrait;
     public List<GameKey> Keys=new List<GameKey>();
-    public override string ToString(){return Name;}
+    public string DisplayName {get{return Display(Name);}}
+    public static string Display(string name){
+        if(string.IsNullOrEmpty(name))return name;
+        string suffix=System.Text.RegularExpressions.Regex.Match(name,@"( \([0-9]+\))+$").Value;
+        string basic=name.Substring(0,name.Length-suffix.Length);
+        if(basic=="原神")return L.T("Ui.Wizard.GenshinImpact")+suffix;
+        if(basic=="番茄小说")return L.T("Ui.Wizard.FanqieReader")+suffix;
+        return name;
+    }
+    public override string ToString(){return DisplayName;}
     public static readonly string[] Options=new[]{"WASD","Look","MouseLeft","MouseRight","Space","LeftShift","LeftCtrl","Tab","Left","Right","Up","Down"}
         .Concat("ABCDEFGHIJKLMNOPQRSTUVWXYZ".Select(c=>c.ToString())).Concat(Enumerable.Range(0,10).Select(i=>"D"+i)).ToArray();
     public bool Free(string key,GameKey except=null){
@@ -31,7 +40,7 @@ sealed class GameLayout {
     }
     public GameKey Get(string key){return Keys.FirstOrDefault(k=>k.Key==key);}
     static void Require(bool ok){
-        if(!ok)throw new InvalidDataException("布局格式无效。请检查版本、键位冲突和触点范围。");
+        if(!ok)throw new InvalidDataException(L.T("Ui.GameBook.InvalidLayoutCheckItsVersionConflicting"));
     }
     public static string ValidName(string s){
         Require(s!=null&&s.Trim().Length>0&&s.Length<=32&&!s.Any(c=>char.IsControl(c)||char.GetUnicodeCategory(c)==System.Globalization.UnicodeCategory.Format));
@@ -71,7 +80,7 @@ sealed class GameLayout {
             }
             return layout;
         }catch(InvalidDataException){throw;}
-        catch(Exception e){throw new InvalidDataException("无法读取布局，请选择随手投屏导出的 JSON 文件。",e);}
+        catch(Exception e){throw new InvalidDataException(L.T("Ui.GameBook.CouldntReadTheLayoutSelectA"),e);}
     }
 }
 
@@ -87,7 +96,7 @@ sealed class GameBook {
         return result;
     }
     public GameLayout Import(string json){
-        if(Items.Count>=100)throw new InvalidDataException("最多保存 100 套布局，请先导出并删除不用的布局。");
+        if(Items.Count>=100)throw new InvalidDataException(L.T("Ui.GameBook.YouCanSaveUpTo100"));
         var item=GameLayout.Parse(json);item.Name=Unique(item.Name);
         Items.Add(item);return Current=item;
     }
@@ -122,7 +131,7 @@ sealed class GameBook {
         // Local library uses one independent JSON record per line and a selected index.
         var lines=File.ReadAllLines(path,Encoding.UTF8);int selected;
         if(lines.Length<2||lines.Length>101||!int.TryParse(lines[0],out selected)||selected<0||selected>=lines.Length-1)
-            throw new InvalidDataException("本机布局库损坏，已保留原文件。");
+            throw new InvalidDataException(L.T("Ui.GameBook.TheLocalLayoutLibraryIsDamaged"));
         foreach(string line in lines.Skip(1)){
             var loaded=b.Import(line);
             if(loaded.Name!="原神")continue;

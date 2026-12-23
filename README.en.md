@@ -1,0 +1,144 @@
+# SuiShouMirror · 随手投屏
+
+[简体中文](README.md) · **English**   |   [GitHub](https://github.com/PurpleScorpion/SuiShouMirror) · [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror) · [Gitee](https://gitee.com/fishsweet/SuiShouMirror)
+
+Mirror and control Android phones from Windows over your local network. Use your mouse to turn pages, map keys to touch controls, show several phones side by side, or drag files between your PC and a phone. The app includes a pairing wizard, ADB and scrcpy.
+
+**Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
+
+**Latest release [v1.20.0](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.0)** · [Switch between English and Simplified Chinese](#choose-a-language)
+
+## Download v1.20.0
+
+| Edition | Best for | GitHub | CNB | Gitee |
+| --- | --- | --- | --- | --- |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.0/SuiShouMirror-v1.20.0-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.0/SuiShouMirror-v1.20.0-win-x64-setup.exe) | [Setup](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.0/SuiShouMirror-v1.20.0-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.0/SuiShouMirror-v1.20.0-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.0/SuiShouMirror-v1.20.0-win-x64.zip) | [ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.0/SuiShouMirror-v1.20.0-win-x64.zip) |
+
+Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. Gitee may require sign-in for large files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
+
+- **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
+- **Portable** — Extract the archive and run `随手投屏 v1.20.0.exe`. The executable keeps its Chinese filename in both languages.
+
+<details>
+<summary>See the installation folder and language options</summary>
+
+![Setup wizard with the language selector and a sample installation folder](docs/screenshots/en/setup.png)
+
+</details>
+
+![Home screen with the language selector to the left of Files](docs/screenshots/en/home.png)
+
+## Choose a language
+
+Click the globe marked **中文** or **EN** next to **Files**. Choose **English** or **简体中文**. You can also change the language on the first pairing screen or in the installer. The app saves your choice with your settings.
+
+On first use, the app checks the PC’s time zone. It selects Simplified Chinese for the time zones used in mainland China, Hong Kong, Macao and Taiwan. All other zones, including unknown zones, use English. Select **Follow PC time zone** to return to automatic selection on startup. The app uses the zone identifier, so another region with the same UTC offset can still default to English.
+
+![Choose English, Simplified Chinese or Follow PC time zone](docs/screenshots/en/language.png)
+
+## Pair your phone
+
+1. Connect both devices to the same trusted local network. The PC can use Ethernet. Keep the phone unlocked. No USB cable or Bluetooth connection is required.
+2. Choose **Pair phone**, pick the brand and follow the wizard to enable **Developer options → Wireless debugging**. Open the Wireless debugging page on the phone.
+3. Tap **Pair device with QR code** on that page and scan the code on the PC. A regular camera or messaging app cannot pair the phone.
+4. If scanning fails, choose **Use pairing code** on the PC. On your phone, open the pairing-code dialog and use the address, port and six-digit code shown together. Keep the dialog open while pairing.
+5. Choose **Mirror & control** to interact with the phone or **View only** to watch. **Files** works as soon as the phone connects.
+
+![The Wireless debugging step in the Xiaomi and Redmi guide](docs/screenshots/en/wireless.png)
+
+**Already paired?** Enable Wireless debugging again on the same network. The app looks for the phone automatically. For **Connect manually**, use the current IP address and port on the main Wireless debugging page. The temporary pairing port serves a different purpose and can change.
+
+**Access and privacy.** Pairing gives the PC debugging access. Keep the QR code and pairing code private. Turn off Wireless debugging when finished. On a borrowed PC, also remove the PC under **Wireless debugging → Paired devices** on the phone.
+
+## Mirror and control
+
+- The local cursor lets you click, drag, scroll and move outside the mirror window. Use **Advanced** to change control mode or pointer speed. In captured mouse mode, tap **Left Alt** to release or recapture the pointer.
+- Use **Screen off** to darken the physical display while mirroring continues. Click **Wake screen** to restore it. The mirror shortcuts are **Left Alt + O** and **Left Alt + Shift + O**. This requires control mode and does not lock the phone.
+- Select a phone card to act on that device. Start a separate mirror for each phone, use **Tile windows** to arrange them and **Keep on top** to pin the selected mirror.
+- **Quick launch** checks for Fanqie Reader, Douyin, Hongguo, Bilibili and Genshin Impact. Click **Check again** after installing or removing an app. If both Genshin editions are available, the Chinese edition takes priority.
+- **Alt + Q** hides or restores the windows together. Change the shortcut in **Help**. Closing the main window leaves the app in the system tray. Right-click the tray icon and choose **Quit SuiShouMirror** to close its mirrors and its private ADB service. Other apps’ ADB services and your phone pairings remain available.
+
+## Map keys to touch controls
+
+Open **Key mapping** during a mirror session. Choose Genshin Impact, DNF, Fanqie Reader or a custom layout. Start mapping directly, or use **Save layout** to keep edits. Layouts support portrait and landscape.
+
+| Action | Control |
+| --- | --- |
+| Show or hide key labels | F8 |
+| Enter camera control, then stop mapping | F9, then F9 again. A layout without camera control stops on the first press. |
+| Temporarily release the pointer in camera mode | Hold Alt. Release Alt to resume. |
+| Send Android Back | Esc |
+| Turn pages in Fanqie Reader | Enable tap-to-turn on the phone. Use ← for the previous page and → or Space for the next. |
+
+![Key mapping editor with the built-in Genshin Impact layout](docs/screenshots/en/layouts.png)
+
+Capture a screen for alignment. Drag a control onto its target, use the arrow keys for fine adjustments and scroll to resize it. Double-click to rebind a key. Touches use each control’s center. Duplicate a layout to keep variants. Export and import JSON to share one. A name conflict creates a copy. The background image stays on your PC.
+
+On some Xiaomi phones, simulated touch requires **USB debugging (Security settings)** and a reboot. Check the guide in **Advanced** if Android rejects input. The default virtual mouse can work without that setting.
+
+## Transfer files in either direction
+
+Select a connected phone and open **Files**. The left pane shows the PC and the right pane shows the phone’s shared storage. Open a destination folder, then drag files or entire folders into the opposite pane. Hold Ctrl or Shift to select more than one item.
+
+- Drag from Windows File Explorer directly to the phone pane. Dragging back to File Explorer prepares a temporary copy on the PC. For large transfers, drag to the left pane to save temporary space.
+- Go up with **↑** or the mouse Back button. Each pane remembers its selection and scroll position. Press F5 to refresh available local and removable drives.
+- Name conflicts default to **Keep both**. **Skip** leaves the destination untouched. **Replace** overwrites it. **Confirmed deletions bypass the Recycle Bin.**
+- Open **Transfers** for individual progress. Choose **One at a time** or **Up to 3 at once**. Switching back to one at a time lets active transfers finish. You can return to the files and add more work.
+
+![Drag files between a PC on the left and a phone on the right](docs/screenshots/en/files.png)
+
+### Pause, reconnect and verify
+
+Keep the original file, destination folder and `.ssm-r-*.part` files intact. If the connection drops, reconnect the same phone. After a restart, reopen the app. Interrupted transfers resume after the app checks the partial copy. Manually paused transfers wait for you to click **Resume**.
+
+Green bars show bytes transferred. Blue bars track verification of the source, the resume position and the received file. The final filename is assigned after SHA-256 verification. If the source changes, check it before restarting the transfer from the beginning.
+
+![Transfer queue showing source file verification progress](docs/screenshots/en/transfers.png)
+
+The screenshots use simulated devices and sample files.
+
+The app protects unfinished jobs and up to 100 recent completed records per phone using your Windows account. If a drag to File Explorer ends early, use the folder link after the resumed transfer finishes.
+
+## Updates, backups and removal
+
+- **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB, GitHub and Gitee in that order. A manual choice applies to that operation. The app verifies the download against the SHA-256 digest from GitHub.
+- By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
+- **Installed copies** from v1.16.0 onward upgrade in place. Choose **Install and restart** when ready. If initialization fails, the updater tries to reopen the previous version. **Portable copies** keep the original executable and settings. Existing shortcuts still point to the old file.
+- **Help → Config folder** opens the folder for backup. Installed copies default to the program folder. Portable copies use `%LOCALAPPDATA%\SuiShouMirror`. A first installation in an empty folder can copy the portable settings. The two copies then store their preferences independently.
+- Use **Help → Settings & cleanup → Change location** to move settings. The original files remain available. **Help → Clean up** lists old builds and packages. Only files you select and confirm go to the Recycle Bin.
+- Uninstall from **Help → Uninstall** or Windows **Control Panel → Programs and Features**. **The default removal option deletes recognized settings and key layouts for both installed and portable copies.** Clear that option to keep your data. Personal files and shared ADB keys remain. To remove only the portable program, quit it from the tray and delete its executable.
+
+## Troubleshooting
+
+**Windows protected your PC.** These builds do not have a Windows code-signing certificate. The [SignPath Foundation application](docs/troubleshooting/signpath-decision.png) was declined. If you see the [SmartScreen prompt](docs/troubleshooting/windows-smartscreen.png), verify the source and compare the file hash with the published value. A matching hash confirms that the files match. If you are unsure, leave the executable closed and review or build the source.
+
+**Phone not found.** Check the network and the current Wireless debugging port. A guest Wi-Fi network or device isolation can prevent discovery. If the phone forgot this PC, pair it again. **Details** shows the Android version and virtual input support. The Xiaomi 14 Pro has been tested. Other brands depend on their Android build. Huawei is currently unsupported. Honor is checked separately. See the [compatibility guide in Chinese](兼容性.md).
+
+## Build from source
+
+Use Windows x64 with .NET Framework 4.8, PowerShell 7, Windows tar and a 64-bit MinGW toolchain. Put `gcc.exe`, `windres.exe` and `objdump.exe` on PATH.
+
+```powershell
+pwsh -File .\build.ps1
+pwsh -File .\build.ps1 -Package
+```
+
+The build creates a versioned executable in the repository root. The installer, portable ZIP and dependency cache go in `.build`. The version comes from `Wizard.cs`. If you have the archived v1.10.1 custom client in the cache, add `-UseArchivedClient` to reuse it after SHA-256 verification. Use `-RebuildMouse` after changing the native client.
+
+```powershell
+pwsh -File .\check-languages.ps1
+pwsh -File .\build.ps1 -Test
+& .\.build\Check.exe
+& .\.build\Check.exe languages
+& .\.build\Check.exe files
+& .\.build\Check.exe layouts
+& .\.build\Check.exe multi
+& .\.build\Check.exe updates
+```
+
+These checks use simulated devices. The language check validates [Chinese](languages/zh-CN.tsv) and [English](languages/en.tsv) keys and placeholders. The UI tests render both languages and exercise switching while a task is active. Keep test outputs private. See the [user guide](使用说明.md) and [release guide](发布说明.md) in Chinese.
+
+## License and credits
+
+The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0). See the [native build script](build-mouse.ps1), [local touch implementation](local-touch.h), [compatibility input code](motion.h) and [third-party notices](packaging/许可与第三方声明.txt). Third-party components, icons and device-setting images retain their respective rights.

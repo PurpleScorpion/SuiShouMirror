@@ -67,7 +67,7 @@ internal partial class Wizard {
             fm.Window.Activate();
         }catch(Exception ex){
             if(found.IsFaulted)fileDevices.Remove(link);
-            if(show)Note("无法打开文件管理。"+ex.GetBaseException().Message);
+            if(show)Note(L.T("Ui.FileManager.CouldntOpenFiles")+ex.GetBaseException().Message);
         }
     }
 }
@@ -131,7 +131,8 @@ internal sealed partial class FileManager {
     }
     readonly CancellationTokenSource life=new CancellationTokenSource();
     CancellationTokenSource active;
-    Action accept;
+    Action accept,refreshPrompt;
+    Func<string> resultText;
     Pane dragging;
     List<FileItem> dragged;
     bool closing;
@@ -140,10 +141,10 @@ internal sealed partial class FileManager {
     bool Busy {get{return active!=null||accept!=null||life.IsCancellationRequested;}}
     public FileManager(string title,string local,FileStore remote,string root,TransferHistory history=null){
         journal=history;
-        using(var stream=Bridge.Resource("files.xaml"))Window=(Window)XamlReader.Load(stream);
+        using(var stream=Bridge.Resource("files.xaml"))Window=L.Load(stream);
         Window.MaxHeight=SystemParameters.WorkArea.Height;Window.MaxWidth=SystemParameters.WorkArea.Width;
         Window.MinHeight=Math.Min(Window.MinHeight,Window.MaxHeight);Window.MinWidth=Math.Min(Window.MinWidth,Window.MaxWidth);
-        Window.Title="文件管理 · "+title;
+        Window.Title=L.T("Ui.FileManager.Files")+title;
         Get<TextBlock>("PhoneName").Text=title;
         PC=Create(new LocalFiles(),local,false);
         Mobile=Create(remote,root,true);
@@ -162,7 +163,7 @@ internal sealed partial class FileManager {
             }
         };
         Window.Loaded+=delegate{
-            if(jobs.Count==0)Status("已就绪","双击进入文件夹，按住 Ctrl 或 Shift 多选。传输中断后连接原手机可自动续传。");
+            if(jobs.Count==0)Status(L.T("Ui.FileManager.Ready"),L.T("Ui.FileManager.DoubleClickAFolderToOpen"));
             else PaintQueue();
             Load(PC,local);Load(Mobile,root);
         };
@@ -176,6 +177,7 @@ internal sealed partial class FileManager {
         Restore();
     }
     void Status(string title,string detail,bool error=false){
+        resultText=null;
         Get<Grid>("Counts").Visibility=Get<Grid>("Metrics").Visibility=Visibility.Collapsed;
         Get<TextBlock>("Status").Visibility=Get<TextBlock>("Detail").Visibility=Visibility.Visible;
         var label=Get<TextBlock>("Status");
@@ -183,16 +185,23 @@ internal sealed partial class FileManager {
         var line=Get<TextBlock>("Detail");line.Text=detail;line.ToolTip=detail;
     }
     void Dismiss(){
-        accept=null;Get<Grid>("Overlay").Visibility=Visibility.Collapsed;
+        accept=refreshPrompt=null;Get<Grid>("Overlay").Visibility=Visibility.Collapsed;
         Get<Grid>("Panes").IsEnabled=true;
     }
     void Confirm(){var run=accept;Dismiss();if(run!=null)run();}
-    void Prompt(string title,string body,string value,string action,Action<string> callback){
+    void Prompt(Func<string> title,Func<string> body,string value,string actionKey,Action<string> callback){
         if(Busy)return;
         var input=Get<TextBox>("Input");
         input.Text=value??"";input.Visibility=value==null?Visibility.Collapsed:Visibility.Visible;
-        Get<TextBlock>("PromptTitle").Text=title;Get<TextBlock>("PromptBody").Text=body;
-        B("Accept").Content=action;B("Accept").Background=value==null?Brushes.Firebrick:Brushes.Teal;
+        refreshPrompt=()=>{
+            Get<TextBlock>("PromptTitle").Text=title();Get<TextBlock>("PromptBody").Text=body();
+            B("Accept").Content=L.T(actionKey);
+            if(actionKey=="Ui.FileManager.Create"&&input.Text==value){
+                value=L.T("Ui.Files.NewFolder");input.Text=value;input.SelectAll();
+            }
+        };
+        refreshPrompt();
+        B("Accept").Background=value==null?Brushes.Firebrick:Brushes.Teal;
         Get<Grid>("Panes").IsEnabled=false;Get<Grid>("Overlay").Visibility=Visibility.Visible;
         accept=()=>callback(input.Text);
         if(value==null)B("Dismiss").Focus();else{input.Focus();input.SelectAll();}
@@ -201,11 +210,7 @@ internal sealed partial class FileManager {
         var p=new Pane{View=(Border)((DataTemplate)Window.Resources["Pane"]).LoadContent(),Store=store,Folder=root,Root=root};
         Grid.SetColumn(p.View,mobile?2:0);Get<Grid>("Panes").Children.Add(p.View);
         p.Entries=p.Get<ListBox>("Entries");
-        p.Get<TextBlock>("Label").Text=mobile?"手机存储":"这台电脑";
         if(mobile)p.Get<System.Windows.Shapes.Path>("Device").Data=Geometry.Parse("M6 1 H17 Q19 1 19 3 V20 Q19 22 17 22 H6 Q4 22 4 20 V3 Q4 1 6 1 Z M10 18 H13");
-        p.Button("Send").Content=mobile?"←  发到电脑":"发到手机  →";
-        p.Get<TextBlock>("DropText").Text=mobile?"松开复制到手机":"松开复制到电脑";
-        p.Button("Send").ToolTip=mobile?"也可以拖到左栏或 Windows 资源管理器":"也可以直接拖到右侧手机栏";
         p.Button("Send").Click+=delegate{SendSelection(p);};
         p.Button("Refresh").Click+=delegate{Load(p,p.Folder);};
         p.Button("Up").Click+=delegate{GoUp(p);};
@@ -236,27 +241,67 @@ internal sealed partial class FileManager {
         p.View.PreviewMouseDown+=delegate(object s,MouseButtonEventArgs e){
             if(e.ChangedButton==MouseButton.XButton1){GoUp(p);e.Handled=true;}
         };
-        if(mobile){
-            Place(p,"根目录",()=>Load(p,root));
-            foreach(string path in new[]{"Download","DCIM","Pictures","Movies"}){
-                string child=store.Child(root,path);
-                Place(p,path=="Download"?"下载":path=="DCIM"?"相机":path=="Pictures"?"图片":"视频",()=>Load(p,child));
-            }
-        }else{
-            Place(p,"磁盘",()=>Load(p,""));
-            Place(p,"桌面",()=>Load(p,Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
-            Place(p,"下载",()=>Load(p,root));
-            Place(p,"文档",()=>Load(p,Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)));
-            Place(p,"打开目录",delegate{
-                if(!p.Ready||p.Folder=="")return;
-                try{Process.Start("explorer.exe","\""+p.Folder+"\"");}catch(Exception ex){Status("无法打开目录",ex.Message,true);}
-            });
-        }
+        LabelPane(p,mobile);
         BindDrag(p);
         return p;
     }
+    void LabelPane(Pane p,bool mobile){
+        string root=p.Root;
+        var store=p.Store;
+        p.Get<StackPanel>("Places").Children.Clear();
+        p.Get<TextBlock>("Label").Text=mobile?L.T("Ui.FileManager.PhoneStorage"):L.T("Ui.FileManager.ThisPC");
+        p.Button("Send").Content=mobile?L.T("Ui.FileManager.SendToPC"):L.T("Ui.FileManager.SendToPhone");
+        p.Get<TextBlock>("DropText").Text=mobile?L.T("Ui.FileManager.DropToCopyToPhone"):L.T("Ui.FileManager.DropToCopyToPC");
+        p.Button("Send").ToolTip=mobile?L.T("Ui.FileManager.YouCanAlsoDragToThe"):L.T("Ui.FileManager.YouCanAlsoDragToThe2");
+        if(mobile){
+            Place(p,L.T("Ui.FileManager.Root"),()=>Load(p,root));
+            foreach(string path in new[]{"Download","DCIM","Pictures","Movies"}){
+                string child=store.Child(root,path);
+                Place(p,path=="Download"?L.T("Ui.FileManager.Downloads"):path=="DCIM"?L.T("Ui.FileManager.Camera"):path=="Pictures"?L.T("Ui.FileManager.Pictures"):L.T("Ui.FileManager.Videos"),()=>Load(p,child));
+            }
+        }else{
+            Place(p,L.T("Ui.FileManager.Drives"),()=>Load(p,""));
+            Place(p,L.T("Ui.FileManager.Desktop"),()=>Load(p,Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
+            Place(p,L.T("Ui.FileManager.Downloads"),()=>Load(p,root));
+            Place(p,L.T("Ui.FileManager.Documents"),()=>Load(p,Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)));
+            Place(p,L.T("Ui.FileManager.OpenFolder"),delegate{
+                if(!p.Ready||p.Folder=="")return;
+                try{Process.Start("explorer.exe","\""+p.Folder+"\"");}catch(Exception ex){Status(L.T("Ui.FileManager.CantOpenFolder"),ex.Message,true);}
+            });
+        }
+    }
+    internal void LanguageChanged(string oldCode){
+        Window.Title=L.T("Ui.FileManager.Files")+Get<TextBlock>("PhoneName").Text;
+        foreach(var p in new[]{PC,Mobile}){
+            LabelPane(p,p==Mobile);Update(p);
+            var empty=p.Get<TextBlock>("Empty");
+            empty.Text=L.Relabel(oldCode,empty.Text);
+            if(p==PC&&p.Folder==""){
+                var address=p.Get<TextBox>("Address");
+                if(L.Relabel(oldCode,address.Text)==L.T("Ui.FileManager.ThisPC"))address.Text=L.T("Ui.FileManager.ThisPC");
+            }
+            p.Entries.Items.Refresh();
+        }
+        foreach(var j in jobs.Concat(recent)){
+            j.Direction=j.Stage!=null?L.T("Ui.FileManager.PhoneFileExplorer"):
+                (j.Target==Mobile.Store?L.T("Ui.FileManager.PCPhone"):L.T("Ui.FileManager.PhonePC"))+"    ·    "+j.Parent;
+            j.Error=L.Diagnostic(j.Error);
+            j.Refresh();
+        }
+        if(refreshPrompt!=null)refreshPrompt();
+        var status=Get<TextBlock>("Status");
+        status.Text=resultText==null?L.Relabel(oldCode,status.Text):resultText();
+        var detail=Get<TextBlock>("Detail");
+        detail.Text=L.Diagnostic(detail.Text);detail.ToolTip=detail.Text;
+        planningError=L.Diagnostic(planningError);saveError=L.Diagnostic(saveError);
+        B("QueueButton").Content=L.T("Ui.Files.Transfers")+(jobs.Count>0?"  "+jobs.Count:"");
+        if(active!=null)B("Cancel").Content=L.T("Ui.Files.CancelTransfer");
+        Get<TextBlock>("ModeHint").Text=Limit==1?L.T("Ui.FileManager.OneFileAtATimeActive"):L.T("Ui.FileManager.UpTo3FilesAtOnce");
+        if(showing)ViewHistory(past);
+        else if(batch!=null||jobs.Any(j=>j.ActiveRecord))PaintQueue();
+    }
     void Place(Pane p,string text,Action action){
-        var btn=new Button{Content=text,Background=Brushes.Transparent,Padding=new Thickness(8,5,8,5)};
+        var btn=new Button{Content=text,Background=Brushes.Transparent,Padding=new Thickness(L.Chinese?8:5,5,L.Chinese?8:5,5)};
         btn.Click+=delegate{action();};
         p.Get<StackPanel>("Places").Children.Add(btn);
     }
@@ -275,7 +320,7 @@ internal sealed partial class FileManager {
     void Update(Pane p){
         bool ok=p.Ready&&p.Folder!=""&&!p.Loading;
         int count=p.Entries.SelectedItems.Count;
-        p.Get<TextBlock>("Count").Text=p.Loading?"正在读取…":count==0?p.Entries.Items.Count+" 项":"已选 "+count+" 项";
+        p.Get<TextBlock>("Count").Text=p.Loading?L.T("Ui.FileManager.Loading"):count==0?L.F("Ui.FileManager.Items",p.Entries.Items.Count):L.F("Ui.FileManager.Selected",count);
         p.Button("Create").IsEnabled=ok&&batch==null;
         p.Button("Rename").IsEnabled=ok&&count==1&&batch==null;
         p.Button("Delete").IsEnabled=ok&&count>0&&batch==null;
@@ -305,7 +350,7 @@ internal sealed partial class FileManager {
     }
     internal static FileItem Disk(string root,DriveType type,int hidden,Func<bool> accessible){
         if((type!=DriveType.Fixed&&type!=DriveType.Removable)||(hidden&(1<<(char.ToUpperInvariant(root[0])-'A')))!=0||!accessible())return null;
-        return new FileItem{Folder=true,Name=(type==DriveType.Removable?"移动磁盘":"本地磁盘")+" ("+root.Substring(0,2)+")",Path=root};
+        return new FileItem{Folder=true,DriveLabel=type==DriveType.Removable?"Ui.FileManager.RemovableDrive":"Ui.FileManager.LocalDisk",Path=root};
     }
     internal static List<FileItem> Disks(){
         var result=new List<FileItem>();
@@ -333,12 +378,12 @@ internal sealed partial class FileManager {
                 if(p.Store is PhoneFiles)PhoneFiles.Quote(path);
             }else if(path!=""){
                 if(path.Length<3||!char.IsLetter(path[0])||path[1]!=':'||(path[2]!='\\'&&path[2]!='/')||path.IndexOf('"')>=0)
-                    throw new IOException("请输入本机磁盘上的完整目录。");
+                    throw new IOException(L.T("Ui.FileManager.EnterAFullFolderPathOn"));
                 path=Path.GetFullPath(path);
             }
             p.View.IsEnabled=false;
             Update(PC);Update(Mobile);
-            if(!p.Ready){empty.Visibility=Visibility.Visible;empty.Text="正在读取文件…";}
+            if(!p.Ready){empty.Visibility=Visibility.Visible;empty.Text=L.T("Ui.FileManager.LoadingFiles");}
             var items=await Task.Run(()=>p==PC&&path==""?Disks():p.Store.List(path,life.Token));
             if(life.IsCancellationRequested)return;
             p.Remember();
@@ -347,16 +392,16 @@ internal sealed partial class FileManager {
             var ordered=items.Where(i=>!System.Text.RegularExpressions.Regex.IsMatch(i.Name,@"^\.ssm-r-[0-9a-f]{32}\.part$")).OrderByDescending(x=>x.Folder).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ToList();
             p.Entries.ItemsSource=ordered;
             p.Restore(ordered,previous);
-            empty.Text=p==PC&&path==""?"未找到可访问的本地磁盘，请刷新重试":"此文件夹为空，可拖入文件或文件夹";
+            empty.Text=p==PC&&path==""?L.T("Ui.FileManager.NoLocalDrivesAvailableRefreshTo"):L.T("Ui.FileManager.EmptyFolderDropFilesOrFolders");
             empty.Visibility=items.Count==0?Visibility.Visible:Visibility.Collapsed;
         }catch(Exception ex){
-            Status("无法打开目录",ex.GetBaseException().Message,true);
+            Status(L.T("Ui.FileManager.CantOpenFolder"),ex.GetBaseException().Message,true);
             if(!p.Ready||path==p.Folder){
                 p.Ready=false;p.Entries.ItemsSource=null;
-                empty.Visibility=Visibility.Visible;empty.Text="读取失败，请检查连接后刷新";
+                empty.Visibility=Visibility.Visible;empty.Text=L.T("Ui.FileManager.CouldntLoadCheckTheConnectionAnd");
             }
         }finally{
-            address.Text=p.Folder==""?"这台电脑":p.Folder;
+            address.Text=p.Folder==""?L.T("Ui.FileManager.ThisPC"):p.Folder;
             address.CaretIndex=address.Text.Length;address.ScrollToHorizontalOffset(double.MaxValue);
             p.Loading=false;p.View.IsEnabled=true;Update(PC);Update(Mobile);
         }
@@ -364,26 +409,24 @@ internal sealed partial class FileManager {
     void Edit(Pane p,bool create){
         if(batch!=null||!CanReceive(p)||(!create&&p.Selection.Count!=1))return;
         var item=create?null:p.Selection[0];
-        Prompt(create?"新建文件夹":"重命名",p.Folder,create?"新建文件夹":item.Name,create?"创建":"保存",name=>{
+        Prompt(()=>create?L.T("Ui.Files.NewFolder"):L.T("Ui.Files.Rename"),()=>p.Folder,create?L.T("Ui.Files.NewFolder"):item.Name,create?"Ui.FileManager.Create":"Ui.Tray.Save",name=>{
             if(!create&&item.Name==name)return;
-            Execute(p,"正在保存",token=>{
+            Execute(p,L.T("Ui.FileManager.Saving"),token=>{
                 FileStore.Validate(name);
                 string dest=p.Store.Child(p.Folder,name);
                 if(create)p.Store.Make(dest,token);
                 else p.Store.Move(item.Path,dest,item.Folder,false,token);
-                return "已保存  ·  "+name;
-            });
+            },()=>L.T("Ui.FileManager.Saved")+name);
         });
     }
     void Remove(Pane p){
         if(batch!=null||!CanReceive(p)||p.Selection.Count==0)return;
         var items=p.Selection;
-        Prompt("永久删除 "+items.Count+" 项？",(p==Mobile?"手机  ·  ":"电脑  ·  ")+p.Folder+"\n"+
-            "删除后无法撤销，文件夹中的内容也会删除。\n"+string.Join("、",items.Take(3).Select(e=>e.Name)),null,"永久删除",
-            _=>Execute(p,"正在删除",token=>{
+        Prompt(()=>L.F("Ui.FileManager.PermanentlyDeleteTheSelection",items.Count),()=>(p==Mobile?L.T("Ui.FileManager.Phone"):L.T("Ui.FileManager.PC"))+p.Folder+"\n"+
+            L.T("Ui.FileManager.ThisActionAlsoDeletesTheContents")+string.Join(L.Chinese?"、":", ",items.Take(3).Select(e=>e.Name)),null,"Ui.FileManager.DeletePermanently",
+            _=>Execute(p,L.T("Ui.FileManager.Deleting"),token=>{
                 foreach(var item in items){token.ThrowIfCancellationRequested();p.Store.Delete(item.Path,item.Folder,token);}
-                return "已删除 "+items.Count+" 项";
-            }));
+            },()=>L.F("Ui.FileManager.Deleted",items.Count)));
     }
     void SendSelection(Pane p){
         if(CanReceive(p)&&p.Selection.Count>0)Send(p.Store,p.Selection,p==PC?Mobile:PC);
@@ -397,10 +440,10 @@ internal sealed partial class FileManager {
     void Begin(string title){
         active=CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         Get<Grid>("Panes").IsEnabled=false;Get<Border>("Policy").IsEnabled=false;
-        B("Cancel").Visibility=Visibility.Visible;B("QueueButton").IsEnabled=false;
+        B("Cancel").Content=L.T("Ui.Files.CancelTransfer");B("Cancel").Visibility=Visibility.Visible;B("QueueButton").IsEnabled=false;
         var bar=Get<ProgressBar>("Progress");
         bar.IsIndeterminate=true;bar.Visibility=Visibility.Visible;
-        Status(title,"正在准备，请稍候…");
+        Status(title,L.T("Ui.FileManager.Preparing"));
     }
     void End(){
         active.Dispose();active=null;
@@ -409,16 +452,16 @@ internal sealed partial class FileManager {
         Update(PC);Update(Mobile);
         if(closing)Window.Close();
     }
-    async void Execute(Pane destination,string title,Func<CancellationToken,string> work){
+    async void Execute(Pane destination,string title,Action<CancellationToken> work,Func<string> done){
         if(Busy)return;
         Begin(title);
         var folder=destination.Folder;
         try{
-            string result=await Task.Run(()=>work(active.Token));
-            Status(result,folder);
-        }catch(OperationCanceledException){Status("已取消","已经完成的项目会保留。");}
+            await Task.Run(()=>work(active.Token));
+            Status(done(),folder);resultText=done;
+        }catch(OperationCanceledException){Status(L.T("Ui.FileManager.Canceled"),L.T("Ui.FileManager.CompletedItemsWillBeKept"));}
         catch(Exception ex){
-            Status("操作未完成",ex.GetBaseException().Message,true);
+            Status(L.T("Ui.FileManager.CouldntFinish"),ex.GetBaseException().Message,true);
         }finally{
             End();
             if(!closing&&!life.IsCancellationRequested){
@@ -457,7 +500,7 @@ internal sealed partial class FileManager {
             try{
                 if(p==PC)DragDrop.DoDragDrop(p.Entries,new DataObject(DataFormats.FileDrop,dragged.Select(x=>x.Path).ToArray()),DragDropEffects.Copy);
                 else FileDrag.Start(()=>Export(dragged));
-            }catch(Exception ex){Status("拖放未完成",ex.GetBaseException().Message,true);}
+            }catch(Exception ex){Status(L.T("Ui.FileManager.DragAndDropFailed"),ex.GetBaseException().Message,true);}
             finally{
                 dragging=null;dragged=null;
                 foreach(var pane in new[]{PC,Mobile})pane.Get<Border>("DropHint").Visibility=Visibility.Collapsed;
@@ -478,12 +521,12 @@ internal sealed partial class FileManager {
             try{
                 var paths=e.Data.GetData(DataFormats.FileDrop) as string[];
                 if(paths!=null)Send(PC.Store,paths.Select(LocalFiles.Item).ToList(),p);
-            }catch(Exception ex){e.Effects=DragDropEffects.None;Status("无法读取拖入的文件",ex.Message,true);}
+            }catch(Exception ex){e.Effects=DragDropEffects.None;Status(L.T("Ui.FileManager.CouldntReadTheDroppedFiles"),ex.Message,true);}
         };
     }
     internal string[] Export(List<FileItem> items){
         if(Busy||batch!=null||jobs.Any(j=>j.ActiveRecord||j.Status==JobStatus.Removing)){
-            Status("请先完成当前传输","也可以把文件拖到左栏，加入传输列表。");return null;
+            Status(L.T("Ui.FileManager.FinishTheCurrentTransferFirst"),L.T("Ui.FileManager.YouCanAlsoDragFilesTo"));return null;
         }
         string folder=FileDrag.StagingFolder();
         staging=true;bool delivered=false;
@@ -495,13 +538,13 @@ internal sealed partial class FileManager {
             if(batch!=null||planningError!=null||jobs.Any(j=>j.Status!=JobStatus.Done)){
                 ShowQueue(true);return null;
             }
-            Status("文件已准备好","请在资源管理器中完成复制。");
+            Status(L.T("Ui.FileManager.FilesReady"),L.T("Ui.FileManager.FinishCopyingInFileExplorer"));
             string[] result=Directory.GetFileSystemEntries(folder);
             delivered=true;
             foreach(var job in jobs){job.Stage=null;job.Refresh();}
             Persist();
             return result;
-        }catch(Exception ex){Status("拖放未完成",ex.GetBaseException().Message,true);return null;}
+        }catch(Exception ex){Status(L.T("Ui.FileManager.DragAndDropFailed"),ex.GetBaseException().Message,true);return null;}
         finally{
             exportFrame=null;staging=false;
             if(delivered||!jobs.Any(j=>j.Stage==folder&&j.Status!=JobStatus.Canceled))FileDrag.ScheduleCleanup(folder);

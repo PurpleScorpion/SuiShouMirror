@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -53,7 +53,7 @@ internal partial class Wizard {
     Process otherReader;
     Process startingMirror;
     DispatcherTimer hideGuard=new DispatcherTimer();
-    string HotText {get{return hotId!=0?FormatKey(hotMods,hotVk):configured?"按键冲突":"未设置";}}
+    string HotText {get{return hotId!=0?FormatKey(hotMods,hotVk):configured?L.T("Ui.Tray.KeyConflict"):L.T("Ui.Tray.NotSet");}}
     static string FormatKey(uint m,uint vk){
         return ((m&2)!=0?"Ctrl+":"")+((m&1)!=0?"Alt+":"")+((m&4)!=0?"Shift+":"")+
             (vk>=0x70?"F"+(vk-0x6F):((char)vk).ToString());
@@ -116,17 +116,20 @@ internal partial class Wizard {
             },null,Timeout.Infinite,false);
         }
     }
-    void InitTrayMenu(){
+    void CreateTrayMenu(){
         trayMenu=new Forms.ContextMenuStrip();
-        trayMenu.Items.Add("打开随手投屏",null,delegate{ShowMain();});
-        toggleItem=new Forms.ToolStripMenuItem("隐藏窗口");
+        trayMenu.Items.Add("",null,delegate{ShowMain();});
+        toggleItem=new Forms.ToolStripMenuItem(L.T("Ui.Tray.HideWindows"));
         toggleItem.Click+=delegate{ToggleAll();};trayMenu.Items.Add(toggleItem);
-        trayMenu.Items.Add("检查更新…",null,delegate{ShowMain();ManualUpdate(true);});
-        trayMenu.Items.Add("设置老板键…",null,delegate{ShowMain();if(win.IsEnabled&&win.OwnedWindows.Count==0)KeySettings();});
+        trayMenu.Items.Add("",null,delegate{ShowMain();ManualUpdate(true);});
+        trayMenu.Items.Add("",null,delegate{ShowMain();if(win.IsEnabled&&win.OwnedWindows.Count==0)KeySettings();});
         trayMenu.Items.Add(new Forms.ToolStripSeparator());
-        trayMenu.Items.Add("退出随手投屏",null,delegate{ExitTray();});
+        trayMenu.Items.Add("",null,delegate{ExitTray();});
+    }
+    void InitTrayMenu(){
+        CreateTrayMenu();
         appIcon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
-        tray=new Forms.NotifyIcon{Icon=appIcon,Text="随手投屏",ContextMenuStrip=trayMenu,Visible=true};
+        tray=new Forms.NotifyIcon{Icon=appIcon,Text=L.T("Ui.Wizard.ProductName"),ContextMenuStrip=trayMenu,Visible=true};
         tray.MouseClick+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)ShowMain();};
         ReadKey();ApplyKey(hotMods,hotVk,configured,false);UpdateTray();
         hideGuard.Interval=TimeSpan.FromMilliseconds(120);
@@ -150,8 +153,12 @@ internal partial class Wizard {
     }
     void UpdateTray(){
         if(tray==null)return;
-        tray.Text="随手投屏  ·  老板键 "+HotText;
-        toggleItem.Text=(concealed?"恢复窗口":"隐藏窗口")+(hotId==0?"":"     "+HotText);
+        trayMenu.Items[0].Text=L.T("Ui.Tray.OpenApp");
+        trayMenu.Items[2].Text=L.T("Ui.Tray.CheckForUpdates");
+        trayMenu.Items[3].Text=L.T("Ui.Tray.SetHideShortcut");
+        trayMenu.Items[5].Text=L.T("Ui.Tray.QuitApp");
+        tray.Text=L.T("Ui.Tray.AppHideShortcut")+HotText;
+        toggleItem.Text=(concealed?L.T("Ui.Tray.RestoreWindows"):L.T("Ui.Tray.HideWindows"))+(hotId==0?"":"     "+HotText);
     }
     void OnClosing(object sender,CancelEventArgs e){
         if(quit||sessionEnding||tray==null||!tray.Visible)return;
@@ -251,45 +258,49 @@ internal partial class Wizard {
     Action useExistingKey;
     void KeySettings(){
         if(shortcutInput!=null)return;
-        var dlg=new Window{Owner=win,Title="随手投屏  ·  老板键",Width=500,MaxHeight=SystemParameters.WorkArea.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,Background=Brushes.White,FontFamily=win.FontFamily,ShowInTaskbar=false};
+        var dlg=ShortcutDialog();
+        try{dlg.ShowDialog();}finally{shortcutInput=null;useExistingKey=null;}
+    }
+    Window ShortcutDialog(){
+        var dlg=new Window{Owner=win,Title=L.T("Ui.Tray.AppHideShortcut2"),Width=500,MaxHeight=SystemParameters.WorkArea.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,Background=Brushes.White,FontFamily=win.FontFamily,ShowInTaskbar=false};
         var s=new StackPanel{Margin=new Thickness(25,21,25,21)};
         s.Resources[typeof(Button)]=win.Resources[typeof(Button)];
         SetupButtonFocus(dlg);
-        s.Children.Add(Txt("老板键",23,"143936",true));
+        s.Children.Add(Txt(L.T("Ui.Tray.HideShortcut"),23,"143936",true));
         Action<string> hint=msg=>{var t=Txt(msg,14,"405F5B");t.TextWrapping=TextWrapping.Wrap;t.Margin=new Thickness(0,7,0,10);s.Children.Add(t);};
-        hint("按一次隐藏随手投屏和投屏画面，再按一次恢复。主窗口已收进托盘时，只切换投屏画面。");
+        hint(L.T("Ui.Tray.PressOnceToHideTheApp"));
         uint mods=hotMods,key=hotVk;
         var field=new TextBox{Text=FormatKey(mods,key),IsReadOnly=true,IsReadOnlyCaretVisible=false,FontSize=22,FontWeight=FontWeights.Bold,Foreground=C("066F62"),Background=C("EFF8F5"),HorizontalContentAlignment=HorizontalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center,BorderBrush=C("69BDAF"),Height=62};
         shortcutInput=field;
-        System.Windows.Automation.AutomationProperties.SetName(field,"按下新的组合键");
+        System.Windows.Automation.AutomationProperties.SetName(field,L.T("Ui.Tray.PressANewKeyCombination"));
         s.Children.Add(field);
-        hint("点击上框，按下 Ctrl 或 Alt 加字母、数字或 F1–F11，也可加 Shift。全局快捷键会占用其他应用的同名按键，例如浏览器的 Alt+D。");
-        var feedback=Txt(configured&&hotId==0?"原快捷键已被占用，请换一组。":"关闭主窗口会收进托盘。右键托盘图标可退出。",13,configured&&hotId==0?"AD4221":"45655E");
+        hint(L.T("Ui.Tray.ClickTheBoxAbovePressCtrl"));
+        var feedback=Txt(configured&&hotId==0?L.T("Ui.Tray.ThePreviousShortcutIsInUse"):L.T("Ui.Tray.ClosingTheMainWindowSendsIt"),13,configured&&hotId==0?"AD4221":"45655E");
         feedback.TextWrapping=TextWrapping.Wrap;feedback.Margin=new Thickness(0,2,0,17);s.Children.Add(feedback);
-        useExistingKey=delegate{mods=hotMods;key=hotVk;field.Text=FormatKey(mods,key);feedback.Text="当前快捷键已生效。";};
+        useExistingKey=delegate{mods=hotMods;key=hotVk;field.Text=FormatKey(mods,key);feedback.Text=L.T("Ui.Tray.ShortcutActive");};
         field.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
             var k=e.Key==Key.System?e.SystemKey:e.Key;
             if(k==Key.Tab||k==Key.Escape||k==Key.Return)return;
             e.Handled=true;
             if(k==Key.LeftCtrl||k==Key.RightCtrl||k==Key.LeftAlt||k==Key.RightAlt||k==Key.LeftShift||k==Key.RightShift)return;
             uint m=(uint)Keyboard.Modifiers,v=(uint)KeyInterop.VirtualKeyFromKey(k);
-            if(!Allowed(m,v)){feedback.Text="请使用 Ctrl 或 Alt 搭配字母、数字或功能键。";return;}
-            mods=m;key=v;field.Text=FormatKey(m,v);feedback.Text="保存后立即生效。";
+            if(!Allowed(m,v)){feedback.Text=L.T("Ui.Tray.UseCtrlOrAltWithA");return;}
+            mods=m;key=v;field.Text=FormatKey(m,v);feedback.Text=L.T("Ui.Tray.ChangesTakeEffectWhenYouSave");
         };
         var actions=new DockPanel();
         Action<bool> save=enable=>{
             try{
-                if(!ApplyKey(mods,key,enable,true)){feedback.Foreground=C("A64521");feedback.Text="组合键已被占用，原设置已保留。请换一组。";return;}
+                if(!ApplyKey(mods,key,enable,true)){feedback.Foreground=C("A64521");feedback.Text=L.T("Ui.Tray.ShortcutInUseTheOldSetting");return;}
                 dlg.Close();
-            }catch(Exception){feedback.Text="未能保存设置，原快捷键仍然有效。";}
+            }catch(Exception){feedback.Text=L.T("Ui.Tray.CouldntSaveChangesThePreviousShortcut");}
         };
-        actions.Children.Add(Btn("停用老板键",()=>save(false)));
+        actions.Children.Add(Btn(L.T("Ui.Tray.DisableShortcut"),()=>save(false)));
         var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
-        var cancel=Btn("取消",()=>dlg.Close());cancel.IsCancel=true;cancel.Margin=new Thickness(0,0,10,0);row.Children.Add(cancel);
-        var ok=Btn("保存",()=>save(true),true);ok.IsDefault=true;row.Children.Add(ok);
+        var cancel=Btn(L.T("Ui.Tray.Cancel"),()=>dlg.Close());cancel.IsCancel=true;cancel.Margin=new Thickness(0,0,10,0);row.Children.Add(cancel);
+        var ok=Btn(L.T("Ui.Tray.Save"),()=>save(true),true);ok.IsDefault=true;row.Children.Add(ok);
         actions.Children.Add(row);s.Children.Add(actions);
         dlg.Content=new ScrollViewer{Content=s,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         dlg.ContentRendered+=delegate{field.Focus();};
-        try{dlg.ShowDialog();}finally{shortcutInput=null;useExistingKey=null;}
+        return dlg;
     }
 }

@@ -20,7 +20,7 @@ internal sealed class TransferHistory {
     readonly byte[] entropy;
     readonly JavaScriptSerializer json=new JavaScriptSerializer{MaxJsonLength=67108864};
     internal TransferHistory(string key,string directory=null){
-        if(!Regex.IsMatch(key,@"\A[0-9a-f]{64}\z"))throw new ArgumentException("设备标识无效。");
+        if(!Regex.IsMatch(key,@"\A[0-9a-f]{64}\z"))throw new ArgumentException(L.T("Ui.TransferHistory.InvalidDeviceID"));
         Key=key;PathName=Path.Combine(directory??Folder,key+".queue");
         entropy=Encoding.ASCII.GetBytes("SSM-queue-v1-"+key);
     }
@@ -60,18 +60,18 @@ internal sealed class TransferHistory {
         var page=json.Deserialize<Page>(Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(PathName),entropy,DataProtectionScope.CurrentUser)));
         together=page.Together;
         foreach(var r in page.Entries){
-            if(!Regex.IsMatch(r.Part,@"\A[0-9a-f]{32}\z")||r.Size<0)throw new IOException("传输记录格式无效。");
+            if(!Regex.IsMatch(r.Part,@"\A[0-9a-f]{32}\z")||r.Size<0)throw new IOException(L.T("Ui.TransferHistory.InvalidTransferHistoryFormat"));
             if(mobile is PhoneFiles)PhoneFiles.Quote(r.Upload?r.To:r.From);
             string local=r.Upload?r.From:r.To;
-            if(!Regex.IsMatch(local,@"^[a-zA-Z]:\\")||local!=Path.GetFullPath(local)||local.IndexOf(':',2)>=0)throw new IOException("本地路径无效。");
+            if(!Regex.IsMatch(local,@"^[a-zA-Z]:\\")||local!=Path.GetFullPath(local)||local.IndexOf(':',2)>=0)throw new IOException(L.T("Ui.TransferHistory.InvalidLocalPath"));
             var target=r.Upload?mobile:pc;
             string parent=target is PhoneFiles?r.To.Substring(0,r.To.LastIndexOf('/')):Path.GetDirectoryName(r.To);
             string name=r.From.Substring(Math.Max(r.From.LastIndexOf('/'),r.From.LastIndexOf('\\'))+1);
             var job=new TransferJob{Source=r.Upload?pc:mobile,Target=target,Destination=r.To,Parent=parent,
                 Item=new FileItem{Path=r.From,Name=name,Size=r.Size,Folder=r.IsFolder},
-                Done=r.Done,PartId=r.Part,Fingerprint=r.Hash,PreviousHash=r.OldHash,Error=r.Error,NoRetry=r.NoRetry,Replace=r.Replace,
+                Done=r.Done,PartId=r.Part,Fingerprint=r.Hash,PreviousHash=r.OldHash,Error=L.Diagnostic(r.Error),NoRetry=r.NoRetry,Replace=r.Replace,
                 Past=r.Past,Created=r.Created,Stage=r.Stage,
-                Direction=(r.Upload?"电脑  →  手机":"手机  →  电脑")+"    ·    "+parent,
+                Direction=(r.Upload?L.T("Ui.FileManager.PCPhone"):L.T("Ui.FileManager.PhonePC"))+"    ·    "+parent,
                 Status=r.State==JobStatus.Running?JobStatus.Waiting:r.State};
             if(job.ActiveRecord&&!job.NoRetry){FileStore.Validate(name);FileStore.Validate(Path.GetFileName(r.To));}
             jobs.Add(job);

@@ -21,6 +21,7 @@ adbkey*
 .env
 .env.*
 last-phone.txt
+language.txt
 mouse.txt
 hotkey.txt
 tray-tests/

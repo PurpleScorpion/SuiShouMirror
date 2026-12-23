@@ -382,6 +382,11 @@ internal partial class Wizard {
             Assert(a.Id!=b.Id&&a.MainWindowTitle.Contains(names[0])&&b.MainWindowTitle.Contains(names[1]),"separate PIDs, titles and modes");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(!IsPinned(h1)&&IsPinned(h2),"only selected window pinned in read-only mode");
+            w.ChangeLanguage("en");a.Refresh();b.Refresh();
+            Assert(a.MainWindowTitle=="Mirror & control · "+names[0]&&b.MainWindowTitle=="Phone mirror (view only) · "+names[1],"translate two live mirror titles independently");
+            Assert(a.MainWindowHandle==h1&&b.MainWindowHandle==h2&&IsPinned(h2),"language switch preserves active clients and pin");
+            w.ChangeLanguage("zh-CN");a.Refresh();b.Refresh();
+            Assert(a.MainWindowTitle.StartsWith(L.T("Ui.Wizard.MirrorControl"))&&b.MainWindowTitle.StartsWith(L.T("Ui.Wizard.PhoneMirrorViewOnly")),"restore Chinese mirror titles");
             Assert(w.TileWindows(new System.Drawing.Rectangle(-12000,-12000,1400,840)),"arrange two windows");
             Spin(330);
             Assert(!IsPinned(h1)&&IsPinned(h2),"pin preserved after tiling");
@@ -412,8 +417,13 @@ internal partial class Wizard {
             w.hotId=1;w.hotMods=1;w.hotVk=81;
             w.ToggleAll();Spin(330);
             Assert(!IsWindowVisible(h3)&&!IsWindowVisible(h1)&&!IsWindowVisible(h2),"hide all projections");
+            w.ChangeLanguage("en");
+            Assert(!IsWindowVisible(h1)&&!IsWindowVisible(h2)&&!IsWindowVisible(h3),"relabel hidden windows without revealing them");
             w.ToggleAll();Spin(330);
             Assert(IsWindowVisible(h1)&&IsWindowVisible(h2)&&IsWindowVisible(h3),"restore all projections");
+            a.Refresh();b.Refresh();
+            Assert(a.MainWindowTitle.StartsWith("Mirror & control")&&b.MainWindowTitle.StartsWith("Phone mirror (view only)"),"hidden windows restore in the selected language");
+            w.ChangeLanguage("zh-CN");
             Assert(!IsPinned(h1)&&IsPinned(h2)&&!IsPinned(h3),"pin preserved after boss key");
             w.CloseProjection(c);Assert(c.WaitForExit(3500),"close third");
             w.CloseProjection(a);Assert(a.WaitForExit(3500),"close first");
@@ -466,6 +476,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("languages"))return LanguageTests();
             if(args.Contains("files"))return FileTests();
             if(args.Contains("large-seed")||args.Contains("large-restore"))return LargeResume(args.Contains("large-seed"));
             if(args.Contains("storage"))return StorageTests();

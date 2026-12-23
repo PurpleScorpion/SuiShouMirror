@@ -1,6 +1,21 @@
 随手投屏 {{tag}}   |   Windows 10 / 11 x64
 https://github.com/PurpleScorpion/SuiShouMirror
 
+English quick start
+Extract the ZIP and open “随手投屏 {{tag}}.exe”. This build is unsigned.
+Compare the SHA-256 below with the executable before use.
+Click the globe marked 中文 or EN to switch languages. Your choice is saved.
+On first use the app follows your PC’s time zone. Unknown zones use English.
+1. Connect your PC and Android 11+ phone to the same trusted network.
+2. Select Pair phone and follow the guide to enable Wireless debugging.
+3. In Wireless debugging on the phone, tap Pair device with QR code.
+   Scan the code on the PC. Keep the QR code and pairing code private.
+4. Select Mirror & control or View only. Open Files to drag files either way.
+5. Right-click the tray icon to quit. On a shared PC, remove the pairing on your phone.
+Full guide  https://github.com/PurpleScorpion/SuiShouMirror/blob/main/README.en.md
+
+简体中文
+点击地球按钮可切换「简体中文」和「English」，选择会随配置保存。
 解压后双击「随手投屏 {{tag}}.exe」。程序未签名，请从项目仓库或其 Releases 下载。
 建议使用装有 .NET Framework 4.8 的 Windows。程序已内置所需投屏组件。
 
@@ -41,7 +56,7 @@ https://github.com/PurpleScorpion/SuiShouMirror
 投屏窗口快捷键为左 Alt + O 息屏、左 Alt + Shift + O 亮屏。息屏不会主动锁定手机。
 「投屏置顶」只影响选中手机。玩游戏时建议使用无边框窗口模式。
 在「高级设置」左侧点「投屏置顶」，再点「已置顶」即可取消。红果短剧可按住左键上拖切集。
-老板键默认 Alt+Q，可在首页修改或停用。关闭主窗口会收进托盘，投屏会继续。
+老板键默认 Alt+Q，可在「使用帮助 → 老板键设置」修改或停用。关闭主窗口会收进托盘，投屏会继续。
 右键托盘图标选择「退出随手投屏」，会关闭本软件的投屏窗口和独立 ADB 服务。
 其他软件的 ADB 服务会继续运行，手机配对记录会保留。
 无线调试会授权这台电脑调试手机。使用完毕可关闭无线调试。在借用的电脑上使用后，
@@ -60,5 +75,5 @@ https://github.com/PurpleScorpion/SuiShouMirror
 
 「载入原神预设」可恢复内置的 18 个键位（新增 M、B、C、J、V），已有的自定义方案会保留。
 
-文件校验（SHA-256）
+Executable hash / 主程序校验（SHA-256）
 {{sha256}}

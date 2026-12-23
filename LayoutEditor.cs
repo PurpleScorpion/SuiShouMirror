@@ -41,13 +41,13 @@ sealed class LayoutEditor {
     }
     public LayoutEditor(GameBook library,string file,string target,Func<BitmapSource> capture,bool hasDraft=false){
         book=library;path=file;
-        using(var x=Bridge.Resource("layouts.xaml"))Dialog=(Window)XamlReader.Load(x);
+        using(var x=Bridge.Resource("layouts.xaml"))Dialog=L.Load(x);
         Dialog.MaxHeight=SystemParameters.WorkArea.Height;Dialog.MaxWidth=SystemParameters.WorkArea.Width;
         Dialog.MinHeight=Math.Min(Dialog.MinHeight,Dialog.MaxHeight);Dialog.MinWidth=Math.Min(Dialog.MinWidth,Dialog.MaxWidth);
         board=Get<Canvas>("Board");grid=board.Background;
         name=Get<TextBox>("ProfileName");list=Get<ListBox>("Profiles");recorder=Get<Grid>("Recorder");size=Get<Slider>("SizeSlider");
         radius=Get<Slider>("Radius");speed=Get<Slider>("Speed");
-        Get<TextBlock>("Target").Text=target??"离线编辑   ·   先打开「手机投屏」再启用";
+        Get<TextBlock>("Target").Text=target??L.T("Ui.LayoutEditor.OfflineEditorStartMirrorControlTo");
         B("Snapshot").IsEnabled=capture!=null;B("Apply").IsEnabled=target!=null;
         list.SelectionChanged+=delegate{
             if(updating||list.SelectedItem==null)return;
@@ -86,7 +86,7 @@ sealed class LayoutEditor {
             if(existing==null){
                 book.Import(preset.Export());dirty=true;
             }else book.Current=existing;
-            SelectProfile();Info(existing==null?"已添加原神预设。原有布局已保留，点击「保存布局」即可保存。":"已选中原神默认布局。");
+            SelectProfile();Info(existing==null?L.T("Ui.LayoutEditor.GenshinPresetAddedExistingLayoutsAre"):L.T("Ui.LayoutEditor.DefaultGenshinImpactLayoutSelected"));
         });
         On("Import",Import);On("Export",Export);
         On("Add",()=>BeginRecord(false));On("Change",()=>BeginRecord(true));
@@ -94,18 +94,18 @@ sealed class LayoutEditor {
         On("Remove",delegate{if(chosen!=null){Current.Keys.Remove(chosen);chosen=Current.Keys.FirstOrDefault();dirty=true;RefreshKey();Render();}});
         On("Rotate",delegate{
             Current.Portrait=!Current.Portrait;dirty=true;Background(null);
-            Info("已切换画布方向，按键位置按比例保留。");
+            Info(L.T("Ui.LayoutEditor.CanvasRotatedKeyPositionsScaledTo"));
         });
-        On("Clear",delegate{Background(null);Info("底图已清除。");});
+        On("Clear",delegate{Background(null);Info(L.T("Ui.LayoutEditor.BackgroundCleared"));});
         B("Snapshot").Click+=async delegate{
-            var targetProfile=Current;B("Snapshot").IsEnabled=false;Info("正在读取这台手机的画面…");
-            try{var image=await Task.Run(capture);if(loaded&&Current==targetProfile){Background(image);Info("底图仅在本次编辑中显示，不会写入布局。");}}
+            var targetProfile=Current;B("Snapshot").IsEnabled=false;Info(L.T("Ui.LayoutEditor.CapturingThePhoneScreen"));
+            try{var image=await Task.Run(capture);if(loaded&&Current==targetProfile){Background(image);Info(L.T("Ui.LayoutEditor.TheBackgroundIsOnlyUsedFor"));}}
             catch(Exception e){if(loaded)Info(e.GetBaseException().Message,true);}
             finally{if(loaded)B("Snapshot").IsEnabled=true;}
         };
         On("Save",delegate{Save();});
         On("Apply",delegate{
-            if(Current.Keys.Count==0){Info("请先添加按键。",true);return;}
+            if(Current.Keys.Count==0){Info(L.T("Ui.LayoutEditor.AddAKeyFirst"),true);return;}
             if(!Rename())return;
             Apply=GameLayout.Parse(Current.Export());
             Dialog.Close();
@@ -120,13 +120,13 @@ sealed class LayoutEditor {
         Dialog.Closed+=delegate{loaded=false;};
         SelectProfile();
         dirty=hasDraft;
-        if(hasDraft)Info("保留了本次未保存的修改。退出程序前请点「保存布局」。");
+        if(hasDraft)Info(L.T("Ui.LayoutEditor.YourUnsavedChangesAreStillHere"));
     }
     public void Running(string title){
         B("Stop").Visibility=Visibility.Visible;
         var current=book.Items.FirstOrDefault(x=>x.Name==title);
         if(current!=null){book.Current=current;SelectProfile();}
-        Info("使用中 · "+title+(dirty?"    有未保存的修改。":"    可选其他布局直接启用。"));
+        Info(L.T("Ui.LayoutEditor.Active")+GameLayout.Display(title)+(dirty?L.T("Ui.LayoutEditor.UnsavedChanges"):L.T("Ui.LayoutEditor.YouCanSwitchToAnotherLayout")));
     }
     void Background(BitmapSource image){
         board.Background=image==null?grid:new ImageBrush(image);
@@ -135,75 +135,75 @@ sealed class LayoutEditor {
         }
         double ratio=image==null?(Current.Portrait?380.0/800:800.0/380):(double)image.PixelWidth/image.PixelHeight;
         board.Width=800*Math.Min(ratio,1);board.Height=800/Math.Max(ratio,1);
-        B("Rotate").Content=Current.Portrait?"切到横屏":"切到竖屏";
+        B("Rotate").Content=Current.Portrait?L.T("Ui.LayoutEditor.Landscape"):L.T("Ui.Layouts.Portrait");
         Get<Border>("PortraitTools").Visibility=Current.Portrait?Visibility.Visible:Visibility.Collapsed;
         B("Clear").Visibility=image==null?Visibility.Collapsed:Visibility.Visible;Render();
     }
     bool Rename(){
         string value=name.Text.Trim();
-        if(value==Current.Name)return true;
-        if(value.Length==0||book.Items.Any(x=>x!=Current&&x.Name.Equals(value,StringComparison.OrdinalIgnoreCase))){
-            Info("请输入不重复的布局名。",true);return false;
+        if(value==Current.DisplayName||value==Current.Name)return true;
+        if(value.Length==0||book.Items.Any(x=>x!=Current&&(x.Name.Equals(value,StringComparison.OrdinalIgnoreCase)||x.DisplayName.Equals(value,StringComparison.OrdinalIgnoreCase)))){
+            Info(L.T("Ui.LayoutEditor.EnterAUniqueLayoutName"),true);return false;
         }
         Current.Name=value;dirty=true;updating=true;list.Items.Refresh();updating=false;return true;
     }
     bool Save(){
         if(!Rename())return false;
-        try{book.Save(path);dirty=false;Info("已保存 "+book.Items.Count+" 套布局，下次打开会选中「"+Current.Name+"」。");return true;}
-        catch(Exception e){Info("保存失败。"+e.Message,true);return false;}
+        try{book.Save(path);dirty=false;Info(L.F("Ui.LayoutEditor.LayoutsSavedWillBeSelectedNext",book.Items.Count,Current.DisplayName));return true;}
+        catch(Exception e){Info(L.T("Ui.LayoutEditor.CouldntSave")+e.Message,true);return false;}
     }
     void Create(bool clone){
         if(!Rename())return;
-        book.Import(clone?Current.Export():new GameLayout{Name="新布局",Portrait=Current.Portrait}.Export());
+        book.Import(clone?Current.Export():new GameLayout{Name=L.T("Ui.LayoutEditor.NewLayout"),Portrait=Current.Portrait}.Export());
         dirty=true;SelectProfile();name.Focus();name.SelectAll();
     }
     void Delete(){
         if(book.Items.Count<2)return;
-        if(new AppPrompt(PromptKind.Delete,Current.Name).Show(Dialog)!=PromptChoice.Accept)return;
+        if(new AppPrompt(PromptKind.Delete,Current.DisplayName).Show(Dialog)!=PromptChoice.Accept)return;
         book.Items.Remove(Current);book.Current=book.Items[0];dirty=true;SelectProfile();
     }
-    const string Filter="随手投屏布局 (*.json)|*.json";
+    static string Filter {get{return L.T("Ui.LayoutEditor.AppLayoutJsonJson");}}
     void Import(){
         if(!Rename())return;
-        var open=new OpenFileDialog{Filter=Filter,Title="导入一套键鼠布局"};
+        var open=new OpenFileDialog{Filter=Filter,Title=L.T("Ui.LayoutEditor.ImportAKeyLayout")};
         if(open.ShowDialog(Dialog)!=true)return;
         using(var file=File.OpenRead(open.FileName)){
-            if(file.Length>65536)throw new InvalidDataException("布局文件不能超过 64 KB。");
+            if(file.Length>65536)throw new InvalidDataException(L.T("Ui.LayoutEditor.LayoutFilesMustBe64KB"));
             using(var reader=new StreamReader(file,new UTF8Encoding(false,true)))book.Import(reader.ReadToEnd());
         }
-        dirty=true;SelectProfile();Info("已导入「"+Current.Name+"」。请核对位置后保存。");
+        dirty=true;SelectProfile();Info(L.F("Ui.LayoutEditor.ImportedCheckThePositionsBeforeSaving",Current.DisplayName));
     }
     void Export(){
         if(!Rename())return;
-        string safe=string.Concat(Current.Name.Where(c=>!Path.GetInvalidFileNameChars().Contains(c)));
-        var save=new SaveFileDialog{Filter=Filter,FileName="随手投屏-"+safe+".json",DefaultExt=".json",OverwritePrompt=false,Title="分享当前布局"};
+        string safe=string.Concat(Current.DisplayName.Where(c=>!Path.GetInvalidFileNameChars().Contains(c)));
+        var save=new SaveFileDialog{Filter=Filter,FileName=L.T("Ui.LayoutEditor.App")+safe+".json",DefaultExt=".json",OverwritePrompt=false,Title=L.T("Ui.LayoutEditor.ShareCurrentLayout")};
         if(save.ShowDialog(Dialog)!=true)return;
         string json=GameLayout.Parse(Current.Export()).Export();
         bool exists=File.Exists(save.FileName);
         if(exists&&new AppPrompt(PromptKind.Overwrite,Path.GetFileName(save.FileName)).Show(Dialog)!=PromptChoice.Accept)return;
         using(var output=new FileStream(save.FileName,exists?FileMode.Create:FileMode.CreateNew,FileAccess.Write,FileShare.None))
         using(var writer=new StreamWriter(output,new UTF8Encoding(false)))writer.Write(json);
-        Info("已导出当前布局，可直接发给其他人导入。");
+        Info(L.T("Ui.LayoutEditor.LayoutExportedSendTheFileTo"));
     }
     void SelectProfile(){
         updating=true;list.ItemsSource=null;list.ItemsSource=book.Items;list.SelectedItem=Current;list.ScrollIntoView(Current);
-        name.Text=Current.Name;chosen=Current.Keys.FirstOrDefault();
+        name.Text=Current.DisplayName;chosen=Current.Keys.FirstOrDefault();
         radius.Value=Current.Radius*100;speed.Value=Current.Speed*100;B("Delete").IsEnabled=book.Items.Count>1;
         updating=false;Adjust(false);RefreshKey();Background(null);
-        Info(Current.Name=="番茄小说"?"← 上一页，→ 或空格下一页。请先在手机上开启点击翻页。":"直接启用可临时试用，保存布局后下次仍可使用。");
+        Info(Current.Name=="番茄小说"?L.T("Ui.LayoutEditor.EnableTapToTurnOnYour"):L.T("Ui.Layouts.TryALayoutImmediatelySaveIt"));
     }
     void Adjust(bool changed=true){
         if(updating)return;
         if(changed){Current.Radius=radius.Value/100;Current.Speed=speed.Value/100;dirty=true;Render();}
-        Get<TextBlock>("RadiusLabel").Text=radius.Value.ToString("0")+"%";
-        Get<TextBlock>("SpeedLabel").Text=speed.Value.ToString("0")+"%";
+        Get<TextBlock>("RadiusLabel").Text=radius.Value.ToString("0",L.Culture)+"%";
+        Get<TextBlock>("SpeedLabel").Text=speed.Value.ToString("0",L.Culture)+"%";
     }
     void BeginRecord(bool replace){
-        if(!replace&&Current.Keys.Count>=40){Info("每套布局最多 40 个按键。",true);return;}
+        if(!replace&&Current.Keys.Count>=40){Info(L.T("Ui.LayoutEditor.EachLayoutSupportsUpTo40"),true);return;}
         replacing=replace;
-        Get<TextBlock>("RecordTitle").Text=replace?"更换「"+chosen.Label+"」的按键":"按下要添加的键";
+        Get<TextBlock>("RecordTitle").Text=replace?L.F("Ui.LayoutEditor.Rebind",chosen.Label):L.T("Ui.LayoutEditor.PressAKeyToAdd");
         var hint=Get<TextBlock>("RecordHint");
-        hint.Foreground=Ink("46645E");hint.Text="直接按键盘，或点击下方按键。灰色表示已占用。";
+        hint.Foreground=Ink("46645E");hint.Text=L.T("Ui.LayoutEditor.PressAKeyOrClickOne");
         var rows=Get<StackPanel>("KeyRows");rows.Children.Clear();
         foreach(string row in new[]{"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM","LeftShift LeftCtrl Space Tab","Left Up Down Right"}){
             var keys=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center};
@@ -218,7 +218,7 @@ sealed class LayoutEditor {
     }
     Button Choice(string code,bool special){
         var label=new GameKey(code,0,0).Label;
-        var b=new Button{Content=code=="WASD"?"WASD 摇杆":code=="Look"?"鼠标视角":special?"鼠标"+label:label,
+        var b=new Button{Content=code=="WASD"?L.T("Ui.LayoutEditor.WASDStick"):code=="Look"?L.T("Ui.LayoutEditor.MouseLook"):special?L.F("Ui.LayoutEditor.MouseButton",label):label,
             Margin=new Thickness(3),Height=36,Padding=new Thickness(2),Focusable=false,
             IsEnabled=Current.Free(code,replacing?chosen:null),Tag=code};
         if(!special){
@@ -239,7 +239,7 @@ sealed class LayoutEditor {
         if(!Current.Free(code,replacing?chosen:null)){
             var message=Get<TextBlock>("RecordHint");
             message.Foreground=Ink("AE4631");
-            message.Text=GameLayout.Options.Contains(code)?"该键已占用。WASD 摇杆会占用四个方向键，请换一个键。":"暂不支持这个键，请选择面板上的按键。";
+            message.Text=GameLayout.Options.Contains(code)?L.T("Ui.LayoutEditor.KeyInUseTheWASDStick"):L.T("Ui.LayoutEditor.UnsupportedKeyChooseOneFromThe");
             return;
         }
         if(replacing)chosen.Key=code;
@@ -252,12 +252,12 @@ sealed class LayoutEditor {
             Current.Keys.Add(chosen);
         }
         dirty=true;CancelRecord();RefreshKey();Render();
-        Info("已设置「"+chosen.Label+"」。拖动到目标位置，滚轮调整大小。");
+        Info(L.F("Ui.LayoutEditor.SetDragToPositionItAnd",chosen.Label));
     }
-    void ShowSize(){Get<TextBlock>("SizeLabel").Text=chosen==null?"—":size.Value.ToString("0")+"%";}
+    void ShowSize(){Get<TextBlock>("SizeLabel").Text=chosen==null?"—":size.Value.ToString("0",L.Culture)+"%";}
     void RefreshKey(){
         updating=true;
-        B("Change").Content=chosen==null?"更换按键":"换键  ·  "+chosen.Label;
+        B("Change").Content=chosen==null?L.T("Ui.Layouts.Rebind"):L.T("Ui.LayoutEditor.Rebind2")+chosen.Label;
         B("Change").IsEnabled=B("Remove").IsEnabled=size.IsEnabled=chosen!=null;
         size.Value=chosen==null?100:chosen.Scale*100;ShowSize();
         Get<StackPanel>("StickOptions").Visibility=chosen!=null&&chosen.Key=="WASD"?Visibility.Visible:Visibility.Collapsed;
@@ -265,8 +265,8 @@ sealed class LayoutEditor {
         PositionHint();updating=false;
     }
     void PositionHint(){
-        Get<TextBlock>("Hint").Text=chosen==null?"点「添加按键」后直接按键盘，或选择鼠标、摇杆和视角。":
-            "双击换键   ·   滚轮调大小   ·   方向键微调   ·   触点中心   X "+chosen.X.ToString("0.0%")+"   Y "+chosen.Y.ToString("0.0%");
+        Get<TextBlock>("Hint").Text=chosen==null?L.T("Ui.LayoutEditor.SelectAddKeyThenPressA"):
+            L.T("Ui.LayoutEditor.DoubleClickToRebindScrollTo")+chosen.X.ToString("0.0%",L.Culture)+"   Y "+chosen.Y.ToString("0.0%",L.Culture);
     }
     void Move(double x,double y){
         chosen.X=Math.Max(0,Math.Min(1,x/board.Width));chosen.Y=Math.Max(0,Math.Min(1,y/board.Height));
@@ -280,12 +280,12 @@ sealed class LayoutEditor {
     void RenderList(){
         var list=Get<StackPanel>("PortraitKeys");list.Children.Clear();
         bool novel=Current.Name=="番茄小说";
-        Get<TextBlock>("PortraitTip").Text=novel?"手机开启点击翻页后，把按键拖到书页对应区域。可按阅读习惯交换左右。":"点击列表选中按键，在画布中拖动或用方向键微调位置。";
+        Get<TextBlock>("PortraitTip").Text=novel?L.T("Ui.LayoutEditor.EnableTapToTurnOnYour2"):L.T("Ui.LayoutEditor.SelectAKeyInTheList");
         foreach(var k in Current.Keys){
             bool selected=k==chosen;
             var row=new Grid{Width=182};
             row.Children.Add(new TextBlock{Text=k.Label,FontSize=16,FontWeight=FontWeights.Bold});
-            string value=novel&&k.X<.33?"上一页":novel&&k.X>.67?"下一页":k.X.ToString("0%")+"  ·  "+k.Y.ToString("0%");
+            string value=novel&&k.X<.33?L.T("Ui.LayoutEditor.PrevPage"):novel&&k.X>.67?L.T("Ui.LayoutEditor.NextPage"):k.X.ToString("0%",L.Culture)+"  ·  "+k.Y.ToString("0%",L.Culture);
             row.Children.Add(new TextBlock{Text=value,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Center});
             var b=new Button{Content=row,Margin=new Thickness(0,4,0,4),Padding=new Thickness(6,11,6,11),
                 Foreground=selected?Brushes.White:Ink("096459"),Background=selected?Ink("08796B"):Brushes.White};
@@ -295,7 +295,7 @@ sealed class LayoutEditor {
     }
     void Render(){
         board.Children.Clear();
-        Get<TextBlock>("Shortcuts").Text=Current.Get("Look")!=null?"F8 显示键位    ·    F9 进入视角，再按停用    ·    Esc 安卓返回":"F8 显示键位    ·    F9 停用映射    ·    Esc 安卓返回";
+        Get<TextBlock>("Shortcuts").Text=Current.Get("Look")!=null?L.T("Ui.Layouts.F8ShowKeysF9CameraAgain"):L.T("Ui.LayoutEditor.F8ShowKeysF9StopMapping");
         if(Current.Portrait&&!dragging)RenderList();
         foreach(var k in Current.Keys.OrderBy(key=>key==chosen)){
             bool focus=chosen==k,stick=k.Key=="WASD",look=k.Key=="Look";
@@ -308,7 +308,7 @@ sealed class LayoutEditor {
             double dKey=k.Diameter;
             var badge=new Border{Width=dKey,Height=dKey,CornerRadius=new CornerRadius(dKey/2),
                 Background=Ink(focus?"7CFFD1":look?"E2335383":"E3264D53"),BorderBrush=color,BorderThickness=new Thickness(1.6),Cursor=Cursors.SizeAll,
-                ToolTip="双击换键，滚轮调大小，方向键微调位置",Tag=k};
+                ToolTip=L.T("Ui.LayoutEditor.DoubleClickToRebindScrollTo2"),Tag=k};
             var body=new Grid{IsHitTestVisible=false};
             body.Children.Add(new Viewbox{StretchDirection=StretchDirection.DownOnly,Margin=new Thickness(3),
                 Child=new TextBlock{Text=k.Label,Foreground=focus?Ink("104339"):Brushes.White,FontSize=Math.Max(11,Math.Min(19,dKey*.42)),FontWeight=FontWeights.Bold}});

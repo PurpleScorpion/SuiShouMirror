@@ -24,7 +24,7 @@ internal partial class Wizard {
         var phone=selected;
         var session=SessionFor(phone);
         bool ready=session!=null&&session.Control&&!session.WaitingForWindow;
-        string target=ready?"当前投屏   ·   "+Model(phone):null;
+        string target=ready?L.T("Ui.GameSession.Mirroring")+Model(phone):null;
         try{
             var library=gameDraft??SavedGames();
             if(session!=null&&session.Game==null&&session.App!=null&&gameDraft==null){
@@ -43,18 +43,18 @@ internal partial class Wizard {
             var layout=editor.Apply;
             if(layout==null)return;
             if(session.Virtual&&!session.Local&&!session.Fallback){
-                Note("兼容鼠标会锁定光标。请在高级设置切换到本地光标，重新投屏后再启用映射。");return;
+                Note(L.T("Ui.GameSession.CompatibilityModeLocksTheCursorIn"));return;
             }
             Lock(true);
             try{
-                Note("正在连接独立触控通道…",false);
+                Note(L.T("Ui.GameSession.OpeningASeparateTouchChannel"),false);
                 var window=ProjectionHandle(session);Bounds client;
                 bool portrait=window!=IntPtr.Zero&&!IsZoomed(window)&&GetClientRect(window,out client)&&client.Bottom>0?
                     client.Right<client.Bottom:layout.Portrait;
                 var channel=await Task.Run(()=>GameChannel.Connect(phone,portrait));
                 if(!CurrentSession(session)||concealed||session!=SessionFor(phone)){channel.Dispose();return;}
                 var h=ProjectionHandle(session);
-                if(h==IntPtr.Zero){channel.Dispose();Note("投屏窗口已关闭。");return;}
+                if(h==IntPtr.Zero){channel.Dispose();Note(L.T("Ui.GameSession.MirrorWindowClosed"));return;}
                 EndGame(session);
                 TrackMirror(session.Client);
                 try{
@@ -69,7 +69,7 @@ internal partial class Wizard {
         if(s==null||s.Game==null)return;
         var input=s.Game;s.Game=null;input.Dispose();
         if(!closed&&!quit&&page==3){
-            ModeBar();Note(error??"已停用键鼠映射，恢复原投屏操作。",error!=null);
+            ModeBar();Note(error??L.T("Ui.GameSession.MappingStoppedNormalMirrorControlsRestored"),error!=null);
         }
     }
     // An owned transparent client surface receives input only while this projection has focus.
@@ -99,13 +99,13 @@ internal partial class Wizard {
             pad=new GamePad(map,wire.Width,wire.Height,wire.Send);
             layer=new Window{WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,
                 ShowInTaskbar=false,Background=C("01000000"),ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,
-                Title="键鼠映射 · "+map.Name,Width=1,Height=1,Left=-12000,Top=-12000,Focusable=true};
+                Title=L.T("Ui.GameSession.KeyMapping")+map.DisplayName,Width=1,Height=1,Left=-12000,Top=-12000,Focusable=true};
             tip.TextWrapping=TextWrapping.Wrap;
             tip.TextAlignment=TextAlignment.Center;
             tip.Effect=new System.Windows.Media.Effects.DropShadowEffect{ShadowDepth=1,BlurRadius=2,Opacity=.55,Direction=270};
             banner.Child=tip;
             var surface=new Grid();
-            surface.Children.Add(labels);surface.Children.Add(banner);layer.Content=surface;
+            surface.Children.Add(labels);surface.Children.Add(banner);layer.Content=surface;layer.FontFamily=L.Font;
             labels.Visibility=Visibility.Collapsed;layer.SizeChanged+=delegate{Hints();};
             InputMethod.SetIsInputMethodEnabled(layer,false);
             UpdateStrip();
@@ -175,14 +175,19 @@ internal partial class Wizard {
         public void Start(){
             var helper=new WindowInteropHelper(layer){Owner=owner};
             handle=helper.EnsureHandle();Follow();
-            if(closed)throw new IOException("投屏窗口已关闭。");
+            if(closed)throw new IOException(L.T("Ui.GameSession.MirrorWindowClosed"));
             if(layer.IsVisible){layer.Activate();layer.Focus();}
             timer.Start();
         }
+        public void LanguageChanged(){
+            layer.Title=L.T("Ui.GameSession.KeyMapping")+Layout.DisplayName;
+            layer.FontFamily=L.Font;
+            Hints();
+        }
         void UpdateStrip(){
-            tip.Text=(labels.Visibility==Visibility.Visible?"F8 隐藏键位":"F8 显示键位")+
-                (Layout.Get("Look")==null?"    F9 停用映射":(look?"    F9 停用映射":"    F9 控制视角")+
-                    (altMask==0?"    按住 Alt 释放鼠标":"    松开 Alt 恢复视角"))+"    Esc 安卓返回";
+            tip.Text=(labels.Visibility==Visibility.Visible?L.T("Ui.GameSession.F8HideKeys"):L.T("Ui.GameSession.F8ShowKeys"))+
+                (Layout.Get("Look")==null?L.T("Ui.GameSession.F9Stop"):(look?L.T("Ui.GameSession.F9Stop"):L.T("Ui.GameSession.F9Look"))+
+                    (altMask==0?L.T("Ui.GameSession.HoldAltToRelease"):L.T("Ui.GameSession.ReleaseAltToLook")))+L.T("Ui.GameSession.EscBack");
         }
         void Hints(){
             UpdateStrip();labels.Children.Clear();
@@ -200,7 +205,7 @@ internal partial class Wizard {
         void Safe(Action action){
             if(closed)return;
             try{action();}
-            catch(Exception e){app.EndGame(session,channel.Error??"键鼠映射已停止。"+e.Message);}
+            catch(Exception e){app.EndGame(session,channel.Error??L.T("Ui.GameSession.KeyMappingStopped")+e.Message);}
         }
         void ResetPointer(){
             drag=false;
@@ -231,7 +236,7 @@ internal partial class Wizard {
         }
         void Follow(){
             if(!app.CurrentSession(session)||!Belongs(owner,session.Client.Id)){app.EndGame(session);return;}
-            if(!channel.Alive)throw new IOException(channel.Error??"独立触控通道已断开。");
+            if(!channel.Alive)throw new IOException(channel.Error??L.T("Ui.GameSession.TouchChannelDisconnected"));
             Bounds box;var point=new System.Drawing.Point();
             if(app.concealed||!IsWindowVisible(owner)||IsIconic(owner)||!GetClientRect(owner,out box)||
                 !ClientToScreen(owner,ref point)||box.Right<2||box.Bottom<2){
@@ -239,7 +244,7 @@ internal partial class Wizard {
             }
             if(!IsZoomed(owner)&&((channel.Width>channel.Height&&box.Right<box.Bottom*.86)||
                 (channel.Width<channel.Height&&box.Bottom<box.Right*.86)))
-                throw new IOException("画面方向已变化，请在键鼠映射中重新启用当前布局。");
+                throw new IOException(L.T("Ui.GameSession.OrientationChangedRestartTheCurrentLayout"));
             double scale=Math.Min((double)box.Right/channel.Width,(double)box.Bottom/channel.Height);
             int w=(int)Math.Round(channel.Width*scale),h=(int)Math.Round(channel.Height*scale);
             int x=point.X+(box.Right-w)/2,y=point.Y+(box.Bottom-h)/2;
@@ -247,7 +252,7 @@ internal partial class Wizard {
             if(show)layer.Show();
             if(show||x!=left||y!=top||w!=width||h!=height){
                 left=x;top=y;width=w;height=h;
-                if(!SetWindowPos(handle,IntPtr.Zero,x,y,w,h,0x0014))throw new IOException("无法定位投屏画面。");
+                if(!SetWindowPos(handle,IntPtr.Zero,x,y,w,h,0x0014))throw new IOException(L.T("Ui.GameSession.CantLocateTheMirrorContent"));
                 if(look)Release();
             }
             if(Captured&&(DateTime.UtcNow-lastLook).TotalMilliseconds>100)pad.Lift("Look");

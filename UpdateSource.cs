@@ -84,7 +84,7 @@ internal sealed class MirrorRelease {
             }
             var text=notes.ToString().Trim();
             if(text.Length>2400)text=text.Substring(0,2400)+"…";
-            return text==""?"本次发布未提供更新说明。":text;
+            return text==""?L.T("Ui.UpdateSource.NoReleaseNotesWereProvided"):text;
         }
     }
     internal static Version Number(string tag){
@@ -111,7 +111,7 @@ internal sealed class MirrorRelease {
     internal static MirrorRelease Parse(Stream stream,bool mirror=false,bool installer=false){
         var r=(MirrorRelease)new DataContractJsonSerializer(typeof(MirrorRelease)).ReadObject(stream);
         if(r==null||r.draft==true||(!mirror&&r.draft==null)||r.prerelease||Number(r.tag_name)==null)
-            throw new InvalidDataException("无效的正式版本信息。");
+            throw new InvalidDataException(L.T("Ui.UpdateSource.InvalidStableReleaseInformation"));
         r.Gitee=mirror;r.Installer=installer;
         var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&a.browser_download_url==r.AssetUrl(mirror?UpdateHost.Gitee:UpdateHost.GitHub));
         if(asset==null)return r;
@@ -157,27 +157,27 @@ internal sealed class MirrorRelease {
                 if(code>=300&&code<400&&asset){
                     var next=new Uri(uri,response.Headers["Location"]);
                     if(!RedirectAllowed(next,host))
-                        throw new InvalidDataException("下载地址验证失败。");
+                        throw new InvalidDataException(L.T("Ui.UpdateSource.DownloadURLVerificationFailed"));
                     uri=next;continue;
                 }
-                if(code!=200||response.ContentLength>max)throw new InvalidDataException("响应异常。");
+                if(code!=200||response.ContentLength>max)throw new InvalidDataException(L.T("Ui.UpdateSource.UnexpectedResponse"));
                 long total=asset&&response.ContentLength>0?response.ContentLength:max;
                 using(var input=response.GetResponseStream()){
                     var buffer=new byte[65536];int read,previous=-1;long count=0;
                     while((read=input.Read(buffer,0,buffer.Length))>0){
                         cancel.ThrowIfCancellationRequested();
                         count+=read;
-                        if(count>max)throw new InvalidDataException("下载大小异常。");
+                        if(count>max)throw new InvalidDataException(L.T("Ui.UpdateSource.UnexpectedDownloadSize"));
                         output.Write(buffer,0,read);
                         int pct=(int)(count*98/total);
                         if(progress!=null&&pct>previous){progress.Report(pct);previous=pct;}
                     }
-                    if(asset&&response.ContentLength>=0&&count!=response.ContentLength)throw new InvalidDataException("下载不完整。");
+                    if(asset&&response.ContentLength>=0&&count!=response.ContentLength)throw new InvalidDataException(L.T("Ui.UpdateSource.IncompleteDownload"));
                 }
                 return;
             }
         }
-        throw new InvalidDataException("重定向次数过多。");
+        throw new InvalidDataException(L.T("Ui.UpdateSource.TooManyRedirects"));
     }
     static bool Recoverable(Exception e){
         return e is WebException||e is IOException||e is InvalidDataException||e is SerializationException||
@@ -190,7 +190,7 @@ internal sealed class MirrorRelease {
         }
     }
     internal static MirrorRelease Latest(CancellationToken cancel,UpdateHost source=UpdateHost.Auto,bool installer=false){
-        if(source==UpdateHost.CNB)throw new ArgumentException("CNB 只提供下载。","source");
+        if(source==UpdateHost.CNB)throw new ArgumentException(L.T("Ui.UpdateSource.CNBIsOnlyAvailableForDownloads"),"source");
         if(source!=UpdateHost.Auto)return Query(source==UpdateHost.Gitee,cancel,installer);
         MirrorRelease primary=null;
         try{
@@ -245,7 +245,7 @@ internal sealed class MirrorRelease {
     void VerifyPackage(Stream zip){
         if(!CanDownload||zip.Length<=0||zip.Length>Limit||(package.size>0&&zip.Length!=package.size)||
             !("sha256:"+Hash(zip)).Equals(package.digest,StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("安装包校验失败。");
+            throw new InvalidDataException(L.T("Ui.UpdateSource.PackageVerificationFailed"));
     }
 #if TEST
     internal string Extract(Stream zip,string folder,CancellationToken cancel){
@@ -264,7 +264,7 @@ internal sealed class MirrorRelease {
             var info=AssemblyName.GetAssemblyName(path);
             if(info.Name!=Title+" 安装版"||info.Version.ToString(3)!=tag_name.Substring(1)||
                !package.digest.Equals("sha256:"+Installation.Digest(path),StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("安装程序与版本不匹配。");
+                throw new InvalidDataException(L.T("Ui.UpdateSource.TheInstallerDoesntMatchThisVersion"));
             MarkDownload(path);
             cancel.ThrowIfCancellationRequested();
             setupId=id;verifiedHash=package.digest.Substring(7);
@@ -279,7 +279,7 @@ internal sealed class MirrorRelease {
         zip.Position=0;
         using(var archive=new ZipArchive(zip,ZipArchiveMode.Read,true)){
             var entry=archive.Entries.SingleOrDefault(e=>e.FullName.Replace('\\','/')=="便携版/"+FileName);
-            if(entry==null||entry.Length<1||entry.Length>Limit)throw new InvalidDataException("未找到对应的程序文件。");
+            if(entry==null||entry.Length<1||entry.Length>Limit)throw new InvalidDataException(L.T("Ui.UpdateSource.MatchingExecutableNotFound"));
             Directory.CreateDirectory(folder);
             string tmp=Path.Combine(folder,".ssm-"+Guid.NewGuid().ToString("N")+".part");
             try{
@@ -295,7 +295,7 @@ internal sealed class MirrorRelease {
                     verifiedHash=Hash(dest);
                 }
                 var id=AssemblyName.GetAssemblyName(tmp);
-                if(id.Name!=Title||"v"+id.Version.ToString(3)!=tag_name)throw new InvalidDataException("版本不匹配。");
+                if(id.Name!=Title||"v"+id.Version.ToString(3)!=tag_name)throw new InvalidDataException(L.T("Ui.UpdateSource.VersionMismatch"));
                 MarkDownload(tmp);
                 cancel.ThrowIfCancellationRequested();
                 for(int i=0;i<100;i++){
@@ -307,7 +307,7 @@ internal sealed class MirrorRelease {
                     File.Move(tmp,path);
                     return path;
                 }
-                throw new IOException("没有可用的文件名。");
+                throw new IOException(L.T("Ui.UpdateSource.NoFileNameAvailable"));
             }finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
     }
@@ -316,7 +316,7 @@ internal sealed class MirrorRelease {
     static extern SafeFileHandle CreateFile(string path,uint access,int share,IntPtr security,int creation,int flags,IntPtr template);
     void MarkDownload(string file){
         using(var h=CreateFile(file+":Zone.Identifier",0x40000000,0,IntPtr.Zero,2,0,IntPtr.Zero)){
-            if(h.IsInvalid)throw new IOException("无法标记下载文件。");
+            if(h.IsInvalid)throw new IOException(L.T("Ui.UpdateSource.CouldntMarkTheDownloadedFile"));
             using(var writer=new StreamWriter(new FileStream(h,FileAccess.Write),Encoding.ASCII)){
                 writer.Write("[ZoneTransfer]\r\nZoneId=3\r\nHostUrl="+AssetUrl(downloadHost==UpdateHost.Auto?(Gitee?UpdateHost.Gitee:UpdateHost.GitHub):downloadHost)+"\r\n");
             }
@@ -325,7 +325,7 @@ internal sealed class MirrorRelease {
     internal void Launch(string path,string installed){
         if(!Newer(tag_name,installed)||verifiedHash==null)throw new InvalidDataException();
         using(var f=File.OpenRead(path)){
-            if(!Hash(f).Equals(verifiedHash,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("文件在下载后发生了变化。");
+            if(!Hash(f).Equals(verifiedHash,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException(L.T("Ui.UpdateSource.FileChangedAfterDownload"));
             if(Installer){
                 if(setupId==null||!Profile.Same(path,Upgrade.Temp(setupId)))throw new InvalidDataException();
                 Upgrade.Launch(setupId,Number(tag_name));
@@ -334,7 +334,7 @@ internal sealed class MirrorRelease {
             }
             using(var next=Process.Start(new ProcessStartInfo(path,"--after-update"){
                 WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=true})){
-                if(next==null)throw new IOException("无法启动新版。");
+                if(next==null)throw new IOException(L.T("Ui.UpdateSource.CouldntStartTheNewVersion"));
             }
         }
     }

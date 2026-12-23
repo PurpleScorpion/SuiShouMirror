@@ -10,7 +10,8 @@ internal partial class Wizard {
     sealed class Projection {
         public GameInput Game;
         public Process Client;
-        public string Address,PhoneId;
+        public string Address,PhoneId,Label,Extra;
+        public bool RefreshTitle;
         public bool WaitingForWindow=true;
         public bool? ScreenOff=false;
         public int ScreenRequest;
@@ -18,7 +19,7 @@ internal partial class Wizard {
         public AppLink App;
         public bool Control,Virtual,Local,Fallback;
         public double Scale;
-        public string Mode {get{return App!=null?App.Title:Control?"手机投屏":"仅看画面";}}
+        public string Mode {get{return App!=null?App.Title:Control?L.T("Ui.Wizard.MirrorControl"):L.T("Ui.Wizard.ViewOnly");}}
     }
     // UI thread only. Startup is serialized, but each running client has its own lifetime.
     readonly Dictionary<string,Projection> sessions=new Dictionary<string,Projection>();
@@ -30,15 +31,30 @@ internal partial class Wizard {
         var ep=Bridge.Address(p,snapshot);
         return ep==null?null:sessions.Values.FirstOrDefault(x=>x.Address==ep&&!x.Client.HasExited);
     }
+    string ProjectionSuffix(Phone device){
+        return snapshot.Phones.Count(p=>Model(p)==Model(device))>1?" · "+DeviceAddress(device):"";
+    }
     string ProjectionTitle(Phone device,string title){
-        string label=Model(device);
-        if(snapshot.Phones.Count(p=>Model(p)==label)>1)
-            label+=" · "+DeviceAddress(device);
-        return title+" · "+label;
+        return title+" · "+Model(device)+ProjectionSuffix(device);
+    }
+    // Only address the verified main window of a client launched by this session.
+    // Bound the wait so a stalled mirror cannot hang language selection.
+    [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,ExactSpelling=true)]
+    static extern IntPtr SendTitle(IntPtr hwnd,uint msg,IntPtr wParam,string title,uint flags,uint timeout,out UIntPtr result);
+    void RefreshProjectionTitle(Projection s){
+        if(s.Client.HasExited)return;
+        var handle=ProjectionHandle(s);
+        if(handle==IntPtr.Zero)handle=hidden.FirstOrDefault(p=>p.Value==s.Client.Id&&Belongs(p.Key,s.Client.Id)).Key;
+        if(handle==IntPtr.Zero){s.RefreshTitle=s.WaitingForWindow;return;}
+        string title=L.T(s.Control?"Ui.Wizard.MirrorControl":"Ui.Wizard.PhoneMirrorViewOnly");
+        string model=string.IsNullOrEmpty(s.Label)?L.T("Ui.Home.AndroidPhone"):s.Label;
+        UIntPtr result;
+        SendTitle(handle,0x000C,IntPtr.Zero,title+" · "+model+s.Extra,0x0003,100,out result);
+        s.RefreshTitle=false;
     }
     void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback){
         var s=new Projection{Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
-            Virtual=useVirtual,Local=localCursor,Scale=Scale};
+            Label=DeviceLabel(p),Extra=ProjectionSuffix(p),Virtual=useVirtual,Local=localCursor,Scale=Scale};
         sessions.Add(p.Id,s);
         if(control)ListenForScreenPower(s);
         ApplyWindowOptions(s);
@@ -64,9 +80,10 @@ internal partial class Wizard {
         var h=ProjectionHandle(s);
         if(h==IntPtr.Zero)return; // A slow client may still be creating its window.
         s.WaitingForWindow=false;
+        if(s.RefreshTitle)RefreshProjectionTitle(s);
         if(pinnedPhones.Contains(s.PhoneId)&&!PinWindow(h,true)){
             pinnedPhones.Remove(s.PhoneId);
-            Note("置顶失败，请再点一次「投屏置顶」。");
+            Note(L.T("Ui.Sessions.CouldntPinThisWindowSelectKeep"));
         }
     }
     void TogglePin(){
@@ -75,15 +92,15 @@ internal partial class Wizard {
         string id=s==null?selected.Id:s.PhoneId;
         bool pin=!pinnedPhones.Contains(id);
         if(s!=null&&!PinWindow(ProjectionHandle(s),pin)){
-            Note("暂时无法设置置顶，请等投屏窗口出现后重试。");return;
+            Note(L.T("Ui.Sessions.WaitForTheMirrorWindowTo"));return;
         }
         if(pin)pinnedPhones.Add(id);else pinnedPhones.Remove(id);
         UpdateWindowControls();
-        Note(!pin?"已取消这台手机的投屏置顶。":s==null?"这台手机下次打开投屏时会自动置顶。":"投屏已置顶。玩游戏时建议使用无边框窗口模式。",false);
+        Note(!pin?L.T("Ui.Sessions.ThisPhonesWindowIsNoLonger"):s==null?L.T("Ui.Sessions.ThisPhonesNextMirrorWindowWill"):L.T("Ui.Sessions.PinnedForGamesUseBorderlessWindowed"),false);
     }
     void UpdateWindowControls(){
         var s=SessionFor(selected);
-        Find<System.Windows.Controls.TextBlock>("GameText").Text=s!=null&&s.Game!=null?"映射中":"键鼠映射";
+        Find<System.Windows.Controls.TextBlock>("GameText").Text=s!=null&&s.Game!=null?L.T("Ui.Sessions.MappingOn"):L.T("Ui.Wizard.KeyMapping");
         UpdateScreenSwitch(s);
         bool canPin=selected!=null&&!selected.Info.Blocked;
         bool pinned=canPin&&pinnedPhones.Contains(s==null?selected.Id:s.PhoneId);
@@ -91,8 +108,8 @@ internal partial class Wizard {
         pin.IsEnabled=canPin;
         pin.Background=C(pinned?"08796B":"DFEFEA");
         pin.Foreground=C(pinned?"FFFFFF":"086B5E");
-        Find<System.Windows.Controls.TextBlock>("PinText").Text=pinned?"已置顶":"投屏置顶";
-        pin.ToolTip=pinned?"点击取消这台手机的置顶":"让这台手机的投屏窗口保持在其他窗口上方";
+        Find<System.Windows.Controls.TextBlock>("PinText").Text=pinned?L.T("Ui.Sessions.OnTop"):L.T("Ui.Wizard.KeepOnTop");
+        pin.ToolTip=pinned?L.T("Ui.Sessions.UnpinThisPhonesMirrorWindow"):L.T("Ui.Sessions.KeepThisPhonesWindowAboveOther");
     }
     void PruneSessions(){
         foreach(var session in sessions.Values.Where(s=>s.WaitingForWindow)){
@@ -113,7 +130,7 @@ internal partial class Wizard {
         ModeBar();UpdateCards();
         if(busy||selected==null||selected.Info.Blocked)return;
         if(snapshot.Phones.Count>1)CardHint();
-        else if(ended.Any(kv=>kv.Key==selected.Id))Note("投屏窗口已关闭。可以重新打开，或在手机上关闭无线调试。",false);
+        else if(ended.Any(kv=>kv.Key==selected.Id))Note(L.T("Ui.Sessions.MirrorWindowClosedOpenItAgain"),false);
     }
     [StructLayout(LayoutKind.Sequential)]
     struct Bounds {public int Left,Top,Right,Bottom;}
@@ -152,7 +169,7 @@ internal partial class Wizard {
     }
     void TileProjections(){
         if(!TileWindows(Screen.FromHandle(ownerHandle).WorkingArea))
-            Note("请等至少两台手机的投屏窗口打开后再试。");
-        else Note("投屏窗口已并排显示。可以单独拖动或关闭任意窗口。",false);
+            Note(L.T("Ui.Sessions.OpenAtLeastTwoMirrorWindows"));
+        else Note(L.T("Ui.Sessions.MirrorWindowsTiledYouCanMove"),false);
     }
 }

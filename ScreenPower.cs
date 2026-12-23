@@ -8,13 +8,13 @@ internal partial class Wizard {
         bool available=s!=null&&s.Control&&!s.WaitingForWindow;
         toggle.IsEnabled=available&&!s.SwitchingScreen;
         toggle.IsChecked=available?s.ScreenOff:false;
-        toggle.ToolTip=s==null?"开始「手机投屏」或快捷打开应用后可用":
-            !s.Control?"「仅看画面」不控制手机。请改用「手机投屏」。":
-            s.WaitingForWindow?"正在等待投屏窗口…":
-            s.SwitchingScreen?"正在等待手机确认…":
-            s.ScreenOff==null?"未确认手机状态，点击尝试恢复亮屏。也可在投屏窗口按左 Alt + Shift + O。":
-            s.ScreenOff.Value?"点击恢复手机亮屏  ·  左 Alt + Shift + O":
-            "关闭手机屏幕，电脑继续投屏  ·  左 Alt + O";
+        toggle.ToolTip=s==null?L.T("Ui.ScreenPower.AvailableAfterStartingMirrorControlOr"):
+            !s.Control?L.T("Ui.ScreenPower.ViewOnlyCantControlThePhone"):
+            s.WaitingForWindow?L.T("Ui.ScreenPower.WaitingForMirrorWindow"):
+            s.SwitchingScreen?L.T("Ui.ScreenPower.WaitingForPhone"):
+            s.ScreenOff==null?L.T("Ui.ScreenPower.ScreenStatusUnknownClickToWake"):
+            s.ScreenOff.Value?L.T("Ui.ScreenPower.WakePhoneScreenLeftAltShift"):
+            L.T("Ui.ScreenPower.TurnOffThePhoneScreenWhile");
     }
     bool CurrentSession(Projection s){
         Projection current;
@@ -30,7 +30,7 @@ internal partial class Wizard {
                 s.ScreenOff=off;s.SwitchingScreen=false;
                 if(SessionFor(selected)!=s)return;
                 UpdateScreenSwitch(s);
-                if(page==3&&!busy)Note(off?"手机已息屏，电脑继续投屏。关闭开关或按左 Alt + Shift + O 恢复亮屏。":"已恢复手机亮屏。",false);
+                if(page==3&&!busy)Note(off?L.T("Ui.ScreenPower.PhoneScreenOffMirroringContinuesToggle"):L.T("Ui.ScreenPower.PhoneScreenOn"),false);
             });
         };
         s.Client.BeginOutputReadLine();
@@ -57,11 +57,11 @@ internal partial class Wizard {
         if(s==null||!s.Control||s.SwitchingScreen||s.WaitingForWindow||concealed)return;
         bool turnOn=s.ScreenOff!=false;
         if(!ScreenShortcut(ProjectionHandle(s),turnOn)){
-            Note("暂时无法操作，请确认投屏窗口仍在运行。");return;
+            Note(L.T("Ui.ScreenPower.CheckThatTheMirrorWindowIs"));return;
         }
         int request=++s.ScreenRequest;
         s.SwitchingScreen=true;UpdateScreenSwitch(s);
-        Note(turnOn?"正在恢复手机亮屏…":"正在关闭手机屏幕…",false);
+        Note(turnOn?L.T("Ui.ScreenPower.WakingPhoneScreen"):L.T("Ui.ScreenPower.TurningOffPhoneScreen"),false);
         await Task.Delay(2500);
         if(!CurrentSession(s)||!s.SwitchingScreen||request!=s.ScreenRequest)return;
         s.SwitchingScreen=false;
@@ -69,6 +69,6 @@ internal partial class Wizard {
         s.ScreenOff=null;
         if(SessionFor(selected)!=s)return;
         UpdateScreenSwitch(s);
-        if(page==3&&!busy)Note("未确认手机屏幕状态。点击「尝试亮屏」或在投屏窗口按左 Alt + Shift + O 恢复。");
+        if(page==3&&!busy)Note(L.T("Ui.ScreenPower.ScreenStatusUnknownClickWakeScreen"));
     }
 }

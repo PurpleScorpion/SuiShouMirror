@@ -37,12 +37,12 @@ internal partial class Wizard {
     }
     void ShowBadge(){
         var label=Find<TextBlock>("UpdateBadge");
-        label.Text=transfer!=null?"下载中":downloaded!=null?"新版已就绪":"发现新版本";
+        label.Text=transfer!=null?L.T("Ui.UpdatePanel.Downloading"):downloaded!=null?L.T("Ui.UpdatePanel.UpdateReady"):L.T("Ui.UpdatePanel.UpdateAvailable");
         label.Visibility=HasUpdate||transfer!=null||downloaded!=null?Visibility.Visible:Visibility.Collapsed;
-        Find<Button>("VersionButton").ToolTip=label.Visibility==Visibility.Visible?"查看 "+updates.Available:"检查更新";
+        Find<Button>("VersionButton").ToolTip=label.Visibility==Visibility.Visible?L.T("Ui.UpdatePanel.View")+updates.Available:L.T("Ui.Help.CheckForUpdates");
     }
     void SaveUpdates(){
-        if(!updates.Save(OptionsFile))Note("更新偏好已用于本次运行，但未能保存。");
+        if(!updates.Save(OptionsFile))Note(L.T("Ui.UpdatePanel.UsingTheseUpdatePreferencesForThis"));
         ShowBadge();
     }
     void SetAutomatic(bool enabled){
@@ -96,8 +96,8 @@ internal partial class Wizard {
             SaveUpdates();
         }catch(Exception){
             if(query!=request||quit||closed)return;
-            updateError=source==UpdateHost.Auto?"GitHub 和 Gitee 均未返回可用版本，请稍后重试。":
-                "无法从 "+source+" 获取版本信息。请重试或选择其他仓库。";
+            updateError=source==UpdateHost.Auto?L.T("Ui.UpdatePanel.NeitherGitHubNorGiteeReturnedA"):
+                L.F("Ui.UpdatePanel.CouldntGetReleaseInformationFromRetry",source);
             pickingCheck=!auto;
         }finally{
             if(query==request)query=null;
@@ -114,7 +114,7 @@ internal partial class Wizard {
     void OpenUpdate(){
         if(updateDialog!=null||quit||closed)return;
         var dlg=new Window{Owner=win,WindowStartupLocation=WindowStartupLocation.CenterOwner,
-            Title="随手投屏 · 软件更新",Width=514,MaxHeight=SystemParameters.WorkArea.Height,
+            Title=L.T("Ui.UpdatePanel.AppUpdates"),Width=514,MaxHeight=SystemParameters.WorkArea.Height,
             SizeToContent=SizeToContent.Height,WindowStyle=WindowStyle.None,AllowsTransparency=true,
             Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,
             FontFamily=win.FontFamily,UseLayoutRounding=true};
@@ -132,7 +132,7 @@ internal partial class Wizard {
     void BrowseRelease(){BrowseUrl(update==null?MirrorRelease.Releases+"latest":update.Page);}
     void BrowseUrl(string url){
         try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
-        catch(Exception){updateError="浏览器未能打开，请稍后再试。";DrawUpdate();}
+        catch(Exception){updateError=L.T("Ui.UpdatePanel.CouldntOpenTheBrowserTryAgain");DrawUpdate();}
     }
     void DrawUpdate(){
         if(updateDialog!=null)updateDialog.Content=UpdateCard();
@@ -140,7 +140,7 @@ internal partial class Wizard {
     // Each selector edits only this operation. Neither changes daily startup checks.
     FrameworkElement SourcePicker(bool download){
         var panel=new StackPanel{Margin=new Thickness(0,16,0,0)};
-        string label=download?"下载来源":"检查来源";
+        string label=download?L.T("Ui.UpdatePanel.DownloadFrom"):L.T("Ui.UpdatePanel.CheckOn");
         panel.Children.Add(Txt(label,14,"154B44",true));
         var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=download?4:3,Rows=1};
         var track=Box(row,"EDF4F2",4);track.Margin=new Thickness(0,7,0,0);
@@ -153,19 +153,19 @@ internal partial class Wizard {
                 bool active=(UpdateHost)button.Tag==selectedHost;
                 button.Foreground=active?Brushes.White:C("315955");
                 button.Background=active?C("08796B"):Brushes.Transparent;
-                System.Windows.Automation.AutomationProperties.SetName(button,label+" "+button.Content+(active?" 已选中":""));
+                System.Windows.Automation.AutomationProperties.SetName(button,label+" "+button.Content+(active?L.T("Ui.UpdatePanel.Selected"):""));
             }
             if(selectedHost==UpdateHost.Auto){
-                hint.Text=download?"优先从 CNB 下载，失败时依次尝试 GitHub、Gitee。":"优先检查 GitHub，连接失败时自动尝试 Gitee。";
+                hint.Text=download?L.T("Ui.UpdatePanel.TryCNBFirstThenGitHubAnd"):L.T("Ui.UpdatePanel.CheckGitHubFirstTryGiteeIf");
             }else{
-                hint.Text=download?"仅从 "+selectedHost+" 下载 "+update.tag_name+"，并按 "+update.Source+" 的校验值验证。":
-                    "仅检查 "+selectedHost+"，不影响启动时的自动检查。";
+                hint.Text=download?L.F("Ui.UpdatePanel.DownloadOnlyFromAndVerifyIt",selectedHost,update.tag_name,update.Source):
+                    L.F("Ui.UpdatePanel.CheckOnlyThisTimeStartupChecks",selectedHost);
             }
         };
         var choices=download?new[]{UpdateHost.Auto,UpdateHost.CNB,UpdateHost.GitHub,UpdateHost.Gitee}
             :new[]{UpdateHost.Auto,UpdateHost.GitHub,UpdateHost.Gitee};
         foreach(UpdateHost host in choices){
-            var b=Btn(host==UpdateHost.Auto?"自动":host.ToString(),()=>{
+            var b=Btn(host==UpdateHost.Auto?L.T("Ui.UpdatePanel.Auto"):host.ToString(),()=>{
                 if(download)downloadHost=host;else checkHost=host;
                 refresh();
             });
@@ -179,7 +179,7 @@ internal partial class Wizard {
         var panel=new StackPanel{Margin=new Thickness(24,22,24,21)};
         var top=new DockPanel();
         var close=Btn("×",()=>updateDialog.Close());
-        close.ToolTip=getting?"转到后台下载":"关闭";close.Padding=new Thickness(0);
+        close.ToolTip=getting?L.T("Ui.UpdatePanel.DownloadInBackground"):L.T("Ui.Help.Close");close.Padding=new Thickness(0);
         close.FontSize=20;close.Width=close.Height=close.MinHeight=30;
         DockPanel.SetDock(close,Dock.Right);top.Children.Add(close);
         var icon=Txt(pickingCheck||checking?"↻":ready||update==null&&!failed?"✓":"↓",27,"FFFFFF",true);
@@ -187,9 +187,9 @@ internal partial class Wizard {
         var badge=Box(icon,"08796B",0);badge.Width=badge.Height=46;badge.Margin=new Thickness(0,0,14,0);
         DockPanel.SetDock(badge,Dock.Left);top.Children.Add(badge);
         var heading=new StackPanel();
-        string title=pickingCheck?"检查更新":checking?"正在检查更新":ready?"新版已就绪":getting?"正在下载新版":failed?"更新未完成":update!=null?"发现新版本":"已是最新版本";
+        string title=pickingCheck?L.T("Ui.Help.CheckForUpdates"):checking?L.T("Ui.UpdatePanel.CheckingForUpdates"):ready?L.T("Ui.UpdatePanel.UpdateReady"):getting?L.T("Ui.UpdatePanel.DownloadingUpdate"):failed?L.T("Ui.UpdatePanel.UpdateIncomplete"):update!=null?L.T("Ui.UpdatePanel.UpdateAvailable"):L.T("Ui.UpdatePanel.YoureUpToDate");
         heading.Children.Add(Txt(title,22,"123C39",true));
-        heading.Children.Add(Txt("随手投屏  "+DisplayVersion+(update==null||checking||pickingCheck?"":"     →     "+update.tag_name),14,"42736C",true));
+        heading.Children.Add(Txt(L.T("Ui.UpdatePanel.VersionPrefix")+DisplayVersion+(update==null||checking||pickingCheck?"":"     →     "+update.tag_name),14,"42736C",true));
         top.Children.Add(heading);
         top.MouseLeftButtonDown+=delegate{if(updateDialog!=null&&Mouse.LeftButton==MouseButtonState.Pressed)updateDialog.DragMove();};
         panel.Children.Add(top);
@@ -205,54 +205,54 @@ internal partial class Wizard {
         if(failed)info(updateError,"A04F24");
         if(pickingCheck){
             panel.Children.Add(SourcePicker(false));
-            button("取消",()=>updateDialog.Close(),false);
-            button("开始检查",()=>CheckUpdates(false),true);
+            button(L.T("Ui.Tray.Cancel"),()=>updateDialog.Close(),false);
+            button(L.T("Ui.UpdatePanel.CheckNow"),()=>CheckUpdates(false),true);
         }else if(checking){
             panel.Children.Add(new ProgressBar{IsIndeterminate=true,Height=5,Margin=new Thickness(0,22,0,0),Foreground=C("08796B")});
-            info(checkHost==UpdateHost.Auto?"正在检查 GitHub，连接失败时会自动尝试 Gitee…":"正在检查 "+checkHost+"…","50716C");
-            button("更换来源",ChooseCheck,false);
+            info(checkHost==UpdateHost.Auto?L.T("Ui.UpdatePanel.CheckingGitHubIfUnavailableWellTry"):L.F("Ui.UpdatePanel.Checking",checkHost),"50716C");
+            button(L.T("Ui.UpdatePanel.ChangeSource"),ChooseCheck,false);
         }else if(ready&&update.Installer){
-            info("安装包已通过 SHA-256 校验。继续后将退出随手投屏，在原目录升级并自动启动。","08695F");
-            info("保留配对、键位和配置。新版成功启动后会清理本次替换的程序和临时安装包。","435F61");
-            button("稍后安装",()=>updateDialog.Close(),false);
-            button("安装并重启",SwitchVersion,true);
+            info(L.T("Ui.UpdatePanel.InstallerPassedSHA256VerificationContinuing"),"08695F");
+            info(L.T("Ui.UpdatePanel.PairingsLayoutsAndSettingsWillBe"),"435F61");
+            button(L.T("Ui.UpdatePanel.InstallLater"),()=>updateDialog.Close(),false);
+            button(L.T("Ui.UpdatePanel.InstallAndRestart"),SwitchVersion,true);
         }else if(ready){
-            info((update.DownloadSource??update.Source)+" 下载完成，已通过 SHA-256 校验。旧版和配置会保留。","08695F");
+            info(L.F("Ui.UpdatePanel.DownloadFromVerifiedWithSHA256",update.DownloadSource??update.Source),"08695F");
             info(downloaded,"435F61");
-            button("打开所在文件夹",ShowDownload,false);
-            button("退出并启动新版",SwitchVersion,true);
+            button(L.T("Ui.UpdatePanel.OpenFolder"),ShowDownload,false);
+            button(L.T("Ui.UpdatePanel.QuitAndStartNewVersion"),SwitchVersion,true);
         }else if(getting){
             meter=new ProgressBar{Value=downloadedPercent,Height=8,Margin=new Thickness(0,24,0,0),Foreground=C("0C917F"),Background=C("E1EFEC"),BorderThickness=new Thickness(0)};
             progressLabel=Txt(ProgressText(),14,"42645F");progressLabel.Margin=new Thickness(0,10,0,0);
             panel.Children.Add(meter);panel.Children.Add(progressLabel);
-            if(update.Installer)info(installAfterDownload?"校验通过后将自动安装并重启随手投屏。选择后台下载可稍后安装。":"下载完成后，请结束投屏并点「安装并重启」。","435F61");
-            button("取消下载",()=>{if(transfer!=null)transfer.Cancel();},false);
-            button("后台下载",()=>updateDialog.Close(),true);
+            if(update.Installer)info(installAfterDownload?L.T("Ui.UpdatePanel.AfterVerificationTheAppWillInstall"):L.T("Ui.UpdatePanel.AfterTheDownloadStopMirroringAnd"),"435F61");
+            button(L.T("Ui.UpdatePanel.CancelDownload"),()=>{if(transfer!=null)transfer.Cancel();},false);
+            button(L.T("Ui.UpdatePanel.RunInBackground"),()=>updateDialog.Close(),true);
         }else if(update==null){
-            if(!failed)info("无需更新。"+(checkedSource==""?"":"  检查来源 · "+checkedSource),"42645F");
-            button("更换来源",ChooseCheck,false);
-            button("知道了",()=>updateDialog.Close(),true);
+            if(!failed)info(L.T("Ui.UpdatePanel.NoUpdateNeeded")+(checkedSource==""?"":L.T("Ui.UpdatePanel.CheckedOn")+checkedSource),"42645F");
+            button(L.T("Ui.UpdatePanel.ChangeSource"),ChooseCheck,false);
+            button(L.T("Ui.UpdatePanel.OK"),()=>updateDialog.Close(),true);
         }else{
             var section=new StackPanel();
             var header=new DockPanel();
             var source=Btn(update.Source+" ↗",BrowseRelease);
             source.Background=Brushes.Transparent;source.Padding=new Thickness(3);source.MinHeight=26;
             DockPanel.SetDock(source,Dock.Right);header.Children.Add(source);
-            var again=Btn("换源检查",ChooseCheck);again.Background=Brushes.Transparent;again.Padding=new Thickness(9,3,9,3);again.MinHeight=26;
+            var again=Btn(L.T("Ui.UpdatePanel.ChangeSource2"),ChooseCheck);again.Background=Brushes.Transparent;again.Padding=new Thickness(9,3,9,3);again.MinHeight=26;
             DockPanel.SetDock(again,Dock.Right);header.Children.Add(again);
-            header.Children.Add(Txt("本次更新",15,"0A5F54",true));section.Children.Add(header);
+            header.Children.Add(Txt(L.T("Ui.UpdatePanel.ReleaseNotesOriginal"),15,"0A5F54",true));section.Children.Add(header);
             var bodyText=Txt(update.Summary,14,"264E4B");bodyText.TextWrapping=TextWrapping.Wrap;
             section.Children.Add(new ScrollViewer{Content=bodyText,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
                 MaxHeight=Math.Min(186,SystemParameters.WorkArea.Height*.22),Margin=new Thickness(0,6,0,0)});
             var box=Box(section,"F0F7F5",14);box.Margin=new Thickness(0,18,0,0);panel.Children.Add(box);
             if(update.CanDownload)panel.Children.Add(SourcePicker(true));
-            else info("发布包或校验值暂不可用，请换源检查或前往发布页查看。","4D6E69");
+            else info(L.T("Ui.UpdatePanel.PackageOrChecksumUnavailableCheckAnother"),"4D6E69");
             if(update.Installer&&update.CanDownload)
-                info(Projecting||busy?"当前仅下载安装包，结束投屏或当前操作后再安装。":"安装版将在原目录升级并自动重启，保留配对、键位和配置。新版启动成功后清理被替换的程序。","08695F");
-            button("跳过此版本",()=>{updates.Skipped=update.tag_name;SaveUpdates();updateDialog.Close();},false);
-            button("稍后提醒",()=>updateDialog.Close(),false);
-            if(update.CanDownload)button(update.Installer&&(Projecting||busy)?"仅下载":"立即更新",StartDownload,true);
-            else button("前往 "+update.Source,BrowseRelease,true);
+                info(Projecting||busy?L.T("Ui.UpdatePanel.OnlyTheInstallerWillDownloadNow"):L.T("Ui.UpdatePanel.TheAppWillUpgradeInPlace"),"08695F");
+            button(L.T("Ui.UpdatePanel.SkipVersion"),()=>{updates.Skipped=update.tag_name;SaveUpdates();updateDialog.Close();},false);
+            button(L.T("Ui.UpdatePanel.RemindMeLater"),()=>updateDialog.Close(),false);
+            if(update.CanDownload)button(update.Installer&&(Projecting||busy)?L.T("Ui.UpdatePanel.DownloadOnly"):L.T("Ui.UpdatePanel.UpdateNow"),StartDownload,true);
+            else button(L.F("Ui.UpdatePanel.Open",update.Source),BrowseRelease,true);
         }
         panel.Children.Add(actions);
         var card=Box(new ScrollViewer{Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Focusable=false},"FFFFFF",0);
@@ -263,7 +263,7 @@ internal partial class Wizard {
     }
     string ProgressText(){
         string host=downloadHost==UpdateHost.Auto?(update.DownloadSource??"CNB"):downloadHost.ToString();
-        return downloadedPercent>=98?"下载完成，正在校验 SHA-256…":downloadedPercent==0?"正在连接 "+host+"…":host+"  ·  正在下载  "+downloadedPercent+"%";
+        return downloadedPercent>=98?L.T("Ui.UpdatePanel.DownloadCompleteVerifyingSHA256"):downloadedPercent==0?L.F("Ui.UpdatePanel.ConnectingTo",host):host+L.T("Ui.UpdatePanel.Downloading2")+downloadedPercent+"%";
     }
     async void StartDownload(){
         if(transfer!=null||checking||update==null||!update.CanDownload||quit||closed)return;
@@ -284,16 +284,16 @@ internal partial class Wizard {
             downloaded=await downloadTask;
         }catch(Exception e){
             if(cts.IsCancellationRequested)updateError="";
-            else if(e is InvalidDataException||e is BadImageFormatException)updateError="文件或版本校验失败，已停止更新。请稍后重新检查。";
-            else if(source!=UpdateHost.Auto&&e is System.Net.WebException)updateError=source+" 下载失败。请重试或更换下载来源。";
-            else if(e is UnauthorizedAccessException||e is IOException)updateError="下载中断或无法保存，请检查网络与磁盘空间，或从发布页下载。";
-            else updateError="下载未完成，请检查网络后重试，或从发布页下载。";
+            else if(e is InvalidDataException||e is BadImageFormatException)updateError=L.T("Ui.UpdatePanel.FileOrVersionCheckFailedUpdate");
+            else if(source!=UpdateHost.Auto&&e is System.Net.WebException)updateError=L.F("Ui.UpdatePanel.DownloadFromFailedRetryOrChoose",source);
+            else if(e is UnauthorizedAccessException||e is IOException)updateError=L.T("Ui.UpdatePanel.DownloadInterruptedOrCouldntBeSaved");
+            else updateError=L.T("Ui.UpdatePanel.DownloadIncompleteCheckYourNetworkAnd");
         }finally{
             transfer=null;cts.Dispose();downloadTask=null;
             if(quit||closed)candidate.DiscardSetup();
             if(!quit&&!closed){
                 ShowBadge();DrawUpdate();
-                if(updateDialog==null&&updateError!="")Note(updateError+" 点「使用帮助 → 检查更新」重试。");
+                if(updateDialog==null&&updateError!="")Note(updateError+L.T("Ui.UpdatePanel.GoToHelpCheckForUpdates"));
             }
         }
         if(installAfterDownload&&downloaded!=null&&!quit&&!closed&&updateDialog!=null&&updateDialog.IsVisible&&
@@ -301,23 +301,23 @@ internal partial class Wizard {
     }
     void ShowDownload(){
         try{Process.Start("explorer.exe","/select,\""+downloaded+"\"");}
-        catch(Exception){updateError="无法打开文件夹，请按下方路径查找。";DrawUpdate();}
+        catch(Exception){updateError=L.T("Ui.UpdatePanel.CouldntOpenTheFolderUseThe");DrawUpdate();}
     }
     void SwitchVersion(){
-        if(Projecting||busy){updateError="请先结束投屏和当前操作，再启动新版。";DrawUpdate();return;}
+        if(Projecting||busy){updateError=L.T("Ui.UpdatePanel.FinishMirroringAndAnyActiveOperations");DrawUpdate();return;}
         if(update.Installer!=Installation.Installed){
-            updateError="安装状态已改变，请退出并重新打开随手投屏。";DrawUpdate();return;
+            updateError=L.T("Ui.UpdatePanel.InstallationHasChangedQuitAndReopen");DrawUpdate();return;
         }
         if(update.Installer&&!Profile.Same(Installation.Self,Installation.Active)){
-            updateError="请打开当前安装版再更新，原版本和配置均已保留。";DrawUpdate();return;
+            updateError=L.T("Ui.UpdatePanel.OpenTheCurrentlyInstalledVersionTo");DrawUpdate();return;
         }
         try{update.Launch(downloaded,DisplayVersion);}
         catch(Exception e){
             if(e is IOException||e is InvalidDataException){
                 update.DiscardSetup();
-                downloaded=null;updateError="文件已丢失或发生变化，请重新下载。";ShowBadge();
+                downloaded=null;updateError=L.T("Ui.UpdatePanel.TheFileIsMissingOrHas");ShowBadge();
                 if(e is InvalidDataException)updateError=e.Message;
-            }else updateError="新版未启动，当前版本会保持运行。";
+            }else updateError=L.T("Ui.UpdatePanel.TheNewVersionDidntStartThis");
             DrawUpdate();return;
         }
         updateDialog.Close();ExitTray();

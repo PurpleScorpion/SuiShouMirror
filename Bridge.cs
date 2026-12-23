@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -37,7 +37,7 @@ internal static class Bridge {
     public static void Prepare(){
         Directory.CreateDirectory(Bin);
         using(var file=Resource("scrcpy.zip")){
-            if(Hash(file)!="c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4")throw new IOException("组件校验失败，请重新复制软件。");
+            if(Hash(file)!="c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4")throw new IOException(L.T("Ui.Bridge.ComponentVerificationFailedCopyTheApp"));
             file.Position=0;
             using(var zip=new ZipArchive(file,ZipArchiveMode.Read)){
                 foreach(var entry in zip.Entries){
@@ -50,7 +50,7 @@ internal static class Bridge {
                     string tmp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
                     try {
                         entry.ExtractToFile(tmp);
-                        if(!Valid(tmp,digest))throw new IOException("组件解压不完整。");
+                        if(!Valid(tmp,digest))throw new IOException(L.T("Ui.Bridge.ComponentsWereNotFullyExtracted"));
                         if(File.Exists(target))File.Replace(tmp,target,null);else File.Move(tmp,target);
                     } finally {if(File.Exists(tmp))File.Delete(tmp);}
                 }
@@ -73,7 +73,7 @@ internal static class Bridge {
             string tmp=SmoothExe+"."+Guid.NewGuid().ToString("N")+".tmp";
             try{
                 using(var f=File.Create(tmp))resource.CopyTo(f);
-                if(!Valid(tmp,digest))throw new IOException("虚拟鼠标组件不完整。");
+                if(!Valid(tmp,digest))throw new IOException(L.T("Ui.Bridge.VirtualMouseComponentsAreIncomplete"));
                 if(File.Exists(SmoothExe))File.Replace(tmp,SmoothExe,null);else File.Move(tmp,SmoothExe);
             }finally{if(File.Exists(tmp))File.Delete(tmp);}
         }
@@ -85,10 +85,10 @@ internal static class Bridge {
             var stderr=p.StandardError.ReadToEndAsync();
             if(secret!=null){var buf=Encoding.ASCII.GetBytes(secret+"\n");p.StandardInput.BaseStream.Write(buf,0,buf.Length);p.StandardInput.BaseStream.Flush();Array.Clear(buf,0,buf.Length);}
             p.StandardInput.Close();
-            if(!p.WaitForExit(timeout)){try{p.Kill();}catch{}throw new TimeoutException("连接超时。请确认两台设备在同一局域网，重新核对手机上的端口。");}
-            if(!Task.WaitAll(new Task[]{stdout,stderr},1800))throw new TimeoutException("调试服务未响应，请稍后重试。");
+            if(!p.WaitForExit(timeout)){try{p.Kill();}catch{}throw new TimeoutException(L.T("Ui.Bridge.ConnectionTimedOutCheckThatBoth"));}
+            if(!Task.WaitAll(new Task[]{stdout,stderr},1800))throw new TimeoutException(L.T("Ui.Bridge.DebuggingServiceUnresponsiveTryAgainLater"));
             string text=(stdout.Result+"\n"+stderr.Result).Trim();
-            if(args=="start-server" && p.ExitCode!=0)throw new IOException("无法启动 ADB。请确认其他手机助手没有占用本机调试服务。");
+            if(args=="start-server" && p.ExitCode!=0)throw new IOException(L.T("Ui.Bridge.CouldntStartADBCheckWhetherAnother"));
             if(p.ExitCode!=0)return "ERROR "+text;
             return text;
         }
@@ -108,7 +108,7 @@ internal static class Bridge {
             string id=m.Groups[1].Value;
             if(!id.Contains("._adb-tls-connect._tcp") && Endpoint(id)==null)continue;
             var model=Regex.Match(line,@"\bmodel:(\S+)");
-            r.Phones.Add(new Phone{Id=id,Transport=Regex.Match(line,@"\btransport_id:(\d+)").Groups[1].Value,Name=model.Success?model.Groups[1].Value.Replace('_',' '):"Android 手机"});
+            r.Phones.Add(new Phone{Id=id,Transport=Regex.Match(line,@"\btransport_id:(\d+)").Groups[1].Value,Name=model.Success?model.Groups[1].Value.Replace('_',' '):""});
         }
         foreach(var line in services.Split('\n')){
             var m=Regex.Match(line,@"^([A-Za-z0-9_.-]+)\s+_adb-tls-(pairing|connect)\._tcp\.?\s+([0-9.:]+)");
@@ -125,7 +125,7 @@ internal static class Bridge {
     static string TransportKey(Phone p){return p.Id+"#"+p.Transport;}
     public static Snapshot Scan(){
         string devices=Run("devices -l");
-        if(devices.StartsWith("ERROR"))throw new IOException("无法读取设备列表，请检查 ADB 服务。");
+        if(devices.StartsWith("ERROR"))throw new IOException(L.T("Ui.Bridge.CantReadTheDeviceListCheck"));
         var snap=Parse(devices,Run("mdns services"));
         lock(profiles){
             foreach(var key in profiles.Keys.ToArray())
@@ -236,6 +236,6 @@ internal static class Bridge {
         }
         if(!proc.HasExited)return proc;
         proc.Dispose();
-        throw new IOException("投屏没有启动，请解锁手机，确认无线调试仍开启后重试。");
+        throw new IOException(L.T("Ui.Bridge.MirroringDidntStartUnlockThePhone"));
     }
 }

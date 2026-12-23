@@ -16,9 +16,9 @@ sealed class GameChannel : IDisposable {
     TcpClient socket;
     NetworkStream wire;
     int closed;
-    const string Refused="手机未允许模拟触控。小米请在高级设置查看「USB 调试（安全设置）」和重启步骤。";
+    static string Refused {get{return L.T("Ui.GameChannel.TouchSimulationBlockedOnXiaomiOpen");}}
     static string Prefix(Phone device){
-        if(!Regex.IsMatch(device.Id,@"\A[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,200}\z"))throw new IOException("设备地址不可用。");
+        if(!Regex.IsMatch(device.Id,@"\A[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,200}\z"))throw new IOException(L.T("Ui.GameChannel.DeviceAddressUnavailable"));
         return "-s "+device.Id+" ";
     }
     static ProcessStartInfo StartInfo(string args){
@@ -32,7 +32,7 @@ sealed class GameChannel : IDisposable {
                 var copy=p.StandardOutput.BaseStream.CopyToAsync(buffer);
                 var error=p.StandardError.ReadToEndAsync();
                 if(!p.WaitForExit(12000)||!Task.WaitAll(new Task[]{copy,error},2000)||p.ExitCode!=0||buffer.Length<32)
-                    throw new IOException("截取失败，请解锁手机并确认连接。");
+                    throw new IOException(L.T("Ui.GameChannel.CaptureFailedUnlockThePhoneAnd"));
                 buffer.Position=0;
                 var bmp=new BitmapImage();
                 bmp.BeginInit();bmp.CacheOption=BitmapCacheOption.OnLoad;bmp.StreamSource=buffer;bmp.DecodePixelWidth=1500;bmp.EndInit();bmp.Freeze();
@@ -41,7 +41,7 @@ sealed class GameChannel : IDisposable {
         }
     }
     static void Run(string args){
-        if(Bridge.Run(args).StartsWith("ERROR "))throw new IOException("无法建立独立触控通道，请检查无线调试和设备授权。");
+        if(Bridge.Run(args).StartsWith("ERROR "))throw new IOException(L.T("Ui.GameChannel.CantOpenTheTouchChannelCheck"));
     }
     public static GameChannel Connect(Phone device,bool portrait=false){
         var channel=new GameChannel();
@@ -50,10 +50,10 @@ sealed class GameChannel : IDisposable {
     }
     public static int[] Size(string sizes,string viewport,bool portrait=false){
         var matches=Regex.Matches(sizes,@"(?i)(?:Physical|Override) size:\s*(\d{2,5})x(\d{2,5})");
-        if(matches.Count==0)throw new IOException("无法读取屏幕尺寸。");
+        if(matches.Count==0)throw new IOException(L.T("Ui.GameChannel.CantReadScreenDimensions"));
         var m=matches[matches.Count-1];
         int w=int.Parse(m.Groups[1].Value),h=int.Parse(m.Groups[2].Value);
-        if(Math.Min(w,h)<200||Math.Max(w,h)>65535)throw new IOException("不支持当前屏幕尺寸。");
+        if(Math.Min(w,h)<200||Math.Max(w,h)>65535)throw new IOException(L.T("Ui.GameChannel.ScreenDimensionsUnsupported"));
         var orientation=Regex.Match(viewport,@"orientation=([0-3])\b");
         if(!orientation.Success)return portrait?new[]{Math.Min(w,h),Math.Max(w,h)}:new[]{Math.Max(w,h),Math.Min(w,h)};
         return int.Parse(orientation.Groups[1].Value)%2==1?new[]{h,w}:new[]{w,h};
@@ -78,12 +78,12 @@ sealed class GameChannel : IDisposable {
             server.OutputDataReceived+=Log;server.ErrorDataReceived+=Log;
             server.BeginOutputReadLine();server.BeginErrorReadLine();
             for(int i=0;i<160&&!listener.Pending()&&!server.HasExited;i++)Thread.Sleep(50);
-            if(!listener.Pending())throw new IOException(Error??"触控通道未响应，请确认 ADB 支持反向端口。");
+            if(!listener.Pending())throw new IOException(Error??L.T("Ui.GameChannel.TouchChannelTimedOutCheckADB"));
             socket=listener.AcceptTcpClient();socket.NoDelay=true;socket.SendTimeout=250;socket.ReceiveTimeout=3000;
             wire=socket.GetStream();
             var meta=new byte[64];
             for(int i=0;i<meta.Length;){
-                int n=wire.Read(meta,i,meta.Length-i);if(n==0)throw new IOException("触控通道握手失败。");i+=n;
+                int n=wire.Read(meta,i,meta.Length-i);if(n==0)throw new IOException(L.T("Ui.GameChannel.TouchChannelHandshakeFailed"));i+=n;
             }
         }finally{
             listener.Stop();

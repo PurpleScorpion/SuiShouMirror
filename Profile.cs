@@ -14,15 +14,15 @@ internal static class Profile {
             app.Resources.MergedDictionaries.Add((ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream));
         return app;
     }
-    internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","updates.txt","last-phone.txt"};
+    internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","updates.txt","last-phone.txt",L.FileName};
     internal static string Portable=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror");
     internal const string Location="config-location.txt";
     internal static string Normalize(string value){
         string path=(value??"").Trim().Trim('"');
         if(path.Length<3||!char.IsLetter(path[0])||path[1]!=':'||(path[2]!='\\'&&path[2]!='/')||path.IndexOf(':',2)>=0)
-            throw new IOException("请选择本机磁盘上的完整目录。");
+            throw new IOException(L.T("Ui.Profile.ChooseAFullFolderPathOn"));
         path=Path.GetFullPath(path);
-        if(path.Length>210||path.TrimEnd('\\').Length<=2)throw new IOException("请使用较短的子目录，不要选择磁盘根目录。");
+        if(path.Length>210||path.TrimEnd('\\').Length<=2)throw new IOException(L.T("Ui.Profile.ChooseAShorterPathToA"));
         return path.TrimEnd('\\');
     }
     internal static bool Same(string a,string b){
@@ -47,11 +47,11 @@ internal static class Profile {
         Directory.CreateDirectory(path);
         string test=Path.Combine(path,".ssm-"+Guid.NewGuid().ToString("N")+".tmp");
         using(var file=new FileStream(test,FileMode.CreateNew,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose)){
-            if(source!=null&&File.Exists(Path.Combine(source,Path.GetFileName(test))))throw new IOException("已在使用这个目录。");
+            if(source!=null&&File.Exists(Path.Combine(source,Path.GetFileName(test))))throw new IOException(L.T("Ui.Profile.ThisFolderIsAlreadyInUse"));
         }
     }
     internal static void Plain(string path){
-        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("为保护原文件，已跳过链接文件。");
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException(L.T("Ui.Profile.ALinkWasSkippedToProtect"));
     }
     // Only application preferences are copied. Runtime binaries and ADB keys are not part of a profile.
     internal static void CopyMissing(string source,string dest){
@@ -77,7 +77,7 @@ internal static class Profile {
             foreach(string name in Files){
                 string path=Path.Combine(dest,name);
                 if(!File.Exists(path))continue;
-                if(!allowBackup)throw new IOException("目标已包含配置，请确认后再迁移。");
+                if(!allowBackup)throw new IOException(L.T("Ui.Profile.TheDestinationAlreadyContainsSettingsConfirm"));
                 Plain(path);Directory.CreateDirectory(backup);
                 File.Move(path,Path.Combine(backup,name));moved.Add(name);
             }

@@ -1,0 +1,959 @@
+Ui.LanguageMenu.SwitchLanguage	切换语言
+Ui.LanguageMenu.Language	语言
+Ui.LanguageMenu.FollowPCTimeZone	跟随电脑时区
+Ui.LanguageMenu.AutoHint	首次启动时按电脑时区选择语言。无法匹配时使用英文。
+Ui.LanguageMenu.Selected	，已选
+Ui.Wizard.ProductName	随手投屏
+Ui.Wizard.BackToDevices	←  返回设备首页
+Ui.Wizard.HelpAndSafety	使用帮助与安全提示
+Ui.Wizard.Android11WirelessDebugging	Android 11+  ·  无线调试
+Ui.Wizard.CheckingConnection	正在检查连接
+Ui.Wizard.PreparingToMirror	正在准备投屏
+Ui.Wizard.CheckingLocalComponentsFirstLaunchMay	正在检查本机组件，首次打开可能需要几秒。
+Ui.Wizard.Details	连接详情  ›
+Ui.Wizard.ShowWindow	查看窗口  ↗
+Ui.Wizard.CurrentVersionAndUpdates	当前版本与更新状态
+Ui.Wizard.ConnectAPhoneToDragFiles	连接手机后，可双向拖放文件和文件夹
+Ui.Wizard.Files	文件管理
+Ui.Wizard.EditImportOrSharePortraitAnd	管理横竖屏键位，导入或分享布局
+Ui.Wizard.KeyMapping	键鼠映射
+Ui.Wizard.Help	使用帮助
+Ui.Wizard.PairPhone	配对新手机
+Ui.Wizard.MyDevices	我的设备
+Ui.Wizard.TileAllMirrorWindowsOnThis	将所有投屏窗口排列在当前屏幕上
+Ui.Wizard.TileWindows	并排显示
+Ui.Wizard.PreviousDevices	上一组设备
+Ui.Wizard.NextDevices	下一组设备
+Ui.Wizard.ConnectManually	手动连接
+Ui.Wizard.Mirroring	选择投屏方式
+Ui.Wizard.ScreenOff	手机息屏
+Ui.Wizard.WakeScreen	尝试亮屏
+Ui.Wizard.KeepOnTop	投屏置顶
+Ui.Wizard.ChooseAControlModeOrAdjust	选择控制方式或调节鼠标速度
+Ui.Wizard.Advanced	高级设置
+Ui.Wizard.MirrorControl	手机投屏
+Ui.Wizard.ClickDragAndSwipeWithThe	用鼠标点击、拖动和滑动
+Ui.Wizard.ViewOnly	仅看画面
+Ui.Wizard.WatchTheScreenWithoutControllingThe	只显示屏幕，不控制手机
+Ui.Wizard.QuickLaunch	快捷打开应用
+Ui.Wizard.CheckWhichAppsAreInstalledOn	检查当前手机上的应用安装状态
+Ui.Wizard.CheckAgain	重新检测
+Ui.Wizard.FanqieReader	番茄小说
+Ui.Wizard.Douyin	抖音
+Ui.Wizard.Hongguo	红果短剧
+Ui.Wizard.Bilibili	哔哩哔哩
+Ui.Wizard.GenshinImpact	原神
+Ui.Wizard.CloseToTrayRightClickThe	关闭后收进托盘，右键可退出
+Ui.Wizard.OpenSource	开源项目
+Ui.Wizard.LookingForPairedPhones	正在查找已配对的手机…
+Ui.Wizard.ConnectionDetails	连接详情
+Ui.Wizard.WirelessDebuggingConnected	无线调试已连接
+Ui.Wizard.CloseEsc	关闭 (Esc)
+Ui.Wizard.CloseConnectionDetails	关闭连接详情
+Ui.Wizard.CopyThePhonesConnectionAddress	复制手机连接地址
+Ui.Wizard.Copy	复制
+Ui.Wizard.PhoneIPAndPort	手机 IP 与端口
+Ui.Wizard.CopyPCIP	复制电脑 IP
+Ui.Wizard.PCIP	电脑 IP
+Ui.Wizard.Compatibility	兼容性检测
+Ui.Wizard.HowDoIRevokeThisPCs	如何取消这台电脑的授权？
+Ui.Wizard.OnYourPhoneGoToWireless	在手机「无线调试」的「已配对的设备」中，选择这台电脑，点「取消配对」。
+Ui.Wizard.CloseAdvancedSettings	关闭高级设置
+Ui.Home.AndroidPhone	Android 手机
+Ui.Home.OpenTheProjectOn	打开 {0} 开源仓库
+Ui.Home.CouldntOpenTheBrowserVisit	无法打开浏览器，请访问\s
+Ui.Home.Copied	已复制
+Ui.Home.TryAgain	请重试
+Ui.Home.Disconnected	连接已断开
+Ui.Home.PhoneOffline	手机已离线
+Ui.Home.AddressUnavailable	暂未获取地址
+Ui.Home.ConnectAPairedPhoneManually	手动连接已配对的手机
+Ui.Home.EnterTheIPAddressAndPort	打开手机「无线调试」主页，输入当前的 IP 地址和端口。
+Ui.Home.AppMyDevices	随手投屏    /    我的设备
+Ui.Home.UseTheCurrentAddressOnThe	请填写手机当前显示的连接地址，端口可能会随重连而改变。
+Ui.Home.PhoneIPAddressAndPort	手机当前的 IP 地址和端口
+Ui.Home.PCMissingFromPairedDevices	找不到本机授权？
+Ui.Home.IfYouRemovedThisPCOn	若这台电脑已从手机的已配对设备中移除，请返回首页，点「配对新手机」重新授权。
+Ui.Home.BackToHome	返回首页
+Ui.Home.Connect	连接手机
+Ui.Home.PairedConnected	已配对  ·  已连接
+Ui.Home.WaitingForPhone	等待手机上线
+Ui.Home.NoPhoneConnected	还没有连接手机
+Ui.Home.PairedPhone	已配对的手机
+Ui.Home.ConnectYourPhone	连接你的手机
+Ui.Home.UseTheSameWiFiAnd	请连接同一 Wi-Fi 并打开无线调试，正在自动查找…
+Ui.Home.PairedPhonesConnectAutomaticallyPairA	已配对设备将自动连接，首次使用请先配对。
+Ui.Home.Details	连接详情   ›
+Ui.Home.ConnectManually	手动连接   ›
+Ui.Home.StartPairing	开始配对   ›
+Ui.Home.IfYouRevokedThisPCsAccess	若手机已取消对本机的授权，请点「配对新手机」重新配对。
+Ui.Home.IfYourPhoneAlreadyTrustsThis	如果手机已向本机授权，也可以手动输入连接地址。
+Ui.Wizard.QuitAppFromTheSystemTray	请先从托盘退出正在运行的随手投屏，再从控制面板重试。
+Ui.Wizard.CouldntSwitchToTheNewVersion	安装切换失败。
+Ui.Wizard.TheNewVersionFailedToInstall	新版安装或启动未完成，已恢复 {0}。请检查磁盘空间和安装目录权限后再试。
+Ui.Wizard.WindowTitle	随手投屏\s
+Ui.Wizard.CouldntSaveYourLanguagePreference	语言设置保存失败。
+Ui.Wizard.PhoneBrand	选择品牌
+Ui.Wizard.WirelessDebugging	无线调试
+Ui.Wizard.ScanToPair	扫码配对
+Ui.Wizard.AndroidSetup	安卓手机连接向导
+Ui.Wizard.Setup	  ·  连接向导
+Ui.Wizard.ConnectedPhones	已连接 {0} 台手机
+Ui.Wizard.WaitingForAPhone	等待手机连接
+Ui.Wizard.CouldntStart	暂时无法启动
+Ui.Wizard.CheckAvailableDiskSpaceTheDebugging	请检查本机磁盘空间、调试服务和程序文件，再重试。
+Ui.Wizard.TryAgain	重新检查
+Ui.Wizard.PCIP2	电脑 IP\s\s
+Ui.Wizard.CheckYourPCsNetworkConnection	请确认电脑已联网
+Ui.Wizard.DebuggingServiceFoundReadyToScan	已发现调试服务，等待扫码
+Ui.Wizard.WaitingForWirelessDebugging	尚未发现无线调试服务
+Ui.Wizard.Seconds	 秒
+Ui.Wizard.YourPhoneIsShowingASix	检测到手机打开了六位码配对，请点右下角「用配对码」，或改用无线调试中的扫码器。
+Ui.Wizard.NoRequestYetCheckThatBoth	还没收到请求。请确认手机与电脑连接同一 Wi-Fi 并已开启无线调试，或改用配对码。
+Ui.Wizard.UseTheScannerInWirelessDebugging	请用手机「无线调试」里的扫码器
+Ui.Wizard.TheCameraWeChatAndOtherQR	请勿使用相机、微信或系统扫一扫
+Ui.Wizard.StepSettings	①  设置 →\s
+Ui.Wizard.StepWireless	②  打开「无线调试」
+Ui.Wizard.StepScan	③  点「扫描二维码配对设备」
+Ui.Wizard.RefreshQRCode	刷新二维码
+Ui.Wizard.ScanningLetsThisPCDebugYour	扫码将授权本机调试手机，请勿分享此码。没有扫码入口？点「用配对码」。
+Ui.Wizard.Back	上一步
+Ui.Wizard.UsePairingCode	用配对码
+Ui.Wizard.AlreadyPairedConnect	已配对，手动连接
+Ui.Wizard.EnterTheSixDigitPairingCode	输入六位配对码
+Ui.Wizard.InWirelessDebuggingTapPairDevice	在手机「无线调试」中点「输入配对码配对设备」，保持弹窗打开。
+Ui.Wizard.IPAddressAndPortInThe	配对弹窗里的 IP 地址和端口
+Ui.Wizard.CheckTheAddressIfItFills	电脑会尝试自动填写。请核对弹窗中的地址，例如 192.168.1.8:37123。
+Ui.Wizard.SixDigitWiFiPairingCode	六位 Wi-Fi 配对码
+Ui.Wizard.EnterTheCodeOnlyOnThis	仅在本机输入。配对代表你允许这台电脑调试手机，配对码不会保存。
+Ui.Wizard.PairAndConnect	配对并连接
+Ui.Wizard.EnterTheIPv4AddressAndPort	请填写配对弹窗中的 IPv4 地址和端口，用冒号分隔。
+Ui.Wizard.ThePairingCodeMustBeSix	配对码应为 6 位数字。
+Ui.Wizard.ConnectAPairedPhone	连接已配对的手机
+Ui.Wizard.UseTheConnectionPortOnThe	打开手机「无线调试」主页面，使用页面上的连接端口。配对弹窗的临时端口仅用于配对。
+Ui.Wizard.IPAddressAndPortOnThe	无线调试主页面的 IP 地址和端口
+Ui.Wizard.ThePortMayChangeEachTime	每次重新开启，端口可能变化
+Ui.Wizard.ExampleAddress19216818	示例 192.168.1.8:43210。请以手机当前显示为准。如果手机的「已配对设备」中没有这台电脑，请先扫码或使用配对码。
+Ui.Wizard.EnterTheFullIPv4AddressAnd	请填写完整的 IPv4 地址和端口，例如 192.168.1.8:43210。
+Ui.Wizard.Connecting	正在连接…
+Ui.Wizard.CouldntConnectCheckPairingTheCurrent	未连上。请确认手机已与本机配对，检查当前端口、Wi-Fi 和设备隔离设置。
+Ui.Wizard.ConnectedNextTimeYouEnableWireless	已连接。下次打开无线调试后，电脑会自动查找这部手机。
+Ui.Wizard.PairedKeepWirelessDebuggingOnAnd	配对完成。请确认无线调试已开启，填写当前连接端口。
+Ui.Wizard.PairingKeepYourPhoneAwake	正在配对，请保持手机亮屏…
+Ui.Wizard.PairingFailedReopenThePairingDialog	配对失败。请重新打开手机配对弹窗，或刷新二维码后重试。
+Ui.Wizard.PairedLookingForTheConnectionPort	已配对，正在查找连接端口…
+Ui.Wizard.PairedCheckTheAddressOnThe	配对已成功，请在无线调试主页面核对连接地址。
+Ui.Wizard.PairedCheckTheConnectionAddress	配对已完成，请核对连接地址。
+Ui.Wizard.QRCodeRefreshedScanTheNew	二维码已自动刷新，请扫描新码。
+Ui.Wizard.DiscoveryUnavailableCheckThatWirelessDebugging	自动查找暂时不可用。请确认调试服务已开启，或使用手动连接。
+Ui.Wizard.PhoneMirrorViewOnly	手机投屏（仅看画面）
+Ui.Wizard.CheckingPhoneStatus	正在确认手机状态…
+Ui.Wizard.YoureInViewOnlyModeClose	当前是「仅看画面」。请先关闭这台手机的投屏窗口，再点击应用。
+Ui.Wizard.IsntInstalledOnThisPhone	当前手机未安装{0}。
+Ui.Wizard.CantCheckAppsUnlockYourPhone	无法确认应用状态，请解锁手机后重新检测。
+Ui.Wizard.CouldntOpenCheckThatItsAvailable	未能打开{0}，请在手机上确认应用是否可用。
+Ui.Wizard.TheMirrorWindowClosedStartMirroring	投屏窗口已关闭，请重新投屏。
+Ui.Wizard.OpenedInTheCurrentMirrorWindow	已在当前投屏窗口打开{0}。
+Ui.Wizard.ThisPhoneIsAlreadyMirroredClose	这台手机已在投屏。要更换模式，请先关闭它的投屏窗口，其他手机不受影响。
+Ui.Wizard.SwitchedToThisPhonesMirrorWindow	已切换到这台手机的投屏窗口。
+Ui.Wizard.SwitchedToTheExistingFanqieReader	已切换到原有的番茄阅读窗口。
+Ui.Wizard.PhoneNotReadyUnlockItAnd	手机还未就绪，请解锁后检查无线调试。
+Ui.Wizard.VirtualInputIsUnavailableAndDirect	虚拟输入不可用，手机也未允许普通点击。可选择「仅看画面」，或到「高级设置」查看说明。
+Ui.Wizard.Opening	正在打开{0}…
+Ui.Wizard.VirtualInputUnavailableUsingDirectTouch	虚拟输入不可用，本次投屏已改用普通点击。已保存的偏好不变。
+Ui.Wizard.MirroringStartedCheckingTheVirtualInput	已启动投屏，正在确认虚拟输入设备…
+Ui.Wizard.StartedCloseTheMirrorWindowTo	已启动{0}。关闭投屏窗口即可结束本次显示。
+Ui.Apps.China	国服
+Ui.Apps.GlobalEdition	国际服
+Ui.Apps.Checking	检测中…
+Ui.Apps.Offline	待连接
+Ui.Apps.Unsupported	暂不支持
+Ui.Apps.Installed	已安装
+Ui.Apps.NotInstalled	未安装
+Ui.Apps.CheckFailed	检测失败
+Ui.Apps.EditionInstalled	{0}已安装
+Ui.Apps.OpenOnThisPhoneAndStart	在当前手机上打开{0}并投屏
+Ui.Apps.UnlockYourPhoneAndCheckAgain	请解锁手机后重新检测
+Ui.Devices.Device	设备\s
+Ui.Devices.SelectAPhoneAndAMirror	选中手机后选择投屏方式。换一张卡片，可以同时打开另一台手机。
+Ui.Devices.ThisPhoneIsUsingSelectAnother	这台手机正在使用「{0}」。选择其他手机可继续投屏，关闭一个窗口不影响其他手机。
+Ui.Devices.OnlineMirroring	{0} 台在线    ·    {1} 台投屏中
+Ui.Devices.Connected	已连接
+Ui.Devices.Mirroring	投屏中  ·\s\s
+Ui.Compatibility.HuaweiDevicesArentSupportedYet	华为设备暂不支持
+Ui.Compatibility.WirelessPairingRequiresAndroid11Or	无线配对需要 Android 11 或更高版本
+Ui.Compatibility.UnknownAndroidVersion	系统版本未知
+Ui.Compatibility.VirtualTouchscreenDetected	已识别虚拟触屏
+Ui.Compatibility.VirtualMouseDetected	已识别虚拟鼠标
+Ui.Compatibility.VirtualInputRestricted	虚拟输入权限受限
+Ui.Compatibility.NoVirtualInputInterface	未检测到虚拟输入接口
+Ui.Compatibility.VirtualInputUnconfirmed	暂未确认虚拟输入
+Ui.Compatibility.VirtualInputAvailable	虚拟输入接口可用
+Ui.Compatibility.VirtualInputPending	虚拟输入待验证
+Ui.Compatibility.ThisVersionCantMirrorOrControl	当前版本不提供这台设备的投屏和控制。
+Ui.Compatibility.BothVirtualModesNeedUHIDWell	两种虚拟模式都依赖 UHID。投屏时会尝试普通点击，也可以选择仅看画面。
+Ui.Compatibility.InputDeviceRegisteredTryClickingAnd	设备已注册，实际点按和拖动效果请在投屏窗口确认。
+Ui.Compatibility.NoInputDeviceCouldBeVerified	系统未返回可确认的输入设备。若无法点击，请在高级设置切换模式。
+Ui.Compatibility.StartMirroringWithControlToCheck	打开可控制的投屏后，会继续检测手机是否识别虚拟输入设备。
+Ui.Compatibility.DeviceOffline	设备离线
+Ui.Compatibility.RecheckOnReconnect	重新连接后自动检测
+Ui.Compatibility.MirrorWindowOpened	已启动投屏窗口
+Ui.Compatibility.DirectTouchAllowed	  ·  普通点击权限检查通过
+Ui.Compatibility.CouldntVerifyVirtualInputIfClicks	未能确认虚拟输入。若无法点按，请在「高级设置」尝试{0}，然后重开投屏。
+Ui.Compatibility.Compatibility	兼容模式
+Ui.Compatibility.DirectTouch	普通点击
+Ui.Sessions.CouldntPinThisWindowSelectKeep	置顶失败，请再点一次「投屏置顶」。
+Ui.Sessions.WaitForTheMirrorWindowTo	暂时无法设置置顶，请等投屏窗口出现后重试。
+Ui.Sessions.ThisPhonesWindowIsNoLonger	已取消这台手机的投屏置顶。
+Ui.Sessions.ThisPhonesNextMirrorWindowWill	这台手机下次打开投屏时会自动置顶。
+Ui.Sessions.PinnedForGamesUseBorderlessWindowed	投屏已置顶。玩游戏时建议使用无边框窗口模式。
+Ui.Sessions.MappingOn	映射中
+Ui.Sessions.OnTop	已置顶
+Ui.Sessions.UnpinThisPhonesMirrorWindow	点击取消这台手机的置顶
+Ui.Sessions.KeepThisPhonesWindowAboveOther	让这台手机的投屏窗口保持在其他窗口上方
+Ui.Sessions.MirrorWindowClosedOpenItAgain	投屏窗口已关闭。可以重新打开，或在手机上关闭无线调试。
+Ui.Sessions.OpenAtLeastTwoMirrorWindows	请等至少两台手机的投屏窗口打开后再试。
+Ui.Sessions.MirrorWindowsTiledYouCanMove	投屏窗口已并排显示。可以单独拖动或关闭任意窗口。
+Ui.ScreenPower.AvailableAfterStartingMirrorControlOr	开始「手机投屏」或快捷打开应用后可用
+Ui.ScreenPower.ViewOnlyCantControlThePhone	「仅看画面」不控制手机。请改用「手机投屏」。
+Ui.ScreenPower.WaitingForMirrorWindow	正在等待投屏窗口…
+Ui.ScreenPower.WaitingForPhone	正在等待手机确认…
+Ui.ScreenPower.ScreenStatusUnknownClickToWake	未确认手机状态，点击尝试恢复亮屏。也可在投屏窗口按左 Alt + Shift + O。
+Ui.ScreenPower.WakePhoneScreenLeftAltShift	点击恢复手机亮屏  ·  左 Alt + Shift + O
+Ui.ScreenPower.TurnOffThePhoneScreenWhile	关闭手机屏幕，电脑继续投屏  ·  左 Alt + O
+Ui.ScreenPower.PhoneScreenOffMirroringContinuesToggle	手机已息屏，电脑继续投屏。关闭开关或按左 Alt + Shift + O 恢复亮屏。
+Ui.ScreenPower.PhoneScreenOn	已恢复手机亮屏。
+Ui.ScreenPower.CheckThatTheMirrorWindowIs	暂时无法操作，请确认投屏窗口仍在运行。
+Ui.ScreenPower.WakingPhoneScreen	正在恢复手机亮屏…
+Ui.ScreenPower.TurningOffPhoneScreen	正在关闭手机屏幕…
+Ui.ScreenPower.ScreenStatusUnknownClickWakeScreen	未确认手机屏幕状态。点击「尝试亮屏」或在投屏窗口按左 Alt + Shift + O 恢复。
+Ui.Brands.XiaomiRedmi	小米 / Redmi
+Ui.Brands.MyDeviceAllSpecs	我的设备 → 全部参数与信息
+Ui.Brands.OSVersionOrMIUIVersion	OS 版本或 MIUI 版本
+Ui.Brands.AdditionalSettingsDeveloperOptions	更多设置 → 开发者选项
+Ui.Brands.SomeVersionsShowTheVersionDirectly	部分系统在「关于手机」里直接显示版本号。POCO 可参考此路径。
+Ui.Brands.OPPOOnePlus	OPPO / 一加
+Ui.Brands.AboutDeviceVersionInfo	关于本机 → 版本信息
+Ui.Brands.BuildNumber	版本号
+Ui.Brands.SystemUpdatesDeveloperOptions	系统与更新 → 开发者选项
+Ui.Brands.SomeVersionsListItUnderSystem	部分版本的入口在「系统设置」或「其他设置」中。
+Ui.Brands.AboutPhoneVersionInfo	关于手机 → 版本信息
+Ui.Brands.SoftwareVersion	软件版本号
+Ui.Brands.SystemManagementUpgradeDeveloperOptions	系统管理与升级 → 开发者选项
+Ui.Brands.OnOlderVersionsLookForSoftware	旧版系统可在「系统管理 → 关于手机」中查找软件版本号。
+Ui.Brands.Realme	真我 realme
+Ui.Brands.AboutDeviceVersion	关于本机 → 版本
+Ui.Brands.OtherSettingsDeveloperOptions	其他设置 → 开发者选项
+Ui.Brands.OnSomeVersionsLookForAbout	部分版本显示「关于手机」或「系统设置」。
+Ui.Brands.SamsungGalaxy	三星 Galaxy
+Ui.Brands.AboutPhoneSoftwareInformation	关于手机 → 软件信息
+Ui.Brands.BuildNumber2	编译编号
+Ui.Brands.DeveloperOptions	开发者选项
+Ui.Brands.ItMayAlsoBeCalledVersion	有些系统称为「版本号」或「Build number」。开发者选项通常在设置底部。
+Ui.Brands.HONOR	荣耀 HONOR
+Ui.Brands.AboutPhone	关于手机
+Ui.Brands.SystemUpdatesDeveloperOptions2	系统和更新 → 开发人员选项
+Ui.Brands.YouCanSearchSettingsForDeveloper	可在设置中搜索「开发人员选项」或「开发者选项」。
+Ui.Brands.BuildNumber3	版本号（Build number）
+Ui.Brands.SystemDeveloperOptions	系统 → 开发者选项
+Ui.Brands.SearchSettingsForDeveloperOptionsWireless	使用英文系统时，搜索 Developer options → Wireless debugging。
+Ui.Brands.Huawei	华为
+Ui.Brands.OtherAndroid	其他安卓
+Ui.Brands.AlsoCheckSoftwareInformationOrVersion	也可以在「软件信息」或「版本信息」中查找。各品牌菜单可能不同。
+Ui.Brands.ChooseYourPhoneBrand	选择手机品牌
+Ui.Brands.SelectABrandForInstructionsIf	选择后会显示对应的设置路径。已开启无线调试可直接去配对。
+Ui.Brands.Settings	设置 →\s
+Ui.Brands.TapSevenTimesUntilYouSee	连续点 7 次「{0}」，直到看到开发者模式提示。{1}
+Ui.Brands.OpenThisMenuThenSelectNext	打开这个菜单，再点下一步。手机和电脑需要连接同一可信局域网。
+Ui.Brands.NextWirelessDebugging	下一步  ·  无线调试
+Ui.Brands.AlreadyOnPairNow	已开启，去配对
+Ui.Brands.EnableWirelessDebugging	打开无线调试
+Ui.Brands.UseTheSameTrustedNetworkYour	手机和电脑请连接同一可信局域网。电脑也可通过网线连接同一路由器。
+Ui.Brands.FindWirelessDebugging	找到无线调试
+Ui.Brands.SettingsWirelessDebugging	设置 → {0} → 无线调试。
+Ui.Brands.TapTheRowAndTurnOn	点进这一行，打开开关
+Ui.Brands.CheckTheWiFiNameAnd	核对 Wi-Fi 名称，按提示点「允许」。留在这个页面，下一步用它扫码。
+Ui.Brands.CantFindThisOption	没有找到这个选项？
+Ui.Brands.SearchSettingsForWirelessDebuggingYou	尝试在设置里搜索「无线调试」或「Wireless debugging」。手机需运行 Android 11 或更高版本，且系统已开放 ADB 无线配对。
+Ui.Brands.NextScanToPair	下一步  ·  扫码配对
+Ui.Brands.MayAlsoBeCalledPairUsing	也可能显示「使用二维码配对设备」
+Ui.Brands.MayAlsoBeCalledPairUsing2	也可能显示「使用配对码配对设备」
+Ui.Brands.UseTheIPAddressAndPort	请使用当前页面的「IP 地址和端口」。
+Ui.Guide.USBDebuggingSecuritySettings	USB 调试（安全设置）
+Ui.Guide.WirelessDebuggingSwitch	无线调试开关
+Ui.Guide.PairDeviceWithQRCode	扫描二维码配对设备
+Ui.Guide.PairDeviceWithPairingCode	输入配对码配对设备
+Ui.Guide.InDeveloperOptionsFindTheSwitch	在开发者选项里向下找带括号的开关。首次开启后，请重启手机。
+Ui.Guide.InDeveloperOptionsTapWirelessDebugging	在开发者选项里，点「无线调试」这一行进入详情。
+Ui.Guide.TurnOnTheSwitchOnThe	进入无线调试后，打开右侧开关。蓝色表示已开启。
+Ui.Guide.TapTheHighlightedQROptionThen	点绿框内的第一行，返回向导后用手机扫描电脑上的二维码。
+Ui.Guide.TapTheHighlightedPairingCodeOption	点绿色框内的第二行。将手机弹窗里的地址、端口和六位码填入电脑。
+Ui.Guide.Enlarge	放大
+Ui.Guide.SeeWhereToFindOnYour	点击放大，查看「{0}」在手机设置里的位置
+Ui.Guide.EnlargePhoneSettingsExample	放大手机示意图 ·\s
+Ui.Guide.PhoneSettingsExample	手机设置示意图
+Ui.Guide.BackToAdvanced	返回高级设置
+Ui.Guide.BackToSetup	返回向导
+Ui.Tray.KeyConflict	按键冲突
+Ui.Tray.NotSet	未设置
+Ui.Tray.HideWindows	隐藏窗口
+Ui.Tray.OpenApp	打开随手投屏
+Ui.Tray.CheckForUpdates	检查更新…
+Ui.Tray.SetHideShortcut	设置老板键…
+Ui.Tray.QuitApp	退出随手投屏
+Ui.Tray.AppHideShortcut	随手投屏  ·  老板键\s
+Ui.Tray.RestoreWindows	恢复窗口
+Ui.Tray.AppHideShortcut2	随手投屏  ·  老板键
+Ui.Tray.HideShortcut	老板键
+Ui.Tray.PressOnceToHideTheApp	按一次隐藏随手投屏和投屏画面，再按一次恢复。主窗口已收进托盘时，只切换投屏画面。
+Ui.Tray.PressANewKeyCombination	按下新的组合键
+Ui.Tray.ClickTheBoxAbovePressCtrl	点击上框，按下 Ctrl 或 Alt 加字母、数字或 F1–F11，也可加 Shift。全局快捷键会占用其他应用的同名按键，例如浏览器的 Alt+D。
+Ui.Tray.ThePreviousShortcutIsInUse	原快捷键已被占用，请换一组。
+Ui.Tray.ClosingTheMainWindowSendsIt	关闭主窗口会收进托盘。右键托盘图标可退出。
+Ui.Tray.ShortcutActive	当前快捷键已生效。
+Ui.Tray.UseCtrlOrAltWithA	请使用 Ctrl 或 Alt 搭配字母、数字或功能键。
+Ui.Tray.ChangesTakeEffectWhenYouSave	保存后立即生效。
+Ui.Tray.ShortcutInUseTheOldSetting	组合键已被占用，原设置已保留。请换一组。
+Ui.Tray.CouldntSaveChangesThePreviousShortcut	未能保存设置，原快捷键仍然有效。
+Ui.Tray.DisableShortcut	停用老板键
+Ui.Tray.Cancel	取消
+Ui.Tray.Save	保存
+Ui.Mouse.Mapping	映射 ·\s
+Ui.Mouse.ViewOnly	仅看画面 · 无控制
+Ui.Mouse.DirectTouchThisTime	本次 · 普通点击
+Ui.Mouse.VirtualMouseLocalCursor	虚拟鼠标 · 本地光标
+Ui.Mouse.Compatibility	兼容模式 ·\s
+Ui.Mouse.ActiveF8ShowsKeysEscSends	已启用「{0}」。F8 显示键位，{1}Esc 安卓返回。
+Ui.Mouse.F9EnablesCameraControlPressIt	F9 进入视角，再按停用映射。
+Ui.Mouse.F9StopsMapping	F9 停用映射。
+Ui.Mouse.DirectTouchIsActiveOpenAdvanced	当前使用普通点击。如需更换控制方式，请打开「高级设置」。
+Ui.Mouse.ClickToTapDragToTurn	左键点击，按住拖动翻页，滚轮上下滑动。鼠标可以直接移出投屏窗口。
+Ui.Mouse.CompatibilityModeUsesThePhonesCursor	兼容模式使用手机光标，轻按左 Alt 释放或重新捕获鼠标。
+Ui.Mouse.AppliedForThisSessionButCouldnt	选项已用于本次会话，但未能保存到本机。
+Ui.Mouse.SavedCloseAndReopenTheMirror	选择已保存。关闭当前投屏窗口后重新打开即可应用。
+Ui.Mouse.VirtualMouseRecommended	虚拟鼠标 · 推荐
+Ui.Mouse.CompatibilityDPI	兼容模式 · DPI
+Ui.Mouse.UseThePCCursor	使用电脑本地光标
+Ui.Mouse.FollowsWindowsMouseSpeedNoSetup	跟随 Windows 鼠标速度，无需额外设置。鼠标可自由移出投屏窗口。
+Ui.Mouse.LeftClickToTap	左键点击
+Ui.Mouse.DragToTurnPages	按住拖动翻页
+Ui.Mouse.ScrollToSwipe	滚轮上下滑动
+Ui.Mouse.DirectTouchIsBlockedSwitchTo	手机未允许普通点击。可切回虚拟鼠标，或按下方步骤设置后重试。
+Ui.Mouse.DirectTouchOnXiaomiPhones	小米手机的普通点击设置
+Ui.Mouse.AuthorizedPCsCanSimulateTapsAnd	开启后，已授权的电脑可模拟触控和修改权限。请只授权可信电脑。
+Ui.Mouse.EnableSecurity	1   打开 USB 调试（安全设置）
+Ui.Mouse.GoToSettingsAdditionalSettingsDeveloper	在「设置 → 更多设置 → 开发者选项」中找到带括号的开关。若开关灰显，按手机提示先开启「USB 调试」，再开启下图中的选项。
+Ui.Mouse.RestartPhone	2   首次开启后重启手机
+Ui.Mouse.SaveYourWorkAndChooseRestart	保存手机上的工作，在电源菜单点「重启」。只换电脑无需再重启。
+Ui.Mouse.ReconnectPhone	3   重新连接
+Ui.Mouse.UnlockYourPhoneReconnectToThe	解锁手机，连回同一 Wi-Fi，打开「无线调试」。保存本页设置，待手机上线后重新打开投屏。
+Ui.Mouse.ThisModeUsesAndroidDebuggingPermissions	此模式通过 Android 的调试权限发送触控。系统可能限制这项功能，请只授权可信电脑。
+Ui.Mouse.KeepWirelessDebuggingOnAndFollow	保持无线调试开启，按手机上的授权提示操作。若系统仍不允许普通点击，可选虚拟鼠标、兼容模式或仅看画面。
+Ui.Mouse.VirtualMouseSpeedInPercent	虚拟鼠标速度百分比
+Ui.Mouse.Default	原速
+Ui.Mouse.CurrentMouseDPI	鼠标当前 DPI
+Ui.Mouse.TargetDPI	目标等效 DPI
+Ui.Mouse.CheckForUpdatesAtStartup	启动时自动检查更新
+Ui.Mouse.ChecksOnceADayAndTries	每天自动检查一次。GitHub 连接失败时尝试 Gitee，下载前会询问你。
+Ui.Mouse.SaveSettings	保存设置
+Ui.Mouse.EnterACurrentDPIOf100	当前 DPI 为 100 至 100000。目标 DPI 须为当前值的 10% 至 200%。
+Ui.Mouse.PointerSpeed	移动速度\s\s\s
+Ui.Mouse.AppliesTheNextTimeYouStart	下次打开投屏时生效。
+Ui.Mouse.IfTapsDontWorkOrMiss	若点击无响应或横屏定位不准，可改用兼容模式。
+Ui.Mouse.ClickTheMirrorToCaptureThe	点击投屏窗口捕获鼠标，轻按左 Alt 释放。拖动滑块或输入 DPI 调节速度。
+Ui.Help.AppHelp	随手投屏 · 使用帮助
+Ui.Help.Close	关闭
+Ui.Help.HideShortcut	老板键设置
+Ui.Help.CheckForUpdates	检查更新
+Ui.Help.OpenConfigFolder	打开配置文件夹
+Ui.Help.OpenTheConfigFolderChangeIts	打开配置文件夹，在「配置与清理」更改位置
+Ui.Help.ConfigFolder	配置文件夹
+Ui.Help.CleanUp	清理旧版
+Ui.Help.Uninstall	卸载
+Ui.Help.SettingsCleanup	配置与清理
+Ui.Help.PairAgainOnEachNewPC	换电脑后需要重新配对。已配对的手机连回同一网络，打开无线调试，首页就会自动查找。
+Ui.Help.ConnectBothDevicesToTheSame	让手机和电脑连上同一网络
+Ui.Help.UseTrustedWiFiOnThe	手机连接可信 Wi-Fi，电脑可以用同一路由器的有线网络。需要支持无线调试的 Android 11 或更高版本，暂不支持华为。
+Ui.Help.EnableWirelessDebuggingOnThePhone	在手机上打开无线调试
+Ui.Help.SelectPairPhoneOnTheHome	点首页「配对新手机」，选择品牌，按向导开启「开发者选项」，再点进「无线调试」并打开开关。
+Ui.Help.PairWithTheScannerInWireless	用无线调试里的扫码入口配对
+Ui.Help.OnThePhoneTapPairDevice	在手机的「无线调试」页面点「扫描二维码配对设备」，对准电脑上的二维码。系统相机、微信扫一扫都无法完成配对。
+Ui.Help.Mirroring	投屏操作
+Ui.Help.OpenFilesToDragFilesAnd	无需投屏，点「文件管理」可在两栏间或与资源管理器互拖文件和文件夹。断线后连接原手机可自动续传。手动暂停后，在「传输列表」点「继续」。
+Ui.Help.MirrorControlSupportsClickingDraggingAnd	「手机投屏」支持点击、拖动和滚轮滑动。「仅看画面」只显示屏幕。默认使用本地光标，鼠标可直接移出窗口。
+Ui.Help.TheAppOnlyChecksForFanqie	只检测番茄小说、抖音、红果短剧、哔哩哔哩和原神。点已安装的应用即可打开，原神优先国服。安装后可点「重新检测」。
+Ui.Help.ScreenOffAndKeepOnTop	手机息屏与窗口置顶
+Ui.Help.WithControlEnabledTurnOnScreen	可控投屏时打开「手机息屏」，电脑端仍能操作。关掉可恢复亮屏。点「投屏置顶」可让当前手机窗口保持在最前，再点取消。退出程序后置顶重置。
+Ui.Help.PressAKeyToAddIt	添加键位时直接按键，双击换键，滚轮调大小。要保留修改请点「保存布局」。小米若无法操作，可开「USB 调试（安全设置）」并重启。
+Ui.Help.StartMapping	启用映射
+Ui.Help.StartMirroringSelectKeyMappingOn	投屏后点首页「键鼠映射」，选好横屏或竖屏布局，点「启用映射」。
+Ui.Help.ShowOrHideKeyHints	显示或隐藏键位提示。
+Ui.Help.EnterCameraControlPressAgainTo	进入视角控制，再按一次停用映射。没有视角的布局按一次即可停用。
+Ui.Help.HoldAlt	按住 Alt
+Ui.Help.ReleaseTheMouseTemporarilyLetGo	临时释放鼠标，松开恢复视角控制。
+Ui.Help.SendTheAndroidBackAction	触发安卓系统的返回键。
+Ui.Help.Space	←   →   空格
+Ui.Help.InFanqieReaderPressForThe	番茄小说用 ← 上一页，→ 或空格下一页。
+Ui.Help.TrayShortcuts	托盘与快捷键
+Ui.Help.SelectHideShortcutBelowToChange	点下方「老板键设置」可修改组合键。隐藏窗口后投屏仍在继续，手机也不会因此锁屏或断开。
+Ui.Help.CloseMainWindow	关闭主窗口
+Ui.Help.TheAppMovesToTheSystem	程序收进系统托盘，左键单击图标恢复。关闭投屏窗口会结束对应手机的投屏。
+Ui.Help.QuitTheApp	退出程序
+Ui.Help.RightClickTheTrayIconAnd	右键托盘图标选「退出随手投屏」，关闭投屏和本程序的独立 ADB 服务，保留配对记录。
+Ui.Help.AltQDefault	默认 Alt+Q
+Ui.Help.HideOrRestoreTheMainWindow	隐藏或恢复电脑上的主窗口和投屏窗口。
+Ui.Help.LeftAltO	左 Alt+O
+Ui.Help.TurnOffThePhoneScreenFrom	在可控投屏窗口让手机息屏。手机仍可能按系统设置自动休眠。
+Ui.Help.LeftAltShiftO	左 Alt+Shift+O
+Ui.Help.WakeThePhoneScreenFromA	在可控投屏窗口恢复手机亮屏。
+Ui.Help.Troubleshooting	常见问题
+Ui.Help.OnceConnectedOpenDetailsToSee	连接后点「连接详情」可查看系统版本和虚拟输入检测结果。设备检测不会自动点击手机屏幕。
+Ui.Help.PairedPhoneNotFound	找不到已配对的手机
+Ui.Help.KeepTheScreenAwakeAndRestart	保持手机亮屏，重开无线调试。点「手动连接」，填无线调试主页面的 IP 地址和端口。访客网络可能隔离设备。
+Ui.Help.QRPairingFails	扫码配对失败
+Ui.Help.UseTheSixDigitPairingCode	改用六位配对码，保持手机配对弹窗打开。此时请填弹窗里的配对地址，和主页面的连接端口不同。
+Ui.Help.ClicksDontWorkOrTheScreen	能看不能点，或画面变黑
+Ui.Help.SelectMirrorControlIfTapsFail	确认选了「手机投屏」。点击无响应或定位不准时，在「高级设置」切换兼容模式、调整 DPI，再重开投屏。部分应用会限制画面显示。
+Ui.Help.Privacy	授权与隐私
+Ui.Help.OnlyPairOnTrustedPCsAnd	仅在可信电脑和网络上配对。关闭投屏窗口或退出程序后，手机仍会保留这台电脑的授权。
+Ui.Help.WhatAccessDoesPairingGrant	配对会授予什么权限？
+Ui.Help.PairingLetsThisPCDebugThe	配对会授权电脑调试整部手机。投屏结束后，建议在手机上关闭无线调试。
+Ui.Help.HowDoIRevokeAccess	如何取消授权？
+Ui.Help.InWirelessDebuggingPairedDevicesTap	在「无线调试 → 已配对的设备」中点这台电脑的名称，选择「忘记」或「取消配对」。
+Ui.Help.WhereAreComponentsStored	组件保存在什么地方？
+Ui.Help.TheAppRunsLocallyAndDoesnt	程序在本机运行，不设开机自启。scrcpy、ADB、虚拟鼠标客户端、QRCoder 及许可证位于 %LOCALAPPDATA%\SuiShouMirror。
+Ui.Help.SelectCleanUpBelowToChoose	点「清理旧版」可将选中的旧程序和安装包移至回收站。点首页或向导的地球图标可切换语言，选择会自动保存。
+Ui.Help.BackUpLayoutsAndPreferences	备份键位和偏好
+Ui.Help.SelectConfigFolderBelowBackUp	点下方「配置文件夹」，备份 game-layouts.v2 和配置文本。分享单套键位可在「键鼠映射」中导出。
+Ui.Help.MoveYourSettings	迁移配置
+Ui.Help.SelectChangeLocationChooseAFolder	点「更改位置」，选好文件夹后点「保存位置」。原文件保留。
+Ui.Help.Updates	版本更新
+Ui.Help.VersionByDefaultTheAppChecks	当前版本  {0}    ·    默认每天启动时自动检查一次，可在「高级设置」中关闭。投屏时仅显示更新提示。
+Ui.Help.ChooseWhereToCheck	选择检查来源
+Ui.Help.SelectCheckForUpdatesBelowOr	点下方的「检查更新」，也可以右键托盘图标。选择「自动」、GitHub 或 Gitee，再点「开始检查」。
+Ui.Help.ChooseADownloadSource	选择下载来源
+Ui.Help.SelectUpdateNowAutoTriesCNB	点「立即更新」开始下载。自动模式依次尝试 CNB、GitHub、Gitee。手动指定时只使用所选平台，下载后校验文件。
+Ui.Help.SwitchToTheNewVersion	切换到新版
+Ui.Help.AnInstalledCopyUpgradesInPlace	安装版自动原位升级并重启，保留配置。后台下载后点「安装并重启」。便携版点「退出并启动新版」，旧文件保留。
+Ui.Files.AppFiles	随手投屏 · 文件管理
+Ui.Files.UpOneLevelAlt	上一级 (Alt+↑)
+Ui.Files.EnterAFolderPathAndPress	输入目录后按 Enter
+Ui.Files.RefreshF5	刷新 (F5)
+Ui.Files.Name	名称
+Ui.Files.Size	大小
+Ui.Files.Modified	修改时间
+Ui.Files.Delete	删除
+Ui.Files.Rename	重命名
+Ui.Files.NewFolder	新建文件夹
+Ui.Files.OneAtATime	依次传输
+Ui.Files.TransferOneFileAtATime	每次传 1 个文件
+Ui.Files.Together	同时传输
+Ui.Files.TransferUpTo3FilesAt	最多同时传 3 个文件，剩余的自动排队
+Ui.Files.NameConflicts	同名时
+Ui.Files.KeepBoth	保留两份
+Ui.Files.NumberTheNewCopyAndKeep	给新副本自动编号，保留原文件
+Ui.Files.Skip	跳过
+Ui.Files.SkipTheEntireFileOrFolder	整个跳过同名的文件或文件夹
+Ui.Files.Replace	覆盖
+Ui.Files.MergeFoldersAndReplaceFilesWith	合并同名文件夹，替换同名文件，无法撤销
+Ui.Files.DragFilesOrFoldersToThe	把文件或文件夹拖到另一栏即可复制
+Ui.Files.YouCanAlsoDragEitherWay	也可以在 Windows 资源管理器和右侧手机栏之间直接互拖
+Ui.Files.BackToFiles	←  返回文件
+Ui.Files.GoBackToDragMoreFiles	返回后可继续拖入文件，加入当前列表
+Ui.Files.History	历史记录
+Ui.Files.ClearHistory	清空记录
+Ui.Files.Transfers	传输列表
+Ui.Files.EmptyCount	0 项
+Ui.Files.FileAndDirection	文件与传输方向
+Ui.Files.Progress	传输进度
+Ui.Files.Status	状态
+Ui.Files.Actions	操作
+Ui.Files.CancelAndDeleteTheIncompleteTemporary	取消并删除未完成的临时副本
+Ui.Files.NoTransfersYetGoBackTo	暂无传输任务，返回文件后拖到另一栏即可复制。
+Ui.Files.CancelTransfer	取消传输
+Ui.Files.PauseAll	全部暂停
+Ui.Files.Sent	已传
+Ui.Files.Total	总计
+Ui.Files.Speed	速度
+Ui.Files.TimeLeft	预计还需
+Ui.FileManager.CouldntOpenFiles	无法打开文件管理。
+Ui.FileManager.Files	文件管理 ·\s
+Ui.FileManager.Ready	已就绪
+Ui.FileManager.DoubleClickAFolderToOpen	双击进入文件夹，按住 Ctrl 或 Shift 多选。传输中断后连接原手机可自动续传。
+Ui.FileManager.PhoneStorage	手机存储
+Ui.FileManager.ThisPC	这台电脑
+Ui.FileManager.SendToPC	←  发到电脑
+Ui.FileManager.SendToPhone	发到手机  →
+Ui.FileManager.DropToCopyToPhone	松开复制到手机
+Ui.FileManager.DropToCopyToPC	松开复制到电脑
+Ui.FileManager.YouCanAlsoDragToThe	也可以拖到左栏或 Windows 资源管理器
+Ui.FileManager.YouCanAlsoDragToThe2	也可以直接拖到右侧手机栏
+Ui.FileManager.Root	根目录
+Ui.FileManager.Downloads	下载
+Ui.FileManager.Camera	相机
+Ui.FileManager.Pictures	图片
+Ui.FileManager.Videos	视频
+Ui.FileManager.Drives	磁盘
+Ui.FileManager.Desktop	桌面
+Ui.FileManager.Documents	文档
+Ui.FileManager.OpenFolder	打开目录
+Ui.FileManager.CantOpenFolder	无法打开目录
+Ui.FileManager.PhoneFileExplorer	手机  →  Windows 资源管理器
+Ui.FileManager.PCPhone	电脑  →  手机
+Ui.FileManager.PhonePC	手机  →  电脑
+Ui.FileManager.OneFileAtATimeActive	每次传 1 个，切换后已开始的文件会继续传完。
+Ui.FileManager.UpTo3FilesAtOnce	最多同时传 3 个文件，其余自动排队。
+Ui.FileManager.Loading	正在读取…
+Ui.FileManager.Items	{0} 项
+Ui.FileManager.Selected	已选 {0} 项
+Ui.FileManager.RemovableDrive	移动磁盘
+Ui.FileManager.LocalDisk	本地磁盘
+Ui.FileManager.EnterAFullFolderPathOn	请输入本机磁盘上的完整目录。
+Ui.FileManager.LoadingFiles	正在读取文件…
+Ui.FileManager.NoLocalDrivesAvailableRefreshTo	未找到可访问的本地磁盘，请刷新重试
+Ui.FileManager.EmptyFolderDropFilesOrFolders	此文件夹为空，可拖入文件或文件夹
+Ui.FileManager.CouldntLoadCheckTheConnectionAnd	读取失败，请检查连接后刷新
+Ui.FileManager.Create	创建
+Ui.FileManager.Saving	正在保存
+Ui.FileManager.Saved	已保存  ·\s\s
+Ui.FileManager.PermanentlyDeleteTheSelection	永久删除 {0} 项？
+Ui.FileManager.Phone	手机  ·\s\s
+Ui.FileManager.PC	电脑  ·\s\s
+Ui.FileManager.ThisActionAlsoDeletesTheContents	删除后无法撤销，文件夹中的内容也会删除。\n
+Ui.FileManager.DeletePermanently	永久删除
+Ui.FileManager.Deleting	正在删除
+Ui.FileManager.Deleted	已删除 {0} 项
+Ui.FileManager.Preparing	正在准备，请稍候…
+Ui.FileManager.Canceled	已取消
+Ui.FileManager.CompletedItemsWillBeKept	已经完成的项目会保留。
+Ui.FileManager.CouldntFinish	操作未完成
+Ui.FileManager.DragAndDropFailed	拖放未完成
+Ui.FileManager.CouldntReadTheDroppedFiles	无法读取拖入的文件
+Ui.FileManager.FinishTheCurrentTransferFirst	请先完成当前传输
+Ui.FileManager.YouCanAlsoDragFilesTo	也可以把文件拖到左栏，加入传输列表。
+Ui.FileManager.FilesReady	文件已准备好
+Ui.FileManager.FinishCopyingInFileExplorer	请在资源管理器中完成复制。
+Ui.FileChannel.WaitingForTheOriginalPhoneTo	等待原手机重新连接。
+Ui.FileChannel.TheFilePathIsTooLong	文件路径太长。
+Ui.FileChannel.PhoneConnectionUnavailable	手机连接不可用。
+Ui.FileChannel.UnexpectedADBResponse	ADB 服务响应异常。
+Ui.FileChannel.InvalidADBDataLength	无效的 ADB 数据长度。
+Ui.FileChannel.InvalidTransferResponseFromThePhone	无效的手机传输响应。
+Ui.FileChannel.AndroidRestrictsAccessHereChooseAnother	手机系统限制访问，请换一个目录。
+Ui.FileChannel.NotEnoughSpaceOnThePhone	手机存储空间不足。
+Ui.FileChannel.PhoneOperationFailedRefreshOrReconnect	手机操作失败，请刷新或重新连接。
+Ui.FileChannel.PhoneDisconnectedWaitingToReconnect	手机连接中断，等待重新连接。
+Ui.FileTransfer.Folder	文件夹
+Ui.FileTransfer.File	文件
+Ui.FileTransfer.ThisNameCantBeUsedOn	此名称无法在 Windows 上使用，请换一个名称。
+Ui.FileTransfer.SkipLinksOrDownloadCloudFiles	请跳过链接或未下载的云文件：
+Ui.FileTransfer.OpenADriveFirstThenSelect	请先打开磁盘，再选择要传输的内容。
+Ui.FileTransfer.AnItemWithThisNameAlready	已有同名项目。
+Ui.FileTransfer.TheFileBeingVerifiedHasChanged	待校验的文件已改变。
+Ui.FileTransfer.TheTemporaryFileHasChangedTry	临时文件已变化，请重试。
+Ui.FileTransfer.InvalidPhoneConnectionDetails	手机连接信息无效。
+Ui.FileTransfer.ReconnectThePhoneToConfirmIts	请重新连接手机以确认设备。
+Ui.FileTransfer.CouldntIdentifyTheOriginalPhoneReconnect	无法确认原手机，未自动恢复传输。请重新连接。
+Ui.FileTransfer.InvalidFileNameOnPhone	手机文件名无效。
+Ui.FileTransfer.OnlySharedStorageOnThePhone	只能访问手机共享存储。
+Ui.FileTransfer.WaitingToReconnect	等待重新连接。
+Ui.FileTransfer.CantModifyTheRootOfPhone	不能修改存储根目录。
+Ui.FileTransfer.IncompleteFileListFromPhone	手机文件列表不完整。
+Ui.FileTransfer.TheFolderHasChangedRefreshTo	目录已发生变化，请刷新。
+Ui.FileTransfer.UnexpectedFileNameOnPhone	手机文件名异常。
+Ui.FileTransfer.TheDestinationFolderHasChanged	目标目录已更改。
+Ui.FileTransfer.VerificationDataFromThePhoneIs	手机校验数据不完整。
+Ui.FileTransfer.ThePhoneDidntFinishReadingThe	手机未完成读取。
+Ui.FileTransfer.ThePhoneCouldntCompleteSHA256	手机无法完成 SHA-256 校验。
+Ui.FileTransfer.RestoredToATemporaryFolderOpen	已恢复到临时目录，请打开目录取回文件
+Ui.FileTransfer.EmptyFolder	空文件夹
+Ui.FileTransfer.Stopping	正在停止
+Ui.FileTransfer.Paused	已暂停
+Ui.FileTransfer.RestartRequired	需要重新传输
+Ui.FileTransfer.CleanupPending	待清理
+Ui.FileTransfer.Done	已完成
+Ui.FileTransfer.DoneVerified	已完成 · 已校验
+Ui.FileTransfer.Skipped	已跳过
+Ui.FileTransfer.Failed	传输失败
+Ui.FileTransfer.Queued	等待中
+Ui.FileTransfer.Pause	暂停
+Ui.FileTransfer.Resume	继续
+Ui.FileTransfer.Restart	从头传
+Ui.FileTransfer.Retry	重试
+Ui.FileTransfer.CheckingTarget	校验目标文件
+Ui.FileTransfer.CheckingSource	校验原文件
+Ui.FileTransfer.TheSourceFileSizeChangedConfirm	原文件大小已变化，请确认后重新传输。
+Ui.FileTransfer.TheSourceFileContentsChangedConfirm	原文件内容已变化，请确认后重新传输。
+Ui.FileTransfer.TheDestinationFileChangedItsContents	目标文件已被改动，未覆盖原文件。
+Ui.FileTransfer.AnotherTemporaryFileAlreadyExists	已存在其他临时文件。
+Ui.FileTransfer.UnexpectedTemporaryFileSize	临时文件长度异常。
+Ui.FileTransfer.CheckingOffset	核对续传位置
+Ui.FileTransfer.ThePartialCopyDidntMatchNo	已传部分校验不一致，未继续写入。
+Ui.FileTransfer.TheSourceFileSizeChanged	原文件大小已变化。
+Ui.FileTransfer.VerifyingCopy	校验接收文件
+Ui.FileTransfer.SHA256VerificationFailedTheOriginal	文件未通过 SHA-256 校验，原文件已保留。
+Ui.FileTransfer.TheDestinationChangedAndWasLeft	目标文件已变化，未覆盖。
+Ui.FileTransfer.TooManyNestedFoldersTransferIn	目录层级太深，请分批传输。
+Ui.FileTransfer.ResolveTheIssueThenDragThe	 请处理后重新拖入。
+Ui.FileTransfer.AFileAndFolderShareThe	同名文件与文件夹冲突，请选择「保留两份」。
+Ui.Resume.CouldntSaveTransferHistoryCheckDisk	保存传输记录失败，检查磁盘空间与权限。
+Ui.Resume.TemporaryFolderClearedDragTheItem	临时目录已清理，请重新拖入。
+Ui.Resume.CantOpenDestinationFolder	无法打开接收目录
+Ui.Resume.RestartThisTransfer	重新传输这个文件？
+Ui.Resume.TheSourceOrPartialCopyChanged	原文件或已传内容发生了变化。将丢弃这次的临时副本，从头复制当前原文件。
+Ui.Resume.TheDestinationFileWillBeReplaced	完成后会覆盖目标文件。
+Ui.Resume.ReconnectTheOriginalPhoneFirst	请先连接原手机
+Ui.Resume.ConfirmTheSourceFileBeforeRestarting	确认原文件后才能重新传输。
+Ui.Resume.SourceFileNotFound	找不到原文件。
+Ui.Resume.TransferStoppedTemporaryFilesWillBe	已停止传输，连接后清理临时文件。
+Ui.TransferQueue.ClearFinishedTransfersFromHistory	清空已结束的传输记录？
+Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved	只移除列表中的已结束记录，已传文件和未完成任务会保留。
+Ui.TransferQueue.Clear	清空
+Ui.TransferQueue.Current	当前任务
+Ui.TransferQueue.DropMoreFilesOrOpenTransfers	可继续拖入文件，或打开传输列表查看上次结果。
+Ui.TransferQueue.CancelAll	全部取消
+Ui.TransferQueue.FolderScanCanceled	已取消读取目录。
+Ui.TransferQueue.PreparingChecks	准备校验
+Ui.TransferQueue.ResumeAll	全部继续
+Ui.TransferQueue.NoEarlierHistorySelectCurrentFor	没有更早的记录，本批次请看「当前任务」。
+Ui.TransferQueue.ReadingFolder	正在读取目录…
+Ui.TransferQueue.Done	已完成\s
+Ui.TransferQueue.Skipped	    跳过\s
+Ui.TransferQueue.Failed	    失败\s
+Ui.TransferQueue.Canceled	    已取消\s
+Ui.TransferQueue.Paused	    已暂停\s
+Ui.TransferQueue.PreparingFiles	正在准备文件
+Ui.TransferQueue.WaitingForOriginalPhone	等待原手机重新连接
+Ui.TransferQueue.CheckFailedItems	请检查失败项
+Ui.TransferQueue.TransfersFinished	传输结束
+Ui.TransferQueue.Active	正在传输 {0} 项
+Ui.TransferQueue.Queued	等待 {0} 项
+Ui.TransferQueue.ReconnectTheSamePhoneToResume	    连接原手机后将自动续传，手动暂停的文件除外。
+Ui.TransferHistory.InvalidDeviceID	设备标识无效。
+Ui.TransferHistory.InvalidTransferHistoryFormat	传输记录格式无效。
+Ui.TransferHistory.InvalidLocalPath	本地路径无效。
+Ui.Layouts.AppKeyMapping	随手投屏  ·  键鼠映射
+Ui.Layouts.LandscapeAndPortrait	横屏与竖屏
+Ui.Layouts.MyLayouts	我的布局
+Ui.Layouts.GenshinPreset	载入原神预设
+Ui.Layouts.LoadTheDefaultGenshinImpactLayout	选择原神默认布局。如果已有同名自定义布局，将另存副本。
+Ui.Layouts.NewLayout	＋  新建布局
+Ui.Layouts.Import	导入
+Ui.Layouts.Export	导出
+Ui.Layouts.Portrait	切到竖屏
+Ui.Layouts.RotateTheCanvasWhileKeepingRelative	切换编辑画布方向，保留按键相对位置
+Ui.Layouts.CaptureScreen	截取手机画面
+Ui.Layouts.UseTheCurrentPhoneScreenTo	截取当前手机画面用于对齐，关闭编辑器后丢弃
+Ui.Layouts.ClearImage	清除底图
+Ui.Layouts.AddKey	＋  添加按键
+Ui.Layouts.EnterAGameOrLayoutName	输入游戏或方案名，按回车确认
+Ui.Layouts.PortraitKeys	竖屏键位
+Ui.Layouts.Rebind	更换按键
+Ui.Layouts.ClickAndPressAKeyOr	点击后直接按键，也可以双击画布上的按键
+Ui.Layouts.Remove	移除
+Ui.Layouts.KeySize	按键大小
+Ui.Layouts.YouCanAlsoScrollOverA	也可把鼠标移到按键上滚动滚轮
+Ui.Layouts.StickRadius	摇杆半径
+Ui.Layouts.CameraSpeed	视角速度
+Ui.Layouts.StopMapping	停用映射
+Ui.Layouts.SaveLayout	保存布局
+Ui.Layouts.UseThisLayoutWithoutSavingIt	直接使用当前布局，不写入本机布局库。需要保留改动时请先点保存布局。
+Ui.Layouts.F8ShowKeysF9CameraAgain	F8 显示键位    ·    F9 进入视角，再按停用    ·    Esc 安卓返回
+Ui.Layouts.TryALayoutImmediatelySaveIt	直接启用可临时试用，保存布局后下次仍可使用。
+Ui.Layouts.CancelEsc	取消  Esc
+Ui.Layouts.MouseMovement	鼠标与滑动
+Ui.GameBook.LMB	左键
+Ui.GameBook.RMB	右键
+Ui.GameBook.Look	视角
+Ui.GameBook.Space	空格
+Ui.GameBook.InvalidLayoutCheckItsVersionConflicting	布局格式无效。请检查版本、键位冲突和触点范围。
+Ui.GameBook.CouldntReadTheLayoutSelectA	无法读取布局，请选择随手投屏导出的 JSON 文件。
+Ui.GameBook.YouCanSaveUpTo100	最多保存 100 套布局，请先导出并删除不用的布局。
+Ui.GameBook.TheLocalLayoutLibraryIsDamaged	本机布局库损坏，已保留原文件。
+Ui.LayoutEditor.OfflineEditorStartMirrorControlTo	离线编辑   ·   先打开「手机投屏」再启用
+Ui.LayoutEditor.GenshinPresetAddedExistingLayoutsAre	已添加原神预设。原有布局已保留，点击「保存布局」即可保存。
+Ui.LayoutEditor.DefaultGenshinImpactLayoutSelected	已选中原神默认布局。
+Ui.LayoutEditor.CanvasRotatedKeyPositionsScaledTo	已切换画布方向，按键位置按比例保留。
+Ui.LayoutEditor.BackgroundCleared	底图已清除。
+Ui.LayoutEditor.CapturingThePhoneScreen	正在读取这台手机的画面…
+Ui.LayoutEditor.TheBackgroundIsOnlyUsedFor	底图仅在本次编辑中显示，不会写入布局。
+Ui.LayoutEditor.AddAKeyFirst	请先添加按键。
+Ui.LayoutEditor.YourUnsavedChangesAreStillHere	保留了本次未保存的修改。退出程序前请点「保存布局」。
+Ui.LayoutEditor.Active	使用中 ·\s
+Ui.LayoutEditor.UnsavedChanges	    有未保存的修改。
+Ui.LayoutEditor.YouCanSwitchToAnotherLayout	    可选其他布局直接启用。
+Ui.LayoutEditor.Landscape	切到横屏
+Ui.LayoutEditor.EnterAUniqueLayoutName	请输入不重复的布局名。
+Ui.LayoutEditor.LayoutsSavedWillBeSelectedNext	已保存 {0} 套布局，下次打开会选中「{1}」。
+Ui.LayoutEditor.CouldntSave	保存失败。
+Ui.LayoutEditor.NewLayout	新布局
+Ui.LayoutEditor.AppLayoutJsonJson	随手投屏布局 (*.json)|*.json
+Ui.LayoutEditor.ImportAKeyLayout	导入一套键鼠布局
+Ui.LayoutEditor.LayoutFilesMustBe64KB	布局文件不能超过 64 KB。
+Ui.LayoutEditor.ImportedCheckThePositionsBeforeSaving	已导入「{0}」。请核对位置后保存。
+Ui.LayoutEditor.App	随手投屏-
+Ui.LayoutEditor.ShareCurrentLayout	分享当前布局
+Ui.LayoutEditor.LayoutExportedSendTheFileTo	已导出当前布局，可直接发给其他人导入。
+Ui.LayoutEditor.EnableTapToTurnOnYour	← 上一页，→ 或空格下一页。请先在手机上开启点击翻页。
+Ui.LayoutEditor.EachLayoutSupportsUpTo40	每套布局最多 40 个按键。
+Ui.LayoutEditor.Rebind	更换「{0}」的按键
+Ui.LayoutEditor.PressAKeyToAdd	按下要添加的键
+Ui.LayoutEditor.PressAKeyOrClickOne	直接按键盘，或点击下方按键。灰色表示已占用。
+Ui.LayoutEditor.WASDStick	WASD 摇杆
+Ui.LayoutEditor.MouseLook	鼠标视角
+Ui.LayoutEditor.MouseButton	鼠标{0}
+Ui.LayoutEditor.KeyInUseTheWASDStick	该键已占用。WASD 摇杆会占用四个方向键，请换一个键。
+Ui.LayoutEditor.UnsupportedKeyChooseOneFromThe	暂不支持这个键，请选择面板上的按键。
+Ui.LayoutEditor.SetDragToPositionItAnd	已设置「{0}」。拖动到目标位置，滚轮调整大小。
+Ui.LayoutEditor.Rebind2	换键  ·\s\s
+Ui.LayoutEditor.SelectAddKeyThenPressA	点「添加按键」后直接按键盘，或选择鼠标、摇杆和视角。
+Ui.LayoutEditor.DoubleClickToRebindScrollTo	双击换键   ·   滚轮调大小   ·   方向键微调   ·   触点中心   X\s
+Ui.LayoutEditor.EnableTapToTurnOnYour2	手机开启点击翻页后，把按键拖到书页对应区域。可按阅读习惯交换左右。
+Ui.LayoutEditor.SelectAKeyInTheList	点击列表选中按键，在画布中拖动或用方向键微调位置。
+Ui.LayoutEditor.PrevPage	上一页
+Ui.LayoutEditor.NextPage	下一页
+Ui.LayoutEditor.F8ShowKeysF9StopMapping	F8 显示键位    ·    F9 停用映射    ·    Esc 安卓返回
+Ui.LayoutEditor.DoubleClickToRebindScrollTo2	双击换键，滚轮调大小，方向键微调位置
+Ui.GameChannel.TouchSimulationBlockedOnXiaomiOpen	手机未允许模拟触控。小米请在高级设置查看「USB 调试（安全设置）」和重启步骤。
+Ui.GameChannel.DeviceAddressUnavailable	设备地址不可用。
+Ui.GameChannel.CaptureFailedUnlockThePhoneAnd	截取失败，请解锁手机并确认连接。
+Ui.GameChannel.CantOpenTheTouchChannelCheck	无法建立独立触控通道，请检查无线调试和设备授权。
+Ui.GameChannel.CantReadScreenDimensions	无法读取屏幕尺寸。
+Ui.GameChannel.ScreenDimensionsUnsupported	不支持当前屏幕尺寸。
+Ui.GameChannel.TouchChannelTimedOutCheckADB	触控通道未响应，请确认 ADB 支持反向端口。
+Ui.GameChannel.TouchChannelHandshakeFailed	触控通道握手失败。
+Ui.GameSession.Mirroring	当前投屏   ·\s\s\s
+Ui.GameSession.CompatibilityModeLocksTheCursorIn	兼容鼠标会锁定光标。请在高级设置切换到本地光标，重新投屏后再启用映射。
+Ui.GameSession.OpeningASeparateTouchChannel	正在连接独立触控通道…
+Ui.GameSession.MirrorWindowClosed	投屏窗口已关闭。
+Ui.GameSession.MappingStoppedNormalMirrorControlsRestored	已停用键鼠映射，恢复原投屏操作。
+Ui.GameSession.KeyMapping	键鼠映射 ·\s
+Ui.GameSession.F8HideKeys	F8 隐藏键位
+Ui.GameSession.F8ShowKeys	F8 显示键位
+Ui.GameSession.F9Stop	    F9 停用映射
+Ui.GameSession.F9Look	    F9 控制视角
+Ui.GameSession.HoldAltToRelease	    按住 Alt 释放鼠标
+Ui.GameSession.ReleaseAltToLook	    松开 Alt 恢复视角
+Ui.GameSession.EscBack	    Esc 安卓返回
+Ui.GameSession.KeyMappingStopped	键鼠映射已停止。
+Ui.GameSession.TouchChannelDisconnected	独立触控通道已断开。
+Ui.GameSession.OrientationChangedRestartTheCurrentLayout	画面方向已变化，请在键鼠映射中重新启用当前布局。
+Ui.GameSession.CantLocateTheMirrorContent	无法定位投屏画面。
+Ui.UpdatePanel.Downloading	下载中
+Ui.UpdatePanel.UpdateReady	新版已就绪
+Ui.UpdatePanel.UpdateAvailable	发现新版本
+Ui.UpdatePanel.View	查看\s
+Ui.UpdatePanel.UsingTheseUpdatePreferencesForThis	更新偏好已用于本次运行，但未能保存。
+Ui.UpdatePanel.NeitherGitHubNorGiteeReturnedA	GitHub 和 Gitee 均未返回可用版本，请稍后重试。
+Ui.UpdatePanel.CouldntGetReleaseInformationFromRetry	无法从 {0} 获取版本信息。请重试或选择其他仓库。
+Ui.UpdatePanel.AppUpdates	随手投屏 · 软件更新
+Ui.UpdatePanel.CouldntOpenTheBrowserTryAgain	浏览器未能打开，请稍后再试。
+Ui.UpdatePanel.DownloadFrom	下载来源
+Ui.UpdatePanel.CheckOn	检查来源
+Ui.UpdatePanel.Selected	 已选中
+Ui.UpdatePanel.TryCNBFirstThenGitHubAnd	优先从 CNB 下载，失败时依次尝试 GitHub、Gitee。
+Ui.UpdatePanel.CheckGitHubFirstTryGiteeIf	优先检查 GitHub，连接失败时自动尝试 Gitee。
+Ui.UpdatePanel.DownloadOnlyFromAndVerifyIt	仅从 {0} 下载 {1}，并按 {2} 的校验值验证。
+Ui.UpdatePanel.CheckOnlyThisTimeStartupChecks	仅检查 {0}，不影响启动时的自动检查。
+Ui.UpdatePanel.Auto	自动
+Ui.UpdatePanel.DownloadInBackground	转到后台下载
+Ui.UpdatePanel.CheckingForUpdates	正在检查更新
+Ui.UpdatePanel.DownloadingUpdate	正在下载新版
+Ui.UpdatePanel.UpdateIncomplete	更新未完成
+Ui.UpdatePanel.YoureUpToDate	已是最新版本
+Ui.UpdatePanel.VersionPrefix	随手投屏\s\s
+Ui.UpdatePanel.CheckNow	开始检查
+Ui.UpdatePanel.CheckingGitHubIfUnavailableWellTry	正在检查 GitHub，连接失败时会自动尝试 Gitee…
+Ui.UpdatePanel.Checking	正在检查 {0}…
+Ui.UpdatePanel.ChangeSource	更换来源
+Ui.UpdatePanel.InstallerPassedSHA256VerificationContinuing	安装包已通过 SHA-256 校验。继续后将退出随手投屏，在原目录升级并自动启动。
+Ui.UpdatePanel.PairingsLayoutsAndSettingsWillBe	保留配对、键位和配置。新版成功启动后会清理本次替换的程序和临时安装包。
+Ui.UpdatePanel.InstallLater	稍后安装
+Ui.UpdatePanel.InstallAndRestart	安装并重启
+Ui.UpdatePanel.DownloadFromVerifiedWithSHA256	{0} 下载完成，已通过 SHA-256 校验。旧版和配置会保留。
+Ui.UpdatePanel.OpenFolder	打开所在文件夹
+Ui.UpdatePanel.QuitAndStartNewVersion	退出并启动新版
+Ui.UpdatePanel.AfterVerificationTheAppWillInstall	校验通过后将自动安装并重启随手投屏。选择后台下载可稍后安装。
+Ui.UpdatePanel.AfterTheDownloadStopMirroringAnd	下载完成后，请结束投屏并点「安装并重启」。
+Ui.UpdatePanel.CancelDownload	取消下载
+Ui.UpdatePanel.RunInBackground	后台下载
+Ui.UpdatePanel.NoUpdateNeeded	无需更新。
+Ui.UpdatePanel.CheckedOn	  检查来源 ·\s
+Ui.UpdatePanel.OK	知道了
+Ui.UpdatePanel.ChangeSource2	换源检查
+Ui.UpdatePanel.ReleaseNotesOriginal	更新说明（原文）
+Ui.UpdatePanel.PackageOrChecksumUnavailableCheckAnother	发布包或校验值暂不可用，请换源检查或前往发布页查看。
+Ui.UpdatePanel.OnlyTheInstallerWillDownloadNow	当前仅下载安装包，结束投屏或当前操作后再安装。
+Ui.UpdatePanel.TheAppWillUpgradeInPlace	安装版将在原目录升级并自动重启，保留配对、键位和配置。新版启动成功后清理被替换的程序。
+Ui.UpdatePanel.SkipVersion	跳过此版本
+Ui.UpdatePanel.RemindMeLater	稍后提醒
+Ui.UpdatePanel.DownloadOnly	仅下载
+Ui.UpdatePanel.UpdateNow	立即更新
+Ui.UpdatePanel.Open	前往 {0}
+Ui.UpdatePanel.DownloadCompleteVerifyingSHA256	下载完成，正在校验 SHA-256…
+Ui.UpdatePanel.ConnectingTo	正在连接 {0}…
+Ui.UpdatePanel.Downloading2	  ·  正在下载\s\s
+Ui.UpdatePanel.FileOrVersionCheckFailedUpdate	文件或版本校验失败，已停止更新。请稍后重新检查。
+Ui.UpdatePanel.DownloadFromFailedRetryOrChoose	{0} 下载失败。请重试或更换下载来源。
+Ui.UpdatePanel.DownloadInterruptedOrCouldntBeSaved	下载中断或无法保存，请检查网络与磁盘空间，或从发布页下载。
+Ui.UpdatePanel.DownloadIncompleteCheckYourNetworkAnd	下载未完成，请检查网络后重试，或从发布页下载。
+Ui.UpdatePanel.GoToHelpCheckForUpdates	 点「使用帮助 → 检查更新」重试。
+Ui.UpdatePanel.CouldntOpenTheFolderUseThe	无法打开文件夹，请按下方路径查找。
+Ui.UpdatePanel.FinishMirroringAndAnyActiveOperations	请先结束投屏和当前操作，再启动新版。
+Ui.UpdatePanel.InstallationHasChangedQuitAndReopen	安装状态已改变，请退出并重新打开随手投屏。
+Ui.UpdatePanel.OpenTheCurrentlyInstalledVersionTo	请打开当前安装版再更新，原版本和配置均已保留。
+Ui.UpdatePanel.TheFileIsMissingOrHas	文件已丢失或发生变化，请重新下载。
+Ui.UpdatePanel.TheNewVersionDidntStartThis	新版未启动，当前版本会保持运行。
+Ui.UpdateSource.NoReleaseNotesWereProvided	本次发布未提供更新说明。
+Ui.UpdateSource.InvalidStableReleaseInformation	无效的正式版本信息。
+Ui.UpdateSource.DownloadURLVerificationFailed	下载地址验证失败。
+Ui.UpdateSource.UnexpectedResponse	响应异常。
+Ui.UpdateSource.UnexpectedDownloadSize	下载大小异常。
+Ui.UpdateSource.IncompleteDownload	下载不完整。
+Ui.UpdateSource.TooManyRedirects	重定向次数过多。
+Ui.UpdateSource.CNBIsOnlyAvailableForDownloads	CNB 只提供下载。
+Ui.UpdateSource.PackageVerificationFailed	安装包校验失败。
+Ui.UpdateSource.TheInstallerDoesntMatchThisVersion	安装程序与版本不匹配。
+Ui.UpdateSource.MatchingExecutableNotFound	未找到对应的程序文件。
+Ui.UpdateSource.VersionMismatch	版本不匹配。
+Ui.UpdateSource.NoFileNameAvailable	没有可用的文件名。
+Ui.UpdateSource.CouldntMarkTheDownloadedFile	无法标记下载文件。
+Ui.UpdateSource.FileChangedAfterDownload	文件在下载后发生了变化。
+Ui.UpdateSource.CouldntStartTheNewVersion	无法启动新版。
+Ui.Profile.ChooseAFullFolderPathOn	请选择本机磁盘上的完整目录。
+Ui.Profile.ChooseAShorterPathToA	请使用较短的子目录，不要选择磁盘根目录。
+Ui.Profile.ThisFolderIsAlreadyInUse	已在使用这个目录。
+Ui.Profile.ALinkWasSkippedToProtect	为保护原文件，已跳过链接文件。
+Ui.Profile.TheDestinationAlreadyContainsSettingsConfirm	目标已包含配置，请确认后再迁移。
+Ui.Storage.FinishMirroringDownloadsAndAnyOther	请先结束投屏、下载或其他正在进行的操作，关闭打开的对话框，再点「使用帮助 → 卸载」。
+Ui.Storage.UninstallThisVersionInControlPanel	请从控制面板的「程序和功能」卸载当前安装版。
+Ui.Storage.ThisIsThePortableVersionRight	当前运行的是便携版。右键托盘图标选择「退出随手投屏」，再删除便携 EXE 即可。配置会保留。
+Ui.Storage.TheExecutableDoesntMatchTheInstallation	程序文件与安装记录不符，已取消卸载。
+Ui.Storage.CouldntStartTheUninstaller	无法启动卸载程序。
+Ui.Storage.NoConfirmedUninstallRequestFoundTry	未找到已确认的卸载请求，请从控制面板重新卸载。
+Ui.Storage.TheAppIsStillClosingTry	程序仍在退出，请稍后再试。
+Ui.Storage.TheInstalledVersionChangedTryUninstalling	安装版本已改变，请从控制面板重新卸载。
+Ui.Storage.WindowsCouldntDeleteThisTemporaryUninstaller	Windows 未能清除临时卸载文件，退出后可手动删除。\n
+Ui.Storage.UseDefault	恢复默认位置
+Ui.Storage.ConfigFolder	配置文件夹    ·\s\s\s\s
+Ui.Storage.Installed	安装版
+Ui.Storage.Portable	便携版
+Ui.Storage.SaveLocation	保存位置
+Ui.Storage.SelectSaveLocationToCopyYour	点「保存位置」复制现有配置，原文件会保留。
+Ui.Storage.CouldntApplyTheChangeOriginalSettings	操作失败，原配置仍保留。
+Ui.Storage.ChangeLocation	更改位置
+Ui.Storage.ChooseAFolderForSettingsAnd	选择存放配置和键位布局的目录
+Ui.Storage.SavedInTheNewLocationOriginal	已保存到新位置，原文件已保留。
+Ui.Storage.AppCleanUpOldVersions	随手投屏 · 清理旧版
+Ui.Storage.SearchTheAppFolderDesktopDownloads	检查程序目录、桌面、下载和更新目录，仅列出比 {0} 更早的程序与安装包。可添加其他文件夹，仅检查该层。
+Ui.Storage.AddFolder	添加文件夹
+Ui.Storage.MoveToRecycleBin	移至回收站
+Ui.Storage.Refresh	刷新
+Ui.Storage.Selected	已选 {0} / {1} 项
+Ui.Storage.CheckingFileVersions	正在核对文件版本…
+Ui.Storage.NoOldVersionsFound	没有找到可清理的旧版本。
+Ui.Storage.SomeFoldersCouldntBeRead	部分目录无法读取。
+Ui.Storage.ChooseAFolderToCheck	选择需要检查的文件夹
+Ui.Storage.Added	已添加\s
+Ui.Storage.SelectedFiles	{0} 个旧版文件
+Ui.Storage.MovedToRecycleBin	已移至回收站 {0} 项。
+Ui.Storage.OtherFilesChangedAreInUse	其他文件已更改、正被占用或无法回收。
+Ui.OldPackages.PortableZIP	便携压缩包
+Ui.OldPackages.Installer	安装包
+Ui.OldPackages.OldApp	旧版程序
+Ui.Prompt.AlsoDeleteSettingsAndKeyLayouts	同时删除本机配置和键位
+Ui.Prompt.IncludesPortableSettingsAndTheCurrent	包括便携版设置和当前自定义位置的配置。删除后无法恢复，取消勾选可保留。
+Ui.Prompt.DontSave	不保存
+Ui.AppPrompt.SettingsFoundInDestination	目标文件夹已有配置
+Ui.AppPrompt.ExistingSettingsWillBeBackedUp	将在目标目录新建备份文件夹，保留已有配置，再复制当前设置。原目录也会保留。\n
+Ui.AppPrompt.BackUpAndMove	备份并迁移
+Ui.AppPrompt.MoveToRecycleBin	移至回收站？
+Ui.AppPrompt.OnlyTheWillBeMovedThe	仅处理已勾选的 {0}。保留当前程序、键位布局和其他配置。
+Ui.AppPrompt.PreviousVersionRestored	已恢复原版本
+Ui.AppPrompt.CouldntOpenConfigFolder	无法打开配置文件夹
+Ui.AppPrompt.AppUninstalled	已卸载随手投屏
+Ui.AppPrompt.UninstallIncomplete	未能完成卸载
+Ui.AppPrompt.UninstallInformation	卸载说明
+Ui.AppPrompt.Finish	完成
+Ui.AppPrompt.YouCanNowReinstallApp	\n现在可以重新安装随手投屏。
+Ui.AppPrompt.UninstallApp	卸载随手投屏？
+Ui.AppPrompt.RemoveTheInstalledAppShortcutsMirror	移除安装的程序、快捷方式、投屏组件和更新缓存。保留单独下载的文件、个人备份和共享 ADB 密钥。\n
+Ui.AppPrompt.RemoveAll	彻底卸载
+Ui.AppPrompt.KeepSettingsAndUninstall	保留配置并卸载
+Ui.AppPrompt.DeleteLayout	删除布局？
+Ui.AppPrompt.WillBeDeletedOtherLayoutsAnd	将删除「{0}」。其他布局和已导出的文件不受影响。
+Ui.AppPrompt.DeleteLayout2	删除布局
+Ui.AppPrompt.SaveLayoutChanges	要保存布局更改吗？
+Ui.AppPrompt.SaveBeforeClosingToKeepYour	关闭前保存，即可在下次打开时继续使用这些布局。选择「不保存」将放弃本次修改。
+Ui.AppPrompt.ReplaceExistingFile	替换已有文件？
+Ui.AppPrompt.AlreadyExistsReplacingItWillOverwrite	「{0}」已存在。替换会覆盖原文件。
+Ui.AppPrompt.ReplaceFile	替换文件
+Ui.AppPrompt.AppIsRunning	随手投屏已在运行
+Ui.AppPrompt.SwitchToTheOpenWindowOr	请切换到已打开的窗口，或点击任务栏托盘里的随手投屏图标。
+Ui.AppPrompt.AppFailedToStart	随手投屏启动失败
+Ui.AppPrompt.CheckThatAllAppFilesAre	请检查程序文件是否完整。
+Ui.AppPrompt.ClosesInS	{0} 秒后自动关闭
+Ui.Setup.AppSetup	随手投屏 · 安装向导
+Ui.Setup.Setup	安装向导
+Ui.Setup.ChooseAFolderYouCanWrite	选择一个当前账户可写的文件夹。安装后，配置文件默认与程序保存在同一目录。
+Ui.Setup.InstallFolder	安装位置
+Ui.Setup.Browse	浏览…
+Ui.Setup.ChooseWhereToStartAppShortcuts	选择从哪里打开随手投屏。升级后，已创建的快捷方式将指向新版。
+Ui.Setup.CreateADesktopShortcut	在桌面创建快捷方式
+Ui.Setup.AddToTheStartMenu	添加到开始菜单
+Ui.Setup.ChooseAnInstallationFolderUseAn	请选择安装位置。首次安装请使用空目录。
+Ui.Setup.AppVSetup	随手投屏 v{0} · 安装向导
+Ui.Setup.Installer	   ·   安装版
+Ui.Setup.ForAFirstInstallChooseAn	首次安装请选择空文件夹。会复制本机便携版的键位和偏好设置，原配置保留。
+Ui.Setup.ExistingInstallationFoundItWillBe	检测到已安装版本，将在原位置升级，保留已有配置。
+Ui.Setup.Shortcuts	快捷方式
+Ui.Setup.Confirm	确认安装
+Ui.Setup.Complete	安装完成
+Ui.Setup.ChooseInstallFolder	选择安装位置
+Ui.Setup.CreateShortcuts	创建快捷方式
+Ui.Setup.ReadyToInstallApp	准备安装随手投屏
+Ui.Setup.Shortcuts2	快捷方式\s\s\s\s
+Ui.Setup.DesktopStartMenu	桌面、开始菜单
+Ui.Setup.StartMenu	开始菜单
+Ui.Setup.None	不创建
+Ui.Setup.AppVIsInstalledHere	随手投屏 v{0} 已安装到以下位置。
+Ui.Setup.ReviewYourChoicesAndSelectInstall	确认以下选项后，点「安装」为当前 Windows 账户安装。
+Ui.Setup.UninstallFromHelpOrControlPanel	可从「使用帮助」或控制面板卸载，按需保留配置。
+Ui.Setup.IfAppIsRunningQuitIt	安装前请从系统托盘退出正在运行的随手投屏。
+Ui.Setup.OpenApp	启动随手投屏
+Ui.Setup.Install	安装
+Ui.Setup.Next	下一步  →
+Ui.Setup.AppIsRunningInstallingOrUninstalling	随手投屏正在运行或安装、卸载中。请关闭相关窗口或从托盘退出后重试。
+Ui.Installation.ADifferentShortcutHasThisName	已有其他同名快捷方式，请先改名或取消勾选。\n
+Ui.Installation.AlreadyInstalledInToChangeThe	本机已安装到 {0}。如需更换安装位置，请先卸载原安装版。
+Ui.Installation.ANewerVersionIsInstalledUse	电脑已安装更高版本，请使用新版安装包。
+Ui.Installation.ThisFolderStoresPortableSettingsChoose	此目录用于便携版配置，请另选安装目录。
+Ui.Installation.ChooseAnEmptyFolderOrCreate	请选择空文件夹，或在此目录下新建随手投屏子文件夹。
+Ui.Installation.InstallationPathsDontMatch	安装路径不一致。
+Ui.Installation.InstallerPayloadVersionMismatch	安装文件版本不匹配。
+Ui.Installation.ADifferentExecutableHasTheSame	已有同名但内容不同的程序，请先备份并移开该文件。
+Ui.Installation.ADifferentShortcutHasThisName2	已有其他同名快捷方式。请先改名或取消勾选。\n
+Ui.Installation.InstallationDetailsChangedReopenTheUninstaller	安装信息已改变，请重新打开卸载程序。
+Ui.Installation.InconsistentInstallationDetails	安装信息不一致。
+Ui.Installation.InstalledFilesChangedTheAppAnd	安装文件已改变，未移除程序或快捷方式。
+Ui.Upgrade.CouldntStartTheUpdater	未能启动更新程序。
+Ui.Upgrade.TheInstallationRecordChangedCheckFor	当前安装记录已变化，请重新检查更新。
+Ui.Upgrade.TheOriginalExecutableFailedVerification	原程序校验失败。
+Ui.Upgrade.StartTheUpdateFromTheCurrently	请从当前安装版启动更新。
+Ui.Upgrade.InstallerUnresponsiveKeepingTheCurrentVersion	安装程序没有响应，仍在使用当前版本。
+Ui.Removal.UninstallStoppedTheInstallationPathContains	安装路径包含链接或不可访问，已停止卸载。
+Ui.Removal.RemovedTheInstalledAppShortcutsAnd	已移除安装版、快捷方式和可识别的配置及键位。
+Ui.Removal.RemovedTheInstalledAppAndShortcuts	已移除安装版和快捷方式。键位布局和其他配置已保留。
+Ui.Removal.TheseLocationsStillContainOtherFiles	\n以下位置仍有其他文件或备份，已保留。\n
+Ui.Bridge.ComponentVerificationFailedCopyTheApp	组件校验失败，请重新复制软件。
+Ui.Bridge.ComponentsWereNotFullyExtracted	组件解压不完整。
+Ui.Bridge.VirtualMouseComponentsAreIncomplete	虚拟鼠标组件不完整。
+Ui.Bridge.ConnectionTimedOutCheckThatBoth	连接超时。请确认两台设备在同一局域网，重新核对手机上的端口。
+Ui.Bridge.DebuggingServiceUnresponsiveTryAgainLater	调试服务未响应，请稍后重试。
+Ui.Bridge.CouldntStartADBCheckWhetherAnother	无法启动 ADB。请确认其他手机助手没有占用本机调试服务。
+Ui.Bridge.CantReadTheDeviceListCheck	无法读取设备列表，请检查 ADB 服务。
+Ui.Bridge.MirroringDidntStartUnlockThePhone	投屏没有启动，请解锁手机，确认无线调试仍开启后重试。
+Ui.AdbSession.AppIsClosing	随手投屏正在退出。
+Ui.AdbSession.CouldntCreateASeparateADBSession	无法创建独立的 ADB 会话。
+Ui.AdbSession.CouldntManageTheADBProcessIndependently	无法独立管理 ADB 进程。
+Ui.AdbSession.TheSeparateADBServiceIsntReady	独立 ADB 服务未就绪，请重新检查。

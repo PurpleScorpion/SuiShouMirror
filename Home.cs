@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -22,9 +22,12 @@ internal partial class Wizard {
         if(!name.StartsWith("adb-"))return "";
         using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(name))).Replace("-","");
     }
+    static string DeviceLabel(Phone p){
+        return (p.Display??p.Name??"").Split(new[]{"     ·     "},StringSplitOptions.None)[0].Trim();
+    }
     static string Model(Phone p){
-        var label=(p.Display??p.Name??"").Split(new[]{"     ·     "},StringSplitOptions.None)[0].Trim();
-        return string.IsNullOrEmpty(label)?"Android 手机":label;
+        var label=DeviceLabel(p);
+        return string.IsNullOrEmpty(label)?L.T("Ui.Home.AndroidPhone"):label;
     }
     void ReadLast(){
         try {
@@ -36,7 +39,7 @@ internal partial class Wizard {
     }
     void Remember(Phone p){
         var key=p==null?"":Fingerprint(p.Id);
-        var label=p==null?"":Model(p).Replace("\r"," ").Replace("\n"," ");
+        var label=p==null?"":DeviceLabel(p).Replace("\r"," ").Replace("\n"," ");
         if(hasRecord&&lastKey==key&&lastModel==label)return;
         lastModel=label;lastKey=key;hasRecord=true;
         try{
@@ -45,14 +48,22 @@ internal partial class Wizard {
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
     Action<string> openRepository=url=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
-    void SetupRepository(string platform,string url){
+    void RepositoryLabels(){
+        RepositoryLabel("GitHub",MirrorRelease.GitHubRepo);
+        RepositoryLabel("Gitee",MirrorRelease.GiteeRepo);
+        RepositoryLabel("CNB",MirrorRelease.CNBRepo);
+    }
+    void RepositoryLabel(string platform,string url){
         var button=Find<Button>(platform+"Link");
-        button.ToolTip="打开 "+platform+" 开源仓库\n"+url;
-        System.Windows.Automation.AutomationProperties.SetName(button,"打开 "+platform+" 开源仓库");
-        button.Click+=delegate{
+        button.ToolTip=L.F("Ui.Home.OpenTheProjectOn",platform)+"\n"+url;
+        System.Windows.Automation.AutomationProperties.SetName(button,L.F("Ui.Home.OpenTheProjectOn",platform));
+    }
+    void SetupRepository(string platform,string url){
+        RepositoryLabel(platform,url);
+        Find<Button>(platform+"Link").Click+=delegate{
             try{openRepository(url);}
-            catch(System.ComponentModel.Win32Exception){Note("无法打开浏览器，请访问 "+url);}
-            catch(InvalidOperationException){Note("无法打开浏览器，请访问 "+url);}
+            catch(System.ComponentModel.Win32Exception){Note(L.T("Ui.Home.CouldntOpenTheBrowserVisit")+url);}
+            catch(InvalidOperationException){Note(L.T("Ui.Home.CouldntOpenTheBrowserVisit")+url);}
         };
     }
     static void SetupButtonFocus(Window window){
@@ -71,14 +82,18 @@ internal partial class Wizard {
         window.PreviewTouchDown+=delegate{setRing(Brushes.Transparent);};
         window.Deactivated+=delegate{setRing(Brushes.Transparent);};
     }
+    void FitHome(double width){
+        // Leave enough room for full action labels when the window is narrow.
+        bool compact=width<850;
+        foreach(string name in new[]{"GameIcon","HelpIcon","FilesIcon"})
+            Find<FrameworkElement>(name).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+        Find<TextBlock>("Requirements").Visibility=compact&&!L.Chinese?Visibility.Collapsed:Visibility.Visible;
+        Find<TextBlock>("TrayHint").FontSize=compact?12:13;
+        Find<StackPanel>("MouseSummary").Visibility=width<810&&!L.Chinese?Visibility.Collapsed:Visibility.Visible;
+    }
     void HomeSetup(){
         SetupButtonFocus(win);
-        Find<Grid>("Home").SizeChanged+=delegate(object sender,SizeChangedEventArgs e){
-            // Keep the action labels legible when the header has little space.
-            bool compact=e.NewSize.Width<850;
-            foreach(string name in new[]{"GameIcon","HelpIcon","FilesIcon"})
-                Find<FrameworkElement>(name).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
-        };
+        Find<Grid>("Home").SizeChanged+=delegate(object sender,SizeChangedEventArgs e){FitHome(e.NewSize.Width);};
         SetupRepository("GitHub",MirrorRelease.GitHubRepo);
         SetupRepository("Gitee",MirrorRelease.GiteeRepo);
         SetupRepository("CNB",MirrorRelease.CNBRepo);
@@ -118,8 +133,8 @@ internal partial class Wizard {
                 var value=btn.Tag as string;
                 if(string.IsNullOrEmpty(value))return;
                 ResetCopyButtons();
-                try{Clipboard.SetText(value);btn.Content="已复制";}
-                catch(System.Runtime.InteropServices.ExternalException){btn.Content="请重试";}
+                try{Clipboard.SetText(value);btn.Content=L.T("Ui.Home.Copied");}
+                catch(System.Runtime.InteropServices.ExternalException){btn.Content=L.T("Ui.Home.TryAgain");}
                 copyReset.Start();
             };
         }
@@ -128,7 +143,7 @@ internal partial class Wizard {
     }
     void ResetCopyButtons(){
         copyReset.Stop();
-        Find<Button>("CopyPhone").Content=Find<Button>("CopyPc").Content="复制";
+        Find<Button>("CopyPhone").Content=Find<Button>("CopyPc").Content=L.T("Ui.Wizard.Copy");
     }
     void ShowDetails(Phone device){
         detailDevice=device;
@@ -148,7 +163,7 @@ internal partial class Wizard {
     void DetailAddress(string id,string value,string missing){
         var label=Find<TextBlock>("Detail"+id);
         var copy=Find<Button>("Copy"+id);
-        if(!object.Equals(copy.Tag,value))copy.Content="复制";
+        if(!object.Equals(copy.Tag,value))copy.Content=L.T("Ui.Wizard.Copy");
         bool available=!string.IsNullOrWhiteSpace(value);
         label.Text=available?value:missing;
         label.FontSize=available?18:14;
@@ -164,12 +179,12 @@ internal partial class Wizard {
         var model=Find<TextBlock>("DetailModel");
         model.Text=Model(detailDevice);model.ToolTip=model.Text;
         var state=Find<TextBlock>("DetailStatus");
-        state.Text=live!=null?"无线调试已连接":"连接已断开";
+        state.Text=live!=null?L.T("Ui.Wizard.WirelessDebuggingConnected"):L.T("Ui.Home.Disconnected");
         state.Foreground=C(live!=null?"B8F9DC":"FFE2A6");
         Find<System.Windows.Shapes.Ellipse>("DetailDot").Fill=C(live!=null?"81F4BF":"FFC572");
-        DetailAddress("Phone",live==null?null:Bridge.Address(live,snapshot),live==null?"手机已离线":"暂未获取地址");
+        DetailAddress("Phone",live==null?null:Bridge.Address(live,snapshot),live==null?L.T("Ui.Home.PhoneOffline"):L.T("Ui.Home.AddressUnavailable"));
         var ips=LocalIps();
-        DetailAddress("Pc",ips.Length==0?null:string.Join(Environment.NewLine,ips),"暂未获取地址");
+        DetailAddress("Pc",ips.Length==0?null:string.Join(Environment.NewLine,ips),L.T("Ui.Home.AddressUnavailable"));
     }
 
     void StartAdding(){
@@ -177,19 +192,19 @@ internal partial class Wizard {
     }
     void ManualHome(){
         homeManual=true;waitManual=false;adding=false;
-        Layout(2,"手动连接已配对的手机","打开手机「无线调试」主页，输入当前的 IP 地址和端口。");
+        Layout(2,L.T("Ui.Home.ConnectAPairedPhoneManually"),L.T("Ui.Home.EnterTheIPAddressAndPort"));
         Find<Border>("GuideBar").Visibility=Visibility.Collapsed;
         Grid.SetColumn(Find<Grid>("GuideContent"),0);Grid.SetColumnSpan(Find<Grid>("GuideContent"),2);
         Find<Grid>("GuideContent").MaxWidth=680;
-        Find<TextBlock>("Kicker").Text="随手投屏    /    我的设备";
-        var wireless=Txt("请填写手机当前显示的连接地址，端口可能会随重连而改变。",14);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
-        manualBox=Field("手机当前的 IP 地址和端口");
+        Find<TextBlock>("Kicker").Text=L.T("Ui.Home.AppMyDevices");
+        var wireless=Txt(L.T("Ui.Home.UseTheCurrentAddressOnThe"),14);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
+        manualBox=Field(L.T("Ui.Home.PhoneIPAddressAndPort"));
         var addresses=snapshot.Services.Where(s=>s.Kind=="connect").ToList();
         var known=addresses.FirstOrDefault(s=>lastKey!=""&&Fingerprint(s.Name)==lastKey);
         if(known!=null)manualBox.Text=known.Address;
         else if(addresses.Count==1)manualBox.Text=addresses[0].Address;
-        Item("i","找不到本机授权？","若这台电脑已从手机的已配对设备中移除，请返回首页，点「配对新手机」重新授权。");
-        Bar("返回首页",Ready,"连接手机",()=>ConnectEntered());
+        Item("i",L.T("Ui.Home.PCMissingFromPairedDevices"),L.T("Ui.Home.IfYouRemovedThisPCOn"));
+        Bar(L.T("Ui.Home.BackToHome"),Ready,L.T("Ui.Home.Connect"),()=>ConnectEntered());
         manualBox.Focus();
     }
     void SetPane(string pane){
@@ -221,15 +236,15 @@ internal partial class Wizard {
         ModeBar();UpdateCapabilityLabel();
         if(online&&!selected.Info.Blocked)Remember(selected);
         bool waiting=hasRecord&&!online;
-        Find<TextBlock>("LiveText").Text=online?"已配对  ·  已连接":waiting?"等待手机上线":"还没有连接手机";
+        Find<TextBlock>("LiveText").Text=online?L.T("Ui.Home.PairedConnected"):waiting?L.T("Ui.Home.WaitingForPhone"):L.T("Ui.Home.NoPhoneConnected");
         Find<TextBlock>("LiveText").Foreground=C(waiting?"FFE2A6":"B2FADB");
         Find<System.Windows.Shapes.Ellipse>("LiveDot").Fill=C(waiting?"FFC572":"8BF2C0");
-        Find<TextBlock>("Model").Text=online?Model(selected):waiting?(lastModel==""?"已配对的手机":lastModel):"连接你的手机";
+        Find<TextBlock>("Model").Text=online?Model(selected):waiting?(lastModel==""?L.T("Ui.Home.PairedPhone"):lastModel):L.T("Ui.Home.ConnectYourPhone");
         Find<TextBlock>("Model").ToolTip=Find<TextBlock>("Model").Text;
         string ep=online?Bridge.Address(selected,snapshot):null;
         Find<TextBlock>("Details").Text=online?selected.Info.SystemLabel+(ep==null?"":"    ·    "+ep.Split(':')[0]):
-            waiting?"请连接同一 Wi-Fi 并打开无线调试，正在自动查找…":"已配对设备将自动连接，首次使用请先配对。";
-        Find<Button>("HomeAction").Content=online?"连接详情   ›":waiting?"手动连接   ›":"开始配对   ›";
+            waiting?L.T("Ui.Home.UseTheSameWiFiAnd"):L.T("Ui.Home.PairedPhonesConnectAutomaticallyPairA");
+        Find<Button>("HomeAction").Content=online?L.T("Ui.Home.Details"):waiting?L.T("Ui.Home.ConnectManually"):L.T("Ui.Home.StartPairing");
         Find<Button>("KnownManual").Visibility=(!hasRecord&&!online)?Visibility.Visible:Visibility.Collapsed;
         UpdateCards();
         Find<FrameworkElement>("SuccessStamp").Visibility=online?Visibility.Visible:Visibility.Collapsed;
@@ -239,7 +254,7 @@ internal partial class Wizard {
         RefreshApps();
         if(online&&selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         if(all.Count>1){CardHint();return;}
-        Note(online?ModeHint():waiting?"若手机已取消对本机的授权，请点「配对新手机」重新配对。":"如果手机已向本机授权，也可以手动输入连接地址。",false);
+        Note(online?ModeHint():waiting?L.T("Ui.Home.IfYouRevokedThisPCsAccess"):L.T("Ui.Home.IfYourPhoneAlreadyTrustsThis"),false);
     }
     static string Signature(Snapshot s){
         return string.Join("|",s.Phones.Select(x=>x.Id+"#"+x.Transport+"#"+x.Info.SystemLabel+"#"+x.Info.Status+"="+x.Display+"@"+Bridge.Address(x,s)).OrderBy(x=>x));

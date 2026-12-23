@@ -1,0 +1,959 @@
+Ui.LanguageMenu.SwitchLanguage	Switch language
+Ui.LanguageMenu.Language	Language
+Ui.LanguageMenu.FollowPCTimeZone	Follow PC time zone
+Ui.LanguageMenu.AutoHint	On first launch, the app uses your PC’s time zone. Unknown zones use English.
+Ui.LanguageMenu.Selected	, selected
+Ui.Wizard.ProductName	SuiShouMirror
+Ui.Wizard.BackToDevices	←  Back to devices
+Ui.Wizard.HelpAndSafety	Help and safety
+Ui.Wizard.Android11WirelessDebugging	Android 11+  ·  Wireless debugging
+Ui.Wizard.CheckingConnection	Checking connection
+Ui.Wizard.PreparingToMirror	Preparing to mirror
+Ui.Wizard.CheckingLocalComponentsFirstLaunchMay	Checking local components. First launch may take a few seconds.
+Ui.Wizard.Details	Details  ›
+Ui.Wizard.ShowWindow	Show window  ↗
+Ui.Wizard.CurrentVersionAndUpdates	Current version and updates
+Ui.Wizard.ConnectAPhoneToDragFiles	Connect a phone to drag files and folders in either direction
+Ui.Wizard.Files	Files
+Ui.Wizard.EditImportOrSharePortraitAnd	Edit, import or share portrait and landscape key layouts
+Ui.Wizard.KeyMapping	Key mapping
+Ui.Wizard.Help	Help
+Ui.Wizard.PairPhone	Pair phone
+Ui.Wizard.MyDevices	My devices
+Ui.Wizard.TileAllMirrorWindowsOnThis	Tile all mirror windows on this screen
+Ui.Wizard.TileWindows	Tile windows
+Ui.Wizard.PreviousDevices	Previous devices
+Ui.Wizard.NextDevices	Next devices
+Ui.Wizard.ConnectManually	Connect manually
+Ui.Wizard.Mirroring	Mirroring
+Ui.Wizard.ScreenOff	Screen off
+Ui.Wizard.WakeScreen	Wake screen
+Ui.Wizard.KeepOnTop	Keep on top
+Ui.Wizard.ChooseAControlModeOrAdjust	Choose a control mode or adjust mouse speed
+Ui.Wizard.Advanced	Advanced
+Ui.Wizard.MirrorControl	Mirror & control
+Ui.Wizard.ClickDragAndSwipeWithThe	Click, drag and swipe with the mouse
+Ui.Wizard.ViewOnly	View only
+Ui.Wizard.WatchTheScreenWithoutControllingThe	Watch the screen without controlling the phone
+Ui.Wizard.QuickLaunch	Quick launch
+Ui.Wizard.CheckWhichAppsAreInstalledOn	Check which apps are installed on this phone
+Ui.Wizard.CheckAgain	Check again
+Ui.Wizard.FanqieReader	Fanqie Reader
+Ui.Wizard.Douyin	Douyin
+Ui.Wizard.Hongguo	Hongguo
+Ui.Wizard.Bilibili	Bilibili
+Ui.Wizard.GenshinImpact	Genshin Impact
+Ui.Wizard.CloseToTrayRightClickThe	Close to tray. Right-click to quit.
+Ui.Wizard.OpenSource	Open source
+Ui.Wizard.LookingForPairedPhones	Looking for paired phones…
+Ui.Wizard.ConnectionDetails	Connection details
+Ui.Wizard.WirelessDebuggingConnected	Wireless debugging connected
+Ui.Wizard.CloseEsc	Close (Esc)
+Ui.Wizard.CloseConnectionDetails	Close connection details
+Ui.Wizard.CopyThePhonesConnectionAddress	Copy the phone’s connection address
+Ui.Wizard.Copy	Copy
+Ui.Wizard.PhoneIPAndPort	Phone IP and port
+Ui.Wizard.CopyPCIP	Copy PC IP
+Ui.Wizard.PCIP	PC IP
+Ui.Wizard.Compatibility	Compatibility
+Ui.Wizard.HowDoIRevokeThisPCs	How do I revoke this PC’s access?
+Ui.Wizard.OnYourPhoneGoToWireless	On your phone, go to Wireless debugging → Paired devices. Tap this PC and choose Forget.
+Ui.Wizard.CloseAdvancedSettings	Close advanced settings
+Ui.Home.AndroidPhone	Android phone
+Ui.Home.OpenTheProjectOn	Open the project on {0}
+Ui.Home.CouldntOpenTheBrowserVisit	Couldn’t open the browser. Visit\s
+Ui.Home.Copied	Copied
+Ui.Home.TryAgain	Try again
+Ui.Home.Disconnected	Disconnected
+Ui.Home.PhoneOffline	Phone offline
+Ui.Home.AddressUnavailable	Address unavailable
+Ui.Home.ConnectAPairedPhoneManually	Connect a paired phone manually
+Ui.Home.EnterTheIPAddressAndPort	Enter the IP address and port on your phone’s main Wireless debugging page.
+Ui.Home.AppMyDevices	SuiShouMirror    /    My devices
+Ui.Home.UseTheCurrentAddressOnThe	Use the current address on the phone. The port can change when you reconnect.
+Ui.Home.PhoneIPAddressAndPort	Phone IP address and port
+Ui.Home.PCMissingFromPairedDevices	PC missing from Paired devices?
+Ui.Home.IfYouRemovedThisPCOn	If you removed this PC on your phone, go back and select Pair phone to authorize it again.
+Ui.Home.BackToHome	Back to home
+Ui.Home.Connect	Connect
+Ui.Home.PairedConnected	Paired  ·  Connected
+Ui.Home.WaitingForPhone	Waiting for phone
+Ui.Home.NoPhoneConnected	No phone connected
+Ui.Home.PairedPhone	Paired phone
+Ui.Home.ConnectYourPhone	Connect your phone
+Ui.Home.UseTheSameWiFiAnd	Use the same Wi-Fi and enable Wireless debugging. Searching…
+Ui.Home.PairedPhonesConnectAutomaticallyPairA	Paired phones connect automatically. Pair a new phone to get started.
+Ui.Home.Details	Details   ›
+Ui.Home.ConnectManually	Connect manually   ›
+Ui.Home.StartPairing	Start pairing   ›
+Ui.Home.IfYouRevokedThisPCsAccess	If you revoked this PC’s access, select Pair phone to pair again.
+Ui.Home.IfYourPhoneAlreadyTrustsThis	If your phone already trusts this PC, you can enter the connection address manually.
+Ui.Wizard.QuitAppFromTheSystemTray	Quit SuiShouMirror from the system tray, then try again in Control Panel.
+Ui.Wizard.CouldntSwitchToTheNewVersion	Couldn’t switch to the new version.
+Ui.Wizard.TheNewVersionFailedToInstall	The new version failed to install or start. Restored {0}. Check free disk space and folder permissions, then try again.
+Ui.Wizard.WindowTitle	SuiShouMirror\s
+Ui.Wizard.CouldntSaveYourLanguagePreference	Couldn’t save your language preference.\s
+Ui.Wizard.PhoneBrand	Phone brand
+Ui.Wizard.WirelessDebugging	Wireless debugging
+Ui.Wizard.ScanToPair	Scan to pair
+Ui.Wizard.AndroidSetup	Android setup
+Ui.Wizard.Setup	  ·  Setup
+Ui.Wizard.ConnectedPhones	Connected phones · {0}
+Ui.Wizard.WaitingForAPhone	Waiting for a phone
+Ui.Wizard.CouldntStart	Couldn’t start
+Ui.Wizard.CheckAvailableDiskSpaceTheDebugging	Check available disk space, the debugging service and the app files, then try again.
+Ui.Wizard.TryAgain	Try again
+Ui.Wizard.PCIP2	PC IP\s\s
+Ui.Wizard.CheckYourPCsNetworkConnection	Check your PC’s network connection
+Ui.Wizard.DebuggingServiceFoundReadyToScan	Debugging service found. Ready to scan
+Ui.Wizard.WaitingForWirelessDebugging	Waiting for wireless debugging
+Ui.Wizard.Seconds	 s
+Ui.Wizard.YourPhoneIsShowingASix	Your phone is showing a six-digit code. Select Use pairing code below, or use the QR scanner in Wireless debugging.
+Ui.Wizard.NoRequestYetCheckThatBoth	No request yet. Check that both devices use the same Wi-Fi and Wireless debugging is on, or use a pairing code.
+Ui.Wizard.UseTheScannerInWirelessDebugging	Use the scanner in Wireless debugging
+Ui.Wizard.TheCameraWeChatAndOtherQR	The camera, WeChat and other QR scanners won’t work.
+Ui.Wizard.StepSettings	①  Settings →\s
+Ui.Wizard.StepWireless	②  Open Wireless debugging
+Ui.Wizard.StepScan	③  Tap Pair device with QR code
+Ui.Wizard.RefreshQRCode	Refresh QR code
+Ui.Wizard.ScanningLetsThisPCDebugYour	Scanning lets this PC debug your phone. Keep this QR code private. No scanner? Select Use pairing code.
+Ui.Wizard.Back	Back
+Ui.Wizard.UsePairingCode	Use pairing code
+Ui.Wizard.AlreadyPairedConnect	Already paired? Connect
+Ui.Wizard.EnterTheSixDigitPairingCode	Enter the six-digit pairing code
+Ui.Wizard.InWirelessDebuggingTapPairDevice	In Wireless debugging, tap Pair device with pairing code. Keep the dialog open.
+Ui.Wizard.IPAddressAndPortInThe	IP address and port in the pairing dialog
+Ui.Wizard.CheckTheAddressIfItFills	Check the address if it fills in automatically, e.g. 192.168.1.8:37123.
+Ui.Wizard.SixDigitWiFiPairingCode	Six-digit Wi-Fi pairing code
+Ui.Wizard.EnterTheCodeOnlyOnThis	Enter the code only on this PC. Pairing allows this PC to debug your phone. The code is never saved.
+Ui.Wizard.PairAndConnect	Pair and connect
+Ui.Wizard.EnterTheIPv4AddressAndPort	Enter the IPv4 address and port from the pairing dialog, separated by a colon.
+Ui.Wizard.ThePairingCodeMustBeSix	The pairing code must be six digits.
+Ui.Wizard.ConnectAPairedPhone	Connect a paired phone
+Ui.Wizard.UseTheConnectionPortOnThe	Use the connection port on the main Wireless debugging page. The temporary port in the pairing dialog is only for pairing.
+Ui.Wizard.IPAddressAndPortOnThe	IP address and port on the Wireless debugging page
+Ui.Wizard.ThePortMayChangeEachTime	The port may change each time you enable debugging
+Ui.Wizard.ExampleAddress19216818	Example address 192.168.1.8:43210. Use the address on your phone. If this PC is missing from Paired devices, pair it first using a QR code or pairing code.
+Ui.Wizard.EnterTheFullIPv4AddressAnd	Enter the full IPv4 address and port, e.g. 192.168.1.8:43210.
+Ui.Wizard.Connecting	Connecting…
+Ui.Wizard.CouldntConnectCheckPairingTheCurrent	Couldn’t connect. Check pairing, the current port, Wi-Fi and network isolation settings.
+Ui.Wizard.ConnectedNextTimeYouEnableWireless	Connected. Next time you enable Wireless debugging, this PC will look for the phone automatically.
+Ui.Wizard.PairedKeepWirelessDebuggingOnAnd	Paired. Keep Wireless debugging on and enter the current connection port.
+Ui.Wizard.PairingKeepYourPhoneAwake	Pairing… Keep your phone awake.
+Ui.Wizard.PairingFailedReopenThePairingDialog	Pairing failed. Reopen the pairing dialog on your phone or refresh the QR code, then try again.
+Ui.Wizard.PairedLookingForTheConnectionPort	Paired. Looking for the connection port…
+Ui.Wizard.PairedCheckTheAddressOnThe	Paired. Check the address on the main Wireless debugging page.
+Ui.Wizard.PairedCheckTheConnectionAddress	Paired. Check the connection address.
+Ui.Wizard.QRCodeRefreshedScanTheNew	QR code refreshed. Scan the new code.
+Ui.Wizard.DiscoveryUnavailableCheckThatWirelessDebugging	Discovery unavailable. Check that Wireless debugging is on, or connect manually.
+Ui.Wizard.PhoneMirrorViewOnly	Phone mirror (view only)
+Ui.Wizard.CheckingPhoneStatus	Checking phone status…
+Ui.Wizard.YoureInViewOnlyModeClose	You’re in view-only mode. Close this phone’s mirror window before opening an app.
+Ui.Wizard.IsntInstalledOnThisPhone	{0} isn’t installed on this phone.
+Ui.Wizard.CantCheckAppsUnlockYourPhone	Can’t check apps. Unlock your phone and try again.
+Ui.Wizard.CouldntOpenCheckThatItsAvailable	Couldn’t open {0}. Check that it’s available on your phone.
+Ui.Wizard.TheMirrorWindowClosedStartMirroring	The mirror window closed. Start mirroring again.
+Ui.Wizard.OpenedInTheCurrentMirrorWindow	Opened {0} in the current mirror window.
+Ui.Wizard.ThisPhoneIsAlreadyMirroredClose	This phone is already mirrored. Close its window to change modes. Other phones will stay connected.
+Ui.Wizard.SwitchedToThisPhonesMirrorWindow	Switched to this phone’s mirror window.
+Ui.Wizard.SwitchedToTheExistingFanqieReader	Switched to the existing Fanqie Reader window.
+Ui.Wizard.PhoneNotReadyUnlockItAnd	Phone not ready. Unlock it and check Wireless debugging.
+Ui.Wizard.VirtualInputIsUnavailableAndDirect	Virtual input is unavailable and direct touch is blocked. Select View only or see Advanced for help.
+Ui.Wizard.Opening	Opening {0}…
+Ui.Wizard.VirtualInputUnavailableUsingDirectTouch	Virtual input unavailable. Using direct touch for this session. Your saved preference is unchanged.
+Ui.Wizard.MirroringStartedCheckingTheVirtualInput	Mirroring started. Checking the virtual input device…
+Ui.Wizard.StartedCloseTheMirrorWindowTo	Started {0}. Close the mirror window to end this session.
+Ui.Apps.China	CN
+Ui.Apps.GlobalEdition	Global
+Ui.Apps.Checking	Checking…
+Ui.Apps.Offline	Offline
+Ui.Apps.Unsupported	Unsupported
+Ui.Apps.Installed	Installed
+Ui.Apps.NotInstalled	Not installed
+Ui.Apps.CheckFailed	Check failed
+Ui.Apps.EditionInstalled	Installed · {0}
+Ui.Apps.OpenOnThisPhoneAndStart	Open {0} on this phone and start mirroring
+Ui.Apps.UnlockYourPhoneAndCheckAgain	Unlock your phone and check again
+Ui.Devices.Device	Device\s
+Ui.Devices.SelectAPhoneAndAMirror	Select a phone and a mirror mode. To mirror another phone, select its card.
+Ui.Devices.ThisPhoneIsUsingSelectAnother	This phone is using {0}. Select another phone to mirror it too. Each window closes independently.
+Ui.Devices.OnlineMirroring	{0} online    ·    {1} mirroring
+Ui.Devices.Connected	Connected
+Ui.Devices.Mirroring	Mirroring  ·\s\s
+Ui.Compatibility.HuaweiDevicesArentSupportedYet	Huawei devices aren’t supported yet
+Ui.Compatibility.WirelessPairingRequiresAndroid11Or	Wireless pairing requires Android 11 or later
+Ui.Compatibility.UnknownAndroidVersion	Unknown Android version
+Ui.Compatibility.VirtualTouchscreenDetected	Virtual touchscreen detected
+Ui.Compatibility.VirtualMouseDetected	Virtual mouse detected
+Ui.Compatibility.VirtualInputRestricted	Virtual input restricted
+Ui.Compatibility.NoVirtualInputInterface	No virtual input interface
+Ui.Compatibility.VirtualInputUnconfirmed	Virtual input unconfirmed
+Ui.Compatibility.VirtualInputAvailable	Virtual input available
+Ui.Compatibility.VirtualInputPending	Virtual input pending
+Ui.Compatibility.ThisVersionCantMirrorOrControl	This version can’t mirror or control this device.
+Ui.Compatibility.BothVirtualModesNeedUHIDWell	Both virtual modes need UHID. We’ll try direct touch when mirroring. You can also select View only.
+Ui.Compatibility.InputDeviceRegisteredTryClickingAnd	Input device registered. Try clicking and dragging in the mirror window.
+Ui.Compatibility.NoInputDeviceCouldBeVerified	No input device could be verified. If clicks don’t work, change modes in Advanced.
+Ui.Compatibility.StartMirroringWithControlToCheck	Start mirroring with control to check whether the phone recognizes virtual input.
+Ui.Compatibility.DeviceOffline	Device offline
+Ui.Compatibility.RecheckOnReconnect	Recheck on reconnect
+Ui.Compatibility.MirrorWindowOpened	Mirror window opened
+Ui.Compatibility.DirectTouchAllowed	  ·  Direct touch allowed
+Ui.Compatibility.CouldntVerifyVirtualInputIfClicks	Couldn’t verify virtual input. If clicks don’t work, try {0} in Advanced and reopen the mirror window.
+Ui.Compatibility.Compatibility	Compatibility
+Ui.Compatibility.DirectTouch	Direct touch
+Ui.Sessions.CouldntPinThisWindowSelectKeep	Couldn’t pin this window. Select Keep on top to try again.
+Ui.Sessions.WaitForTheMirrorWindowTo	Wait for the mirror window to open, then try pinning it again.
+Ui.Sessions.ThisPhonesWindowIsNoLonger	This phone’s window is no longer pinned.
+Ui.Sessions.ThisPhonesNextMirrorWindowWill	This phone’s next mirror window will stay on top.
+Ui.Sessions.PinnedForGamesUseBorderlessWindowed	Pinned. For games, use borderless windowed mode.
+Ui.Sessions.MappingOn	Mapping on
+Ui.Sessions.OnTop	On top
+Ui.Sessions.UnpinThisPhonesMirrorWindow	Unpin this phone’s mirror window
+Ui.Sessions.KeepThisPhonesWindowAboveOther	Keep this phone’s window above other windows
+Ui.Sessions.MirrorWindowClosedOpenItAgain	Mirror window closed. Open it again or turn off Wireless debugging on your phone.
+Ui.Sessions.OpenAtLeastTwoMirrorWindows	Open at least two mirror windows, then try again.
+Ui.Sessions.MirrorWindowsTiledYouCanMove	Mirror windows tiled. You can move or close each one independently.
+Ui.ScreenPower.AvailableAfterStartingMirrorControlOr	Available after starting Mirror & control or opening an app
+Ui.ScreenPower.ViewOnlyCantControlThePhone	View only can’t control the phone. Select Mirror & control.
+Ui.ScreenPower.WaitingForMirrorWindow	Waiting for mirror window…
+Ui.ScreenPower.WaitingForPhone	Waiting for phone…
+Ui.ScreenPower.ScreenStatusUnknownClickToWake	Screen status unknown. Click to wake it or press Left Alt + Shift + O in the mirror window.
+Ui.ScreenPower.WakePhoneScreenLeftAltShift	Wake phone screen  ·  Left Alt + Shift + O
+Ui.ScreenPower.TurnOffThePhoneScreenWhile	Turn off the phone screen while mirroring  ·  Left Alt + O
+Ui.ScreenPower.PhoneScreenOffMirroringContinuesToggle	Phone screen off. Mirroring continues. Toggle the switch off or press Left Alt + Shift + O to wake the screen.
+Ui.ScreenPower.PhoneScreenOn	Phone screen on.
+Ui.ScreenPower.CheckThatTheMirrorWindowIs	Check that the mirror window is still open and try again.
+Ui.ScreenPower.WakingPhoneScreen	Waking phone screen…
+Ui.ScreenPower.TurningOffPhoneScreen	Turning off phone screen…
+Ui.ScreenPower.ScreenStatusUnknownClickWakeScreen	Screen status unknown. Click Wake screen or press Left Alt + Shift + O in the mirror window.
+Ui.Brands.XiaomiRedmi	Xiaomi / Redmi
+Ui.Brands.MyDeviceAllSpecs	My device → All specs
+Ui.Brands.OSVersionOrMIUIVersion	OS version or MIUI version
+Ui.Brands.AdditionalSettingsDeveloperOptions	Additional settings → Developer options
+Ui.Brands.SomeVersionsShowTheVersionDirectly	 Some versions show the version directly under About phone. POCO users can follow these steps too.
+Ui.Brands.OPPOOnePlus	OPPO / OnePlus
+Ui.Brands.AboutDeviceVersionInfo	About device → Version info
+Ui.Brands.BuildNumber	Build number
+Ui.Brands.SystemUpdatesDeveloperOptions	System & updates → Developer options
+Ui.Brands.SomeVersionsListItUnderSystem	 Some versions list it under System settings or Additional settings.
+Ui.Brands.AboutPhoneVersionInfo	About phone → Version info
+Ui.Brands.SoftwareVersion	Software version
+Ui.Brands.SystemManagementUpgradeDeveloperOptions	System management & upgrade → Developer options
+Ui.Brands.OnOlderVersionsLookForSoftware	 On older versions, look for Software version under System management → About phone.
+Ui.Brands.Realme	realme
+Ui.Brands.AboutDeviceVersion	About device → Version
+Ui.Brands.OtherSettingsDeveloperOptions	Other settings → Developer options
+Ui.Brands.OnSomeVersionsLookForAbout	 On some versions, look for About phone or System settings.
+Ui.Brands.SamsungGalaxy	Samsung Galaxy
+Ui.Brands.AboutPhoneSoftwareInformation	About phone → Software information
+Ui.Brands.BuildNumber2	Build number
+Ui.Brands.DeveloperOptions	Developer options
+Ui.Brands.ItMayAlsoBeCalledVersion	 It may also be called Version number. Developer options usually appears near the bottom of Settings.
+Ui.Brands.HONOR	HONOR
+Ui.Brands.AboutPhone	About phone
+Ui.Brands.SystemUpdatesDeveloperOptions2	System & updates → Developer options
+Ui.Brands.YouCanSearchSettingsForDeveloper	 You can search Settings for Developer options.
+Ui.Brands.BuildNumber3	Build number
+Ui.Brands.SystemDeveloperOptions	System → Developer options
+Ui.Brands.SearchSettingsForDeveloperOptionsWireless	 Search Settings for Developer options → Wireless debugging.
+Ui.Brands.Huawei	Huawei
+Ui.Brands.OtherAndroid	Other Android
+Ui.Brands.AlsoCheckSoftwareInformationOrVersion	 Also check Software information or Version info. Menu names vary by brand.
+Ui.Brands.ChooseYourPhoneBrand	Choose your phone brand
+Ui.Brands.SelectABrandForInstructionsIf	Select a brand for instructions. If Wireless debugging is on, skip to pairing.
+Ui.Brands.Settings	Settings →\s
+Ui.Brands.TapSevenTimesUntilYouSee	Tap {0} seven times until you see a developer mode message.{1}
+Ui.Brands.OpenThisMenuThenSelectNext	Open this menu, then select Next. Use the same trusted local network on both devices.
+Ui.Brands.NextWirelessDebugging	Next  ·  Wireless debugging
+Ui.Brands.AlreadyOnPairNow	Already on? Pair now
+Ui.Brands.EnableWirelessDebugging	Enable Wireless debugging
+Ui.Brands.UseTheSameTrustedNetworkYour	Use the same trusted network. Your PC can also use an Ethernet cable to the same router.
+Ui.Brands.FindWirelessDebugging	Find Wireless debugging
+Ui.Brands.SettingsWirelessDebugging	Settings → {0} → Wireless debugging.
+Ui.Brands.TapTheRowAndTurnOn	Tap the row and turn on the switch
+Ui.Brands.CheckTheWiFiNameAnd	Check the Wi-Fi name and tap Allow if prompted. Stay here to scan the code in the next step.
+Ui.Brands.CantFindThisOption	Can’t find this option?
+Ui.Brands.SearchSettingsForWirelessDebuggingYou	Search Settings for Wireless debugging. You need Android 11 or later and a phone that supports wireless ADB pairing.
+Ui.Brands.NextScanToPair	Next  ·  Scan to pair
+Ui.Brands.MayAlsoBeCalledPairUsing	May also be called Pair using QR code
+Ui.Brands.MayAlsoBeCalledPairUsing2	May also be called Pair using pairing code
+Ui.Brands.UseTheIPAddressAndPort	Use the IP address and port on this page.
+Ui.Guide.USBDebuggingSecuritySettings	USB debugging (Security settings)
+Ui.Guide.WirelessDebuggingSwitch	Wireless debugging switch
+Ui.Guide.PairDeviceWithQRCode	Pair device with QR code
+Ui.Guide.PairDeviceWithPairingCode	Pair device with pairing code
+Ui.Guide.InDeveloperOptionsFindTheSwitch	In Developer options, find the switch that includes “Security settings”. Restart your phone after enabling it for the first time.
+Ui.Guide.InDeveloperOptionsTapWirelessDebugging	In Developer options, tap Wireless debugging to open its settings.
+Ui.Guide.TurnOnTheSwitchOnThe	Turn on the switch on the right. Blue means it’s on.
+Ui.Guide.TapTheHighlightedQROptionThen	Tap the highlighted QR option, then scan the code on your PC with your phone.
+Ui.Guide.TapTheHighlightedPairingCodeOption	Tap the highlighted pairing code option. Enter the address, port and six-digit code on your PC.
+Ui.Guide.Enlarge	Enlarge
+Ui.Guide.SeeWhereToFindOnYour	See where to find {0} on your phone
+Ui.Guide.EnlargePhoneSettingsExample	Enlarge phone settings example ·\s
+Ui.Guide.PhoneSettingsExample	Phone settings example
+Ui.Guide.BackToAdvanced	Back to Advanced
+Ui.Guide.BackToSetup	Back to setup
+Ui.Tray.KeyConflict	Key conflict
+Ui.Tray.NotSet	Not set
+Ui.Tray.HideWindows	Hide windows
+Ui.Tray.OpenApp	Open SuiShouMirror
+Ui.Tray.CheckForUpdates	Check for updates…
+Ui.Tray.SetHideShortcut	Set hide shortcut…
+Ui.Tray.QuitApp	Quit SuiShouMirror
+Ui.Tray.AppHideShortcut	SuiShouMirror  ·  Hide shortcut\s
+Ui.Tray.RestoreWindows	Restore windows
+Ui.Tray.AppHideShortcut2	SuiShouMirror  ·  Hide shortcut
+Ui.Tray.HideShortcut	Hide shortcut
+Ui.Tray.PressOnceToHideTheApp	Press once to hide the app and mirror windows, and again to restore them. When the app is in the tray, only the mirrors toggle.
+Ui.Tray.PressANewKeyCombination	Press a new key combination
+Ui.Tray.ClickTheBoxAbovePressCtrl	Click the box above. Press Ctrl or Alt with a letter, number or F1–F11. You can add Shift. This shortcut takes priority over shortcuts in other apps, such as Alt+D in your browser.
+Ui.Tray.ThePreviousShortcutIsInUse	The previous shortcut is in use. Choose another.
+Ui.Tray.ClosingTheMainWindowSendsIt	Closing the main window sends it to the tray. Right-click the tray icon to quit.
+Ui.Tray.ShortcutActive	Shortcut active.
+Ui.Tray.UseCtrlOrAltWithA	Use Ctrl or Alt with a letter, number or function key.
+Ui.Tray.ChangesTakeEffectWhenYouSave	Changes take effect when you save.
+Ui.Tray.ShortcutInUseTheOldSetting	Shortcut in use. The old setting is unchanged. Choose another combination.
+Ui.Tray.CouldntSaveChangesThePreviousShortcut	Couldn’t save changes. The previous shortcut still works.
+Ui.Tray.DisableShortcut	Disable shortcut
+Ui.Tray.Cancel	Cancel
+Ui.Tray.Save	Save
+Ui.Mouse.Mapping	Mapping ·\s
+Ui.Mouse.ViewOnly	View only
+Ui.Mouse.DirectTouchThisTime	Direct touch this time
+Ui.Mouse.VirtualMouseLocalCursor	Local cursor
+Ui.Mouse.Compatibility	Compatibility ·\s
+Ui.Mouse.ActiveF8ShowsKeysEscSends	{0} active. F8 shows keys. {1}Esc sends Android Back.
+Ui.Mouse.F9EnablesCameraControlPressIt	F9 enables camera control. Press it again to stop mapping.\s
+Ui.Mouse.F9StopsMapping	F9 stops mapping.\s
+Ui.Mouse.DirectTouchIsActiveOpenAdvanced	Direct touch is active. Open Advanced to change how you control the phone.
+Ui.Mouse.ClickToTapDragToTurn	Click to tap, drag to turn pages, and scroll to swipe. Move the pointer freely outside the mirror.
+Ui.Mouse.CompatibilityModeUsesThePhonesCursor	Compatibility mode uses the phone’s cursor. Tap Left Alt to release or recapture the mouse.
+Ui.Mouse.AppliedForThisSessionButCouldnt	Applied for this session, but couldn’t save the setting on this PC.
+Ui.Mouse.SavedCloseAndReopenTheMirror	Saved. Close and reopen the mirror window to apply changes.
+Ui.Mouse.VirtualMouseRecommended	Virtual mouse
+Ui.Mouse.CompatibilityDPI	Compatibility · DPI
+Ui.Mouse.UseThePCCursor	Use the PC cursor (recommended)
+Ui.Mouse.FollowsWindowsMouseSpeedNoSetup	Follows Windows mouse speed. No setup needed. Move freely outside the mirror window.
+Ui.Mouse.LeftClickToTap	Left-click to tap
+Ui.Mouse.DragToTurnPages	Drag to turn pages
+Ui.Mouse.ScrollToSwipe	Scroll to swipe
+Ui.Mouse.DirectTouchIsBlockedSwitchTo	Direct touch is blocked. Switch to Virtual mouse or follow the steps below and try again.
+Ui.Mouse.DirectTouchOnXiaomiPhones	Direct touch on Xiaomi phones
+Ui.Mouse.AuthorizedPCsCanSimulateTapsAnd	Authorized PCs can simulate taps and change permissions. Only authorize PCs you trust.
+Ui.Mouse.EnableSecurity	1   Enable USB debugging (Security settings)
+Ui.Mouse.GoToSettingsAdditionalSettingsDeveloper	Go to Settings → Additional settings → Developer options and find the switch with “Security settings”. If disabled, follow the phone’s instructions to enable USB debugging first, then enable the option below.
+Ui.Mouse.RestartPhone	2   Restart your phone after enabling it for the first time
+Ui.Mouse.SaveYourWorkAndChooseRestart	Save your work and choose Restart in the power menu. Changing PCs alone doesn’t require another restart.
+Ui.Mouse.ReconnectPhone	3   Reconnect
+Ui.Mouse.UnlockYourPhoneReconnectToThe	Unlock your phone, reconnect to the same Wi-Fi and enable Wireless debugging. Save these settings. When the phone comes online, restart mirroring.
+Ui.Mouse.ThisModeUsesAndroidDebuggingPermissions	This mode uses Android debugging permissions to send touch input. Your phone may restrict it. Only authorize trusted PCs.
+Ui.Mouse.KeepWirelessDebuggingOnAndFollow	Keep Wireless debugging on and follow the prompts on your phone. If direct touch is still blocked, try Virtual mouse, Compatibility or View only.
+Ui.Mouse.VirtualMouseSpeedInPercent	Virtual mouse speed in percent
+Ui.Mouse.Default	Default
+Ui.Mouse.CurrentMouseDPI	Current mouse DPI
+Ui.Mouse.TargetDPI	Target DPI
+Ui.Mouse.CheckForUpdatesAtStartup	Check for updates at startup
+Ui.Mouse.ChecksOnceADayAndTries	Checks once a day and tries Gitee if GitHub is unavailable. You decide when to download.
+Ui.Mouse.SaveSettings	Save settings
+Ui.Mouse.EnterACurrentDPIOf100	Enter a current DPI of 100–100000. Target DPI must be 10%–200% of the current value.
+Ui.Mouse.PointerSpeed	Pointer speed\s\s\s
+Ui.Mouse.AppliesTheNextTimeYouStart	Applies the next time you start mirroring.
+Ui.Mouse.IfTapsDontWorkOrMiss	If taps don’t work or miss their target in landscape, try Compatibility.
+Ui.Mouse.ClickTheMirrorToCaptureThe	Click the mirror to capture the mouse. Tap Left Alt to release it. Drag the slider or enter DPI values to adjust speed.
+Ui.Help.AppHelp	SuiShouMirror · Help
+Ui.Help.Close	Close
+Ui.Help.HideShortcut	Hide shortcut
+Ui.Help.CheckForUpdates	Check for updates
+Ui.Help.OpenConfigFolder	Open config folder
+Ui.Help.OpenTheConfigFolderChangeIts	Open the config folder. Change its location in Settings & cleanup.
+Ui.Help.ConfigFolder	Config folder
+Ui.Help.CleanUp	Clean up
+Ui.Help.Uninstall	Uninstall
+Ui.Help.SettingsCleanup	Settings & cleanup
+Ui.Help.PairAgainOnEachNewPC	Pair again on each new PC. For a paired phone, join the same network and enable Wireless debugging. The app will look for it automatically.
+Ui.Help.ConnectBothDevicesToTheSame	Connect both devices to the same network
+Ui.Help.UseTrustedWiFiOnThe	Use trusted Wi-Fi on the phone. The PC can use Ethernet on the same router. You need Android 11 or later with Wireless debugging. Huawei is currently unsupported.
+Ui.Help.EnableWirelessDebuggingOnThePhone	Enable Wireless debugging on the phone
+Ui.Help.SelectPairPhoneOnTheHome	Select Pair phone on the home screen, choose a brand and follow the steps to enable Developer options. Open Wireless debugging and turn it on.
+Ui.Help.PairWithTheScannerInWireless	Pair with the scanner in Wireless debugging
+Ui.Help.OnThePhoneTapPairDevice	On the phone, tap Pair device with QR code under Wireless debugging and scan the code on your PC. The camera app and WeChat can’t pair devices.
+Ui.Help.Mirroring	Mirroring
+Ui.Help.OpenFilesToDragFilesAnd	Open Files to drag files and folders between panes or to and from File Explorer, even without mirroring. Reconnect the same phone to resume automatically. For manually paused files, select Resume in Transfers.
+Ui.Help.MirrorControlSupportsClickingDraggingAnd	Mirror & control supports clicking, dragging and scrolling. View only displays the screen. With the default local cursor, the pointer can leave the window freely.
+Ui.Help.TheAppOnlyChecksForFanqie	The app only checks for Fanqie Reader, Douyin, Hongguo, Bilibili and Genshin Impact. Click an installed app to open it. Genshin prefers the China edition. After installing an app, select Check again.
+Ui.Help.ScreenOffAndKeepOnTop	Screen off and Keep on top
+Ui.Help.WithControlEnabledTurnOnScreen	With control enabled, turn on Screen off to keep using the phone on your PC. Turn it off to wake the screen. Click Keep on top to pin or unpin this window. Pinning resets when you quit.
+Ui.Help.PressAKeyToAddIt	Press a key to add it, double-click to rebind it and scroll to resize it. Select Save layout to keep changes. On Xiaomi, you may need to enable USB debugging (Security settings) and restart.
+Ui.Help.StartMapping	Start mapping
+Ui.Help.StartMirroringSelectKeyMappingOn	Start mirroring. Select Key mapping on the home screen, choose a portrait or landscape layout, then select Start mapping.
+Ui.Help.ShowOrHideKeyHints	Show or hide key hints.
+Ui.Help.EnterCameraControlPressAgainTo	Enter camera control. Press again to stop mapping. For layouts without camera control, one press stops mapping.
+Ui.Help.HoldAlt	Hold Alt
+Ui.Help.ReleaseTheMouseTemporarilyLetGo	Release the mouse temporarily. Let go of Alt to resume camera control.
+Ui.Help.SendTheAndroidBackAction	Send the Android Back action.
+Ui.Help.Space	←   →   Space
+Ui.Help.InFanqieReaderPressForThe	In Fanqie Reader, press ← for the previous page or → or Space for the next page.
+Ui.Help.TrayShortcuts	Tray & shortcuts
+Ui.Help.SelectHideShortcutBelowToChange	Select Hide shortcut below to change the keys. Hiding windows keeps mirroring active. It won’t lock or disconnect the phone.
+Ui.Help.CloseMainWindow	Close main window
+Ui.Help.TheAppMovesToTheSystem	The app moves to the system tray. Click its icon to restore it. Closing a mirror window ends mirroring for that phone.
+Ui.Help.QuitTheApp	Quit the app
+Ui.Help.RightClickTheTrayIconAnd	Right-click the tray icon and select Quit SuiShouMirror. This closes all mirrors and the app’s own ADB service. Pairings stay saved.
+Ui.Help.AltQDefault	Alt+Q (default)
+Ui.Help.HideOrRestoreTheMainWindow	Hide or restore the main window and mirror windows.
+Ui.Help.LeftAltO	Left Alt+O
+Ui.Help.TurnOffThePhoneScreenFrom	Turn off the phone screen from a mirror window with control enabled. The phone may still sleep according to system settings.
+Ui.Help.LeftAltShiftO	Left Alt+Shift+O
+Ui.Help.WakeThePhoneScreenFromA	Wake the phone screen from a mirror window with control enabled.
+Ui.Help.Troubleshooting	Troubleshooting
+Ui.Help.OnceConnectedOpenDetailsToSee	Once connected, open Details to see the Android version and virtual input results. The checks never tap the screen.
+Ui.Help.PairedPhoneNotFound	Paired phone not found
+Ui.Help.KeepTheScreenAwakeAndRestart	Keep the screen awake and restart Wireless debugging. Select Connect manually and enter the IP and port on the main Wireless debugging page. Guest networks may isolate devices.
+Ui.Help.QRPairingFails	QR pairing fails
+Ui.Help.UseTheSixDigitPairingCode	Use the six-digit pairing code and keep the phone’s pairing dialog open. Use the address in that dialog. The main page shows a different port for connecting.
+Ui.Help.ClicksDontWorkOrTheScreen	Clicks don’t work or the screen goes black
+Ui.Help.SelectMirrorControlIfTapsFail	Select Mirror & control. If taps fail or miss, open Advanced, select Compatibility, adjust DPI and restart mirroring. Some apps restrict screen capture.
+Ui.Help.Privacy	Privacy
+Ui.Help.OnlyPairOnTrustedPCsAnd	Only pair on trusted PCs and networks. Your phone keeps this PC’s authorization after you close a mirror window or quit the app.
+Ui.Help.WhatAccessDoesPairingGrant	What access does pairing grant?
+Ui.Help.PairingLetsThisPCDebugThe	Pairing lets this PC debug the whole phone. Turn off Wireless debugging when you finish mirroring.
+Ui.Help.HowDoIRevokeAccess	How do I revoke access?
+Ui.Help.InWirelessDebuggingPairedDevicesTap	In Wireless debugging → Paired devices, tap this PC and select Forget or Unpair.
+Ui.Help.WhereAreComponentsStored	Where are components stored?
+Ui.Help.TheAppRunsLocallyAndDoesnt	The app runs locally and doesn’t start with Windows. Find scrcpy, ADB, the virtual mouse client, QRCoder and their licenses in %LOCALAPPDATA%\SuiShouMirror.
+Ui.Help.SelectCleanUpBelowToChoose	Select Clean up to move old versions to the Recycle Bin. To change languages, click the globe on the home screen or in setup. Your choice is saved.
+Ui.Help.BackUpLayoutsAndPreferences	Back up layouts and preferences
+Ui.Help.SelectConfigFolderBelowBackUp	Select Config folder below. Back up game-layouts.v2 and the settings text files. To share one layout, export it from Key mapping.
+Ui.Help.MoveYourSettings	Move your settings
+Ui.Help.SelectChangeLocationChooseAFolder	Select Change location, choose a folder, then select Save location. The original files are kept.
+Ui.Help.Updates	Updates
+Ui.Help.VersionByDefaultTheAppChecks	Version {0}    ·    By default the app checks at startup once a day. Disable this in Advanced. While mirroring, only a notification appears.
+Ui.Help.ChooseWhereToCheck	Choose where to check
+Ui.Help.SelectCheckForUpdatesBelowOr	Select Check for updates below or right-click the tray icon. Choose Auto, GitHub or Gitee, then select Check now.
+Ui.Help.ChooseADownloadSource	Choose a download source
+Ui.Help.SelectUpdateNowAutoTriesCNB	Select Update now. Auto tries CNB, GitHub and Gitee in that order. A manual choice uses only that source. The app verifies the download.
+Ui.Help.SwitchToTheNewVersion	Switch to the new version
+Ui.Help.AnInstalledCopyUpgradesInPlace	An installed copy upgrades in place and restarts with settings intact. After a background download, select Install and restart. For a portable copy, select Quit and start new version. The old file is kept.
+Ui.Files.AppFiles	SuiShouMirror · Files
+Ui.Files.UpOneLevelAlt	Up one level (Alt+↑)
+Ui.Files.EnterAFolderPathAndPress	Enter a folder path and press Enter
+Ui.Files.RefreshF5	Refresh (F5)
+Ui.Files.Name	Name
+Ui.Files.Size	Size
+Ui.Files.Modified	Modified
+Ui.Files.Delete	Delete
+Ui.Files.Rename	Rename
+Ui.Files.NewFolder	New folder
+Ui.Files.OneAtATime	One at a time
+Ui.Files.TransferOneFileAtATime	Transfer one file at a time
+Ui.Files.Together	Up to 3 at once
+Ui.Files.TransferUpTo3FilesAt	Transfer up to 3 files at once and queue the rest
+Ui.Files.NameConflicts	Name conflicts
+Ui.Files.KeepBoth	Keep both
+Ui.Files.NumberTheNewCopyAndKeep	Number the new copy and keep the original file
+Ui.Files.Skip	Skip
+Ui.Files.SkipTheEntireFileOrFolder	Skip the entire file or folder with the same name
+Ui.Files.Replace	Replace
+Ui.Files.MergeFoldersAndReplaceFilesWith	Merge folders and replace files with matching names. This can’t be undone.
+Ui.Files.DragFilesOrFoldersToThe	Drag files or folders between panes to copy them
+Ui.Files.YouCanAlsoDragEitherWay	You can also drag between File Explorer and the phone pane
+Ui.Files.BackToFiles	←  Back to files
+Ui.Files.GoBackToDragMoreFiles	Go back to drag more files into this queue
+Ui.Files.History	History
+Ui.Files.ClearHistory	Clear history
+Ui.Files.Transfers	Transfers
+Ui.Files.EmptyCount	0 items
+Ui.Files.FileAndDirection	File and direction
+Ui.Files.Progress	Progress
+Ui.Files.Status	Status
+Ui.Files.Actions	Actions
+Ui.Files.CancelAndDeleteTheIncompleteTemporary	Cancel and delete the incomplete temporary copy
+Ui.Files.NoTransfersYetGoBackTo	No transfers yet. Go back to Files and drag to the other pane to copy.
+Ui.Files.CancelTransfer	Cancel transfer
+Ui.Files.PauseAll	Pause all
+Ui.Files.Sent	Done
+Ui.Files.Total	Total
+Ui.Files.Speed	Speed
+Ui.Files.TimeLeft	Time left
+Ui.FileManager.CouldntOpenFiles	Couldn’t open Files.\s
+Ui.FileManager.Files	Files ·\s
+Ui.FileManager.Ready	Ready
+Ui.FileManager.DoubleClickAFolderToOpen	Double-click a folder to open it. Hold Ctrl or Shift to select multiple items. Reconnect the same phone to resume interrupted transfers.
+Ui.FileManager.PhoneStorage	Phone storage
+Ui.FileManager.ThisPC	This PC
+Ui.FileManager.SendToPC	←  Send to PC
+Ui.FileManager.SendToPhone	Send to phone  →
+Ui.FileManager.DropToCopyToPhone	Drop to copy to phone
+Ui.FileManager.DropToCopyToPC	Drop to copy to PC
+Ui.FileManager.YouCanAlsoDragToThe	You can also drag to the left pane or File Explorer
+Ui.FileManager.YouCanAlsoDragToThe2	You can also drag to the phone pane on the right
+Ui.FileManager.Root	Root
+Ui.FileManager.Downloads	Downloads
+Ui.FileManager.Camera	Camera
+Ui.FileManager.Pictures	Pictures
+Ui.FileManager.Videos	Videos
+Ui.FileManager.Drives	Drives
+Ui.FileManager.Desktop	Desktop
+Ui.FileManager.Documents	Documents
+Ui.FileManager.OpenFolder	Open folder
+Ui.FileManager.CantOpenFolder	Can’t open folder
+Ui.FileManager.PhoneFileExplorer	Phone  →  File Explorer
+Ui.FileManager.PCPhone	PC  →  Phone
+Ui.FileManager.PhonePC	Phone  →  PC
+Ui.FileManager.OneFileAtATimeActive	One at a time. Active transfers will finish.
+Ui.FileManager.UpTo3FilesAtOnce	Up to 3 files at once. The rest are queued.
+Ui.FileManager.Loading	Loading…
+Ui.FileManager.Items	Items · {0}
+Ui.FileManager.Selected	Selected · {0}
+Ui.FileManager.RemovableDrive	Removable drive
+Ui.FileManager.LocalDisk	Local disk
+Ui.FileManager.EnterAFullFolderPathOn	Enter a full folder path on a local drive.
+Ui.FileManager.LoadingFiles	Loading files…
+Ui.FileManager.NoLocalDrivesAvailableRefreshTo	No local drives available. Refresh to try again.
+Ui.FileManager.EmptyFolderDropFilesOrFolders	Empty folder. Drop files or folders here.
+Ui.FileManager.CouldntLoadCheckTheConnectionAnd	Couldn’t load. Check the connection and refresh.
+Ui.FileManager.Create	Create
+Ui.FileManager.Saving	Saving
+Ui.FileManager.Saved	Saved  ·\s\s
+Ui.FileManager.PermanentlyDeleteTheSelection	Permanently delete the selection ({0})?
+Ui.FileManager.Phone	Phone  ·\s\s
+Ui.FileManager.PC	PC  ·\s\s
+Ui.FileManager.ThisActionAlsoDeletesTheContents	This action also deletes the contents of folders and can’t be undone.\n
+Ui.FileManager.DeletePermanently	Delete permanently
+Ui.FileManager.Deleting	Deleting
+Ui.FileManager.Deleted	Deleted · {0}
+Ui.FileManager.Preparing	Preparing…
+Ui.FileManager.Canceled	Canceled
+Ui.FileManager.CompletedItemsWillBeKept	Completed items will be kept.
+Ui.FileManager.CouldntFinish	Couldn’t finish
+Ui.FileManager.DragAndDropFailed	Drag and drop failed
+Ui.FileManager.CouldntReadTheDroppedFiles	Couldn’t read the dropped files
+Ui.FileManager.FinishTheCurrentTransferFirst	Finish the current transfer first
+Ui.FileManager.YouCanAlsoDragFilesTo	You can also drag files to the left pane to queue them.
+Ui.FileManager.FilesReady	Files ready
+Ui.FileManager.FinishCopyingInFileExplorer	Finish copying in File Explorer.
+Ui.FileChannel.WaitingForTheOriginalPhoneTo	Waiting for the original phone to reconnect.
+Ui.FileChannel.TheFilePathIsTooLong	The file path is too long.
+Ui.FileChannel.PhoneConnectionUnavailable	Phone connection unavailable.\s
+Ui.FileChannel.UnexpectedADBResponse	Unexpected ADB response.
+Ui.FileChannel.InvalidADBDataLength	Invalid ADB data length.
+Ui.FileChannel.InvalidTransferResponseFromThePhone	Invalid transfer response from the phone.
+Ui.FileChannel.AndroidRestrictsAccessHereChooseAnother	Android restricts access here. Choose another folder.
+Ui.FileChannel.NotEnoughSpaceOnThePhone	Not enough space on the phone.
+Ui.FileChannel.PhoneOperationFailedRefreshOrReconnect	Phone operation failed. Refresh or reconnect.
+Ui.FileChannel.PhoneDisconnectedWaitingToReconnect	Phone disconnected. Waiting to reconnect.
+Ui.FileTransfer.Folder	Folder
+Ui.FileTransfer.File	File
+Ui.FileTransfer.ThisNameCantBeUsedOn	This name can’t be used on Windows. Choose another name.
+Ui.FileTransfer.SkipLinksOrDownloadCloudFiles	Skip links or download cloud files first. File:\s
+Ui.FileTransfer.OpenADriveFirstThenSelect	Open a drive first, then select files or folders to transfer.
+Ui.FileTransfer.AnItemWithThisNameAlready	An item with this name already exists.
+Ui.FileTransfer.TheFileBeingVerifiedHasChanged	The file being verified has changed.
+Ui.FileTransfer.TheTemporaryFileHasChangedTry	The temporary file has changed. Try again.
+Ui.FileTransfer.InvalidPhoneConnectionDetails	Invalid phone connection details.
+Ui.FileTransfer.ReconnectThePhoneToConfirmIts	Reconnect the phone to confirm its identity.
+Ui.FileTransfer.CouldntIdentifyTheOriginalPhoneReconnect	Couldn’t identify the original phone. Reconnect it to resume transfers.
+Ui.FileTransfer.InvalidFileNameOnPhone	Invalid file name on phone.
+Ui.FileTransfer.OnlySharedStorageOnThePhone	Only shared storage on the phone is accessible.
+Ui.FileTransfer.WaitingToReconnect	Waiting to reconnect.
+Ui.FileTransfer.CantModifyTheRootOfPhone	Can’t modify the root of phone storage.
+Ui.FileTransfer.IncompleteFileListFromPhone	Incomplete file list from phone.
+Ui.FileTransfer.TheFolderHasChangedRefreshTo	The folder has changed. Refresh to continue.
+Ui.FileTransfer.UnexpectedFileNameOnPhone	Unexpected file name on phone.
+Ui.FileTransfer.TheDestinationFolderHasChanged	The destination folder has changed.
+Ui.FileTransfer.VerificationDataFromThePhoneIs	Verification data from the phone is incomplete.
+Ui.FileTransfer.ThePhoneDidntFinishReadingThe	The phone didn’t finish reading the file.
+Ui.FileTransfer.ThePhoneCouldntCompleteSHA256	The phone couldn’t complete SHA-256 verification.
+Ui.FileTransfer.RestoredToATemporaryFolderOpen	Restored to a temporary folder. Open it to retrieve the file.
+Ui.FileTransfer.EmptyFolder	Empty folder
+Ui.FileTransfer.Stopping	Stopping
+Ui.FileTransfer.Paused	Paused
+Ui.FileTransfer.RestartRequired	Restart required
+Ui.FileTransfer.CleanupPending	Cleanup pending
+Ui.FileTransfer.Done	Done
+Ui.FileTransfer.DoneVerified	Done · Verified
+Ui.FileTransfer.Skipped	Skipped
+Ui.FileTransfer.Failed	Failed
+Ui.FileTransfer.Queued	Queued
+Ui.FileTransfer.Pause	Pause
+Ui.FileTransfer.Resume	Resume
+Ui.FileTransfer.Restart	Restart
+Ui.FileTransfer.Retry	Retry
+Ui.FileTransfer.CheckingTarget	Checking target
+Ui.FileTransfer.CheckingSource	Checking source
+Ui.FileTransfer.TheSourceFileSizeChangedConfirm	The source file size changed. Confirm before restarting.
+Ui.FileTransfer.TheSourceFileContentsChangedConfirm	The source file contents changed. Confirm before restarting.
+Ui.FileTransfer.TheDestinationFileChangedItsContents	The destination file changed. Its contents were preserved.
+Ui.FileTransfer.AnotherTemporaryFileAlreadyExists	Another temporary file already exists.
+Ui.FileTransfer.UnexpectedTemporaryFileSize	Unexpected temporary file size.
+Ui.FileTransfer.CheckingOffset	Checking offset
+Ui.FileTransfer.ThePartialCopyDidntMatchNo	The partial copy didn’t match. No further data was written.
+Ui.FileTransfer.TheSourceFileSizeChanged	The source file size changed.
+Ui.FileTransfer.VerifyingCopy	Verifying copy
+Ui.FileTransfer.SHA256VerificationFailedTheOriginal	SHA-256 verification failed. The original file was kept.
+Ui.FileTransfer.TheDestinationChangedAndWasLeft	The destination changed and was left intact.
+Ui.FileTransfer.TooManyNestedFoldersTransferIn	Too many nested folders. Transfer in smaller batches.
+Ui.FileTransfer.ResolveTheIssueThenDragThe	 Resolve the issue, then drag the item again.
+Ui.FileTransfer.AFileAndFolderShareThe	A file and folder share the same name. Choose Keep both.
+Ui.Resume.CouldntSaveTransferHistoryCheckDisk	Couldn’t save transfer history. Check disk space and permissions.
+Ui.Resume.TemporaryFolderClearedDragTheItem	Temporary folder cleared. Drag the item again.
+Ui.Resume.CantOpenDestinationFolder	Can’t open destination folder
+Ui.Resume.RestartThisTransfer	Restart this transfer?
+Ui.Resume.TheSourceOrPartialCopyChanged	The source or partial copy changed. The temporary copy will be discarded and the current source copied from the beginning.\s
+Ui.Resume.TheDestinationFileWillBeReplaced	The destination file will be replaced when the transfer finishes.
+Ui.Resume.ReconnectTheOriginalPhoneFirst	Reconnect the original phone first
+Ui.Resume.ConfirmTheSourceFileBeforeRestarting	Confirm the source file before restarting.
+Ui.Resume.SourceFileNotFound	Source file not found.
+Ui.Resume.TransferStoppedTemporaryFilesWillBe	Transfer stopped. Temporary files will be removed on reconnect.\s
+Ui.TransferQueue.ClearFinishedTransfersFromHistory	Clear finished transfers from history?
+Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved	Only finished entries will be removed. Transferred files and unfinished tasks will be kept.
+Ui.TransferQueue.Clear	Clear
+Ui.TransferQueue.Current	Current
+Ui.TransferQueue.DropMoreFilesOrOpenTransfers	Drop more files or open Transfers to see the last results.
+Ui.TransferQueue.CancelAll	Cancel all
+Ui.TransferQueue.FolderScanCanceled	Folder scan canceled.
+Ui.TransferQueue.PreparingChecks	Preparing checks
+Ui.TransferQueue.ResumeAll	Resume all
+Ui.TransferQueue.NoEarlierHistorySelectCurrentFor	No earlier history. Select Current for this batch.
+Ui.TransferQueue.ReadingFolder	Reading folder…
+Ui.TransferQueue.Done	Done\s
+Ui.TransferQueue.Skipped	    Skipped\s
+Ui.TransferQueue.Failed	    Failed\s
+Ui.TransferQueue.Canceled	    Canceled\s
+Ui.TransferQueue.Paused	    Paused\s
+Ui.TransferQueue.PreparingFiles	Preparing files
+Ui.TransferQueue.WaitingForOriginalPhone	Waiting for original phone
+Ui.TransferQueue.CheckFailedItems	Check failed items
+Ui.TransferQueue.TransfersFinished	Transfers finished
+Ui.TransferQueue.Active	Active {0}
+Ui.TransferQueue.Queued	Queued {0}
+Ui.TransferQueue.ReconnectTheSamePhoneToResume	    Reconnect the same phone to resume automatically. Manually paused transfers will stay paused.
+Ui.TransferHistory.InvalidDeviceID	Invalid device ID.
+Ui.TransferHistory.InvalidTransferHistoryFormat	Invalid transfer history format.
+Ui.TransferHistory.InvalidLocalPath	Invalid local path.
+Ui.Layouts.AppKeyMapping	SuiShouMirror  ·  Key mapping
+Ui.Layouts.LandscapeAndPortrait	Landscape and portrait
+Ui.Layouts.MyLayouts	My layouts
+Ui.Layouts.GenshinPreset	Genshin preset
+Ui.Layouts.LoadTheDefaultGenshinImpactLayout	Load the default Genshin Impact layout. If a custom layout has that name, a separate copy will be added.
+Ui.Layouts.NewLayout	＋  New layout
+Ui.Layouts.Import	Import
+Ui.Layouts.Export	Export
+Ui.Layouts.Portrait	Portrait
+Ui.Layouts.RotateTheCanvasWhileKeepingRelative	Rotate the canvas while keeping relative key positions
+Ui.Layouts.CaptureScreen	Capture screen
+Ui.Layouts.UseTheCurrentPhoneScreenTo	Use the current phone screen to align keys. The image is discarded when you close the editor.
+Ui.Layouts.ClearImage	Clear image
+Ui.Layouts.AddKey	＋  Add key
+Ui.Layouts.EnterAGameOrLayoutName	Enter a game or layout name and press Enter
+Ui.Layouts.PortraitKeys	Portrait keys
+Ui.Layouts.Rebind	Rebind
+Ui.Layouts.ClickAndPressAKeyOr	Click and press a key, or double-click a key on the canvas
+Ui.Layouts.Remove	Remove
+Ui.Layouts.KeySize	Key size
+Ui.Layouts.YouCanAlsoScrollOverA	You can also scroll over a key to resize it
+Ui.Layouts.StickRadius	Stick radius
+Ui.Layouts.CameraSpeed	Camera speed
+Ui.Layouts.StopMapping	Stop mapping
+Ui.Layouts.SaveLayout	Save layout
+Ui.Layouts.UseThisLayoutWithoutSavingIt	Use this layout without saving it to your library. Select Save layout first to keep your changes.
+Ui.Layouts.F8ShowKeysF9CameraAgain	F8 Show keys    ·    F9 Camera, again to stop    ·    Esc Back
+Ui.Layouts.TryALayoutImmediatelySaveIt	Try a layout immediately. Save it to use it again next time.
+Ui.Layouts.CancelEsc	Cancel  Esc
+Ui.Layouts.MouseMovement	Mouse & movement
+Ui.GameBook.LMB	LMB
+Ui.GameBook.RMB	RMB
+Ui.GameBook.Look	Look
+Ui.GameBook.Space	Space
+Ui.GameBook.InvalidLayoutCheckItsVersionConflicting	Invalid layout. Check its version, conflicting keys and touch positions.
+Ui.GameBook.CouldntReadTheLayoutSelectA	Couldn’t read the layout. Select a JSON file exported by SuiShouMirror.
+Ui.GameBook.YouCanSaveUpTo100	You can save up to 100 layouts. Export and remove unused layouts first.
+Ui.GameBook.TheLocalLayoutLibraryIsDamaged	The local layout library is damaged. The original file has been preserved.
+Ui.LayoutEditor.OfflineEditorStartMirrorControlTo	Offline editor   ·   Start Mirror & control to enable mapping
+Ui.LayoutEditor.GenshinPresetAddedExistingLayoutsAre	Genshin preset added. Existing layouts are unchanged. Select Save layout to keep it.
+Ui.LayoutEditor.DefaultGenshinImpactLayoutSelected	Default Genshin Impact layout selected.
+Ui.LayoutEditor.CanvasRotatedKeyPositionsScaledTo	Canvas rotated. Key positions scaled to fit.
+Ui.LayoutEditor.BackgroundCleared	Background cleared.
+Ui.LayoutEditor.CapturingThePhoneScreen	Capturing the phone screen…
+Ui.LayoutEditor.TheBackgroundIsOnlyUsedFor	The background is only used for editing. It won’t be saved in the layout.
+Ui.LayoutEditor.AddAKeyFirst	Add a key first.
+Ui.LayoutEditor.YourUnsavedChangesAreStillHere	Your unsaved changes are still here. Select Save layout before quitting the app.
+Ui.LayoutEditor.Active	Active ·\s
+Ui.LayoutEditor.UnsavedChanges	    Unsaved changes.
+Ui.LayoutEditor.YouCanSwitchToAnotherLayout	    You can switch to another layout.
+Ui.LayoutEditor.Landscape	Landscape
+Ui.LayoutEditor.EnterAUniqueLayoutName	Enter a unique layout name.
+Ui.LayoutEditor.LayoutsSavedWillBeSelectedNext	Layouts saved ({0}). “{1}” will be selected next time.
+Ui.LayoutEditor.CouldntSave	Couldn’t save.\s
+Ui.LayoutEditor.NewLayout	New layout
+Ui.LayoutEditor.AppLayoutJsonJson	SuiShouMirror layout (*.json)|*.json
+Ui.LayoutEditor.ImportAKeyLayout	Import a key layout
+Ui.LayoutEditor.LayoutFilesMustBe64KB	Layout files must be 64 KB or smaller.
+Ui.LayoutEditor.ImportedCheckThePositionsBeforeSaving	Imported “{0}”. Check the positions before saving.
+Ui.LayoutEditor.App	SuiShouMirror-
+Ui.LayoutEditor.ShareCurrentLayout	Share current layout
+Ui.LayoutEditor.LayoutExportedSendTheFileTo	Layout exported. Send the file to anyone who wants to import it.
+Ui.LayoutEditor.EnableTapToTurnOnYour	Enable tap-to-turn on your phone. Use ← to go back, → or Space to go forward.
+Ui.LayoutEditor.EachLayoutSupportsUpTo40	Each layout supports up to 40 keys.
+Ui.LayoutEditor.Rebind	Rebind “{0}”
+Ui.LayoutEditor.PressAKeyToAdd	Press a key to add
+Ui.LayoutEditor.PressAKeyOrClickOne	Press a key or click one below. Gray keys are taken.
+Ui.LayoutEditor.WASDStick	WASD stick
+Ui.LayoutEditor.MouseLook	Mouse look
+Ui.LayoutEditor.MouseButton	{0}
+Ui.LayoutEditor.KeyInUseTheWASDStick	Key in use. The WASD stick uses W, A, S and D. Choose another key.
+Ui.LayoutEditor.UnsupportedKeyChooseOneFromThe	Unsupported key. Choose one from the panel.
+Ui.LayoutEditor.SetDragToPositionItAnd	Set “{0}”. Drag to position it and scroll to resize it.
+Ui.LayoutEditor.Rebind2	Rebind  ·\s\s
+Ui.LayoutEditor.SelectAddKeyThenPressA	Select Add key, then press a key or choose a mouse, stick or camera control.
+Ui.LayoutEditor.DoubleClickToRebindScrollTo	Double-click to rebind   ·   Scroll to resize   ·   Arrows to adjust   ·   X\s
+Ui.LayoutEditor.EnableTapToTurnOnYour2	Enable tap-to-turn on your phone, then drag keys to the page edges. Swap sides if you prefer.
+Ui.LayoutEditor.SelectAKeyInTheList	Select a key in the list, then drag it on the canvas or fine-tune with the arrow keys.
+Ui.LayoutEditor.PrevPage	Prev page
+Ui.LayoutEditor.NextPage	Next page
+Ui.LayoutEditor.F8ShowKeysF9StopMapping	F8 Show keys    ·    F9 Stop mapping    ·    Esc Back
+Ui.LayoutEditor.DoubleClickToRebindScrollTo2	Double-click to rebind, scroll to resize, use arrows to adjust
+Ui.GameChannel.TouchSimulationBlockedOnXiaomiOpen	Touch simulation blocked. On Xiaomi, open Advanced for USB debugging (Security settings) and restart instructions.
+Ui.GameChannel.DeviceAddressUnavailable	Device address unavailable.
+Ui.GameChannel.CaptureFailedUnlockThePhoneAnd	Capture failed. Unlock the phone and check the connection.
+Ui.GameChannel.CantOpenTheTouchChannelCheck	Can’t open the touch channel. Check Wireless debugging and device authorization.
+Ui.GameChannel.CantReadScreenDimensions	Can’t read screen dimensions.
+Ui.GameChannel.ScreenDimensionsUnsupported	Screen dimensions unsupported.
+Ui.GameChannel.TouchChannelTimedOutCheckADB	Touch channel timed out. Check ADB reverse port support.
+Ui.GameChannel.TouchChannelHandshakeFailed	Touch channel handshake failed.
+Ui.GameSession.Mirroring	Mirroring   ·\s\s\s
+Ui.GameSession.CompatibilityModeLocksTheCursorIn	Compatibility mode locks the cursor. In Advanced, switch to the local cursor and restart mirroring before enabling mapping.
+Ui.GameSession.OpeningASeparateTouchChannel	Opening a separate touch channel…
+Ui.GameSession.MirrorWindowClosed	Mirror window closed.
+Ui.GameSession.MappingStoppedNormalMirrorControlsRestored	Mapping stopped. Normal mirror controls restored.
+Ui.GameSession.KeyMapping	Key mapping ·\s
+Ui.GameSession.F8HideKeys	F8 Hide keys
+Ui.GameSession.F8ShowKeys	F8 Show keys
+Ui.GameSession.F9Stop	    F9 Stop
+Ui.GameSession.F9Look	    F9 Look
+Ui.GameSession.HoldAltToRelease	    Hold Alt to release
+Ui.GameSession.ReleaseAltToLook	    Release Alt to look
+Ui.GameSession.EscBack	    Esc Back
+Ui.GameSession.KeyMappingStopped	Key mapping stopped.\s
+Ui.GameSession.TouchChannelDisconnected	Touch channel disconnected.
+Ui.GameSession.OrientationChangedRestartTheCurrentLayout	Orientation changed. Restart the current layout in Key mapping.
+Ui.GameSession.CantLocateTheMirrorContent	Can’t locate the mirror content.
+Ui.UpdatePanel.Downloading	Downloading
+Ui.UpdatePanel.UpdateReady	Update ready
+Ui.UpdatePanel.UpdateAvailable	Update available
+Ui.UpdatePanel.View	View\s
+Ui.UpdatePanel.UsingTheseUpdatePreferencesForThis	Using these update preferences for this session only. Couldn’t save them.
+Ui.UpdatePanel.NeitherGitHubNorGiteeReturnedA	Neither GitHub nor Gitee returned a usable release. Try again later.
+Ui.UpdatePanel.CouldntGetReleaseInformationFromRetry	Couldn’t get release information from {0}. Retry or choose another source.
+Ui.UpdatePanel.AppUpdates	SuiShouMirror · Updates
+Ui.UpdatePanel.CouldntOpenTheBrowserTryAgain	Couldn’t open the browser. Try again later.
+Ui.UpdatePanel.DownloadFrom	Download from
+Ui.UpdatePanel.CheckOn	Check on
+Ui.UpdatePanel.Selected	 selected
+Ui.UpdatePanel.TryCNBFirstThenGitHubAnd	Try CNB first, then GitHub and Gitee if needed.
+Ui.UpdatePanel.CheckGitHubFirstTryGiteeIf	Check GitHub first. Try Gitee if the connection fails.
+Ui.UpdatePanel.DownloadOnlyFromAndVerifyIt	Download {1} only from {0} and verify it against the checksum from {2}.
+Ui.UpdatePanel.CheckOnlyThisTimeStartupChecks	Check only {0} this time. Startup checks are unchanged.
+Ui.UpdatePanel.Auto	Auto
+Ui.UpdatePanel.DownloadInBackground	Download in background
+Ui.UpdatePanel.CheckingForUpdates	Checking for updates
+Ui.UpdatePanel.DownloadingUpdate	Downloading update
+Ui.UpdatePanel.UpdateIncomplete	Update incomplete
+Ui.UpdatePanel.YoureUpToDate	You’re up to date
+Ui.UpdatePanel.VersionPrefix	SuiShouMirror\s\s
+Ui.UpdatePanel.CheckNow	Check now
+Ui.UpdatePanel.CheckingGitHubIfUnavailableWellTry	Checking GitHub. If unavailable, we’ll try Gitee…
+Ui.UpdatePanel.Checking	Checking {0}…
+Ui.UpdatePanel.ChangeSource	Change source
+Ui.UpdatePanel.InstallerPassedSHA256VerificationContinuing	Installer passed SHA-256 verification. Continuing will close SuiShouMirror, upgrade it in place and restart it.
+Ui.UpdatePanel.PairingsLayoutsAndSettingsWillBe	Pairings, layouts and settings will be kept. The replaced executable and temporary installer will be removed once the new version starts.
+Ui.UpdatePanel.InstallLater	Install later
+Ui.UpdatePanel.InstallAndRestart	Install and restart
+Ui.UpdatePanel.DownloadFromVerifiedWithSHA256	Download from {0} verified with SHA-256. Your old version and settings will be kept.
+Ui.UpdatePanel.OpenFolder	Open folder
+Ui.UpdatePanel.QuitAndStartNewVersion	Quit and start new version
+Ui.UpdatePanel.AfterVerificationTheAppWillInstall	After verification, the app will install the update and restart. Download in the background to install later.
+Ui.UpdatePanel.AfterTheDownloadStopMirroringAnd	After the download, stop mirroring and select Install and restart.
+Ui.UpdatePanel.CancelDownload	Cancel download
+Ui.UpdatePanel.RunInBackground	Run in background
+Ui.UpdatePanel.NoUpdateNeeded	No update needed.
+Ui.UpdatePanel.CheckedOn	  Checked on ·\s
+Ui.UpdatePanel.OK	OK
+Ui.UpdatePanel.ChangeSource2	Change source
+Ui.UpdatePanel.ReleaseNotesOriginal	Release notes (original)
+Ui.UpdatePanel.PackageOrChecksumUnavailableCheckAnother	Package or checksum unavailable. Check another source or open the release page.
+Ui.UpdatePanel.OnlyTheInstallerWillDownloadNow	Only the installer will download now. Finish mirroring or the current operation before installing.
+Ui.UpdatePanel.TheAppWillUpgradeInPlace	The app will upgrade in place and restart. Pairings, layouts and settings stay intact. The previous executable is removed after a successful launch.
+Ui.UpdatePanel.SkipVersion	Skip version
+Ui.UpdatePanel.RemindMeLater	Remind me later
+Ui.UpdatePanel.DownloadOnly	Download only
+Ui.UpdatePanel.UpdateNow	Update now
+Ui.UpdatePanel.Open	Open {0}
+Ui.UpdatePanel.DownloadCompleteVerifyingSHA256	Download complete. Verifying SHA-256…
+Ui.UpdatePanel.ConnectingTo	Connecting to {0}…
+Ui.UpdatePanel.Downloading2	  ·  Downloading\s\s
+Ui.UpdatePanel.FileOrVersionCheckFailedUpdate	File or version check failed. Update stopped. Check again later.
+Ui.UpdatePanel.DownloadFromFailedRetryOrChoose	Download from {0} failed. Retry or choose a different source.
+Ui.UpdatePanel.DownloadInterruptedOrCouldntBeSaved	Download interrupted or couldn’t be saved. Check the network and disk space, or download from the release page.
+Ui.UpdatePanel.DownloadIncompleteCheckYourNetworkAnd	Download incomplete. Check your network and retry, or download from the release page.
+Ui.UpdatePanel.GoToHelpCheckForUpdates	 Go to Help → Check for updates to retry.
+Ui.UpdatePanel.CouldntOpenTheFolderUseThe	Couldn’t open the folder. Use the path below.
+Ui.UpdatePanel.FinishMirroringAndAnyActiveOperations	Finish mirroring and any active operations before starting the new version.
+Ui.UpdatePanel.InstallationHasChangedQuitAndReopen	Installation has changed. Quit and reopen SuiShouMirror.
+Ui.UpdatePanel.OpenTheCurrentlyInstalledVersionTo	Open the currently installed version to update it. The old version and settings are intact.
+Ui.UpdatePanel.TheFileIsMissingOrHas	The file is missing or has changed. Download it again.
+Ui.UpdatePanel.TheNewVersionDidntStartThis	The new version didn’t start. This version will keep running.
+Ui.UpdateSource.NoReleaseNotesWereProvided	No release notes were provided.
+Ui.UpdateSource.InvalidStableReleaseInformation	Invalid stable release information.
+Ui.UpdateSource.DownloadURLVerificationFailed	Download URL verification failed.
+Ui.UpdateSource.UnexpectedResponse	Unexpected response.
+Ui.UpdateSource.UnexpectedDownloadSize	Unexpected download size.
+Ui.UpdateSource.IncompleteDownload	Incomplete download.
+Ui.UpdateSource.TooManyRedirects	Too many redirects.
+Ui.UpdateSource.CNBIsOnlyAvailableForDownloads	CNB is only available for downloads.
+Ui.UpdateSource.PackageVerificationFailed	Package verification failed.
+Ui.UpdateSource.TheInstallerDoesntMatchThisVersion	The installer doesn’t match this version.
+Ui.UpdateSource.MatchingExecutableNotFound	Matching executable not found.
+Ui.UpdateSource.VersionMismatch	Version mismatch.
+Ui.UpdateSource.NoFileNameAvailable	No file name available.
+Ui.UpdateSource.CouldntMarkTheDownloadedFile	Couldn’t mark the downloaded file.
+Ui.UpdateSource.FileChangedAfterDownload	File changed after download.
+Ui.UpdateSource.CouldntStartTheNewVersion	Couldn’t start the new version.
+Ui.Profile.ChooseAFullFolderPathOn	Choose a full folder path on a local drive.
+Ui.Profile.ChooseAShorterPathToA	Choose a shorter path to a subfolder. Drive roots aren’t supported.
+Ui.Profile.ThisFolderIsAlreadyInUse	This folder is already in use.
+Ui.Profile.ALinkWasSkippedToProtect	A link was skipped to protect the original file.
+Ui.Profile.TheDestinationAlreadyContainsSettingsConfirm	The destination already contains settings. Confirm before moving them.
+Ui.Storage.FinishMirroringDownloadsAndAnyOther	Finish mirroring, downloads and any other operations. Close open dialogs, then go to Help → Uninstall.
+Ui.Storage.UninstallThisVersionInControlPanel	Uninstall this version in Control Panel → Programs and Features.
+Ui.Storage.ThisIsThePortableVersionRight	This is the portable version. Right-click the tray icon, choose Quit SuiShouMirror, then delete the portable EXE. Settings will be kept.
+Ui.Storage.TheExecutableDoesntMatchTheInstallation	The executable doesn’t match the installation record. Uninstall canceled.
+Ui.Storage.CouldntStartTheUninstaller	Couldn’t start the uninstaller.
+Ui.Storage.NoConfirmedUninstallRequestFoundTry	No confirmed uninstall request found. Try again from Control Panel.
+Ui.Storage.TheAppIsStillClosingTry	The app is still closing. Try again shortly.
+Ui.Storage.TheInstalledVersionChangedTryUninstalling	The installed version changed. Try uninstalling again from Control Panel.
+Ui.Storage.WindowsCouldntDeleteThisTemporaryUninstaller	Windows couldn’t delete this temporary uninstaller. You can remove it manually after closing.\n
+Ui.Storage.UseDefault	Use default
+Ui.Storage.ConfigFolder	Config folder    ·\s\s\s\s
+Ui.Storage.Installed	Installed
+Ui.Storage.Portable	Portable
+Ui.Storage.SaveLocation	Save location
+Ui.Storage.SelectSaveLocationToCopyYour	Select Save location to copy your settings. The original files will be kept.
+Ui.Storage.CouldntApplyTheChangeOriginalSettings	Couldn’t apply the change. Original settings kept.\s
+Ui.Storage.ChangeLocation	Change location
+Ui.Storage.ChooseAFolderForSettingsAnd	Choose a folder for settings and key layouts
+Ui.Storage.SavedInTheNewLocationOriginal	Saved in the new location. Original files kept.
+Ui.Storage.AppCleanUpOldVersions	SuiShouMirror · Clean up old versions
+Ui.Storage.SearchTheAppFolderDesktopDownloads	Search the app folder, desktop, downloads and updates for versions and installers older than {0}. Add folders to check their top level only.
+Ui.Storage.AddFolder	Add folder
+Ui.Storage.MoveToRecycleBin	Move to Recycle Bin
+Ui.Storage.Refresh	Refresh
+Ui.Storage.Selected	Selected {0} / {1}
+Ui.Storage.CheckingFileVersions	Checking file versions…
+Ui.Storage.NoOldVersionsFound	No old versions found.
+Ui.Storage.SomeFoldersCouldntBeRead	Some folders couldn’t be read.
+Ui.Storage.ChooseAFolderToCheck	Choose a folder to check
+Ui.Storage.Added	Added\s
+Ui.Storage.SelectedFiles	selected files ({0})
+Ui.Storage.MovedToRecycleBin	Moved to Recycle Bin ({0}).\s
+Ui.Storage.OtherFilesChangedAreInUse	Other files changed, are in use or can’t be moved to the Recycle Bin.
+Ui.OldPackages.PortableZIP	Portable ZIP
+Ui.OldPackages.Installer	Installer
+Ui.OldPackages.OldApp	Old app
+Ui.Prompt.AlsoDeleteSettingsAndKeyLayouts	Also delete settings and key layouts
+Ui.Prompt.IncludesPortableSettingsAndTheCurrent	Includes portable settings and the current custom folder’s settings. This can’t be undone. Uncheck to keep them.
+Ui.Prompt.DontSave	Don’t save
+Ui.AppPrompt.SettingsFoundInDestination	Settings found in destination
+Ui.AppPrompt.ExistingSettingsWillBeBackedUp	Existing settings will be backed up in a new subfolder before your current settings are copied. The original folder will be kept.\n
+Ui.AppPrompt.BackUpAndMove	Back up and move
+Ui.AppPrompt.MoveToRecycleBin	Move to Recycle Bin?
+Ui.AppPrompt.OnlyTheWillBeMovedThe	Only the {0} will be moved. The current app, key layouts and settings will be kept.
+Ui.AppPrompt.PreviousVersionRestored	Previous version restored
+Ui.AppPrompt.CouldntOpenConfigFolder	Couldn’t open config folder
+Ui.AppPrompt.AppUninstalled	SuiShouMirror uninstalled
+Ui.AppPrompt.UninstallIncomplete	Uninstall incomplete
+Ui.AppPrompt.UninstallInformation	Uninstall information
+Ui.AppPrompt.Finish	Finish
+Ui.AppPrompt.YouCanNowReinstallApp	\nYou can now reinstall SuiShouMirror.
+Ui.AppPrompt.UninstallApp	Uninstall SuiShouMirror?
+Ui.AppPrompt.RemoveTheInstalledAppShortcutsMirror	Remove the installed app, shortcuts, mirror components and update cache. Separate downloads, personal backups and shared ADB keys will be kept.\n
+Ui.AppPrompt.RemoveAll	Remove all
+Ui.AppPrompt.KeepSettingsAndUninstall	Keep settings and uninstall
+Ui.AppPrompt.DeleteLayout	Delete layout?
+Ui.AppPrompt.WillBeDeletedOtherLayoutsAnd	“{0}” will be deleted. Other layouts and exported files will be kept.
+Ui.AppPrompt.DeleteLayout2	Delete layout
+Ui.AppPrompt.SaveLayoutChanges	Save layout changes?
+Ui.AppPrompt.SaveBeforeClosingToKeepYour	Save before closing to keep your layouts for next time. Choose Don’t save to discard these changes.
+Ui.AppPrompt.ReplaceExistingFile	Replace existing file?
+Ui.AppPrompt.AlreadyExistsReplacingItWillOverwrite	“{0}” already exists. Replacing it will overwrite its contents.
+Ui.AppPrompt.ReplaceFile	Replace file
+Ui.AppPrompt.AppIsRunning	SuiShouMirror is running
+Ui.AppPrompt.SwitchToTheOpenWindowOr	Switch to the open window or click the SuiShouMirror icon in the system tray.
+Ui.AppPrompt.AppFailedToStart	SuiShouMirror failed to start
+Ui.AppPrompt.CheckThatAllAppFilesAre	Check that all app files are present and intact.
+Ui.AppPrompt.ClosesInS	Closes in {0} s
+Ui.Setup.AppSetup	SuiShouMirror · Setup
+Ui.Setup.Setup	Setup
+Ui.Setup.ChooseAFolderYouCanWrite	Choose a folder you can write to. By default, settings will be saved next to the installed app.
+Ui.Setup.InstallFolder	Install folder
+Ui.Setup.Browse	Browse…
+Ui.Setup.ChooseWhereToStartAppShortcuts	Choose where to start SuiShouMirror. Shortcuts will point to the new version after an upgrade.
+Ui.Setup.CreateADesktopShortcut	Create a desktop shortcut
+Ui.Setup.AddToTheStartMenu	Add to the Start menu
+Ui.Setup.ChooseAnInstallationFolderUseAn	Choose an installation folder. Use an empty folder for a first installation.
+Ui.Setup.AppVSetup	SuiShouMirror v{0} · Setup
+Ui.Setup.Installer	   ·   Installer
+Ui.Setup.ForAFirstInstallChooseAn	For a first install, choose an empty folder. Portable layouts and preferences will be copied. The originals are kept.
+Ui.Setup.ExistingInstallationFoundItWillBe	Existing installation found. It will be upgraded in place, keeping your settings.
+Ui.Setup.Shortcuts	Shortcuts
+Ui.Setup.Confirm	Confirm
+Ui.Setup.Complete	Complete
+Ui.Setup.ChooseInstallFolder	Choose install folder
+Ui.Setup.CreateShortcuts	Create shortcuts
+Ui.Setup.ReadyToInstallApp	Ready to install SuiShouMirror
+Ui.Setup.Shortcuts2	Shortcuts\s\s\s\s
+Ui.Setup.DesktopStartMenu	Desktop, Start menu
+Ui.Setup.StartMenu	Start menu
+Ui.Setup.None	None
+Ui.Setup.AppVIsInstalledHere	SuiShouMirror v{0} is installed here.
+Ui.Setup.ReviewYourChoicesAndSelectInstall	Review your choices and select Install to install for your Windows account.
+Ui.Setup.UninstallFromHelpOrControlPanel	Uninstall from Help or Control Panel. You can choose to keep settings.
+Ui.Setup.IfAppIsRunningQuitIt	If SuiShouMirror is running, quit it from the tray before installing.
+Ui.Setup.OpenApp	Open SuiShouMirror
+Ui.Setup.Install	Install
+Ui.Setup.Next	Next  →
+Ui.Setup.AppIsRunningInstallingOrUninstalling	SuiShouMirror is running, installing or uninstalling. Close those windows or quit from the tray, then try again.
+Ui.Installation.ADifferentShortcutHasThisName	A different shortcut has this name. Rename it or clear the corresponding checkbox.\n
+Ui.Installation.AlreadyInstalledInToChangeThe	Already installed in {0}. To change the install folder, uninstall the current copy first.
+Ui.Installation.ANewerVersionIsInstalledUse	A newer version is installed. Use a newer installer.
+Ui.Installation.ThisFolderStoresPortableSettingsChoose	This folder stores portable settings. Choose another installation folder.
+Ui.Installation.ChooseAnEmptyFolderOrCreate	Choose an empty folder or create a SuiShouMirror subfolder here.
+Ui.Installation.InstallationPathsDontMatch	Installation paths don’t match.
+Ui.Installation.InstallerPayloadVersionMismatch	Installer payload version mismatch.
+Ui.Installation.ADifferentExecutableHasTheSame	A different executable has the same name. Back it up and move it first.
+Ui.Installation.ADifferentShortcutHasThisName2	A different shortcut has this name. Rename it or clear the corresponding checkbox.\n
+Ui.Installation.InstallationDetailsChangedReopenTheUninstaller	Installation details changed. Reopen the uninstaller.
+Ui.Installation.InconsistentInstallationDetails	Inconsistent installation details.
+Ui.Installation.InstalledFilesChangedTheAppAnd	Installed files changed. The app and shortcuts were left intact.
+Ui.Upgrade.CouldntStartTheUpdater	Couldn’t start the updater.
+Ui.Upgrade.TheInstallationRecordChangedCheckFor	The installation record changed. Check for updates again.
+Ui.Upgrade.TheOriginalExecutableFailedVerification	The original executable failed verification.
+Ui.Upgrade.StartTheUpdateFromTheCurrently	Start the update from the currently installed app.
+Ui.Upgrade.InstallerUnresponsiveKeepingTheCurrentVersion	Installer unresponsive. Keeping the current version.
+Ui.Removal.UninstallStoppedTheInstallationPathContains	Uninstall stopped. The installation path contains a link or can’t be accessed.
+Ui.Removal.RemovedTheInstalledAppShortcutsAnd	Removed the installed app, shortcuts and recognized settings and layouts.
+Ui.Removal.RemovedTheInstalledAppAndShortcuts	Removed the installed app and shortcuts. Key layouts and settings were kept.
+Ui.Removal.TheseLocationsStillContainOtherFiles	\nThese locations still contain other files or backups and were kept.\n
+Ui.Bridge.ComponentVerificationFailedCopyTheApp	Component verification failed. Copy the app again.
+Ui.Bridge.ComponentsWereNotFullyExtracted	Components were not fully extracted.
+Ui.Bridge.VirtualMouseComponentsAreIncomplete	Virtual mouse components are incomplete.
+Ui.Bridge.ConnectionTimedOutCheckThatBoth	Connection timed out. Check that both devices are on the same network and verify the port on your phone.
+Ui.Bridge.DebuggingServiceUnresponsiveTryAgainLater	Debugging service unresponsive. Try again later.
+Ui.Bridge.CouldntStartADBCheckWhetherAnother	Couldn’t start ADB. Check whether another phone manager is using the local debugging service.
+Ui.Bridge.CantReadTheDeviceListCheck	Can’t read the device list. Check the ADB service.
+Ui.Bridge.MirroringDidntStartUnlockThePhone	Mirroring didn’t start. Unlock the phone, check Wireless debugging and try again.
+Ui.AdbSession.AppIsClosing	SuiShouMirror is closing.
+Ui.AdbSession.CouldntCreateASeparateADBSession	Couldn’t create a separate ADB session.
+Ui.AdbSession.CouldntManageTheADBProcessIndependently	Couldn’t manage the ADB process independently.
+Ui.AdbSession.TheSeparateADBServiceIsntReady	The separate ADB service isn’t ready. Try again.

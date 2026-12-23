@@ -17,29 +17,29 @@ using System.Windows.Input;
 internal sealed class Setup {
     internal readonly Window View;
     int page;
+    internal readonly LanguageMenu language;
+    bool languageChanged;
     internal Func<Stream> Payload=()=>Assembly.GetExecutingAssembly().GetManifestResourceStream("portable.exe");
     readonly Version version=Version.Parse(Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
     internal T Get<T>(string id) where T:FrameworkElement{return (T)View.FindName(id);}
     static Brush ColorOf(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
     internal Setup(){
-        using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("setup.xaml"))View=(Window)XamlReader.Load(s);
+        using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("setup.xaml"))View=L.Load(s);
         View.MaxWidth=SystemParameters.WorkArea.Width;View.MaxHeight=SystemParameters.WorkArea.Height;
-        View.Title="随手投屏 v"+version+" · 安装向导";
-        Get<TextBlock>("Version").Text="v"+version+"   ·   安装版";
+        language=new LanguageMenu(View,"InstallerLanguage",ChooseLanguage);
         string root=Installation.Root;
         Get<TextBox>("Folder").Text=root==""?Installation.DefaultDir:root;
         if(root!=""){
             Get<CheckBox>("Desktop").IsChecked=File.Exists(Installation.Link(Installation.Desktop));
             Get<CheckBox>("Menu").IsChecked=File.Exists(Installation.Link(Installation.Menu));
         }
-        Get<TextBlock>("LocationHint").Text=root==""?"首次安装请选择空文件夹。会复制本机便携版的键位和偏好设置，原配置保留。":"检测到已安装版本，将在原位置升级，保留已有配置。";
         foreach(var name in new[]{"DragBar","Rail"})Get<Grid>(name).MouseLeftButtonDown+=delegate{if(Mouse.LeftButton==MouseButtonState.Pressed)View.DragMove();};
         Get<Button>("CloseSetup").Click+=delegate{View.Close();};
         Get<Button>("Cancel").Click+=delegate{View.Close();};
         Get<Button>("Back").Click+=delegate{ShowPage(page-1);};
         Get<Button>("Browse").Click+=delegate{
             var field=Get<TextBox>("Folder");
-            var selected=Profile.Pick(View,field.Text,"请选择安装位置。首次安装请使用空目录。");
+            var selected=Profile.Pick(View,field.Text,L.T("Ui.Setup.ChooseAnInstallationFolderUseAn"));
             if(selected!=null){
                 try{
                     if(!Profile.Same(selected,Installation.Root)&&!Profile.Same(Path.GetFileName(selected),"SuiShouMirror")&&
@@ -55,10 +55,23 @@ internal sealed class Setup {
     bool Desktop {get{return Get<CheckBox>("Desktop").IsChecked==true;}}
     bool Menu {get{return Get<CheckBox>("Menu").IsChecked==true;}}
     string Folder {get{return Get<TextBox>("Folder").Text;}}
+    void ChooseLanguage(string choice){
+        L.Select(choice);languageChanged=true;ShowPage(page);
+        if(page==3)SaveLanguage();
+    }
+    void SaveLanguage(){
+        if(!languageChanged)return;
+        try{L.Save(Folder,L.Choice);}
+        catch(Exception e){Get<TextBlock>("Error").Text=L.T("Ui.Wizard.CouldntSaveYourLanguagePreference")+e.Message;}
+    }
     internal void ShowPage(int index){
+        language.Refresh();
+        View.Title=L.F("Ui.Setup.AppVSetup",version);
+        Get<TextBlock>("Version").Text="v"+version+L.T("Ui.Setup.Installer");
+        Get<TextBlock>("LocationHint").Text=Installation.Root==""?L.T("Ui.Setup.ForAFirstInstallChooseAn"):L.T("Ui.Setup.ExistingInstallationFoundItWillBe");
         page=index;
         var steps=Get<StackPanel>("Steps");steps.Children.Clear();
-        var labels=new[]{"安装位置","快捷方式","确认安装","安装完成"};
+        var labels=new[]{L.T("Ui.Setup.InstallFolder"),L.T("Ui.Setup.Shortcuts"),L.T("Ui.Setup.Confirm"),L.T("Ui.Setup.Complete")};
         for(int i=0;i<labels.Length;i++){
             var row=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,0,0,17)};
             var dot=new Border{Width=27,Height=27,CornerRadius=new CornerRadius(14),
@@ -71,17 +84,17 @@ internal sealed class Setup {
             steps.Children.Add(row);
         }
         Get<TextBlock>("Error").Text="";
-        Get<TextBlock>("Heading").Text=new[]{"选择安装位置","创建快捷方式","准备安装随手投屏","安装完成"}[index];
+        Get<TextBlock>("Heading").Text=new[]{L.T("Ui.Setup.ChooseInstallFolder"),L.T("Ui.Setup.CreateShortcuts"),L.T("Ui.Setup.ReadyToInstallApp"),L.T("Ui.Setup.Complete")}[index];
         Get<StackPanel>("Location").Visibility=index==0?Visibility.Visible:Visibility.Collapsed;
         Get<StackPanel>("Options").Visibility=index==1?Visibility.Visible:Visibility.Collapsed;
         Get<StackPanel>("Summary").Visibility=index>=2?Visibility.Visible:Visibility.Collapsed;
         Get<TextBlock>("SummaryPath").Text=Folder;
-        Get<TextBlock>("SummaryLinks").Text="快捷方式    "+(Desktop&&Menu?"桌面、开始菜单":Desktop?"桌面":Menu?"开始菜单":"不创建");
-        Get<TextBlock>("SummaryLabel").Text=index==3?"随手投屏 v"+version+" 已安装到以下位置。":"确认以下选项后，点「安装」为当前 Windows 账户安装。";
-        Get<TextBlock>("SummaryHint").Text=index==3?"可从「使用帮助」或控制面板卸载，按需保留配置。":"安装前请从系统托盘退出正在运行的随手投屏。";
-        Get<Button>("Next").Content=index==3?"启动随手投屏":index==2?"安装":"下一步  →";
+        Get<TextBlock>("SummaryLinks").Text=L.T("Ui.Setup.Shortcuts2")+(Desktop&&Menu?L.T("Ui.Setup.DesktopStartMenu"):Desktop?L.T("Ui.FileManager.Desktop"):Menu?L.T("Ui.Setup.StartMenu"):L.T("Ui.Setup.None"));
+        Get<TextBlock>("SummaryLabel").Text=index==3?L.F("Ui.Setup.AppVIsInstalledHere",version):L.T("Ui.Setup.ReviewYourChoicesAndSelectInstall");
+        Get<TextBlock>("SummaryHint").Text=index==3?L.T("Ui.Setup.UninstallFromHelpOrControlPanel"):L.T("Ui.Setup.IfAppIsRunningQuitIt");
+        Get<Button>("Next").Content=index==3?L.T("Ui.Setup.OpenApp"):index==2?L.T("Ui.Setup.Install"):L.T("Ui.Setup.Next");
         Get<Button>("Back").Visibility=index==1||index==2?Visibility.Visible:Visibility.Collapsed;
-        Get<Button>("Cancel").Content=index==3?"完成":"取消";
+        Get<Button>("Cancel").Content=index==3?L.T("Ui.AppPrompt.Finish"):L.T("Ui.Tray.Cancel");
         Get<ScrollViewer>("Scroll").ScrollToTop();
     }
     void Next(){
@@ -94,7 +107,7 @@ internal sealed class Setup {
                 using(var gate=new Mutex(false,Installation.Gate)){
                     bool acquired;
                     try{acquired=gate.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
-                    if(!acquired)throw new IOException("随手投屏正在运行或安装、卸载中。请关闭相关窗口或从托盘退出后重试。");
+                    if(!acquired)throw new IOException(L.T("Ui.Setup.AppIsRunningInstallingOrUninstalling"));
                     try{
                         using(var file=Payload())
                             Installation.Install(file,Folder,version,Desktop,Menu);
@@ -105,6 +118,7 @@ internal sealed class Setup {
                 View.Close();return;
             }
             ShowPage(page+1);
+            if(page==3)SaveLanguage();
         }catch(Exception e){
             Get<TextBlock>("Error").Text=e.GetBaseException().Message;
             Get<ScrollViewer>("Scroll").ScrollToBottom();
@@ -112,6 +126,7 @@ internal sealed class Setup {
     }
 #if !TEST
     [STAThread]public static int Main(string[] args){
+        L.Select(L.ReadChoice(Installation.Root==""?Profile.Portable:Installation.Root));
         if(args.Length>0&&args[0]=="--upgrade"){
             if(args.Length!=3)return 1;
             try{

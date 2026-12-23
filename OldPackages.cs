@@ -38,7 +38,7 @@ internal sealed class OldPackage {
                 if(match.Groups["ext"].Value.Equals("zip",StringComparison.OrdinalIgnoreCase)){
                     if(installer)return null;
                     using(var zip=new ZipArchive(stream,ZipArchiveMode.Read,true))if(!Portable(zip,tag))return null;
-                    kind="便携压缩包";
+                    kind=L.T("Ui.OldPackages.PortableZIP");
                 }else{
                     var running=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(file));
                     try{if(running.Length>0)return null;}
@@ -47,7 +47,7 @@ internal sealed class OldPackage {
                     string expected="随手投屏 "+tag+(installer?" 安装版":"");
                     if(id.Name!=expected||"v"+id.Version.ToString(3)!=tag||
                         FileVersionInfo.GetVersionInfo(file).FileDescription!=(installer?"随手投屏安装向导":"随手投屏"))return null;
-                    kind=installer?"安装包":"旧版程序";
+                    kind=installer?L.T("Ui.OldPackages.Installer"):L.T("Ui.OldPackages.OldApp");
                 }
                 stream.Position=0;
                 return new OldPackage{PathName=file,Bytes=stream.Length,Tag=tag,Kind=kind,Hash=Installation.Digest(stream)};

@@ -19,7 +19,7 @@ internal sealed class AppPrompt {
     static Brush Ink(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
     public AppPrompt(PromptKind kind,string argument){
         removal=kind==PromptKind.Removed||kind==PromptKind.RemovalInfo||kind==PromptKind.RemovalError||kind==PromptKind.Uninstall;
-        using(var s=Bridge.Resource("prompt.xaml"))View=(Window)XamlReader.Load(s);
+        using(var s=Bridge.Resource("prompt.xaml"))View=L.Load(s);
         var accept=Get<Button>("Accept");
         var cancel=Get<Button>("Cancel");
         var discard=Get<Button>("Discard");
@@ -29,74 +29,74 @@ internal sealed class AppPrompt {
             kind==PromptKind.RemovalError||kind==PromptKind.Removed||kind==PromptKind.UpdateFailed;
         switch(kind){
             case PromptKind.Migrate:
-                title="目标文件夹已有配置";
-                body="将在目标目录新建备份文件夹，保留已有配置，再复制当前设置。原目录也会保留。\n"+argument;
+                title=L.T("Ui.AppPrompt.SettingsFoundInDestination");
+                body=L.T("Ui.AppPrompt.ExistingSettingsWillBeBackedUp")+argument;
                 icon="M3 6 H10 L12 9 H21 V20 H3 Z M8 14 H16 M13 11 L16 14 13 17";
-                accept.Content="备份并迁移";
+                accept.Content=L.T("Ui.AppPrompt.BackUpAndMove");
                 break;
             case PromptKind.Cleanup:
-                title="移至回收站？";
-                body="仅处理已勾选的 "+argument+"。保留当前程序、键位布局和其他配置。";
+                title=L.T("Ui.AppPrompt.MoveToRecycleBin");
+                body=L.F("Ui.AppPrompt.OnlyTheWillBeMovedThe",argument);
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
-                accept.Content="移至回收站";
+                accept.Content=L.T("Ui.Storage.MoveToRecycleBin");
                 break;
             case PromptKind.UpdateFailed:
             case PromptKind.FolderError:
-                title=kind==PromptKind.UpdateFailed?"已恢复原版本":"无法打开配置文件夹";body=argument;
-                icon="M3 6 H10 L12 9 H21 V20 H3 Z";accept.Content="关闭";
+                title=kind==PromptKind.UpdateFailed?L.T("Ui.AppPrompt.PreviousVersionRestored"):L.T("Ui.AppPrompt.CouldntOpenConfigFolder");body=argument;
+                icon="M3 6 H10 L12 9 H21 V20 H3 Z";accept.Content=L.T("Ui.Help.Close");
                 break;
             case PromptKind.RemovalInfo:
             case PromptKind.RemovalError:
             case PromptKind.Removed:
-                title=kind==PromptKind.Removed?"已卸载随手投屏":kind==PromptKind.RemovalError?"未能完成卸载":"卸载说明";
+                title=kind==PromptKind.Removed?L.T("Ui.AppPrompt.AppUninstalled"):kind==PromptKind.RemovalError?L.T("Ui.AppPrompt.UninstallIncomplete"):L.T("Ui.AppPrompt.UninstallInformation");
                 body=argument;
                 icon=kind==PromptKind.Removed?"M3 12 L9 18 L21 5":"M12 2 A10 10 0 1 1 11.99 2 M12 7 V8 M12 11 V17";
-                accept.Content=kind==PromptKind.Removed?"完成":"知道了";
+                accept.Content=kind==PromptKind.Removed?L.T("Ui.AppPrompt.Finish"):L.T("Ui.UpdatePanel.OK");
                 if(kind==PromptKind.Removed){
                     // Multiline results list paths the user may want to inspect.
                     if(!argument.Contains("\n"))CloseAfterSuccess();
-                    body+="\n现在可以重新安装随手投屏。";
+                    body+=L.T("Ui.AppPrompt.YouCanNowReinstallApp");
                 }
                 break;
             case PromptKind.Uninstall:
-                title="卸载随手投屏？";
-                body="移除安装的程序、快捷方式、投屏组件和更新缓存。保留单独下载的文件、个人备份和共享 ADB 密钥。\n"+argument;
+                title=L.T("Ui.AppPrompt.UninstallApp");
+                body=L.T("Ui.AppPrompt.RemoveTheInstalledAppShortcutsMirror")+argument;
                 Get<Border>("RemoveOptions").Visibility=Visibility.Visible;
                 var purge=Get<CheckBox>("Purge");
-                Action updateLabel=()=>accept.Content=Purge?"彻底卸载":"保留配置并卸载";
+                Action updateLabel=()=>accept.Content=Purge?L.T("Ui.AppPrompt.RemoveAll"):L.T("Ui.AppPrompt.KeepSettingsAndUninstall");
                 purge.Checked+=delegate{updateLabel();};purge.Unchecked+=delegate{updateLabel();};
                 updateLabel();
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
                 break;
             case PromptKind.Delete:
-                title="删除布局？";
-                body="将删除「"+argument+"」。其他布局和已导出的文件不受影响。";
+                title=L.T("Ui.AppPrompt.DeleteLayout");
+                body=L.F("Ui.AppPrompt.WillBeDeletedOtherLayoutsAnd",argument);
                 icon="M2 6 H22 M9 6 V3 H15 V6 M5 6 L6 21 H18 L19 6 M10 10 V17 M14 10 V17";
-                accept.Content="删除布局";
+                accept.Content=L.T("Ui.AppPrompt.DeleteLayout2");
                 break;
             case PromptKind.Unsaved:
-                title="要保存布局更改吗？";
-                body="关闭前保存，即可在下次打开时继续使用这些布局。选择「不保存」将放弃本次修改。";
+                title=L.T("Ui.AppPrompt.SaveLayoutChanges");
+                body=L.T("Ui.AppPrompt.SaveBeforeClosingToKeepYour");
                 icon="M3 3 H17 L21 7 V21 H3 Z M8 3 V10 H16 V3 M8 21 V14 H16 V21";
-                accept.Content="保存布局";discard.Visibility=Visibility.Visible;
+                accept.Content=L.T("Ui.Layouts.SaveLayout");discard.Visibility=Visibility.Visible;
                 break;
             case PromptKind.Overwrite:
-                title="替换已有文件？";
-                body="「"+argument+"」已存在。替换会覆盖原文件。";
+                title=L.T("Ui.AppPrompt.ReplaceExistingFile");
+                body=L.F("Ui.AppPrompt.AlreadyExistsReplacingItWillOverwrite",argument);
                 icon="M4 8 V3 H18 L21 6 V17 H16 M3 8 H16 V21 H3 Z M7 14.5 H12 M9.5 12 L12 14.5 L9.5 17";
-                accept.Content="替换文件";
+                accept.Content=L.T("Ui.AppPrompt.ReplaceFile");
                 break;
             case PromptKind.InUse:
-                title="随手投屏已在运行";
-                body="请切换到已打开的窗口，或点击任务栏托盘里的随手投屏图标。";
+                title=L.T("Ui.AppPrompt.AppIsRunning");
+                body=L.T("Ui.AppPrompt.SwitchToTheOpenWindowOr");
                 icon="M2 4 H22 V17 H2 Z M12 17 V21 M7 21 H17";
-                accept.Content="知道了";
+                accept.Content=L.T("Ui.UpdatePanel.OK");
                 break;
             default:
-                title="随手投屏启动失败";
-                body="请检查程序文件是否完整。"+(string.IsNullOrEmpty(argument)?"":"\n"+argument);
+                title=L.T("Ui.AppPrompt.AppFailedToStart");
+                body=L.T("Ui.AppPrompt.CheckThatAllAppFilesAre")+(string.IsNullOrEmpty(argument)?"":"\n"+argument);
                 icon="M12 2 L23 21 H1 Z M12 9 V14 M12 17 V17.3";
-                accept.Content="关闭";
+                accept.Content=L.T("Ui.Help.Close");
                 break;
         }
         View.Title=title;
@@ -120,11 +120,11 @@ internal sealed class AppPrompt {
         var label=Get<TextBlock>("Countdown");
         int seconds=10;
         label.Visibility=Visibility.Visible;
-        label.Text=seconds+" 秒后自动关闭";
+        label.Text=L.F("Ui.AppPrompt.ClosesInS",seconds);
         var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
         timer.Tick+=delegate{
             if(--seconds==0){timer.Stop();View.Close();return;}
-            label.Text=seconds+" 秒后自动关闭";
+            label.Text=L.F("Ui.AppPrompt.ClosesInS",seconds);
         };
         View.ContentRendered+=delegate{timer.Start();};
         View.Closed+=delegate{timer.Stop();};

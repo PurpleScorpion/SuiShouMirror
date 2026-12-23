@@ -179,16 +179,20 @@ internal partial class Wizard {
         Func<string,long,FileItem> demo=(name,size)=>new FileItem{Name=name,Folder=size<0,Size=size,Modified=date=date.AddMinutes(-37)};
         manager.PC.Get<TextBox>("Address").Text=@"C:\Users\Public\Downloads";
         manager.Mobile.Get<TextBox>("Address").Text="/sdcard";
-        manager.PC.Entries.ItemsSource=new[]{demo("旅行照片",-1),demo("阅读资料",-1),demo("周末骑行.mp4",103243823),
-            demo("城市地图.pdf",6827119),demo("随手投屏-原神.json",5360),demo("风景.jpg",3524843)};
+        manager.PC.Entries.ItemsSource=L.Chinese?new[]{demo("旅行照片",-1),demo("阅读资料",-1),demo("周末骑行.mp4",103243823),
+            demo("城市地图.pdf",6827119),demo("随手投屏-原神.json",5360),demo("风景.jpg",3524843)}:
+            new[]{demo("Travel photos",-1),demo("Reading list",-1),demo("Weekend ride.mp4",103243823),
+            demo("City map.pdf",6827119),demo("Game layout.json",5360),demo("Landscape.jpg",3524843)};
         manager.Mobile.Entries.ItemsSource=new[]{demo("DCIM",-1),demo("Documents",-1),demo("Download",-1),demo("Movies",-1),
-            demo("Music",-1),demo("Pictures",-1),demo("录音",-1)};
+            demo("Music",-1),demo("Pictures",-1),demo(L.Chinese?"录音":"Recordings",-1)};
         manager.PC.Entries.SelectedIndex=0;
         manager.PC.Entries.SelectedItems.Add(manager.PC.Entries.Items[2]);
+        manager.Mobile.Entries.SelectedIndex=0;manager.Mobile.Entries.SelectedIndex=-1;
+        foreach(var pane in new[]{manager.PC,manager.Mobile})pane.Get<TextBlock>("Empty").Visibility=Visibility.Collapsed;
         if(((Border)manager.Window.FindName("QueueView")).IsVisible)
             ((Button)manager.Window.FindName("BackFiles")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         manager.Mobile.Entries.ScrollIntoView(manager.Mobile.Entries.Items[0]);
-        Spin(80);Save((FrameworkElement)manager.Window.Content,"files");
+        Spin(80);if(L.Chinese)Save((FrameworkElement)manager.Window.Content,"files");
     }
     static void ResumeSample(FileManager m){
         var w=m.Window;

@@ -14,27 +14,27 @@ internal sealed class DeviceInfo {
     public string GuideId {get{return BrandGuide.Match(Brand,Maker);}}
     public bool Blocked {get{return GuideId=="huawei"||(Api>0&&Api<30);}}
     public bool AvoidHid {get{return (Hid=="missing"||Hid=="restricted")&&!TouchSeen&&!MouseSeen;}}
-    public string BlockReason {get{return GuideId=="huawei"?"华为设备暂不支持":"无线配对需要 Android 11 或更高版本";}}
+    public string BlockReason {get{return GuideId=="huawei"?L.T("Ui.Compatibility.HuaweiDevicesArentSupportedYet"):L.T("Ui.Compatibility.WirelessPairingRequiresAndroid11Or");}}
     public string SystemLabel {get{
         var name=Brand!=""?Brand:Maker;
-        var os=Release!=""?"Android "+Release:Api>0?"Android API "+Api:"系统版本未知";
+        var os=Release!=""?"Android "+Release:Api>0?"Android API "+Api:L.T("Ui.Compatibility.UnknownAndroidVersion");
         return (name==""?"":name+"  ·  ")+os;
     }}
     public string Status {get{
         if(Blocked)return BlockReason;
-        if(TouchSeen)return "已识别虚拟触屏";
-        if(MouseSeen)return "已识别虚拟鼠标";
-        if(AvoidHid)return Hid=="restricted"?"虚拟输入权限受限":"未检测到虚拟输入接口";
-        if(TouchChecked||MouseChecked)return "暂未确认虚拟输入";
-        if(Hid=="rw")return "虚拟输入接口可用";
-        return "虚拟输入待验证";
+        if(TouchSeen)return L.T("Ui.Compatibility.VirtualTouchscreenDetected");
+        if(MouseSeen)return L.T("Ui.Compatibility.VirtualMouseDetected");
+        if(AvoidHid)return Hid=="restricted"?L.T("Ui.Compatibility.VirtualInputRestricted"):L.T("Ui.Compatibility.NoVirtualInputInterface");
+        if(TouchChecked||MouseChecked)return L.T("Ui.Compatibility.VirtualInputUnconfirmed");
+        if(Hid=="rw")return L.T("Ui.Compatibility.VirtualInputAvailable");
+        return L.T("Ui.Compatibility.VirtualInputPending");
     }}
     public string Guidance {get{
-        if(Blocked)return "当前版本不提供这台设备的投屏和控制。";
-        if(AvoidHid)return "两种虚拟模式都依赖 UHID。投屏时会尝试普通点击，也可以选择仅看画面。";
-        if(TouchSeen||MouseSeen)return "设备已注册，实际点按和拖动效果请在投屏窗口确认。";
-        if(TouchChecked||MouseChecked)return "系统未返回可确认的输入设备。若无法点击，请在高级设置切换模式。";
-        return "打开可控制的投屏后，会继续检测手机是否识别虚拟输入设备。";
+        if(Blocked)return L.T("Ui.Compatibility.ThisVersionCantMirrorOrControl");
+        if(AvoidHid)return L.T("Ui.Compatibility.BothVirtualModesNeedUHIDWell");
+        if(TouchSeen||MouseSeen)return L.T("Ui.Compatibility.InputDeviceRegisteredTryClickingAnd");
+        if(TouchChecked||MouseChecked)return L.T("Ui.Compatibility.NoInputDeviceCouldBeVerified");
+        return L.T("Ui.Compatibility.StartMirroringWithControlToCheck");
     }}
     const string Probe="echo SSM_BEGIN; getprop ro.product.brand; getprop ro.product.manufacturer; getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.product.marketname; if [ -c /dev/uhid ] && [ -r /dev/uhid ] && [ -w /dev/uhid ]; then echo rw; elif [ -e /dev/uhid ]; then echo restricted; else echo missing; fi; echo SSM_END";
     static string Clean(string value,int limit){
@@ -81,12 +81,12 @@ internal sealed class DeviceInfo {
 internal partial class Wizard {
     void ReportDetails(Phone phone){
         var info=phone==null?null:phone.Info;
-        Find<TextBlock>("CheckSystem").Text=info==null?"设备离线":info.SystemLabel;
-        Find<TextBlock>("CheckInput").Text=info==null?"重新连接后自动检测":info.Status;
+        Find<TextBlock>("CheckSystem").Text=info==null?L.T("Ui.Compatibility.DeviceOffline"):info.SystemLabel;
+        Find<TextBlock>("CheckInput").Text=info==null?L.T("Ui.Compatibility.RecheckOnReconnect"):info.Status;
         Find<TextBlock>("CheckInput").Foreground=C(info!=null&&(info.Blocked||info.AvoidHid)?"A24A19":"086D60");
         Find<TextBlock>("CheckTip").Text=info==null?"":info.Guidance;
-        Find<TextBlock>("CheckLive").Text=info==null||info.Blocked?"":(info.ScreenSeen?"已启动投屏窗口":"无线调试已连接")+
-            (info.DirectAccepted?"  ·  普通点击权限检查通过":"");
+        Find<TextBlock>("CheckLive").Text=info==null||info.Blocked?"":(info.ScreenSeen?L.T("Ui.Compatibility.MirrorWindowOpened"):L.T("Ui.Wizard.WirelessDebuggingConnected"))+
+            (info.DirectAccepted?L.T("Ui.Compatibility.DirectTouchAllowed"):"");
     }
     async Task VerifyInput(Phone p,bool local,System.Diagnostics.Process active){
         bool seen=await Task.Run(()=>DeviceInfo.Verify(p,local));
@@ -96,7 +96,7 @@ internal partial class Wizard {
         else{p.Info.MouseSeen=seen;p.Info.MouseChecked=true;}
         if(selected!=null&&selected.Info==p.Info&&page==3){
             UpdateDetails();UpdateCapabilityLabel();
-            if(!seen)Note("未能确认虚拟输入。若无法点按，请在「高级设置」尝试"+(local?"兼容模式":"普通点击")+"，然后重开投屏。");
+            if(!seen)Note(L.F("Ui.Compatibility.CouldntVerifyVirtualInputIfClicks",local?L.T("Ui.Compatibility.Compatibility"):L.T("Ui.Compatibility.DirectTouch")));
         }
     }
     void UpdateCapabilityLabel(){

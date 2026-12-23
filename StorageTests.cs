@@ -258,6 +258,24 @@ internal partial class Wizard {
             removal.Run(app,true);
             Assert(!Directory.Exists(install)&&!Directory.Exists(local)&&!File.Exists(oldWorker)&&Installation.Root=="","full removal clears program folders, component cache, updates and helper");
             Assert(!File.Exists(game)&&File.Exists(friend)&&File.ReadAllText(Path.Combine(custom,"mouse.txt"))=="personal notes","external layout deleted, unrelated and same-name files preserved");
+            var english=new Setup{Payload=content};
+            Offscreen(english.View);
+            english.Get<TextBox>("Folder").Text=install;
+            LocaleClick(english.Get<Button>("Next"));
+            SelectLanguage(english.language,"en");
+            Assert(english.Get<TextBox>("Folder").Text==install&&english.Get<TextBlock>("Heading").Text=="Create shortcuts"
+                &&!File.Exists(Path.Combine(install,L.FileName)),"language change preserves installer state without writing before install");
+            LocaleClick(english.Get<Button>("Next"));
+            LocaleClick(english.Get<Button>("Next"));
+            Assert(english.Get<TextBlock>("Error").Text==""&&L.ReadChoice(install)=="en"&&Installation.Get("DisplayName")=="SuiShouMirror",
+                "installer passes language to first launch and Control Panel");
+            english.View.Close();
+            string shortcut=Installation.Link(Installation.Desktop);
+            Assert(Path.GetFileName(shortcut)=="SuiShouMirror.lnk"&&File.Exists(shortcut),"English desktop shortcut");
+            L.Select("zh-CN");
+            Assert(Installation.Link(Installation.Desktop)==shortcut&&Installation.Owned(shortcut),"changing language retains installed shortcut");
+            new Removal(workTemp).Run(app,true);
+            Assert(!File.Exists(shortcut)&&!Directory.Exists(install)&&Installation.Root=="","remove English links and preference in a different language");
             return 0;
         }catch(Exception e){
             Console.WriteLine(e.GetType().FullName+" code="+e.HResult.ToString("X")+" "+e.Message);

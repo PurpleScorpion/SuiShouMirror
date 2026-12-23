@@ -47,6 +47,7 @@ internal sealed class Removal {
             try{GameBook.Load(path);return true;}catch(Exception){return false;}
         }
         var lines=File.ReadAllLines(path);
+        if(name==L.FileName)return lines.Length==1&&(L.Codes.Contains(lines[0])||lines[0]==L.Auto);
         if(name=="hotkey.txt")return lines.Length==1&&Regex.IsMatch(lines[0],@"^(off|[1-7],\d{2,3})$");
         if(name=="last-phone.txt")return lines.Length==2&&Regex.IsMatch(lines[0],@"^([A-F0-9]{64})?$")&&lines[1].Length<=100;
         if(name=="mouse.txt")return Regex.IsMatch(string.Join(",",lines),@"^(virtual|direct),\d+,\d+(,local|,relative)?$");
@@ -126,7 +127,7 @@ internal sealed class Removal {
         if(cache)EmptyFolder(folder);
     }
     internal string Run(string active,bool purge){
-        if(!SafeFolder(install))throw new IOException("安装路径包含链接或不可访问，已停止卸载。");
+        if(!SafeFolder(install))throw new IOException(L.T("Ui.Removal.UninstallStoppedTheInstallationPathContains"));
         Installation.Remove(active,delegate{
             Components();
             Updates(Path.Combine(local,"Updates"),true);
@@ -144,8 +145,8 @@ internal sealed class Removal {
             }
         });
         if(purge&&Directory.Exists(install))kept.Add(install);
-        string status=purge?"已移除安装版、快捷方式和可识别的配置及键位。":"已移除安装版和快捷方式。键位布局和其他配置已保留。";
-        if(kept.Count>0)status+="\n以下位置仍有其他文件或备份，已保留。\n"+string.Join("\n",kept.Distinct());
+        string status=purge?L.T("Ui.Removal.RemovedTheInstalledAppShortcutsAnd"):L.T("Ui.Removal.RemovedTheInstalledAppAndShortcuts");
+        if(kept.Count>0)status+=L.T("Ui.Removal.TheseLocationsStillContainOtherFiles")+string.Join("\n",kept.Distinct());
         return status;
     }
 }

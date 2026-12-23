@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.19.1.0")]
+[assembly: AssemblyVersion("1.20.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -38,6 +38,8 @@ internal partial class Wizard {
             AppContext.SetSwitch("Switch.System.Windows.Media.ShouldNotRenderInNonInteractiveWindowStation",false);
             try{return Tests(args);}catch(Exception e){Console.Error.WriteLine(e);return 1;}finally{Bridge.Server.Dispose();}
 #else
+            string installedRoot=Installation.Root;
+            L.Select(L.ReadChoice((Installation.Installed||args.Contains("--remove-confirm"))&&installedRoot!=""?installedRoot:Profile.Portable));
             using(var gate=new Mutex(false,Installation.Gate)){
                 bool owner=false;
                 bool removing=args.Contains("--uninstall")||args.Contains("--remove-confirm");
@@ -45,7 +47,7 @@ internal partial class Wizard {
                 if((trial||restored)&&(!owner||!Installation.Installed))return 1;
                 if(!owner&&removing){
                     if(args.Contains("--uninstall")&&Profile.Same(Installation.Active,Installation.Self)&&WakeOther(RemoveName))return 0;
-                    new AppPrompt(PromptKind.RemovalInfo,"请先从托盘退出正在运行的随手投屏，再从控制面板重试。").Show(null);
+                    new AppPrompt(PromptKind.RemovalInfo,L.T("Ui.Wizard.QuitAppFromTheSystemTray")).Show(null);
                     return 1;
                 }
                 if(!owner){if(WakeOther())return 0;
@@ -71,13 +73,13 @@ internal partial class Wizard {
                 memoryPath=Path.Combine(Profile.Resolve(profileHome),"last-phone.txt");
                 var wizard=new Wizard();
                 if(trial)wizard.finishUpgrade=delegate{
-                    if(!Upgrade.Confirm(args[1]))throw new IOException("安装切换失败。");
+                    if(!Upgrade.Confirm(args[1]))throw new IOException(L.T("Ui.Wizard.CouldntSwitchToTheNewVersion"));
                     Upgrade.CleanupLater(args[1],args[2]);
                 };
                 if(restored){
                     Upgrade.CleanupLater(args[1],args[2]);
                     wizard.win.Loaded+=delegate{
-                        new AppPrompt(PromptKind.UpdateFailed,"新版安装或启动未完成，已恢复 "+DisplayVersion+"。请检查磁盘空间和安装目录权限后再试。").Show(wizard.win);
+                        new AppPrompt(PromptKind.UpdateFailed,L.F("Ui.Wizard.TheNewVersionFailedToInstall",DisplayVersion)).Show(wizard.win);
                     };
                 }
                 wizard.showPairing=args.Contains("--pair");
@@ -112,7 +114,8 @@ internal partial class Wizard {
     }
     static void FocusWindow(Process proc){var h=proc.MainWindowHandle;if(IsIconic(h))ShowWindow(h,9);SetForegroundWindow(h);}
     static readonly string DisplayVersion="v"+typeof(Wizard).Assembly.GetName().Version.ToString(3);
-    static readonly string WindowCaption="随手投屏 "+DisplayVersion;
+    static string WindowCaption {get{return L.T("Ui.Wizard.WindowTitle")+DisplayVersion;}}
+    readonly LanguageMenu homeLanguage,guideLanguage;
     Window win;
     StackPanel body,left,right;
     T Find<T>(string name) where T:FrameworkElement {return (T)win.FindName(name);}
@@ -129,7 +132,9 @@ internal partial class Wizard {
     bool showPairing=false;
     DispatcherTimer watch=new DispatcherTimer();
     Wizard(){
-        using(var x=Bridge.Resource("wizard.xaml"))win=(Window)XamlReader.Load(x);
+        using(var x=Bridge.Resource("wizard.xaml"))win=L.Load(x);
+        homeLanguage=new LanguageMenu(win,"HomeLanguage",ChooseLanguage);
+        guideLanguage=new LanguageMenu(win,"GuideLanguage",ChooseLanguage);
         win.Title=WindowCaption;
         Find<TextBlock>("VersionLabel").Text=DisplayVersion;
         win.MaxHeight=SystemParameters.WorkArea.Height;
@@ -142,6 +147,40 @@ internal partial class Wizard {
         win.Closed+=delegate{closed=true;poll.Stop();watch.Stop();qrPass=null;};
         poll.Interval=TimeSpan.FromSeconds(1.8);poll.Tick+=delegate{Refresh();};
         watch.Interval=TimeSpan.FromSeconds(1);watch.Tick+=delegate{PruneSessions();};
+    }
+    void ChooseLanguage(string choice){
+        if(busy)return;
+        try{L.Save(profileHome,choice);}
+        catch(Exception ex){Note(L.T("Ui.Wizard.CouldntSaveYourLanguagePreference")+ex.Message);return;}
+        ChangeLanguage(choice);
+    }
+    internal void ChangeLanguage(string choice){
+        string oldCode=L.Code;
+        L.Select(choice);win.Title=WindowCaption;
+        homeLanguage.Refresh();guideLanguage.Refresh();
+        FitHome(Find<Grid>("Home").ActualWidth);
+        RepositoryLabels();UpdateTray();ShowBadge();ResetCopyButtons();
+        foreach(var manager in managers.Values)manager.LanguageChanged(oldCode);
+        foreach(var session in sessions.Values){
+            if(session.Game!=null)session.Game.LanguageChanged();
+            if(oldCode!=L.Code)RefreshProjectionTitle(session);
+        }
+        lastNetwork=DateTime.MinValue;
+        if(page==3){
+            SyncHome();RenderApps(lastApps);UpdateDetails();
+        }else if(page==2){
+            // Keep the user's input and the current QR challenge. Do not reconnect on translation.
+            if(manualBox!=null){
+                string address=manualBox.Text;
+                if(homeManual)ManualHome();else Manual("");
+                manualBox.Text=address;
+            }else if(pairBox!=null){
+                string address=pairBox.Text;
+                var old=secret;secret=null;
+                PairDigits(old);pairBox.Text=address;
+            }else PairQR(true);
+        }else if(startError!=null)StartupError(L.Relabel(oldCode,startError));
+        else if(started&&page>=0)Navigate(page);
     }
     static SolidColorBrush C(string color){var b=(SolidColorBrush)new BrushConverter().ConvertFromString("#"+color);b.Freeze();return b;}
     static TextBlock Txt(string text,double size=14,string color="274646",bool bold=false){
@@ -181,17 +220,18 @@ internal partial class Wizard {
         body.IsEnabled=left.IsEnabled=right.IsEnabled=!value;
         Find<StackPanel>("Steps").IsEnabled=!value;
         Find<Button>("Help").IsEnabled=!value;
+        Find<Button>("GuideLanguage").IsEnabled=!value;
         Find<ProgressBar>("Progress").Visibility=value?Visibility.Visible:Visibility.Hidden;
     }
     void Steps(){
         var menu=Find<StackPanel>("Steps");menu.Children.Clear();
-        var names=new[]{"选择品牌","无线调试","扫码配对"};
+        var names=new[]{L.T("Ui.Wizard.PhoneBrand"),L.T("Ui.Wizard.WirelessDebugging"),L.T("Ui.Wizard.ScanToPair")};
         for(int i=0;i<3;i++){
             int idx=i;
             var b=Btn("",()=>Navigate(idx));
             var sp=new StackPanel{Orientation=Orientation.Horizontal};
             var n=Txt((i+1).ToString("00"),13,i==page?"0F3837":"89C9BC",true);
-            n.Width=34;sp.Children.Add(n);sp.Children.Add(Txt(names[i],15,i==page?"0F3837":"E0F2EF",true));
+            sp.Width=162;n.Width=29;sp.Children.Add(n);sp.Children.Add(Txt(names[i],L.Chinese?15:14,i==page?"0F3837":"E0F2EF",true));
             b.Content=sp;b.Background=i==page?C("A4EBD9"):Brushes.Transparent;
             b.Height=50;b.Margin=new Thickness(0,3,0,3);b.Padding=new Thickness(5);
             menu.Children.Add(b);
@@ -203,7 +243,7 @@ internal partial class Wizard {
         qrName=qrPass=null;pairBox=manualBox=null;secret=null;lastAuto="";
         body.Children.Clear();left.Children.Clear();right.Children.Clear();
         Find<ScrollViewer>("Scroll").ScrollToTop();
-        Find<TextBlock>("Kicker").Text=(step==0?"安卓手机连接向导":brand.Name+"  ·  连接向导")+"    /    0"+(step+1)+"  —  03";
+        Find<TextBlock>("Kicker").Text=(step==0?L.T("Ui.Wizard.AndroidSetup"):brand.Name+L.T("Ui.Wizard.Setup"))+"    /    0"+(step+1)+"  —  03";
         Find<TextBlock>("Headline").Text=title;
         Find<TextBlock>("Intro").Text=desc;
         Find<TextBlock>("Intro").FontSize=15;Find<TextBlock>("Intro").FontWeight=FontWeights.Normal;Find<TextBlock>("Intro").Foreground=C("445D5C");
@@ -211,7 +251,7 @@ internal partial class Wizard {
     }
     void Status(){
         int n=snapshot.Phones.Count;
-        Find<TextBlock>("Connection").Text=n>0?"已连接 "+n+" 台手机":"等待手机连接";
+        Find<TextBlock>("Connection").Text=n>0?L.F("Ui.Wizard.ConnectedPhones",n):L.T("Ui.Wizard.WaitingForAPhone");
         Find<System.Windows.Shapes.Ellipse>("Led").Fill=C(n>0?"098671":"809995");
     }
     void Navigate(int n){
@@ -220,6 +260,15 @@ internal partial class Wizard {
         if(n==2)PairQR();
 
     }
+    string startError;
+    void StartupError(string message){
+        startError=message;
+        Layout(0,L.T("Ui.Wizard.CouldntStart"),L.T("Ui.Wizard.CheckAvailableDiskSpaceTheDebugging"));
+        Find<StackPanel>("Steps").Children.Clear();
+        Find<Button>("ReturnHome").Visibility=Visibility.Hidden;
+        Note(message);
+        right.Children.Add(Btn(L.T("Ui.Wizard.TryAgain"),Init,true));
+    }
     Action finishUpgrade;
     async void Init(){
         if(started||busy)return;
@@ -227,6 +276,7 @@ internal partial class Wizard {
         try{
             await Task.Run(()=>Bridge.Prepare());
             snapshot=await Task.Run(()=>Bridge.Scan());
+            startError=null;
             started=true;Find<Button>("ReturnHome").Visibility=Visibility.Visible;
             InitialPage();
             if(finishUpgrade!=null){
@@ -237,9 +287,7 @@ internal partial class Wizard {
             UpdateFileDevices(snapshot);
         }catch(Exception e){
             if(finishUpgrade!=null){ExitTray();return;}
-            Layout(0,"暂时无法启动","正在检查组件");Find<StackPanel>("Steps").Children.Clear();Find<Button>("ReturnHome").Visibility=Visibility.Hidden;
-            Find<TextBlock>("Intro").Text="请检查本机磁盘空间、调试服务和程序文件，再重试。";
-            Note(e.GetBaseException().Message);right.Children.Clear();right.Children.Add(Btn("重新检查",Init,true));
+            StartupError(e.GetBaseException().Message);
         }finally{startingMirror=null;Lock(false);}
     }
     static string[] LocalIps(){
@@ -259,7 +307,7 @@ internal partial class Wizard {
     }
     static string LocalAddress(){
         var ips=LocalIps();
-        return ips.Length>0?"电脑 IP  "+string.Join(" / ",ips):"请确认电脑已联网";
+        return ips.Length>0?L.T("Ui.Wizard.PCIP2")+string.Join(" / ",ips):L.T("Ui.Wizard.CheckYourPCsNetworkConnection");
     }
     string network="";
     DateTime lastNetwork;
@@ -270,30 +318,36 @@ internal partial class Wizard {
         }
         var seconds=Math.Max(0,(int)Math.Ceiling((qrExpiry-DateTime.UtcNow).TotalSeconds));
         bool found=snapshot.Services.Any(s=>s.Kind=="connect");
-        qrStatus.Text=network+"\n"+(found?"已发现调试服务，等待扫码":"尚未发现无线调试服务")+"  ·  "+seconds+" 秒";
+        qrStatus.Text=network+"\n"+(found?L.T("Ui.Wizard.DebuggingServiceFoundReadyToScan"):L.T("Ui.Wizard.WaitingForWirelessDebugging"))+"  ·  "+seconds+L.T("Ui.Wizard.Seconds");
         var wrong=snapshot.Services.Any(s=>s.Kind=="pairing" && !s.Name.StartsWith("studio-"));
-        if(wrong)Note("检测到手机打开了六位码配对，请点右下角「用配对码」，或改用无线调试中的扫码器。");
-        else if(!found && seconds<112)Note("还没收到请求。请确认手机与电脑连接同一 Wi-Fi 并已开启无线调试，或改用配对码。");
-        else if(Find<TextBlock>("Message").Text.StartsWith("还没收到") || Find<TextBlock>("Message").Text.StartsWith("检测到手机"))Note("");
+        string codeHint=L.T("Ui.Wizard.YourPhoneIsShowingASix");
+        string networkHint=L.T("Ui.Wizard.NoRequestYetCheckThatBoth");
+        if(wrong)Note(codeHint);
+        else if(!found&&seconds<112)Note(networkHint);
+        else if(Find<TextBlock>("Message").Text==networkHint||Find<TextBlock>("Message").Text==codeHint)Note("");
     }
-    void PairQR(){
-        Layout(2,"请用手机「无线调试」里的扫码器","请勿使用相机、微信或系统扫一扫");
+    void PairQR(){PairQR(false);}
+    void PairQR(bool keep){
+        string previousName=qrName,previousPass=qrPass;
+        Layout(2,L.T("Ui.Wizard.UseTheScannerInWirelessDebugging"),L.T("Ui.Wizard.TheCameraWeChatAndOtherQR"));
         var intro=Find<TextBlock>("Intro");intro.FontSize=18;intro.FontWeight=FontWeights.SemiBold;intro.Foreground=C("AD421D");
         var row=new DockPanel();
-        qrName="studio-"+Bridge.RandomId(5);qrPass=Bridge.RandomId(10);qrExpiry=DateTime.UtcNow.AddMinutes(2);
+        if(keep&&previousName!=null&&previousPass!=null&&qrExpiry>DateTime.UtcNow){
+            qrName=previousName;qrPass=previousPass;
+        }else{qrName="studio-"+Bridge.RandomId(5);qrPass=Bridge.RandomId(10);qrExpiry=DateTime.UtcNow.AddMinutes(2);}
         var qr=new Image{Width=221,Height=221,Source=Bridge.QR(qrName,qrPass)};
         RenderOptions.SetBitmapScalingMode(qr,BitmapScalingMode.NearestNeighbor);
         var box=Box(qr,"FFFFFF",2);box.VerticalAlignment=VerticalAlignment.Center;box.Margin=new Thickness(0,0,20,0);row.Children.Add(box);
         var guide=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
-        guide.Children.Add(Txt("①  设置 → "+brand.Menu,15,"143936",true));
-        guide.Children.Add(Txt("②  打开「无线调试」",17,"143936",true));
-        var desc=Txt("③  点「扫描二维码配对设备」",18,"007160",true);desc.Margin=new Thickness(0,2,0,0);guide.Children.Add(desc);
+        guide.Children.Add(Txt(L.T("Ui.Wizard.StepSettings")+brand.Menu,15,"143936",true));
+        guide.Children.Add(Txt(L.T("Ui.Wizard.StepWireless"),17,"143936",true));
+        var desc=Txt(L.T("Ui.Wizard.StepScan"),18,"007160",true);desc.Margin=new Thickness(0,2,0,0);guide.Children.Add(desc);
         var scan=PairExample(Guide.Scan,300,true);scan.Margin=new Thickness(0,4,0,6);guide.Children.Add(scan);
         qrStatus=Txt("",13,"087469",true);guide.Children.Add(qrStatus);PairingState();
-        var renew=Btn("刷新二维码",PairQR);renew.Padding=new Thickness(12,5,12,5);renew.MinHeight=32;renew.Margin=new Thickness(0,5,0,0);renew.HorizontalAlignment=HorizontalAlignment.Left;guide.Children.Add(renew);
+        var renew=Btn(L.T("Ui.Wizard.RefreshQRCode"),PairQR);renew.Padding=new Thickness(12,5,12,5);renew.MinHeight=32;renew.Margin=new Thickness(0,5,0,0);renew.HorizontalAlignment=HorizontalAlignment.Left;guide.Children.Add(renew);
         row.Children.Add(guide);body.Children.Add(Box(row));
-        body.Children.Add(Txt("扫码将授权本机调试手机，请勿分享此码。没有扫码入口？点「用配对码」。",14,"4B6463"));
-        Bar("上一步",WirelessSetup,"用配对码",PairDigits,"已配对，手动连接",()=>Manual(""));
+        body.Children.Add(Txt(L.T("Ui.Wizard.ScanningLetsThisPCDebugYour"),14,"4B6463"));
+        Bar(L.T("Ui.Wizard.Back"),WirelessSetup,L.T("Ui.Wizard.UsePairingCode"),PairDigits,L.T("Ui.Wizard.AlreadyPairedConnect"),()=>Manual(""));
     }
     TextBox Field(string title){
         body.Children.Add(Txt(title,14,"214A47",true));
@@ -301,21 +355,22 @@ internal partial class Wizard {
         System.Windows.Automation.AutomationProperties.SetName(box,title);
         body.Children.Add(box);return box;
     }
-    void PairDigits(){
-        Layout(2,"输入六位配对码","在手机「无线调试」中点「输入配对码配对设备」，保持弹窗打开。");
+    void PairDigits(){PairDigits(null);}
+    void PairDigits(PasswordBox previous){
+        Layout(2,L.T("Ui.Wizard.EnterTheSixDigitPairingCode"),L.T("Ui.Wizard.InWirelessDebuggingTapPairDevice"));
         var codeRow=PairExample(Guide.Code,358);codeRow.Margin=new Thickness(0,0,0,10);body.Children.Add(codeRow);
-        pairBox=Field("配对弹窗里的 IP 地址和端口");
-        body.Children.Add(Txt("电脑会尝试自动填写。请核对弹窗中的地址，例如 192.168.1.8:37123。",13,"536F6B"));
-        var label=Txt("六位 Wi-Fi 配对码",14,"214A47",true);label.Margin=new Thickness(0,18,0,5);body.Children.Add(label);
-        secret=new PasswordBox{MaxLength=6,Height=44,FontSize=18,Padding=new Thickness(10,7,10,7),BorderBrush=C("AFC5C2")};
-        System.Windows.Automation.AutomationProperties.SetName(secret,"六位 Wi-Fi 配对码");body.Children.Add(secret);
-        var hint=Txt("仅在本机输入。配对代表你允许这台电脑调试手机，配对码不会保存。",13,"536F6B");hint.Margin=new Thickness(0,11,0,0);body.Children.Add(hint);
-        Bar("扫码配对",PairQR,"配对并连接",()=>{
+        pairBox=Field(L.T("Ui.Wizard.IPAddressAndPortInThe"));
+        body.Children.Add(Txt(L.T("Ui.Wizard.CheckTheAddressIfItFills"),13,"536F6B"));
+        var label=Txt(L.T("Ui.Wizard.SixDigitWiFiPairingCode"),14,"214A47",true);label.Margin=new Thickness(0,18,0,5);body.Children.Add(label);
+        secret=previous??new PasswordBox{MaxLength=6,Height=44,FontSize=18,Padding=new Thickness(10,7,10,7),BorderBrush=C("AFC5C2")};
+        System.Windows.Automation.AutomationProperties.SetName(secret,L.T("Ui.Wizard.SixDigitWiFiPairingCode"));body.Children.Add(secret);
+        var hint=Txt(L.T("Ui.Wizard.EnterTheCodeOnlyOnThis"),13,"536F6B");hint.Margin=new Thickness(0,11,0,0);body.Children.Add(hint);
+        Bar(L.T("Ui.Wizard.ScanToPair"),PairQR,L.T("Ui.Wizard.PairAndConnect"),()=>{
             string ep=Bridge.Endpoint(pairBox.Text);
-            if(ep==null){Note("请填写配对弹窗中的 IPv4 地址和端口，用冒号分隔。");return;}
-            if(!Regex.IsMatch(secret.Password,@"^[0-9]{6}$")){Note("配对码应为 6 位数字。");return;}
+            if(ep==null){Note(L.T("Ui.Wizard.EnterTheIPv4AddressAndPort"));return;}
+            if(!Regex.IsMatch(secret.Password,@"^[0-9]{6}$")){Note(L.T("Ui.Wizard.ThePairingCodeMustBeSix"));return;}
             string code=secret.Password;secret.Clear();Pair(ep,code,false);
-        },"已配对，手动连接",()=>Manual(""));
+        },L.T("Ui.Wizard.AlreadyPairedConnect"),()=>Manual(""));
         FillPair();secret.Focus();
     }
     void FillPair(){
@@ -326,22 +381,22 @@ internal partial class Wizard {
         }
     }
     void Manual(string msg,string preferredIP=null){
-        Layout(2,"连接已配对的手机","打开手机「无线调试」主页面，使用页面上的连接端口。配对弹窗的临时端口仅用于配对。");
+        Layout(2,L.T("Ui.Wizard.ConnectAPairedPhone"),L.T("Ui.Wizard.UseTheConnectionPortOnThe"));
         var wireless=PairExample(Guide.Wireless,358);wireless.Margin=new Thickness(0,0,0,12);body.Children.Add(wireless);
-        manualBox=Field("无线调试主页面的 IP 地址和端口");
+        manualBox=Field(L.T("Ui.Wizard.IPAddressAndPortOnThe"));
         var found=snapshot.Services.Where(s=>s.Kind=="connect"&&(preferredIP==null||s.IP==preferredIP)).Select(s=>s.Address).Distinct().ToList();
         if(found.Count==1)manualBox.Text=found[0];
-        Item("i","每次重新开启，端口可能变化","示例 192.168.1.8:43210。请以手机当前显示为准。如果手机的「已配对设备」中没有这台电脑，请先扫码或使用配对码。");
-        Bar("扫码配对",PairQR,"连接手机",ConnectEntered,"用配对码",PairDigits);
+        Item("i",L.T("Ui.Wizard.ThePortMayChangeEachTime"),L.T("Ui.Wizard.ExampleAddress19216818"));
+        Bar(L.T("Ui.Wizard.ScanToPair"),PairQR,L.T("Ui.Home.Connect"),ConnectEntered,L.T("Ui.Wizard.UsePairingCode"),PairDigits);
         Note(msg,false);manualBox.Focus();
     }
     async void ConnectEntered(){
             string ep=Bridge.Endpoint(manualBox.Text);
-            if(ep==null){Note("请填写完整的 IPv4 地址和端口，例如 192.168.1.8:43210。");return;}
-            Lock(true);Note("正在连接…",false);
+            if(ep==null){Note(L.T("Ui.Wizard.EnterTheFullIPv4AddressAnd"));return;}
+            Lock(true);Note(L.T("Ui.Wizard.Connecting"),false);
             try{
                 var phone=await Task.Run(()=>Bridge.Join(ep));
-                if(phone==null){Note("未连上。请确认手机已与本机配对，检查当前端口、Wi-Fi 和设备隔离设置。");return;}
+                if(phone==null){Note(L.T("Ui.Wizard.CouldntConnectCheckPairingTheCurrent"));return;}
                 await Connected(phone);
             }catch(Exception e){Note(e.GetBaseException().Message);}finally{startingMirror=null;Lock(false);}
 
@@ -349,26 +404,26 @@ internal partial class Wizard {
     async Task Connected(Phone p){
         snapshot=await Task.Run(()=>Bridge.Scan());
         selected=p;if(!p.Info.Blocked)Remember(p);
-        if(snapshot.Phones.Any(x=>x.Id==p.Id)){Ready();if(selected!=null&&selected.Info.Blocked)return;Note("已连接。下次打开无线调试后，电脑会自动查找这部手机。",false);}
-        else Manual("配对完成。请确认无线调试已开启，填写当前连接端口。");
+        if(snapshot.Phones.Any(x=>x.Id==p.Id)){Ready();if(selected!=null&&selected.Info.Blocked)return;Note(L.T("Ui.Wizard.ConnectedNextTimeYouEnableWireless"),false);}
+        else Manual(L.T("Ui.Wizard.PairedKeepWirelessDebuggingOnAnd"));
     }
     async void Pair(string ep,string pass,bool qr){
         if(busy)return;
-        qrName=qrPass=null;Lock(true);Note("正在配对，请保持手机亮屏…",false);
+        qrName=qrPass=null;Lock(true);Note(L.T("Ui.Wizard.PairingKeepYourPhoneAwake"),false);
         bool paired=false;
         try{
             paired=await Task.Run(()=>Bridge.Pair(ep,pass));
             pass=null;
             if(!paired){
                 if(qr)PairQR();else{pairBox.Clear();secret.Focus();}
-                Note("配对失败。请重新打开手机配对弹窗，或刷新二维码后重试。");return;
+                Note(L.T("Ui.Wizard.PairingFailedReopenThePairingDialog"));return;
             }
-            Note("已配对，正在查找连接端口…",false);
+            Note(L.T("Ui.Wizard.PairedLookingForTheConnectionPort"),false);
             var phone=await Task.Run(()=>Bridge.AfterPair(ep));
-            if(phone==null){if(!hasRecord)Remember(null);waitManual=true;Manual("配对已成功，请在无线调试主页面核对连接地址。",ep.Split(':')[0]);return;}
+            if(phone==null){if(!hasRecord)Remember(null);waitManual=true;Manual(L.T("Ui.Wizard.PairedCheckTheAddressOnThe"),ep.Split(':')[0]);return;}
             await Connected(phone);
         }catch(Exception e){
-            if(paired){if(!hasRecord)Remember(null);waitManual=true;Manual("配对已完成，请核对连接地址。",ep.Split(':')[0]);}
+            if(paired){if(!hasRecord)Remember(null);waitManual=true;Manual(L.T("Ui.Wizard.PairedCheckTheConnectionAddress"),ep.Split(':')[0]);}
             else {if(qr)PairQR();Note(e.GetBaseException().Message);}
         }finally{pass=null;Lock(false);}
     }
@@ -390,7 +445,7 @@ internal partial class Wizard {
             }
             snapshot=updated;UpdateFileDevices(snapshot);Status();UpdateDetails();
             if(qrName!=null){
-                if(DateTime.UtcNow>=qrExpiry){PairQR();Note("二维码已自动刷新，请扫描新码。",false);return;}
+                if(DateTime.UtcNow>=qrExpiry){PairQR();Note(L.T("Ui.Wizard.QRCodeRefreshedScanTheNew"),false);return;}
                 PairingState();
                 var service=updated.Services.FirstOrDefault(x=>x.Kind=="pairing" && x.Name==qrName);
                 if(service!=null){Pair(service.Address,qrPass,true);return;}
@@ -399,7 +454,7 @@ internal partial class Wizard {
             if(page==3 && before!=Signature(updated))SyncHome();
             if(page!=3 && !adding && homeManual && before=="" && snapshot.Phones.Count>0)Ready();
             if(page!=3 && waitManual && manualBox!=null && before=="" && snapshot.Phones.Count==1)Ready();
-        }catch(Exception){if(!busy&&rev==revision)Note("自动查找暂时不可用。请确认调试服务已开启，或使用手动连接。");}
+        }catch(Exception){if(!busy&&rev==revision)Note(L.T("Ui.Wizard.DiscoveryUnavailableCheckThatWirelessDebugging"));}
         finally{scanning=false;}
     }
     bool IsPreviousReader(Process proc,Phone device){
@@ -415,19 +470,19 @@ internal partial class Wizard {
         if(selected==null||busy)return;
         if(selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         var device=selected;
-        string title=control?"手机投屏":"手机投屏（仅看画面）";
+        string title=control?L.T("Ui.Wizard.MirrorControl"):L.T("Ui.Wizard.PhoneMirrorViewOnly");
         if(app!=null&&!Find<Button>(app.Key).IsEnabled)return;
-        Lock(true);Note("正在确认手机状态…",false);
+        Lock(true);Note(L.T("Ui.Wizard.CheckingPhoneStatus"),false);
         try{
             PruneSessions();
             var existing=SessionFor(device);
             if(app!=null&&existing!=null&&!existing.Control){
-                Note("当前是「仅看画面」。请先关闭这台手机的投屏窗口，再点击应用。");return;
+                Note(L.T("Ui.Wizard.YoureInViewOnlyModeClose"));return;
             }
             if(app!=null){
                 var status=await Task.Run(()=>AppLink.Probe(device,new[]{app})[0]);
                 if(status!=InstallState.Installed){
-                    Note(status==InstallState.Missing?"当前手机未安装"+app.Title+"。":"无法确认应用状态，请解锁手机后重新检测。");
+                    Note(status==InstallState.Missing?L.F("Ui.Wizard.IsntInstalledOnThisPhone",app.Title):L.T("Ui.Wizard.CantCheckAppsUnlockYourPhone"));
                     RefreshApps(true);return;
                 }
             }
@@ -435,46 +490,46 @@ internal partial class Wizard {
                 if(app!=null){
                     EndGame(existing);
                     if(!await Task.Run(()=>app.Launch(device))){
-                        Note("未能打开"+app.Title+"，请在手机上确认应用是否可用。");return;
+                        Note(L.F("Ui.Wizard.CouldntOpenCheckThatItsAvailable",app.Title));return;
                     }
-                    if(SessionFor(device)!=existing){Note("投屏窗口已关闭，请重新投屏。");return;}
+                    if(SessionFor(device)!=existing){Note(L.T("Ui.Wizard.TheMirrorWindowClosedStartMirroring"));return;}
                     existing.App=app;
                     UpdateWindowControls();UpdateCards();
-                    Note("已在当前投屏窗口打开"+app.Title+"。",false);
+                    Note(L.F("Ui.Wizard.OpenedInTheCurrentMirrorWindow",app.Title),false);
                 }else if(existing.Control!=control||Changed())
-                    Note("这台手机已在投屏。要更换模式，请先关闭它的投屏窗口，其他手机不受影响。");
-                else Note("已切换到这台手机的投屏窗口。",false);
+                    Note(L.T("Ui.Wizard.ThisPhoneIsAlreadyMirroredClose"));
+                else Note(L.T("Ui.Wizard.SwitchedToThisPhonesMirrorWindow"),false);
                 TrackMirror(existing.Client);return;
             }
             if(app!=null&&app.Key=="Novel"&&!useVirtual)foreach(var proc in Process.GetProcessesByName("scrcpy")){
                 if(proc.MainWindowTitle=="番茄阅读" && snapshot.Phones.Count==1 && IsPreviousReader(proc,device)){
-                    otherReader=proc;TrackMirror(proc);Note("已切换到原有的番茄阅读窗口。",false);return;
+                    otherReader=proc;TrackMirror(proc);Note(L.T("Ui.Wizard.SwitchedToTheExistingFanqieReader"),false);return;
                 }
             }
-            if(await Task.Run(()=>Bridge.Shell(device,"getprop sys.boot_completed"))!="1"){Note("手机还未就绪，请解锁后检查无线调试。");return;}
+            if(await Task.Run(()=>Bridge.Shell(device,"getprop sys.boot_completed"))!="1"){Note(L.T("Ui.Wizard.PhoneNotReadyUnlockItAnd"));return;}
             bool fallback=control&&useVirtual&&device.Info.AvoidHid;
             bool actualVirtual=useVirtual&&!fallback;
             if(control&&!actualVirtual){
                 device.Info.DirectAccepted=await Task.Run(()=>Bridge.Control(device));
                 if(!device.Info.DirectAccepted){
-                    if(fallback)Note("虚拟输入不可用，手机也未允许普通点击。可选择「仅看画面」，或到「高级设置」查看说明。");
+                    if(fallback)Note(L.T("Ui.Wizard.VirtualInputIsUnavailableAndDirect"));
                     else MouseSettings(true);
                     return;
                 }
             }
-            Note("正在打开"+(app==null?title:app.Title)+"…",false);
+            Note(L.F("Ui.Wizard.Opening",app==null?title:app.Title),false);
             string caption=ProjectionTitle(device,title);
             var client=await Task.Run(()=>Bridge.Mirror(device,app,control,caption,actualVirtual,Scale,MirrorStarting,localCursor));
             RegisterMirror(device,client,app,control,fallback);
             TrackMirror(client);
-            if(fallback){Note("虚拟输入不可用，本次投屏已改用普通点击。已保存的偏好不变。",false);return;}
+            if(fallback){Note(L.T("Ui.Wizard.VirtualInputUnavailableUsingDirectTouch"),false);return;}
             if(control&&actualVirtual){
-                Note("已启动投屏，正在确认虚拟输入设备…",false);
+                Note(L.T("Ui.Wizard.MirroringStartedCheckingTheVirtualInput"),false);
                 await VerifyInput(device,localCursor,client);
                 if(!(localCursor?device.Info.TouchSeen:device.Info.MouseSeen)||SessionFor(device)==null)return;
             }
             if(snapshot.Phones.Count>1){CardHint();return;}
-            Note(control&&actualVirtual?ModeHint():"已启动"+title+"。关闭投屏窗口即可结束本次显示。",false);
+            Note(control&&actualVirtual?ModeHint():L.F("Ui.Wizard.StartedCloseTheMirrorWindowTo",title),false);
         }catch(Exception e){Note(e.GetBaseException().Message);}finally{startingMirror=null;Lock(false);}
     }
 }

@@ -16,7 +16,7 @@ internal sealed partial class FileManager {
         if(journal==null||restoring)return;
         try{journal.Save(jobs.Concat(recent),Mobile.Store,Limit==3);saveError=null;}
         catch(Exception e){
-            saveError="保存传输记录失败，检查磁盘空间与权限。";
+            saveError=L.T("Ui.Resume.CouldntSaveTransferHistoryCheckDisk");
             if(required)throw new IOException(saveError,e);
         }
     }
@@ -80,7 +80,7 @@ internal sealed partial class FileManager {
             if(j.Target==old)j.Target=next;
         }
         Mobile.Store=next;offline=false;
-        Get<TextBlock>("PhoneName").Text=title;Window.Title="文件管理 · "+title;
+        Get<TextBlock>("PhoneName").Text=title;Window.Title=L.T("Ui.FileManager.Files")+title;
         Mobile.View.IsEnabled=true;
         if(Window.IsLoaded)Load(Mobile,Mobile.Folder);
         ResumeWaiting();PaintQueue();
@@ -90,27 +90,27 @@ internal sealed partial class FileManager {
     internal void ToggleJob(TransferJob job){
         if(job.Stage!=null&&job.Status==JobStatus.Done){
             try{
-                if(!Directory.Exists(job.Stage))throw new IOException("临时目录已清理，请重新拖入。");
+                if(!Directory.Exists(job.Stage))throw new IOException(L.T("Ui.Resume.TemporaryFolderClearedDragTheItem"));
                 System.Diagnostics.Process.Start("explorer.exe","\""+job.Stage+"\"");
-            }catch(Exception ex){Status("无法打开接收目录",ex.Message,true);}
+            }catch(Exception ex){Status(L.T("Ui.Resume.CantOpenDestinationFolder"),ex.Message,true);}
             return;
         }
         if(closing||Busy||!jobs.Contains(job))return;
         if(job.Pending||job.Status==JobStatus.Offline)StopJob(job,JobStatus.Paused);
         else if(job.Status==JobStatus.Paused)Schedule(job);
         else if(job.Status==JobStatus.Changed){
-            Prompt("重新传输这个文件？","原文件或已传内容发生了变化。将丢弃这次的临时副本，从头复制当前原文件。"+
-                (job.Replace?"完成后会覆盖目标文件。":"")+"\n"+job.Route,null,"从头传",_=>Restart(job));
+            Prompt(()=>L.T("Ui.Resume.RestartThisTransfer"),()=>L.T("Ui.Resume.TheSourceOrPartialCopyChanged")+
+                (job.Replace?L.T("Ui.Resume.TheDestinationFileWillBeReplaced"):"")+"\n"+job.Route,null,"Ui.FileTransfer.Restart",_=>Restart(job));
             return;
         }else{ChangeJob(job);return;}
         Persist();Pump();PaintQueue();
     }
     async void Restart(TransferJob job){
-        if(offline){Status("请先连接原手机","确认原文件后才能重新传输。",true);return;}
+        if(offline){Status(L.T("Ui.Resume.ReconnectTheOriginalPhoneFirst"),L.T("Ui.Resume.ConfirmTheSourceFileBeforeRestarting"),true);return;}
         job.Status=JobStatus.Removing;job.Refresh();
         try{
             long size=await Task.Run(()=>job.Source.Length(job.Item.Path,life.Token));
-            if(size<0)throw new IOException("找不到原文件。");
+            if(size<0)throw new IOException(L.T("Ui.Resume.SourceFileNotFound"));
             await Task.Run(()=>job.Target.Delete(job.Part,false,life.Token));
             job.Item.Size=size;job.Done=0;job.PartId=Guid.NewGuid().ToString("N");
             job.Fingerprint=job.PreviousHash=null;
@@ -127,7 +127,7 @@ internal sealed partial class FileManager {
                 await Task.Run(()=>job.Target.Delete(job.Part,false,life.Token));
             }
             job.Fingerprint=job.PreviousHash=null;job.Done=0;job.Error=null;job.Status=JobStatus.Canceled;
-        }catch(Exception ex){job.Error="已停止传输，连接后清理临时文件。"+ex.Message;}
+        }catch(Exception ex){job.Error=L.T("Ui.Resume.TransferStoppedTemporaryFilesWillBe")+ex.Message;}
         finally{job.Refresh();Persist();Pump();PaintQueue();}
     }
     void PauseAll(){

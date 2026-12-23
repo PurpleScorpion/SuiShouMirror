@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="随手投屏" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+ Title="{DynamicResource Ui.Wizard.ProductName}" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
  Width="452" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
  FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#143633" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
@@ -33,7 +33,7 @@
       <Path Name="Icon" Stroke="#08796B" StrokeThickness="1.9" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
      </Border>
      <TextBlock Grid.Column="1" Name="Heading" VerticalAlignment="Center" FontWeight="Bold" FontSize="19" Margin="13,0,4,0" TextWrapping="Wrap"/>
-     <Button Grid.Column="2" Name="Close" Width="28" MinWidth="28" Height="28" Padding="0" Background="#F2F6F5" AutomationProperties.Name="关闭" ToolTip="关闭 (Esc)">
+     <Button Grid.Column="2" Name="Close" Width="28" MinWidth="28" Height="28" Padding="0" Background="#F2F6F5" AutomationProperties.Name="{DynamicResource Ui.Help.Close}" ToolTip="{DynamicResource Ui.Wizard.CloseEsc}">
       <Path Data="M1 1 L11 11 M11 1 L1 11" Stroke="#476561" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
      </Button>
     </Grid>
@@ -42,16 +42,16 @@
     </ScrollViewer>
     <Border Name="RemoveOptions" Visibility="Collapsed" Background="#FFF3EE" Padding="13,12" CornerRadius="10" Margin="0,13,0,0">
      <StackPanel>
-      <CheckBox Name="Purge" IsChecked="True" VerticalContentAlignment="Center" Cursor="Hand" Padding="6,0,0,0" Foreground="#932D26" FontWeight="SemiBold" Content="同时删除本机配置和键位"/>
-      <TextBlock Margin="23,5,0,0" Foreground="#854942" FontSize="13" TextWrapping="Wrap" LineHeight="20" Text="包括便携版设置和当前自定义位置的配置。删除后无法恢复，取消勾选可保留。"/>
+      <CheckBox Name="Purge" IsChecked="True" VerticalContentAlignment="Center" Cursor="Hand" Padding="6,0,0,0" Foreground="#932D26" FontWeight="SemiBold" Content="{DynamicResource Ui.Prompt.AlsoDeleteSettingsAndKeyLayouts}"/>
+      <TextBlock Margin="23,5,0,0" Foreground="#854942" FontSize="13" TextWrapping="Wrap" LineHeight="20" Text="{DynamicResource Ui.Prompt.IncludesPortableSettingsAndTheCurrent}"/>
      </StackPanel>
     </Border>
     <Grid Margin="0,23,0,0">
      <TextBlock Name="Countdown" HorizontalAlignment="Left" VerticalAlignment="Center"
        Foreground="#4D6E69" FontSize="13" Visibility="Collapsed"/>
-     <Button HorizontalAlignment="Left" Name="Discard" Content="不保存" Background="#FFF1EE" Foreground="#A34034" Visibility="Collapsed"/>
+     <Button HorizontalAlignment="Left" Name="Discard" Content="{DynamicResource Ui.Prompt.DontSave}" Background="#FFF1EE" Foreground="#A34034" Visibility="Collapsed"/>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Name="Cancel" Content="取消" Margin="0,0,10,0"/>
+      <Button Name="Cancel" Content="{DynamicResource Ui.Tray.Cancel}" Margin="0,0,10,0"/>
       <Button Name="Accept" Background="#08796B" Foreground="White"/>
      </StackPanel>
     </Grid>

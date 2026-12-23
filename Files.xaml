@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="随手投屏 · 文件管理" Width="1080" Height="695" MinWidth="820" MinHeight="525" WindowStartupLocation="CenterOwner"
+ Title="{DynamicResource Ui.Files.AppFiles}" Width="1080" Height="695" MinWidth="820" MinHeight="525" WindowStartupLocation="CenterOwner"
  Background="#F3F8F7" Foreground="#143B39" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="Button">
@@ -77,17 +77,19 @@
      </DockPanel>
      <Grid Grid.Row="1">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <Button Name="Up" Content="↑" ToolTip="上一级 (Alt+↑)" Width="33" FontSize="17" Padding="2"/>
+      <Button Name="Up" Content="↑" ToolTip="{DynamicResource Ui.Files.UpOneLevelAlt}" Width="33" FontSize="17" Padding="2"/>
       <Border Grid.Column="1" Background="#F3F7F6" CornerRadius="7" Padding="9,7" Margin="7,0">
-       <TextBox Name="Address" ToolTip="输入目录后按 Enter" BorderThickness="0" Background="Transparent" Foreground="#245755" FontSize="13" VerticalContentAlignment="Center"/>
+       <TextBox Name="Address" ToolTip="{DynamicResource Ui.Files.EnterAFolderPathAndPress}" BorderThickness="0" Background="Transparent" Foreground="#245755" FontSize="13" VerticalContentAlignment="Center"/>
       </Border>
-      <Button Name="Refresh" Grid.Column="2" Content="⟳" FontSize="19" Width="33" Padding="1" ToolTip="刷新 (F5)"/>
+      <Button Name="Refresh" Grid.Column="2" Content="⟳" FontSize="19" Width="33" Padding="1" ToolTip="{DynamicResource Ui.Files.RefreshF5}"/>
      </Grid>
-     <StackPanel Grid.Row="2" Name="Places" Orientation="Horizontal" Margin="0,8,0,9"/>
+     <Viewbox Grid.Row="2" Margin="0,8,0,9" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+      <StackPanel Name="Places" Orientation="Horizontal"/>
+     </Viewbox>
      <Grid Grid.Row="3" Background="#F5F8F8" Height="31" TextElement.FontSize="12" TextElement.Foreground="#50706E">
-      <TextBlock Text="名称" VerticalAlignment="Center" Margin="10,0"/>
-      <TextBlock Text="大小" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,128,0"/>
-      <TextBlock Text="修改时间" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+      <TextBlock Text="{DynamicResource Ui.Files.Name}" VerticalAlignment="Center" Margin="10,0"/>
+      <TextBlock Text="{DynamicResource Ui.Files.Size}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,128,0"/>
+      <TextBlock Text="{DynamicResource Ui.Files.Modified}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0"/>
      </Grid>
      <Grid Grid.Row="4" Margin="0,3,0,7">
       <ListBox Name="Entries" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource Entry}" SelectionMode="Extended"
@@ -98,9 +100,9 @@
       </Border>
      </Grid>
      <DockPanel Grid.Row="5" LastChildFill="False">
-      <Button Name="Delete" DockPanel.Dock="Right" Content="删除" Foreground="#A64834" Background="#FFF0EB" Padding="9,5"/>
-      <Button Name="Rename" DockPanel.Dock="Right" Content="重命名" Padding="9,5" Margin="0,0,6,0"/>
-      <Button Name="Create" DockPanel.Dock="Right" Content="新建文件夹" Padding="9,5" Margin="0,0,6,0"/>
+      <Button Name="Delete" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.Delete}" Foreground="#A64834" Background="#FFF0EB" Padding="9,5"/>
+      <Button Name="Rename" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.Rename}" Padding="9,5" Margin="0,0,6,0"/>
+      <Button Name="Create" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.NewFolder}" Padding="9,5" Margin="0,0,6,0"/>
       <TextBlock Name="Count" VerticalAlignment="Center" FontSize="12" Foreground="#63817D"/>
      </DockPanel>
     </Grid>
@@ -110,21 +112,21 @@
  <Grid Background="#F3F8F7"><Grid Margin="20,14,20,17">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Grid.Row="0" Margin="2,0,2,14">
-   <TextBlock DockPanel.Dock="Left" Text="文件管理" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+   <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Ui.Wizard.Files}" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
     <Border Background="#E1EFEB" CornerRadius="10" Padding="3" Margin="0,0,9,0">
      <StackPanel Orientation="Horizontal">
-      <RadioButton Name="Serial" Content="依次传输" IsChecked="True" ToolTip="每次传 1 个文件"/>
-      <RadioButton Name="Together" Content="同时传输" ToolTip="最多同时传 3 个文件，剩余的自动排队"/>
+      <RadioButton Name="Serial" Content="{DynamicResource Ui.Files.OneAtATime}" IsChecked="True" ToolTip="{DynamicResource Ui.Files.TransferOneFileAtATime}"/>
+      <RadioButton Name="Together" Content="{DynamicResource Ui.Files.Together}" ToolTip="{DynamicResource Ui.Files.TransferUpTo3FilesAt}"/>
      </StackPanel>
     </Border>
     <StackPanel Name="PolicyGroup" Orientation="Horizontal">
-    <TextBlock Text="同名时" Foreground="#546F6C" VerticalAlignment="Center" FontSize="13" Margin="8,0"/>
+    <TextBlock Text="{DynamicResource Ui.Files.NameConflicts}" Foreground="#546F6C" VerticalAlignment="Center" FontSize="13" Margin="8,0"/>
     <Border Name="Policy" Background="#E1EFEB" CornerRadius="10" Padding="3">
      <StackPanel Orientation="Horizontal">
-      <RadioButton Content="保留两份" IsChecked="True" ToolTip="给新副本自动编号，保留原文件"/>
-      <RadioButton Name="Skip" Content="跳过" ToolTip="整个跳过同名的文件或文件夹"/>
-      <RadioButton Name="Replace" Content="覆盖" ToolTip="合并同名文件夹，替换同名文件，无法撤销"/>
+      <RadioButton Content="{DynamicResource Ui.Files.KeepBoth}" IsChecked="True" ToolTip="{DynamicResource Ui.Files.NumberTheNewCopyAndKeep}"/>
+      <RadioButton Name="Skip" Content="{DynamicResource Ui.Files.Skip}" ToolTip="{DynamicResource Ui.Files.SkipTheEntireFileOrFolder}"/>
+      <RadioButton Name="Replace" Content="{DynamicResource Ui.Files.Replace}" ToolTip="{DynamicResource Ui.Files.MergeFoldersAndReplaceFilesWith}"/>
      </StackPanel>
     </Border>
     </StackPanel>
@@ -136,13 +138,13 @@
   <Grid Name="Browser" Grid.Row="1">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <Border CornerRadius="9" Background="#E1F2ED" Padding="14,9" Margin="0,0,0,10">
-    <StackPanel Orientation="Horizontal">
+    <DockPanel>
      <Path Stroke="#08786A" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
        VerticalAlignment="Center" Margin="0,0,9,0" Data="M1 5 H18 L14 1 M18 12 H1 L5 16"/>
-     <TextBlock Foreground="#09685F" FontWeight="SemiBold" FontSize="13" Text="把文件或文件夹拖到另一栏即可复制"/>
+     <TextBlock Foreground="#09685F" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.DragFilesOrFoldersToThe}"/>
      <Border Margin="15,1" Width="1" Background="#B6D9D0"/>
-     <TextBlock Foreground="#396A65" FontSize="13" Text="也可以在 Windows 资源管理器和右侧手机栏之间直接互拖"/>
-    </StackPanel>
+     <TextBlock Foreground="#396A65" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.YouCanAlsoDragEitherWay}"/>
+    </DockPanel>
    </Border>
    <Grid Grid.Row="1" Name="Panes">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -152,21 +154,21 @@
    <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
     <DockPanel Margin="0,0,0,13">
-     <Button Name="BackFiles" Content="←  返回文件" DockPanel.Dock="Right" ToolTip="返回后可继续拖入文件，加入当前列表"/>
-     <Button Name="History" DockPanel.Dock="Right" Content="历史记录" Margin="0,0,8,0"/>
-     <Button Name="ClearHistory" DockPanel.Dock="Right" Content="清空记录" Margin="0,0,8,0" Visibility="Collapsed"/>
-     <TextBlock Name="QueueTitle" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Text="传输列表"/>
+     <Button Name="BackFiles" Content="{DynamicResource Ui.Files.BackToFiles}" DockPanel.Dock="Right" ToolTip="{DynamicResource Ui.Files.GoBackToDragMoreFiles}"/>
+     <Button Name="History" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.History}" Margin="0,0,8,0"/>
+     <Button Name="ClearHistory" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.ClearHistory}" Margin="0,0,8,0" Visibility="Collapsed"/>
+     <TextBlock Name="QueueTitle" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.Transfers}"/>
      <Border Background="#DEF4ED" CornerRadius="10" Padding="9,3" Margin="10,0,16,0" VerticalAlignment="Center">
-      <TextBlock Name="QueueCount" FontSize="12" Foreground="#086D5F" Text="0 项"/>
+      <TextBlock Name="QueueCount" FontSize="12" Foreground="#086D5F" Text="{DynamicResource Ui.Files.EmptyCount}"/>
      </Border>
      <TextBlock Name="ModeHint" FontSize="13" VerticalAlignment="Center" Foreground="#517672" TextTrimming="CharacterEllipsis"/>
     </DockPanel>
     <Grid Grid.Row="1" Background="#F2F7F6" Height="30" TextElement.Foreground="#50706E" TextElement.FontSize="12">
      <Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="152"/><ColumnDefinition Width="156"/></Grid.ColumnDefinitions>
-     <TextBlock Margin="12,0" VerticalAlignment="Center" Text="文件与传输方向"/>
-     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="传输进度"/>
-     <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="状态"/>
-     <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="操作"/>
+     <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.FileAndDirection}"/>
+     <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.Progress}"/>
+     <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.Status}"/>
+     <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.Actions}"/>
     </Grid>
     <ListBox Grid.Row="2" Name="Jobs" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
      <ListBox.ItemContainerStyle>
@@ -196,7 +198,7 @@
         </Grid>
         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
          <Button Name="Action" Content="{Binding ActionText}" MinWidth="56" Padding="7,5" Margin="0,0,6,0"/>
-         <Button Name="CancelOne" Content="{Binding CancelText}" Foreground="#B04932" Background="#FFF1EB" Padding="9,5" ToolTip="取消并删除未完成的临时副本"/>
+         <Button Name="CancelOne" Content="{Binding CancelText}" Foreground="#B04932" Background="#FFF1EB" Padding="9,5" ToolTip="{DynamicResource Ui.Files.CancelAndDeleteTheIncompleteTemporary}"/>
         </StackPanel>
        </Grid>
        <DataTemplate.Triggers>
@@ -207,20 +209,20 @@
         </DataTrigger>
         <DataTrigger Binding="{Binding ActionText}" Value=""><Setter TargetName="Action" Property="Visibility" Value="Hidden"/></DataTrigger>
         <DataTrigger Binding="{Binding CancelText}" Value=""><Setter TargetName="CancelOne" Property="Visibility" Value="Collapsed"/></DataTrigger>
-        <DataTrigger Binding="{Binding Label}" Value="等待中"><Setter TargetName="State" Property="Foreground" Value="#68817D"/></DataTrigger>
+        <DataTrigger Binding="{Binding IsWaiting}" Value="True"><Setter TargetName="State" Property="Foreground" Value="#68817D"/></DataTrigger>
         <DataTrigger Binding="{Binding Failed}" Value="True"><Setter TargetName="State" Property="Foreground" Value="#C34A29"/><Setter TargetName="PathLine" Property="Foreground" Value="#C34A29"/></DataTrigger>
        </DataTemplate.Triggers>
       </DataTemplate>
      </ListBox.ItemTemplate>
     </ListBox>
-    <TextBlock Grid.Row="2" Name="EmptyQueue" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#67817D" Text="暂无传输任务，返回文件后拖到另一栏即可复制。"/>
+    <TextBlock Grid.Row="2" Name="EmptyQueue" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#67817D" Text="{DynamicResource Ui.Files.NoTransfersYetGoBackTo}"/>
    </Grid>
   </Border>
   <Border Grid.Row="2" Background="#103F3F" Padding="18,12" CornerRadius="13" Margin="0,14,0,0">
    <DockPanel>
-    <Button DockPanel.Dock="Right" Name="Cancel" Margin="10,0,0,0" Content="取消传输" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
-    <Button DockPanel.Dock="Right" Name="PauseAll" Margin="10,0,0,0" Content="全部暂停" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
-    <Button DockPanel.Dock="Right" Name="QueueButton" Margin="10,0,0,0" Content="传输列表" Width="114" Padding="6,8" VerticalAlignment="Center"/>
+    <Button DockPanel.Dock="Right" Name="Cancel" Margin="10,0,0,0" Content="{DynamicResource Ui.Files.CancelTransfer}" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" Name="PauseAll" Margin="10,0,0,0" Content="{DynamicResource Ui.Files.PauseAll}" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" Name="QueueButton" Margin="10,0,0,0" Content="{DynamicResource Ui.Files.Transfers}" Width="114" Padding="6,8" VerticalAlignment="Center"/>
     <StackPanel>
      <TextBlock Name="Status" FontWeight="SemiBold" Foreground="#EEFFFA" TextTrimming="CharacterEllipsis"/>
      <Grid Name="Counts" Visibility="Collapsed" TextElement.FontWeight="SemiBold" TextElement.Foreground="#EEFFFA">
@@ -233,16 +235,16 @@
      <TextBlock Name="Detail" Foreground="#B0D8D3" TextTrimming="CharacterEllipsis" FontSize="12" Margin="0,4,0,0"/>
      <Grid Name="Metrics" Visibility="Collapsed" Margin="0,4,0,0" TextElement.Foreground="#C2E6DF" TextElement.FontSize="12">
       <Grid.ColumnDefinitions>
-       <ColumnDefinition Width="32"/><ColumnDefinition Width="*" MaxWidth="76"/><ColumnDefinition Width="32"/><ColumnDefinition Width="*" MaxWidth="76"/>
-       <ColumnDefinition Width="32"/><ColumnDefinition Width="1.16*" MaxWidth="84"/><ColumnDefinition Width="56"/><ColumnDefinition Width="72"/>
+       <ColumnDefinition Width="36"/><ColumnDefinition Width="*" MaxWidth="76"/><ColumnDefinition Width="34"/><ColumnDefinition Width="*" MaxWidth="76"/>
+       <ColumnDefinition Width="40"/><ColumnDefinition Width="1.16*" MaxWidth="84"/><ColumnDefinition Width="56"/><ColumnDefinition Width="72"/>
       </Grid.ColumnDefinitions>
-      <TextBlock Text="已传" Foreground="#97C6BE"/>
+      <TextBlock Text="{DynamicResource Ui.Files.Sent}" Foreground="#97C6BE"/>
       <TextBlock Grid.Column="1" Name="SentBytes"/>
-      <TextBlock Grid.Column="2" Text="总计" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="2" Text="{DynamicResource Ui.Files.Total}" Foreground="#97C6BE"/>
       <TextBlock Grid.Column="3" Name="TotalBytes"/>
-      <TextBlock Grid.Column="4" Text="速度" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="4" Text="{DynamicResource Ui.Files.Speed}" Foreground="#97C6BE"/>
       <TextBlock Grid.Column="5" Name="Rate"/>
-      <TextBlock Grid.Column="6" Text="预计还需" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="6" Text="{DynamicResource Ui.Files.TimeLeft}" Foreground="#97C6BE"/>
       <TextBlock Grid.Column="7" Name="Eta" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      </Grid>
     </StackPanel>
@@ -255,7 +257,7 @@
      <TextBlock Name="PromptBody" TextWrapping="Wrap" Margin="0,10,0,12" Foreground="#516C69" MaxHeight="130" TextTrimming="CharacterEllipsis"/>
      <TextBox Name="Input" Padding="8" BorderBrush="#B3D8D1"/>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-      <Button Name="Dismiss" Content="取消" Margin="0,0,9,0"/>
+      <Button Name="Dismiss" Content="{DynamicResource Ui.Tray.Cancel}" Margin="0,0,9,0"/>
       <Button Name="Accept" Background="#08796B" Foreground="White"/>
      </StackPanel>
     </StackPanel>

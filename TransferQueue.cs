@@ -29,7 +29,7 @@ internal sealed partial class FileManager {
         B("BackFiles").Click+=delegate{ShowQueue(false);};
         B("History").Click+=delegate{ViewHistory(!past);};
         B("ClearHistory").Click+=delegate{
-            Prompt("清空已结束的传输记录？","只移除列表中的已结束记录，已传文件和未完成任务会保留。",null,"清空",_=>{
+            Prompt(()=>L.T("Ui.TransferQueue.ClearFinishedTransfersFromHistory"),()=>L.T("Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved"),null,"Ui.TransferQueue.Clear",_=>{
                 recent.Clear();
                 jobs.RemoveAll(j=>!j.ActiveRecord&&j.Status!=JobStatus.Removing);
                 Persist();ViewHistory(false);
@@ -48,16 +48,16 @@ internal sealed partial class FileManager {
         ModeChanged();
     }
     void ModeChanged(){
-        Get<TextBlock>("ModeHint").Text=Limit==1?"每次传 1 个，切换后已开始的文件会继续传完。":"最多同时传 3 个文件，其余自动排队。";
+        Get<TextBlock>("ModeHint").Text=Limit==1?L.T("Ui.FileManager.OneFileAtATimeActive"):L.T("Ui.FileManager.UpTo3FilesAtOnce");
         if(!restoring){Persist();Pump();}
     }
     void ViewHistory(bool value){
         past=value;
         var list=Get<ListBox>("Jobs");
         list.ItemsSource=past?recent:jobs;list.Items.Refresh();
-        B("History").Content=past?"当前任务":"历史记录";
+        B("History").Content=past?L.T("Ui.TransferQueue.Current"):L.T("Ui.Files.History");
         B("ClearHistory").Visibility=past?Visibility.Visible:Visibility.Collapsed;
-        Get<TextBlock>("QueueTitle").Text=past?"历史记录":"传输列表";
+        Get<TextBlock>("QueueTitle").Text=past?L.T("Ui.Files.History"):L.T("Ui.Files.Transfers");
         Get<TextBlock>("ModeHint").Visibility=past?Visibility.Collapsed:Visibility.Visible;
         PaintQueue();
     }
@@ -68,12 +68,12 @@ internal sealed partial class FileManager {
         Get<Border>("QueueView").Visibility=show?Visibility.Visible:Visibility.Collapsed;
         Get<StackPanel>("PolicyGroup").Visibility=show?Visibility.Collapsed:Visibility.Visible;
         B("QueueButton").Visibility=show?Visibility.Collapsed:Visibility.Visible;
-        B("QueueButton").Content="传输列表"+(jobs.Count>0?"  "+jobs.Count:"");
-        if(!show&&batch==null&&!jobs.Any(j=>j.ActiveRecord))Status("已就绪","可继续拖入文件，或打开传输列表查看上次结果。");
+        B("QueueButton").Content=L.T("Ui.Files.Transfers")+(jobs.Count>0?"  "+jobs.Count:"");
+        if(!show&&batch==null&&!jobs.Any(j=>j.ActiveRecord))Status(L.T("Ui.FileManager.Ready"),L.T("Ui.TransferQueue.DropMoreFilesOrOpenTransfers"));
     }
     void StartBatch(){
         batch=CancellationTokenSource.CreateLinkedTokenSource(life.Token);
-        B("Cancel").Content="全部取消";B("Cancel").Visibility=Visibility.Visible;
+        B("Cancel").Content=L.T("Ui.TransferQueue.CancelAll");B("Cancel").Visibility=Visibility.Visible;
         Get<ProgressBar>("Progress").Visibility=Visibility.Visible;
         timer.Start();
     }
@@ -100,8 +100,8 @@ internal sealed partial class FileManager {
             token.ThrowIfCancellationRequested();
             foreach(var job in plan){
                 if(staging)job.Stage=folder;
-                job.Direction=staging?"手机  →  Windows 资源管理器":
-                    (target==Mobile.Store?"电脑  →  手机":"手机  →  电脑")+"    ·    "+job.Parent;
+                job.Direction=staging?L.T("Ui.FileManager.PhoneFileExplorer"):
+                    (target==Mobile.Store?L.T("Ui.FileManager.PCPhone"):L.T("Ui.FileManager.PhonePC"))+"    ·    "+job.Parent;
                 jobs.Add(job);
                 if(job.Pending)Schedule(job);
             }
@@ -109,7 +109,7 @@ internal sealed partial class FileManager {
             list.ItemsSource=jobs;list.Items.Refresh();
             if(plan.Count>1||plan.Any(j=>j.Failed))ShowQueue(true);
             Persist();
-        }catch(OperationCanceledException){planningError="已取消读取目录。";}
+        }catch(OperationCanceledException){planningError=L.T("Ui.TransferQueue.FolderScanCanceled");}
         catch(Exception ex){planningError=ex.GetBaseException().Message;}
         finally{
             planning=false;Update(PC);Update(Mobile);
@@ -140,14 +140,14 @@ internal sealed partial class FileManager {
             while(!offline&&!closing&&running<Limit&&waiting.Count>0&&!batch.IsCancellationRequested){
                 var job=waiting.Dequeue();
                 job.Status=JobStatus.Running;
-                job.StopAs=JobStatus.Offline;job.Phase="准备校验";
+                job.StopAs=JobStatus.Offline;job.Phase="Ui.TransferQueue.PreparingChecks";
                 job.Cancel=CancellationTokenSource.CreateLinkedTokenSource(batch.Token);
                 job.Clock.Restart();running++;job.Refresh();RunJob(job);
             }
             if(running!=0||waiting.Count!=0||planning)return;
             timer.Stop();batch.Dispose();batch=null;
             B("Cancel").Visibility=Get<ProgressBar>("Progress").Visibility=Visibility.Collapsed;
-            B("Cancel").Content="取消";
+            B("Cancel").Content=L.T("Ui.Tray.Cancel");
             PaintQueue();
             if(exportFrame!=null)exportFrame.Continue=false;
             if(!closing&&!life.IsCancellationRequested&&!staging&&!offline){
@@ -192,32 +192,32 @@ internal sealed partial class FileManager {
             if(job.ActiveRecord||job.Status==JobStatus.Done){total+=job.Size;done+=job.Done;}
         }
         int count=past?recent.Count:jobs.Count;
-        Get<TextBlock>("QueueCount").Text=count+" 项";
+        Get<TextBlock>("QueueCount").Text=L.F("Ui.FileManager.Items",count);
         bool canPause=running+waiting.Count+lost>0;
         B("PauseAll").Visibility=!planning&&(canPause||paused>0)?Visibility.Visible:Visibility.Collapsed;
-        B("PauseAll").Content=canPause?"全部暂停":"全部继续";
+        B("PauseAll").Content=canPause?L.T("Ui.Files.PauseAll"):L.T("Ui.TransferQueue.ResumeAll");
         if(active==null){
-            B("Cancel").Content="全部取消";
+            B("Cancel").Content=L.T("Ui.TransferQueue.CancelAll");
             B("Cancel").Visibility=planning||jobs.Any(j=>j.ActiveRecord)?Visibility.Visible:Visibility.Collapsed;
         }
         Get<TextBlock>("EmptyQueue").Visibility=count==0?Visibility.Visible:Visibility.Collapsed;
-        Get<TextBlock>("EmptyQueue").Text=past?"没有更早的记录，本批次请看「当前任务」。":planning?"正在读取目录…":"暂无传输任务，返回文件后拖到另一栏即可复制。";
-        if(!showing)B("QueueButton").Content="传输列表"+(jobs.Count>0?"  "+jobs.Count:"");
+        Get<TextBlock>("EmptyQueue").Text=past?L.T("Ui.TransferQueue.NoEarlierHistorySelectCurrentFor"):planning?L.T("Ui.TransferQueue.ReadingFolder"):L.T("Ui.Files.NoTransfersYetGoBackTo");
+        if(!showing)B("QueueButton").Content=L.T("Ui.Files.Transfers")+(jobs.Count>0?"  "+jobs.Count:"");
         var bar=Get<ProgressBar>("Progress");
         bar.IsIndeterminate=planning&&total==0;
         bar.Value=total>0?100*done/total:0;
-        string summary="已完成 "+finished+" / "+jobs.Count+(skipped>0?"    跳过 "+skipped:"")+
-            (failed>0?"    失败 "+failed:"")+(canceled>0?"    已取消 "+canceled:"");
-        if(paused>0)summary+="    已暂停 "+paused;
-        string state=planning?"正在准备文件":offline?"等待原手机重新连接":batch==null?(paused>0?"已暂停":failed>0?"请检查失败项":"传输结束"):batch.IsCancellationRequested?"正在停止":
-            "正在传输 "+running+" 项    等待 "+waiting.Count+" 项";
+        string summary=L.T("Ui.TransferQueue.Done")+finished+" / "+jobs.Count+(skipped>0?L.T("Ui.TransferQueue.Skipped")+skipped:"")+
+            (failed>0?L.T("Ui.TransferQueue.Failed")+failed:"")+(canceled>0?L.T("Ui.TransferQueue.Canceled")+canceled:"");
+        if(paused>0)summary+=L.T("Ui.TransferQueue.Paused")+paused;
+        string state=planning?L.T("Ui.TransferQueue.PreparingFiles"):offline?L.T("Ui.TransferQueue.WaitingForOriginalPhone"):batch==null?(paused>0?L.T("Ui.FileTransfer.Paused"):failed>0?L.T("Ui.TransferQueue.CheckFailedItems"):L.T("Ui.TransferQueue.TransfersFinished")):batch.IsCancellationRequested?L.T("Ui.FileTransfer.Stopping"):
+            L.F("Ui.TransferQueue.Active",running)+"    "+L.F("Ui.TransferQueue.Queued",waiting.Count);
         string detail=planningError??(FileItem.Units(done)+" / "+FileItem.Units(total));
-        if(offline)detail+="    连接原手机后将自动续传，手动暂停的文件除外。";
+        if(offline)detail+=L.T("Ui.TransferQueue.ReconnectTheSamePhoneToResume");
         if(batch!=null&&!planning&&!offline&&!batch.IsCancellationRequested&&planningError==null&&saveError==null){
             Get<TextBlock>("Status").Visibility=Get<TextBlock>("Detail").Visibility=Visibility.Collapsed;
             Get<Grid>("Counts").Visibility=Get<Grid>("Metrics").Visibility=Visibility.Visible;
-            Get<TextBlock>("RunningCount").Text="正在传输 "+running+" 项";
-            Get<TextBlock>("WaitingCount").Text="等待 "+waiting.Count+" 项";
+            Get<TextBlock>("RunningCount").Text=L.F("Ui.TransferQueue.Active",running);
+            Get<TextBlock>("WaitingCount").Text=L.F("Ui.TransferQueue.Queued",waiting.Count);
             var summaryLabel=Get<TextBlock>("Summary");
             summaryLabel.Text=summary;summaryLabel.ToolTip=summary;
             summaryLabel.Foreground=failed>0?System.Windows.Media.Brushes.PeachPuff:System.Windows.Media.Brushes.White;

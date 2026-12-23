@@ -36,7 +36,7 @@ internal static class Upgrade {
     static Process Start(string path,string args){
         var child=Process.Start(new ProcessStartInfo(path,args){
             WorkingDirectory=Path.GetDirectoryName(path),UseShellExecute=true});
-        if(child==null)throw new IOException("未能启动更新程序。");
+        if(child==null)throw new IOException(L.T("Ui.Upgrade.CouldntStartTheUpdater"));
         return child;
     }
     internal static string Previous(Version next,string hash){
@@ -45,22 +45,22 @@ internal static class Upgrade {
         if(!Version.TryParse(Installation.Get("DisplayVersion"),out previous)||previous>=next||
            !Profile.Same(prior,Path.Combine(Profile.Normalize(Installation.Root),"随手投屏 v"+previous.ToString(3)+".exe"))||
            !File.Exists(prior)||Installation.Get("File:"+Path.GetFileName(prior))!=hash)
-            throw new InvalidDataException("当前安装记录已变化，请重新检查更新。");
+            throw new InvalidDataException(L.T("Ui.Upgrade.TheInstallationRecordChangedCheckFor"));
         Profile.Plain(prior);
-        if(Installation.Digest(prior)!=hash)throw new InvalidDataException("原程序校验失败。");
+        if(Installation.Digest(prior)!=hash)throw new InvalidDataException(L.T("Ui.Upgrade.TheOriginalExecutableFailedVerification"));
         return prior;
     }
     internal static void Launch(string id,Version version){
         string hash=Installation.Digest(Installation.Self);
         if(!Profile.Same(Previous(version,hash),Installation.Self))
-            throw new InvalidDataException("请从当前安装版启动更新。");
+            throw new InvalidDataException(L.T("Ui.Upgrade.StartTheUpdateFromTheCurrently"));
         using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,Signal(id,"setup")))
         using(var proceed=new EventWaitHandle(false,EventResetMode.ManualReset,Signal(id,"exit")))
         using(var installer=Start(Temp(id),"--upgrade "+id+" "+hash)){
             for(int i=0;i<100&&!installer.HasExited;i++){
                 if(ready.WaitOne(100)){proceed.Set();return;}
             }
-            throw new InvalidOperationException("安装程序没有响应，仍在使用当前版本。");
+            throw new InvalidOperationException(L.T("Ui.Upgrade.InstallerUnresponsiveKeepingTheCurrentVersion"));
         }
     }
     static bool Acquire(Mutex gate){

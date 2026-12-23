@@ -43,7 +43,7 @@ internal sealed class AdbSession : IDisposable {
     }
     public void Start(){
         lock(gate){
-            if(stopping)throw new IOException("随手投屏正在退出。");
+            if(stopping)throw new IOException(L.T("Ui.AdbSession.AppIsClosing"));
             if(child!=null&&!child.HasExited)return;
             StopChild();
             try{
@@ -52,7 +52,7 @@ internal sealed class AdbSession : IDisposable {
                 job=CreateJobObject(IntPtr.Zero,null);
                 var limits=new byte[144];limits[17]=0x20;
                 if(job.IsInvalid||!SetInformationJobObject(job,9,limits,limits.Length))
-                    throw new IOException("无法创建独立的 ADB 会话。");
+                    throw new IOException(L.T("Ui.AdbSession.CouldntCreateASeparateADBSession"));
                 // This application is wireless only. Don't claim USB devices.
                 var info=new ProcessStartInfo(Path.Combine(Bridge.Bin,"adb.exe"),
                     "-L tcp:0 --one-device SuiShouMirror-WirelessOnly server nodaemon"){
@@ -60,7 +60,7 @@ internal sealed class AdbSession : IDisposable {
                 ClearEndpoint(info);
                 child=Process.Start(info);
                 if(!AssignProcessToJobObject(job,child.Handle))
-                    throw new IOException("无法独立管理 ADB 进程。");
+                    throw new IOException(L.T("Ui.AdbSession.CouldntManageTheADBProcessIndependently"));
                 var elapsed=Stopwatch.StartNew();
                 while(!stopping&&elapsed.ElapsedMilliseconds<10000&&!child.WaitForExit(35)){
                     int port=Listener(child.Id);
@@ -71,7 +71,7 @@ internal sealed class AdbSession : IDisposable {
                     endpoint="tcp:127.0.0.1:"+port;
                     return;
                 }
-                throw new IOException("独立 ADB 服务未就绪，请重新检查。");
+                throw new IOException(L.T("Ui.AdbSession.TheSeparateADBServiceIsntReady"));
             }catch{StopChild();throw;}
         }
     }

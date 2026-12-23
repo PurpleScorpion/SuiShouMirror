@@ -8,22 +8,27 @@ using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
 internal sealed class FileItem {
-    public string Name {get;set;}
+    string name;
+    internal string DriveLabel;
+    public string Name {
+        get{return DriveLabel==null?name:L.T(DriveLabel)+" ("+Path.Substring(0,2)+")";}
+        set{name=value;}
+    }
     public string Path;
     public bool Folder {get;set;}
     public long Size;
     public DateTime Modified;
-    public string Date {get{return Modified==default(DateTime)?"":Modified.ToString("yyyy-MM-dd HH:mm");}}
+    public string Date {get{return Modified==default(DateTime)?"":Modified.ToString("yyyy-MM-dd HH:mm",L.Culture);}}
     public string Length {get{return Folder?"—":Units(Size);}}
     public string Kind {get{
-        if(Folder)return "文件夹";
+        if(Folder)return L.T("Ui.FileTransfer.Folder");
         string ext=System.IO.Path.GetExtension(Name).TrimStart('.').ToUpperInvariant();
-        return ext.Length==0||ext.Length>6?"文件":ext;
+        return ext.Length==0||ext.Length>6?L.T("Ui.FileTransfer.File"):ext;
     }}
     public static string Units(double bytes){
         string[] units={"B","KB","MB","GB","TB"};int i=0;
         while(bytes>=1024&&i<units.Length-1){bytes/=1024;i++;}
-        return bytes.ToString(i==0?"0":"0.#")+" "+units[i];
+        return bytes.ToString(i==0?"0":"0.#",L.Culture)+" "+units[i];
     }
 }
 
@@ -32,7 +37,7 @@ internal abstract class FileStore {
         if(string.IsNullOrWhiteSpace(name)||name.Length>255||name.EndsWith(" ")||name.EndsWith(".")||
             name.IndexOfAny(Path.GetInvalidFileNameChars())>=0||
             Regex.IsMatch(name,@"^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9¹²³]) *(?:\.|$)",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant))
-            throw new IOException("此名称无法在 Windows 上使用，请换一个名称。");
+            throw new IOException(L.T("Ui.FileTransfer.ThisNameCantBeUsedOn"));
     }
     public abstract string Child(string parent,string name);
     public abstract List<FileItem> List(string path,CancellationToken token);
@@ -51,9 +56,9 @@ internal class LocalFiles : FileStore {
     public static FileItem Item(string path){
         var info=new FileInfo(path);
         var flags=File.GetAttributes(path);
-        if((flags&FileAttributes.ReparsePoint)!=0)throw new IOException("请跳过链接或未下载的云文件："+path);
+        if((flags&FileAttributes.ReparsePoint)!=0)throw new IOException(L.T("Ui.FileTransfer.SkipLinksOrDownloadCloudFiles")+path);
         bool folder=(flags&FileAttributes.Directory)!=0;
-        if(info.Name.Length==0||info.FullName==Path.GetPathRoot(info.FullName))throw new IOException("请先打开磁盘，再选择要传输的内容。");
+        if(info.Name.Length==0||info.FullName==Path.GetPathRoot(info.FullName))throw new IOException(L.T("Ui.FileTransfer.OpenADriveFirstThenSelect"));
         return new FileItem{Path=info.FullName,Name=info.Name,Folder=folder,Size=folder?0:info.Length,Modified=File.GetLastWriteTime(path)};
     }
     public override List<FileItem> List(string path,CancellationToken token){
@@ -69,7 +74,7 @@ internal class LocalFiles : FileStore {
         return result;
     }
     public override void Make(string path,CancellationToken token){
-        if(File.Exists(path)||Directory.Exists(path))throw new IOException("已有同名项目。");
+        if(File.Exists(path)||Directory.Exists(path))throw new IOException(L.T("Ui.FileTransfer.AnItemWithThisNameAlready"));
         Directory.CreateDirectory(path);
     }
     public override void Move(string from,string to,bool folder,bool replace,CancellationToken token){
@@ -89,13 +94,13 @@ internal class LocalFiles : FileStore {
         Profile.Plain(path);
         using(var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,131072,FileOptions.SequentialScan))
         using(var sha=new SHA256Cng()){
-            if(!prefix&&length>=0&&f.Length!=length)throw new FileChanged("待校验的文件已改变。");
+            if(!prefix&&length>=0&&f.Length!=length)throw new FileChanged(L.T("Ui.FileTransfer.TheFileBeingVerifiedHasChanged"));
             long size=length<0?f.Length:length,left=size;
             byte[] b=new byte[262144];
             while(left>0){
                 token.ThrowIfCancellationRequested();
                 int n=f.Read(b,0,(int)Math.Min(left,b.Length));
-                if(n==0)throw new IOException("待校验的文件已改变。");
+                if(n==0)throw new IOException(L.T("Ui.FileTransfer.TheFileBeingVerifiedHasChanged"));
                 sha.TransformBlock(b,0,n,null,0);left-=n;
                 if(progress!=null)progress(size-left);
             }
@@ -112,7 +117,7 @@ internal class LocalFiles : FileStore {
     public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
         if(offset>0)Profile.Plain(path);
         using(var f=new FileStream(path,offset>0?FileMode.Open:FileMode.CreateNew,FileAccess.Write,FileShare.None)){
-            if(f.Length!=offset)throw new IOException("临时文件已变化，请重试。");
+            if(f.Length!=offset)throw new IOException(L.T("Ui.FileTransfer.TheTemporaryFileHasChangedTry"));
             f.Position=offset;produce(f);f.Flush(true);
         }
     }
@@ -126,12 +131,12 @@ internal sealed class PhoneFiles : FileStore {
     internal readonly string Connection;
     internal string DeviceKey {get;private set;}
     internal PhoneFiles(Phone p){
-        if(!Regex.IsMatch(p.Id,@"\A[A-Za-z0-9_.:-]+\z"))throw new IOException("手机连接信息无效。");
+        if(!Regex.IsMatch(p.Id,@"\A[A-Za-z0-9_.:-]+\z"))throw new IOException(L.T("Ui.FileTransfer.InvalidPhoneConnectionDetails"));
         Connection=p.Id+"#"+p.Transport;
         selector=Regex.IsMatch(p.Transport??"",@"\A[0-9]+\z")?"host:transport-id:"+p.Transport:"host:transport:"+p.Id;
     }
     internal void Identify(){
-        if(!selector.StartsWith("host:transport-id:"))throw new IOException("请重新连接手机以确认设备。");
+        if(!selector.StartsWith("host:transport-id:"))throw new IOException(L.T("Ui.FileTransfer.ReconnectThePhoneToConfirmIts"));
         using(var deadline=new CancellationTokenSource(8500)){
             string[] fields=Text("settings get secure android_id; getprop ro.serialno; getprop persist.adb.wifi.guid",deadline.Token)
                 .Replace("\r","").Split('\n');
@@ -141,19 +146,19 @@ internal sealed class PhoneFiles : FileStore {
             if(!Regex.IsMatch(id,@"\A[0-9a-fA-F]{8,32}\z")||id.All(c=>c=='0')||id=="9774d56d682e549c")id="";
             if(!Regex.IsMatch(serial,@"\A[a-zA-Z0-9_.-]{5,96}\z")||serial=="unknown")serial="";
             if(id==""&&serial==""&&!Regex.IsMatch(guid,@"\Aadb-[a-zA-Z0-9_.-]{8,120}\z"))
-                throw new IOException("无法确认原手机，未自动恢复传输。请重新连接。");
+                throw new IOException(L.T("Ui.FileTransfer.CouldntIdentifyTheOriginalPhoneReconnect"));
             string stable=id!=""?"android:"+id:serial!=""?"serial:"+serial:"wifi:"+guid;
             using(var hash=SHA256.Create())DeviceKey=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(stable))).Replace("-","").ToLowerInvariant();
         }
     }
     public override string Child(string parent,string name){
         if(string.IsNullOrEmpty(name)||name=="."||name==".."||name.Contains("/")||name.Any(char.IsControl))
-            throw new IOException("手机文件名无效。");
+            throw new IOException(L.T("Ui.FileTransfer.InvalidFileNameOnPhone"));
         return parent+"/"+name;
     }
     internal static string Quote(string path){
         if(!(path==Root||path.StartsWith(Root+"/",StringComparison.Ordinal))||path.Any(char.IsControl)||
-            path.Split('/').Skip(1).Any(s=>s==""||s=="."||s==".."))throw new IOException("只能访问手机共享存储。");
+            path.Split('/').Skip(1).Any(s=>s==""||s=="."||s==".."))throw new IOException(L.T("Ui.FileTransfer.OnlySharedStorageOnThePhone"));
         return "'"+path.Replace("'","'\\''")+"'";
     }
 #if TEST
@@ -167,7 +172,7 @@ internal sealed class PhoneFiles : FileStore {
 #endif
         current=Bridge.Server.FilePort();
         Interlocked.CompareExchange(ref endpoint,current,0);
-        if(endpoint!=current)throw new FileLinkLost("等待重新连接。");
+        if(endpoint!=current)throw new FileLinkLost(L.T("Ui.FileTransfer.WaitingToReconnect"));
         FileChannel.Run(current,selector,script,token,input,output);
     }
     // Refuse symlinks below /sdcard, including ancestors of folders refreshed after navigation.
@@ -177,7 +182,7 @@ internal sealed class PhoneFiles : FileStore {
             "[ \"$(pwd -P)\" = \"$base${dir#/sdcard}\" ] || exit 1; ";
     }
     static string Parent(string path){
-        if(path==Root)throw new IOException("不能修改存储根目录。");
+        if(path==Root)throw new IOException(L.T("Ui.FileTransfer.CantModifyTheRootOfPhone"));
         return path.Substring(0,path.LastIndexOf('/'));
     }
     string Text(string command,CancellationToken token){
@@ -204,12 +209,12 @@ if [ $# -gt 0 ]; then batch ""$@""; fi";
         while(i<fields.Length-1){
             int first=i;
             while(i<fields.Length&&fields[i]!="")i++;
-            if(i+1>=fields.Length)throw new IOException("手机文件列表不完整。");
+            if(i+1>=fields.Length)throw new IOException(L.T("Ui.FileTransfer.IncompleteFileListFromPhone"));
             string[] stats=fields[i+1].Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries);
-            if(stats.Length!=i-first)throw new IOException("目录已发生变化，请刷新。");
+            if(stats.Length!=i-first)throw new IOException(L.T("Ui.FileTransfer.TheFolderHasChangedRefreshTo"));
             for(int j=0;j<stats.Length;j++){
                 string entry=fields[first+j];
-                if(!entry.StartsWith("./",StringComparison.Ordinal))throw new IOException("手机文件名异常。");
+                if(!entry.StartsWith("./",StringComparison.Ordinal))throw new IOException(L.T("Ui.FileTransfer.UnexpectedFileNameOnPhone"));
                 var values=stats[j].Split(' ');
                 int type=Convert.ToInt32(values[0],16)&0xf000;
                 if(type!=0x4000&&type!=0x8000)continue;
@@ -220,14 +225,14 @@ if [ $# -gt 0 ]; then batch ""$@""; fi";
             }
             i+=2;
         }
-        if(i!=fields.Length-1||fields[i]!="")throw new IOException("手机文件列表不完整。");
+        if(i!=fields.Length-1||fields[i]!="")throw new IOException(L.T("Ui.FileTransfer.IncompleteFileListFromPhone"));
         return items;
     }
     public override void Make(string path,CancellationToken token){
         Run(Guard(Parent(path))+"mkdir "+Quote(path),token,null,null);
     }
     public override void Move(string from,string to,bool folder,bool replace,CancellationToken token){
-        if(Parent(from)!=Parent(to))throw new IOException("目标目录已更改。");
+        if(Parent(from)!=Parent(to))throw new IOException(L.T("Ui.FileTransfer.TheDestinationFolderHasChanged"));
         string a=Quote(from),b=Quote(to);
         string ensure=replace?"[ ! -d "+b+" ] && [ ! -L "+b+" ]":"[ ! -e "+b+" ] && [ ! -L "+b+" ]";
         Run(Guard(Parent(to))+ensure+" && mv "+(replace?"-f ":"-n ")+a+" "+b+" && [ ! -e "+a+" ]",token,null,null);
@@ -258,15 +263,15 @@ if [ $# -gt 0 ]; then batch ""$@""; fi";
             Run(guard+cmd,token,null,stream=>{
                 using(var lines=new StreamReader(stream,Encoding.ASCII,false,1024,true)){
                     for(long n=1;n<=blocks;n++){
-                        if(lines.ReadLine()!="+")throw new IOException("手机校验数据不完整。");
+                        if(lines.ReadLine()!="+")throw new IOException(L.T("Ui.FileTransfer.VerificationDataFromThePhoneIs"));
                         if(progress!=null)progress(n*HashBlock);
                     }
-                    if(lines.ReadLine()!="end")throw new IOException("手机未完成读取。");
+                    if(lines.ReadLine()!="end")throw new IOException(L.T("Ui.FileTransfer.ThePhoneDidntFinishReadingThe"));
                     s=lines.ReadLine()??"";
                 }
             });
         }
-        if(!Regex.IsMatch(s,@"^[a-fA-F0-9]{64}\s"))throw new IOException("手机无法完成 SHA-256 校验。");
+        if(!Regex.IsMatch(s,@"^[a-fA-F0-9]{64}\s"))throw new IOException(L.T("Ui.FileTransfer.ThePhoneCouldntCompleteSHA256"));
         if(progress!=null&&length>=0)progress(length);
         return s.Substring(0,64).ToLowerInvariant();
     }
@@ -299,34 +304,35 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
     public bool Past;
     public long Created=DateTime.UtcNow.Ticks;
     public string Stage;
-    public string Subtitle {get{return (Past?new DateTime(Created,DateTimeKind.Utc).ToLocalTime().ToString("MM-dd HH:mm")+"    ":"")+
-        (string.IsNullOrEmpty(Error)?(Stage!=null&&Status==JobStatus.Done?"已恢复到临时目录，请打开目录取回文件":Direction):Error);}}
+    public string Subtitle {get{return (Past?new DateTime(Created,DateTimeKind.Utc).ToLocalTime().ToString("MM-dd HH:mm",L.Culture)+"    ":"")+
+        (string.IsNullOrEmpty(Error)?(Stage!=null&&Status==JobStatus.Done?L.T("Ui.FileTransfer.RestoredToATemporaryFolderOpen"):Direction):Error);}}
     public string Route {get{return Item.Path+"  →  "+Destination;}}
     public long Size {get{return Item.Folder||Status==JobStatus.Skipped?0:Item.Size;}}
     public double Percent {get{return Status==JobStatus.Done?100:Size==0?0:Math.Min(100,Done*100.0/Size);}}
-    public string Amount {get{return Item.Folder?(Status==JobStatus.Done?"空文件夹":"文件夹"):FileItem.Units(Done)+" / "+FileItem.Units(Item.Size);}}
+    public string Amount {get{return Item.Folder?(Status==JobStatus.Done?L.T("Ui.FileTransfer.EmptyFolder"):L.T("Ui.FileTransfer.Folder")):FileItem.Units(Done)+" / "+FileItem.Units(Item.Size);}}
     public double Speed {get{return Status==JobStatus.Running&&Phase==null?Math.Max(0,Done-StartedAt)/Math.Max(.1,Clock.Elapsed.TotalSeconds):0;}}
     public string Hint {get{return string.IsNullOrEmpty(Error)?Route+
         (Status==JobStatus.Done&&Fingerprint!=null?"\nSHA-256  "+Fingerprint:""):Error;}}
     public string Label {get{
         switch(Status){
-            case JobStatus.Running:return Cancel!=null&&Cancel.IsCancellationRequested?"正在停止":Phase??((Done>0&&Percent<.1?"<0.1":Percent.ToString("0.#"))+"%   ·   "+FileItem.Units(Speed)+"/s");
-            case JobStatus.Paused:return "已暂停";
-            case JobStatus.Offline:return "等待手机连接";
-            case JobStatus.Changed:return "需要重新传输";
-            case JobStatus.Removing:return "待清理";
-            case JobStatus.Done:return Fingerprint==null?"已完成":"已完成 · 已校验";
-            case JobStatus.Skipped:return "已跳过";
-            case JobStatus.Failed:return "传输失败";
-            case JobStatus.Canceled:return "已取消";
-            default:return "等待中";
+            case JobStatus.Running:return Cancel!=null&&Cancel.IsCancellationRequested?L.T("Ui.FileTransfer.Stopping"):Phase??((Done>0&&Percent<.1?"<0.1":Percent.ToString("0.#",L.Culture))+"%   ·   "+FileItem.Units(Speed)+"/s");
+            case JobStatus.Paused:return L.T("Ui.FileTransfer.Paused");
+            case JobStatus.Offline:return L.T("Ui.Wizard.WaitingForAPhone");
+            case JobStatus.Changed:return L.T("Ui.FileTransfer.RestartRequired");
+            case JobStatus.Removing:return L.T("Ui.FileTransfer.CleanupPending");
+            case JobStatus.Done:return Fingerprint==null?L.T("Ui.FileTransfer.Done"):L.T("Ui.FileTransfer.DoneVerified");
+            case JobStatus.Skipped:return L.T("Ui.FileTransfer.Skipped");
+            case JobStatus.Failed:return L.T("Ui.FileTransfer.Failed");
+            case JobStatus.Canceled:return L.T("Ui.FileManager.Canceled");
+            default:return L.T("Ui.FileTransfer.Queued");
         }
     }}
     public bool Pending {get{return Status==JobStatus.Running||Status==JobStatus.Waiting;}}
+    public bool IsWaiting {get{return Status==JobStatus.Waiting;}}
     public bool Failed {get{return Status==JobStatus.Failed||Status==JobStatus.Changed;}}
     public bool CanRetry {get{return !NoRetry&&(Failed||Status==JobStatus.Canceled);}}
-    public string ActionText {get{return Status==JobStatus.Done&&Stage!=null?"打开目录":Past?"":Pending||Status==JobStatus.Offline?"暂停":Status==JobStatus.Paused?"继续":Status==JobStatus.Changed?"从头传":CanRetry?"重试":"";}}
-    public string CancelText {get{return ActiveRecord?"取消":"";}}
+    public string ActionText {get{return Status==JobStatus.Done&&Stage!=null?L.T("Ui.FileManager.OpenFolder"):Past?"":Pending||Status==JobStatus.Offline?L.T("Ui.FileTransfer.Pause"):Status==JobStatus.Paused?L.T("Ui.FileTransfer.Resume"):Status==JobStatus.Changed?L.T("Ui.FileTransfer.Restart"):CanRetry?L.T("Ui.FileTransfer.Retry"):"";}}
+    public string CancelText {get{return ActiveRecord?L.T("Ui.Tray.Cancel"):"";}}
     public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
     public void Refresh(){
         if(PropertyChanged!=null)PropertyChanged(this,new System.ComponentModel.PropertyChangedEventArgs(""));
@@ -336,10 +342,10 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
     public string Fingerprint,PreviousHash;
     volatile string phase;
     volatile int checkTenths=-1;
-    public string Phase {get{return phase;}set{checkTenths=-1;phase=value;}}
+    public string Phase {get{var key=phase;return key==null?null:L.Caption(key);}set{checkTenths=-1;phase=value;}}
     public bool Checking {get{return Status==JobStatus.Running&&phase!=null&&checkTenths>=0&&(Cancel==null||!Cancel.IsCancellationRequested);}}
     public double CheckPercent {get{return Math.Max(0,checkTenths)/10.0;}}
-    public string CheckText {get{return CheckPercent.ToString("0.#")+"%";}}
+    public string CheckText {get{return CheckPercent.ToString("0.#",L.Culture)+"%";}}
     internal void CheckProgress(long bytes,long size,int start=0,int span=1000){
         checkTenths=start+(size<=0?span:(int)Math.Min(span,bytes*(double)span/size));
     }
@@ -349,7 +355,7 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
     }
     string DestinationHash(CancellationToken token){
         long size=Target.Length(Destination,token);
-        return size<0?"":Verify("校验目标文件",Target,Destination,size,token);
+        return size<0?"":Verify("Ui.FileTransfer.CheckingTarget",Target,Destination,size,token);
     }
     public long StartedAt;
     public volatile JobStatus StopAs=JobStatus.Canceled;
@@ -358,32 +364,32 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
         token.ThrowIfCancellationRequested();
         string temp=Part;
         try{
-            Phase="校验原文件";
-            if(Source.Length(Item.Path,token)!=Size)throw new FileChanged("原文件大小已变化，请确认后重新传输。");
-            string hash=Verify("校验原文件",Source,Item.Path,Size,token);
-            if(Fingerprint!=null&&Fingerprint!=hash)throw new FileChanged("原文件内容已变化，请确认后重新传输。");
+            Phase="Ui.FileTransfer.CheckingSource";
+            if(Source.Length(Item.Path,token)!=Size)throw new FileChanged(L.T("Ui.FileTransfer.TheSourceFileSizeChangedConfirm"));
+            string hash=Verify("Ui.FileTransfer.CheckingSource",Source,Item.Path,Size,token);
+            if(Fingerprint!=null&&Fingerprint!=hash)throw new FileChanged(L.T("Ui.FileTransfer.TheSourceFileContentsChangedConfirm"));
             long offset=Target.Length(temp,token);
-            if(offset<0&&Fingerprint!=null&&Target.Length(Destination,token)==Size&&Verify("校验目标文件",Target,Destination,Size,token)==hash){
+            if(offset<0&&Fingerprint!=null&&Target.Length(Destination,token)==Size&&Verify("Ui.FileTransfer.CheckingTarget",Target,Destination,Size,token)==hash){
                 Done=Size;return;
             }
             if(Replace){
                 string current=DestinationHash(token);
-                if(PreviousHash!=null&&PreviousHash!=current)throw new FileChanged("目标文件已被改动，未覆盖原文件。");
+                if(PreviousHash!=null&&PreviousHash!=current)throw new FileChanged(L.T("Ui.FileTransfer.TheDestinationFileChangedItsContents"));
                 PreviousHash=current;
             }
-            if(Fingerprint==null&&offset>=0)throw new FileChanged("已存在其他临时文件。");
+            if(Fingerprint==null&&offset>=0)throw new FileChanged(L.T("Ui.FileTransfer.AnotherTemporaryFileAlreadyExists"));
             Fingerprint=hash;
             if(checkpoint!=null)checkpoint();
             token.ThrowIfCancellationRequested();
-            if(offset>Size)throw new FileChanged("临时文件长度异常。");
+            if(offset>Size)throw new FileChanged(L.T("Ui.FileTransfer.UnexpectedTemporaryFileSize"));
             if(offset>0){
-                Phase="核对续传位置";checkTenths=0;
+                Phase="Ui.FileTransfer.CheckingOffset";checkTenths=0;
                 // One continuous percentage for both sides. A complete part only needs one pass.
                 int split=offset==Size?1000:500;
                 string received=Target.Hash(temp,offset,token,n=>CheckProgress(n,offset,0,split));
                 string expected=offset==Size?hash:Source.Hash(Item.Path,offset,token,n=>CheckProgress(n,offset,split,500),true);
                 if(received!=expected)
-                    throw new FileChanged("已传部分校验不一致，未继续写入。");
+                    throw new FileChanged(L.T("Ui.FileTransfer.ThePartialCopyDidntMatchNo"));
             }
             if(offset==0){Target.Delete(temp,false,token);offset=-1;}
             Done=StartedAt=Math.Max(0,offset);
@@ -393,7 +399,7 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
                     byte[] buffer=new byte[131072];int count;
                     while((count=input.Read(buffer,0,buffer.Length))>0){
                         token.ThrowIfCancellationRequested();
-                        if(count>Size-Done)throw new FileChanged("原文件大小已变化。");
+                        if(count>Size-Done)throw new FileChanged(L.T("Ui.FileTransfer.TheSourceFileSizeChanged"));
                         output.Write(buffer,0,count);
                         Interlocked.Add(ref Done,count);
                         if(tick!=null)tick();
@@ -402,11 +408,11 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
             }
             token.ThrowIfCancellationRequested();
             if(Done!=Size||Target.Length(temp,token)!=Size||
-               (offset!=Size&&Verify("校验接收文件",Target,temp,Size,token)!=hash))
-                throw new FileChanged("文件未通过 SHA-256 校验，原文件已保留。");
+               (offset!=Size&&Verify("Ui.FileTransfer.VerifyingCopy",Target,temp,Size,token)!=hash))
+                throw new FileChanged(L.T("Ui.FileTransfer.SHA256VerificationFailedTheOriginal"));
             if(Replace){
                 string current=DestinationHash(token);
-                if(current!=PreviousHash)throw new FileChanged("目标文件已变化，未覆盖。");
+                if(current!=PreviousHash)throw new FileChanged(L.T("Ui.FileTransfer.TheDestinationChangedAndWasLeft"));
             }
             token.ThrowIfCancellationRequested();
             Target.Move(temp,Destination,false,Replace&&PreviousHash!="",token);
@@ -437,7 +443,7 @@ internal sealed class FileTransfer {
     }
     void Scan(List<FileItem> entries,string folder,Conflict policy,int depth){
         token.ThrowIfCancellationRequested();
-        if(depth>128)throw new IOException("目录层级太深，请分批传输。");
+        if(depth>128)throw new IOException(L.T("Ui.FileTransfer.TooManyNestedFoldersTransferIn"));
         var exists=new Dictionary<string,FileItem>(StringComparer.OrdinalIgnoreCase);
         foreach(var e in target.List(folder,token))exists[e.Name]=e;
         foreach(var e in entries){
@@ -446,7 +452,7 @@ internal sealed class FileTransfer {
             catch(OperationCanceledException){throw;}
             catch(Exception ex){
                 jobs.Add(new TransferJob{Source=source,Target=target,Item=e,Parent=folder,Destination=folder,
-                    Status=JobStatus.Failed,NoRetry=true,Error=ex.GetBaseException().Message+" 请处理后重新拖入。"});
+                    Status=JobStatus.Failed,NoRetry=true,Error=ex.GetBaseException().Message+L.T("Ui.FileTransfer.ResolveTheIssueThenDragThe")});
             }
         }
     }
@@ -465,7 +471,7 @@ internal sealed class FileTransfer {
             for(int n=2;exists.ContainsKey(name)||reserved.Contains(target.Child(folder,name));n++)name=stem+" ("+n+")"+ext;
             found=false;
         }
-        if(found&&old.Folder!=e.Folder)throw new IOException("同名文件与文件夹冲突，请选择「保留两份」。");
+        if(found&&old.Folder!=e.Folder)throw new IOException(L.T("Ui.FileTransfer.AFileAndFolderShareThe"));
         if(found)name=old.Name;
         job.Destination=dest=target.Child(folder,name);
         job.Replace=found;

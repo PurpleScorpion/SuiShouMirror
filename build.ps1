@@ -8,6 +8,7 @@ $version=$Matches[1]
 $product="随手投屏 v$version"
 $Cache=[IO.Path]::GetFullPath($Cache)
 Set-Location -LiteralPath $PSScriptRoot
+& "$PSScriptRoot\check-languages.ps1"
 $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $null=New-Item -Path $Cache -ItemType Directory -Force
 $zip=Join-Path $Cache 'scrcpy-win64-v5.1.zip'
@@ -52,7 +53,12 @@ try{
 }finally{$writer.Dispose()}
 $opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Scrollbars.xaml,scrollbars.xaml','/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
-if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
+$languages=@('Language.cs','LanguageMenu.cs')
+foreach($code in 'zh-CN','en'){
+ $languages+="/resource:languages\$code.tsv,lang.$code"
+}
+if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs","LanguageTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
+$opt+=$languages
 $opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','/resource:assets\genshin-1.13.6.json,genshin-1.13.6.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','/r:System.Runtime.Serialization.dll','UpdateSource.cs','UpdatePanel.cs','AdbSession.cs','Bridge.cs','Wizard.cs','Help.cs','/resource:Help.xaml,help.xaml','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
 $opt+=@('/r:Microsoft.CSharp.dll','/r:Microsoft.VisualBasic.dll','Installation.cs','Profile.cs','Storage.cs','OldPackages.cs','Removal.cs','/resource:RemoveWorker.ps1,remove-worker.ps1')
 $opt+='Upgrade.cs'
@@ -89,6 +95,7 @@ if($Package){
     "/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll",
     '/r:System.Windows.Forms.dll','/r:Microsoft.CSharp.dll','/resource:Setup.xaml,setup.xaml','/resource:Scrollbars.xaml,scrollbars.xaml',"/resource:$exe,portable.exe",
     'Setup.cs','Installation.cs','Profile.cs','Upgrade.cs',$versionSource)
+ $setupOptions+=$languages
  & "$fx\csc.exe" @setupOptions
  if($LASTEXITCODE -ne 0){throw 'Installer compilation failed'}
  Write-Output $installer
