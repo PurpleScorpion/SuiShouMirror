@@ -1,5 +1,8 @@
 """Offline checks for release notes and notices shared by all three hosts."""
+import io
 import unittest
+import warnings
+import zipfile
 
 from publish import ROOT, validate_notes, validate_notices
 
@@ -38,6 +41,39 @@ class NoticeTests(unittest.TestCase):
             with self.subTest(source=source):
                 original = (ROOT / source).read_text(encoding='utf-8-sig').strip()
                 self.assertIn(original, data.decode('utf-8-sig').replace('\r\n', '\n'))
+
+
+class DistributionTests(unittest.TestCase):
+    def test_nested_component_notices(self):
+        data = (ROOT / 'packaging' / '许可与第三方声明.txt').read_text(encoding='utf-8-sig')
+        for term in ('Adrien Descamps', '1998, 1999 by Lucent Technologies', 'Softweyr LLC',
+                     'Zope Public License', 'Todd C. Miller', '2000 The NetBSD Foundation',
+                     'Two Orioles, LLC', 'Kotlin', 'JetBrains', 'zlib 1.3.1', 'HIDAPI',
+                     '--use-local-libraries', 'third-party-sources.zip', 'reverse engineering'):
+            with self.subTest(term=term):
+                self.assertTrue(term in data, 'Missing ' + term)
+
+    def test_sources_are_checked_before_upload(self):
+        import third_party
+        for corruption in ('missing', 'modified', 'extra', 'duplicate'):
+            with self.subTest(corruption=corruption):
+                payload = io.BytesIO()
+                with zipfile.ZipFile(payload, 'w') as package:
+                    package.writestr('a', b'wrong' if corruption == 'modified' else b'original')
+                    if corruption != 'missing':
+                        package.writestr('b', b'script')
+                    if corruption == 'extra':
+                        package.writestr('other.exe', b'test')
+                    if corruption == 'duplicate':
+                        with warnings.catch_warnings():
+                            warnings.simplefilter('ignore', UserWarning)
+                            package.writestr('b', b'script')
+                with self.assertRaises(ValueError):
+                    third_party.verify(payload.getvalue(), {'a':third_party.sha(b'original'), 'b':third_party.sha(b'script')})
+
+    def test_source_checksum_separate_from_update(self):
+        with self.assertRaises(SystemExit):
+            validate_notes('## 简体中文\n- 更新\n## English\n- Test\n- SOURCES ' + '0'*64)
 
 
 if __name__ == '__main__':

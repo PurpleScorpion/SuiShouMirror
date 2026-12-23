@@ -32,18 +32,34 @@ internal static class Bridge {
     internal static readonly AdbSession Server=new AdbSession();
     static string Adb {get{return Path.Combine(Bin,"adb.exe");}}
     public static Stream Resource(string name){return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);}
-    static string Hash(Stream s){using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(s)).Replace("-","").ToLowerInvariant();}
-    static bool Valid(string path,string digest){if(!File.Exists(path))return false;using(var f=File.OpenRead(path))return Hash(f)==digest;}
+    internal static string Hash(Stream s){using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(s)).Replace("-","").ToLowerInvariant();}
+    internal static bool Valid(string path,string digest){if(!File.Exists(path))return false;using(var f=File.OpenRead(path))return Hash(f)==digest;}
+    internal static bool UseLocalLibraries;
+    internal static string ClientBin {get{return UseLocalLibraries?Path.Combine(Bin,"custom"):Bin;}}
+    static readonly HashSet<string> Replaceable=new HashSet<string>(StringComparer.OrdinalIgnoreCase){
+        "libusb-1.0.dll","avcodec-63.dll","avformat-63.dll","avutil-61.dll","swresample-7.dll"
+    };
     public static void Prepare(){
-        Directory.CreateDirectory(Bin);
+        if(!PlatformTools.Ready)throw new IOException(L.T("Ui.Tools.Missing"));
+        PrepareFiles();
+        Server.Start();
+        Run("start-server",null,14000);
+    }
+    internal static void PrepareFiles(){
+        string folder=ClientBin;
+        Directory.CreateDirectory(folder);
+        if((File.GetAttributes(folder)&FileAttributes.ReparsePoint)!=0)
+            throw new IOException(L.T("Ui.Bridge.ComponentVerificationFailedCopyTheApp"));
         using(var file=Resource("scrcpy.zip")){
-            if(Hash(file)!="c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4")throw new IOException(L.T("Ui.Bridge.ComponentVerificationFailedCopyTheApp"));
+            if(Hash(file)!=RuntimeSeal.Sha256)throw new IOException(L.T("Ui.Bridge.ComponentVerificationFailedCopyTheApp"));
             file.Position=0;
             using(var zip=new ZipArchive(file,ZipArchiveMode.Read)){
                 foreach(var entry in zip.Entries){
                     string name=entry.Name;
                     if(name=="" || name.EndsWith(".bat") || name.EndsWith(".vbs"))continue;
-                    string target=Path.Combine(Bin,name);
+                    string target=Path.Combine(folder,name);
+                    // Only an explicit launch flag opts into the user's isolated DLLs.
+                    if(UseLocalLibraries && Replaceable.Contains(name) && File.Exists(target))continue;
                     string digest;
                     using(var s=entry.Open())digest=Hash(s);
                     if(Valid(target,digest))continue;
@@ -57,14 +73,12 @@ internal static class Bridge {
             }
         }
         using(var stream=Resource("qr-license"))
-        using(var reader=new StreamReader(stream))File.WriteAllText(Path.Combine(Bin,"QRCoder-LICENSE.txt"),reader.ReadToEnd());
+        using(var reader=new StreamReader(stream))File.WriteAllText(Path.Combine(ClientBin,"QRCoder-LICENSE.txt"),reader.ReadToEnd());
         const string notice="scrcpy-smooth-15.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
-        File.WriteAllText(Path.Combine(Bin,"scrcpy-smooth-NOTICE.txt"),notice);
+        File.WriteAllText(Path.Combine(ClientBin,"scrcpy-smooth-NOTICE.txt"),notice);
         InstallSmoothClient();
-        Server.Start();
-        Run("start-server",null,14000);
     }
-    static string SmoothExe {get{return Path.Combine(Bin,"scrcpy-smooth-15.exe");}}
+    static string SmoothExe {get{return Path.Combine(ClientBin,"scrcpy-smooth-15.exe");}}
     static void InstallSmoothClient(){
         using(var resource=Resource("scrcpy-smooth.exe")){
             var digest=Hash(resource);
@@ -203,9 +217,9 @@ internal static class Bridge {
     public static ProcessStartInfo MirrorInfo(Phone p,AppLink app,bool control,string title,bool useVirtual,double scale,bool local=false){
         string opts="--serial="+p.Id+" --no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
         (!control?"--no-control":useVirtual?"--mouse=uhid --keyboard=uhid":"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
-        var psi=new ProcessStartInfo(control&&useVirtual?SmoothExe:Path.Combine(Bin,"scrcpy.exe"),opts){WorkingDirectory=Bin,UseShellExecute=false,CreateNoWindow=true};
+        var psi=new ProcessStartInfo(control&&useVirtual?SmoothExe:Path.Combine(ClientBin,"scrcpy.exe"),opts){WorkingDirectory=ClientBin,UseShellExecute=false,CreateNoWindow=true};
         psi.EnvironmentVariables["ADB"]=Adb;
-        psi.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Path.Combine(Bin,"scrcpy-server");
+        psi.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Path.Combine(ClientBin,"scrcpy-server");
         psi.EnvironmentVariables.Remove("SSM_LOCAL_TOUCH");
         if(control && useVirtual && local){
             psi.EnvironmentVariables["SSM_LOCAL_TOUCH"]="0";

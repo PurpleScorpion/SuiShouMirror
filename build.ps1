@@ -41,23 +41,39 @@ if($rebuild){
  & "$PSScriptRoot\build-mouse.ps1" -Cache $Cache
  Set-Location -LiteralPath $PSScriptRoot
 }
-$views=Join-Path $Cache 'Guide.views'
-$writer=[IO.BinaryWriter]::new([IO.File]::Create($views))
-try{
- foreach($id in 'dev','wifi','pair','novel','fruit','douyin','bili','genshin-cn','genshin'){
-  $data=[IO.File]::ReadAllBytes((Join-Path $PSScriptRoot "assets\$id.png"))
-  $writer.Write($id)
-  $writer.Write($data.Length)
-  $writer.Write($data)
- }
-}finally{$writer.Dispose()}
-$opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$zip,scrcpy.zip",'/resource:Scrollbars.xaml,scrollbars.xaml','/resource:Wizard.xaml,wizard.xaml',"/resource:$views,guide.views","/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
+# Keep the pinned upstream archive in the build cache only. Platform Tools
+# come directly from Google or a verified local archive on the user's PC.
+$runtime=Join-Path $Cache 'mirror-runtime.zip'
+$files=@('scrcpy.exe','scrcpy-server','SDL3.dll','scrcpy.png','disconnected.png','LICENSE.txt',
+         'avcodec-63.dll','avformat-63.dll','avutil-61.dll','swresample-7.dll','libusb-1.0.dll')
+$original=[IO.Compression.ZipFile]::OpenRead($zip)
+try {
+ $filtered=[IO.Compression.ZipArchive]::new([IO.File]::Create($runtime),[IO.Compression.ZipArchiveMode]::Create)
+ try{
+  foreach($name in $files){
+   $entry=$original.GetEntry("scrcpy-win64-v5.1/$name")
+   if(!$entry){throw "Missing upstream file $name"}
+   $dest=$filtered.CreateEntry($name,[IO.Compression.CompressionLevel]::Optimal)
+   $dest.LastWriteTime=[DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
+   $inputStream=$entry.Open()
+   try{
+    $outputStream=$dest.Open()
+    try{$inputStream.CopyTo($outputStream)}finally{$outputStream.Dispose()}
+   }finally{$inputStream.Dispose()}
+  }
+ }finally{$filtered.Dispose()}
+}finally{$original.Dispose()}
+$seal=Join-Path $Cache 'RuntimeSeal.cs'
+$digest=(Get-FileHash -LiteralPath $runtime).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText($seal,('internal static class RuntimeSeal { internal const string Sha256="'+$digest+'"; }'))
+$opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$runtime,scrcpy.zip",'/resource:Scrollbars.xaml,scrollbars.xaml','/resource:Wizard.xaml,wizard.xaml',"/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
 $languages=@('Language.cs','LanguageMenu.cs')
 foreach($code in 'zh-CN','en'){
  $languages+="/resource:languages\$code.tsv,lang.$code"
 }
-if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs","LanguageTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
+if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs","LanguageTests.cs","DistributionTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
+$opt+=@($seal,'PlatformTools.cs')
 $opt+=$languages
 $opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','/resource:assets\genshin-1.13.6.json,genshin-1.13.6.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','/r:System.Runtime.Serialization.dll','UpdateSource.cs','UpdatePanel.cs','AdbSession.cs','Bridge.cs','Wizard.cs','Help.cs','Notices.cs','/resource:Help.xaml,help.xaml','/resource:packaging\许可与第三方声明.txt,notices.txt','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
 $opt+=@('/r:Microsoft.CSharp.dll','/r:Microsoft.VisualBasic.dll','Installation.cs','Profile.cs','Storage.cs','OldPackages.cs','Removal.cs','/resource:RemoveWorker.ps1,remove-worker.ps1')
@@ -73,6 +89,8 @@ if($Test){
 if($LASTEXITCODE -ne 0){throw 'Compilation failed'}
 
 if($Package){
+ & python -B "$PSScriptRoot\third_party.py" "$Cache" "v$version"
+ if($LASTEXITCODE -ne 0){throw 'Third-party source packaging failed'}
  # Use a fresh folder and a fixed file list to avoid including stale binaries or personal data.
  $stage=Join-Path $Cache ("package-"+[Guid]::NewGuid().ToString('N'))
  $portable=Join-Path $stage '便携版'

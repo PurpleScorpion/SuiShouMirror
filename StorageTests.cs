@@ -253,6 +253,13 @@ internal partial class Wizard {
                     using(var src=entry.Open())using(var dst=File.Create(Path.Combine(bin,entry.Name)))src.CopyTo(dst);
                 }
             }
+            var originalBin=Bridge.Bin;
+            Bridge.Bin=bin;
+            try{
+                ImportTestTools();
+                Bridge.UseLocalLibraries=true;
+                Bridge.PrepareFiles();
+            }finally{Bridge.UseLocalLibraries=false;Bridge.Bin=originalBin;}
             var removal=new Removal(workTemp);
             Assert(removal.Locations.Contains(custom),"confirm includes selected external folder");
             removal.Run(app,true);

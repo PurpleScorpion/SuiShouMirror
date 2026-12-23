@@ -286,8 +286,8 @@ Ui.Guide.PairDeviceWithPairingCode	输入配对码配对设备
 Ui.Guide.InDeveloperOptionsFindTheSwitch	在开发者选项里向下找带括号的开关。首次开启后，请重启手机。
 Ui.Guide.InDeveloperOptionsTapWirelessDebugging	在开发者选项里，点「无线调试」这一行进入详情。
 Ui.Guide.TurnOnTheSwitchOnThe	进入无线调试后，打开右侧开关。蓝色表示已开启。
-Ui.Guide.TapTheHighlightedQROptionThen	点绿框内的第一行，返回向导后用手机扫描电脑上的二维码。
-Ui.Guide.TapTheHighlightedPairingCodeOption	点绿色框内的第二行。将手机弹窗里的地址、端口和六位码填入电脑。
+Ui.Guide.TapTheHighlightedQROptionThen	点绿色框内的扫码选项，用手机扫描电脑上的二维码。
+Ui.Guide.TapTheHighlightedPairingCodeOption	点绿色框内的配对码选项。将手机弹窗里的地址、端口和六位码填入电脑。
 Ui.Guide.Enlarge	放大
 Ui.Guide.SeeWhereToFindOnYour	点击放大，查看「{0}」在手机设置里的位置
 Ui.Guide.EnlargePhoneSettingsExample	放大手机示意图 ·\s
@@ -421,7 +421,7 @@ Ui.Help.PairingLetsThisPCDebugThe	配对会授权电脑调试整部手机。投�
 Ui.Help.HowDoIRevokeAccess	如何取消授权？
 Ui.Help.InWirelessDebuggingPairedDevicesTap	在「无线调试 → 已配对的设备」中点这台电脑的名称，选择「忘记」或「取消配对」。
 Ui.Help.WhereAreComponentsStored	组件保存在什么地方？
-Ui.Help.TheAppRunsLocallyAndDoesnt	程序在本机运行，不设开机自启。scrcpy、ADB、虚拟鼠标客户端、QRCoder 及许可证位于 %LOCALAPPDATA%\SuiShouMirror。
+Ui.Help.TheAppRunsLocallyAndDoesnt	投屏组件位于 %LOCALAPPDATA%\SuiShouMirror。缺少 ADB 时可自行从 Google 获取或离线导入。
 Ui.Help.SelectCleanUpBelowToChoose	点「清理旧版」可将选中的旧程序和安装包移至回收站。点首页或向导的地球图标可切换语言，选择会自动保存。
 Ui.Help.BackUpLayoutsAndPreferences	备份键位和偏好
 Ui.Help.SelectConfigFolderBelowBackUp	点下方「配置文件夹」，备份 game-layouts.v2 和配置文本。分享单套键位可在「键鼠映射」中导出。
@@ -438,13 +438,13 @@ Ui.Help.AnInstalledCopyUpgradesInPlace	安装版自动原位升级并重启，�
 Ui.Notices.Nav	开源许可
 Ui.Notices.Title	开源许可与第三方声明
 Ui.Notices.Scope	MIT 许可适用于原创代码。第三方组件和素材遵循各自的条款。
-Ui.Notices.ThirdParty	第三方组件与素材
+Ui.Notices.ThirdParty	第三方组件与来源
 Ui.Notices.All	查看完整声明
 Ui.Notices.FullText	完整声明
 Ui.Notices.Multiple	多项许可
-Ui.Notices.Assets	图标与素材
-Ui.Notices.Sources	来源
-Ui.Notices.Tip	点选任一项即可离线查看原文。随手投屏修改了 scrcpy 客户端的虚拟触控、拖动、滚轮和鼠标移动处理，详见完整声明。
+Ui.Notices.Assets	项目与素材
+Ui.Notices.Sources	说明
+Ui.Notices.Tip	FFmpeg 和 libusb 使用 LGPL 2.1+。点「库源码与替换」获取源码。
 Ui.Notices.Back	←  返回列表
 Ui.Notices.Find	查找原文  (Ctrl+F)
 Ui.Notices.FindNext	查找下一个
@@ -972,3 +972,25 @@ Ui.AdbSession.AppIsClosing	随手投屏正在退出。
 Ui.AdbSession.CouldntCreateASeparateADBSession	无法创建独立的 ADB 会话。
 Ui.AdbSession.CouldntManageTheADBProcessIndependently	无法独立管理 ADB 进程。
 Ui.AdbSession.TheSeparateADBServiceIsntReady	独立 ADB 服务未就绪，请重新检查。
+Ui.Tools.Missing	需要 Android 调试桥（ADB）。
+Ui.Tools.Title	准备手机连接工具
+Ui.Tools.Kicker	首次使用   /   电脑准备
+Ui.Tools.Intro	首次连接需要 Android 调试桥（ADB）。在这台电脑上准备一次即可。
+Ui.Tools.Online	从 Google 获取  ·  约 8 MB
+Ui.Tools.OnlineDetail	请先阅读下方条款，同意后再点「从 Google 获取」。程序会校验官方工具包，只提取连接所需的 3 个文件。
+Ui.Tools.Offline	已有压缩包？可以离线导入
+Ui.Tools.OfflineDetail	选择 Windows 官方原包。支持 Platform Tools 37.0.4 或 scrcpy 5.1（x64）。
+Ui.Tools.Terms	查看 Android SDK 许可条款  ↗
+Ui.Tools.OpenFailed	无法打开链接。请访问 developer.android.com/studio/terms。
+Ui.Tools.Download	从 Google 获取
+Ui.Tools.Import	离线导入 ZIP
+Ui.Tools.Working	正在从 Google 下载并校验 Android 连接工具…
+Ui.Tools.Checking	正在检查本机组件…
+Ui.Tools.BadZip	校验未通过。请使用上面指定版本的官方原始 ZIP。
+Ui.Tools.DownloadError	无法从 Google 获取工具包。请重试，或在另一台电脑下载后离线导入。
+Ui.Tools.FolderError	无法读取或保存连接工具。请检查文件是否被占用，以及本机目录的写入权限。
+Ui.Notices.LibrarySources	库源码与替换
+Ui.Notices.Download	下载第三方源码
+Ui.Notices.External	单独获取
+Ui.Notices.HowTo	随手投屏 {0}  ·  第三方源码\n\n上方三个入口提供相同的 FFmpeg、libusb、dav1d、zlib 源码和构建脚本。FFmpeg 和 libusb 采用 LGPL 2.1 或更高版本。允许为自己使用而修改软件，也允许为调试这些修改而进行逆向工程。\n\n替换兼容库（可选）\n\n1. 从托盘退出。在主程序快捷方式的「目标」路径后加一个空格和以下参数，启动一次，再从托盘退出。\n--use-local-libraries\n\n2. 在此目录放入可信的 Windows x64 兼容版本。\n{1}\n\n可替换 avcodec-63.dll、avformat-63.dll、avutil-61.dll、swresample-7.dll 和 libusb-1.0.dll。\n\n3. 用该快捷方式启动。自定义库在本机运行，请仅使用可信文件。正常启动可切回原版，保留自定义目录。
+Ui.Tools.Pending	等待准备 ADB

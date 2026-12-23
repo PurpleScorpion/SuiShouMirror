@@ -92,6 +92,14 @@ internal sealed class Removal {
     void Components(){
         var folder=Path.Combine(local,"scrcpy-5.1-x64");
         if(!SafeFolder(folder))return;
+        foreach(var path in Directory.EnumerateFiles(folder)){
+            if(PlainFile(path)&&PlatformTools.OwnedFile(path))File.Delete(path);
+        }
+        RemoveRuntime(Path.Combine(folder,"custom"));
+        RemoveRuntime(folder);
+    }
+    void RemoveRuntime(string folder){
+        if(!SafeFolder(folder))return;
         using(var stream=Bridge.Resource("scrcpy.zip"))
         using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)){
             foreach(var item in zip.Entries){

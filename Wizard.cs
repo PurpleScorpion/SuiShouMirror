@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.20.2.0")]
+[assembly: AssemblyVersion("1.20.3.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -82,6 +82,7 @@ internal partial class Wizard {
                         new AppPrompt(PromptKind.UpdateFailed,L.F("Ui.Wizard.TheNewVersionFailedToInstall",DisplayVersion)).Show(wizard.win);
                     };
                 }
+                Bridge.UseLocalLibraries=args.Contains("--use-local-libraries");
                 wizard.showPairing=args.Contains("--pair");
                 wizard.win.SourceInitialized+=delegate{wizard.TraySetup();};wizard.win.ContentRendered+=delegate{wizard.Init();wizard.OnUpdateStartup();};
                 try{wizard.RunWindow(application);}finally{gate.ReleaseMutex();}
@@ -184,7 +185,8 @@ internal partial class Wizard {
                 var old=secret;secret=null;
                 PairDigits(old);pairBox.Text=address;
             }else PairQR(true);
-        }else if(startError!=null)StartupError(L.Relabel(oldCode,startError));
+        }else if(needsTools)ShowTools();
+        else if(startError!=null)StartupError(L.Relabel(oldCode,startError));
         else if(started&&page>=0)Navigate(page);
     }
     static SolidColorBrush C(string color){var b=(SolidColorBrush)new BrushConverter().ConvertFromString("#"+color);b.Freeze();return b;}
@@ -275,19 +277,29 @@ internal partial class Wizard {
         right.Children.Add(Btn(L.T("Ui.Wizard.TryAgain"),Init,true));
     }
     Action finishUpgrade;
+    void FinishStartup(){
+        if(finishUpgrade==null)return;
+        finishUpgrade();finishUpgrade=null;WatchUninstall();
+    }
     async void Init(){
         if(started||busy)return;
         Lock(true);
         try{
+            if(!await Task.Run(()=>PlatformTools.Ready)){
+                await Task.Run(()=>Bridge.PrepareFiles());
+                if(quit||closed)return;
+                ShowTools();
+                FinishStartup();
+                return;
+            }
+            needsTools=false;
             await Task.Run(()=>Bridge.Prepare());
             snapshot=await Task.Run(()=>Bridge.Scan());
             startError=null;
             started=true;Find<Button>("ReturnHome").Visibility=Visibility.Visible;
             InitialPage();
-            if(finishUpgrade!=null){
-                if(quit||closed)return;
-                finishUpgrade();finishUpgrade=null;WatchUninstall();
-            }
+            if(quit||closed)return;
+            FinishStartup();
             poll.Start();
             UpdateFileDevices(snapshot);
         }catch(Exception e){

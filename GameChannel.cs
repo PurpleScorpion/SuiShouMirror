@@ -70,7 +70,7 @@ sealed class GameChannel : IDisposable {
         var listener=new TcpListener(IPAddress.Loopback,0);
         bool mapped=false;
         try{
-            Run(prefix+"push scrcpy-server "+remote);
+            Run(prefix+"push \""+Path.Combine(Bridge.ClientBin,"scrcpy-server")+"\" "+remote);
             listener.Start();
             Run(prefix+"reverse --no-rebind "+map+" tcp:"+((IPEndPoint)listener.LocalEndpoint).Port);mapped=true;
             string opts=" scid="+scid+" video=false audio=false control=true clipboard_autosync=false power_on=false cleanup=false send_device_meta=true log_level=warn";

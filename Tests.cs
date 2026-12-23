@@ -56,7 +56,7 @@ internal partial class Wizard {
         Directory.CreateDirectory(Bridge.Bin);
         File.WriteAllText(ShortcutFile,"off");
         Environment.SetEnvironmentVariable("ADB_MDNS_AUTO_CONNECT","0");
-        Bridge.Prepare();
+        ImportTestTools();Bridge.Prepare();
         string adb=Path.Combine(Bridge.Bin,"adb.exe");
         using(var other=new AdbSession()){
             other.Start();
@@ -476,6 +476,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("distribution"))return DistributionTests(args.Contains("live"));
             if(args.Contains("languages"))return LanguageTests();
             if(args.Contains("files"))return FileTests();
             if(args.Contains("large-seed")||args.Contains("large-restore"))return LargeResume(args.Contains("large-seed"));

@@ -2,25 +2,28 @@
 
 [简体中文](README.md) · **English**   |   [GitHub](https://github.com/PurpleScorpion/SuiShouMirror) · [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror) · [Gitee](https://gitee.com/fishsweet/SuiShouMirror)
 
-Mirror and control Android phones from Windows over your local network. Use your mouse to turn pages, map keys to touch controls, show several phones side by side, or drag files between your PC and a phone. The app includes a pairing wizard, ADB and scrcpy.
+Mirror and control Android phones from Windows over your local network. Use your mouse to turn pages, map keys to touch controls, show several phones side by side, or drag files between your PC and a phone. The app includes a pairing wizard and scrcpy. On a new PC, it helps you obtain ADB.
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.20.2](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.2)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.20.3](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.3)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-**New in v1.20.2** · Open Help → [Licenses](#license-and-credits) to read and search third-party notices offline.
+**New in v1.20.3** · Open Help → [Licenses](#license-and-credits) → Library sources for matching source archives and optional DLL replacement. The app reuses verified ADB files on this PC.
 
-## Download v1.20.2
+## Download v1.20.3
 
 | Edition | Best for | GitHub | CNB | Gitee |
 | --- | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) | [Setup](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64.zip) | [ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64.zip) |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.3/SuiShouMirror-v1.20.3-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.3/SuiShouMirror-v1.20.3-win-x64-setup.exe) | [Setup](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.3/SuiShouMirror-v1.20.3-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.3/SuiShouMirror-v1.20.3-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.3/SuiShouMirror-v1.20.3-win-x64.zip) | [ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.3/SuiShouMirror-v1.20.3-win-x64.zip) |
+| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.3/SuiShouMirror-v1.20.3-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.3/SuiShouMirror-v1.20.3-third-party-sources.zip) | [Sources](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.3/SuiShouMirror-v1.20.3-third-party-sources.zip) |
 
 Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. Gitee may require sign-in for large files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
+SuiShouMirror uses FFmpeg 9.1 and libusb 1.0.30 under LGPL 2.1 or later. The third download row provides their corresponding sources. See [build and replacement instructions](docs/third-party-sources.md). Only the installer or portable ZIP is needed to run the app.
+
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.20.2.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.20.3.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -28,6 +31,15 @@ Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository�
 ![Setup wizard with the language selector and a sample installation folder](docs/screenshots/en/setup.png)
 
 </details>
+
+### First-time ADB setup
+
+If the app finds verified ADB files from a previous installation, it reuses them and keeps your existing pairings. Otherwise, choose one option on the setup screen.
+
+- **Get from Google** · Review the [Android SDK terms](https://developer.android.com/studio/terms). If you agree, click **Get from Google**. The app checks the original ZIP and extracts the three required ADB files.
+- **Import ZIP** · Bring an original [Windows Platform Tools 37.0.4 ZIP](https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip) or [scrcpy 5.1 Windows x64 ZIP](https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-win64-v5.1.zip) from another computer. Select the unopened ZIP. Repacked archives and other versions will fail verification.
+
+![Choose a Google download or an offline ZIP for ADB](docs/screenshots/en/tools.png)
 
 ![Home screen with the language selector to the left of Files](docs/screenshots/en/home.png)
 
@@ -106,9 +118,9 @@ The app protects unfinished jobs and up to 100 recent completed records per phon
 
 **Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot uses v1.20.3 as an example.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot uses v1.20.4 as an example.
 
-![SuiShouMirror v1.20.2 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.20.3 showing English release notes and download sources](docs/screenshots/en/download.png)
 
 - **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB, GitHub and Gitee in that order. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
 - By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
@@ -132,12 +144,13 @@ pwsh -File .\build.ps1
 pwsh -File .\build.ps1 -Package
 ```
 
-The build creates a versioned executable in the repository root. The installer, portable ZIP and dependency cache go in `.build`. The version comes from `Wizard.cs`. If you have the archived v1.10.1 custom client in the cache, add `-UseArchivedClient` to reuse it after SHA-256 verification. Use `-RebuildMouse` after changing the native client.
+The build creates a versioned executable in the repository root. Packaging requires Python 3.9+ on PATH as `python`. The installer, portable ZIP, library source ZIP and dependency cache go in `.build`. The version comes from `Wizard.cs`. If you have the archived v1.10.1 custom client in the cache, add `-UseArchivedClient` to reuse it after SHA-256 verification. Use `-RebuildMouse` after changing the native client.
 
 ```powershell
 pwsh -File .\check-languages.ps1
 pwsh -File .\build.ps1 -Test
 & .\.build\Check.exe
+& .\.build\Check.exe distribution
 & .\.build\Check.exe languages
 & .\.build\Check.exe files
 & .\.build\Check.exe layouts
@@ -151,6 +164,10 @@ These checks use simulated devices. The language check validates [Chinese](langu
 
 Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
 
-![Open-source licenses and third-party notices in SuiShouMirror v1.20.2](docs/screenshots/en/licenses.png)
+![Open-source licenses and third-party notices in SuiShouMirror v1.20.3](docs/screenshots/en/licenses.png)
 
-The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) under [Apache 2.0](licenses/scrcpy-Apache-2.0.txt) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) under [MIT](licenses/QRCoder-MIT.txt). See the [native build script](build-mouse.ps1), [local touch implementation](local-touch.h), [compatibility input code](motion.h) and [third-party notices](packaging/许可与第三方声明.txt). Third-party components, icons and device-setting images retain their respective rights.
+Choose **Library sources** to download the version-matched code from GitHub, CNB or Gitee. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
+
+![Library source downloads and optional DLL replacement](docs/screenshots/en/sources.png)
+
+The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) under [Apache 2.0](licenses/scrcpy-Apache-2.0.txt) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) under [MIT](licenses/QRCoder-MIT.txt). See the [native build script](build-mouse.ps1), [local touch implementation](local-touch.h), [compatibility input code](motion.h) and [third-party notices](packaging/许可与第三方声明.txt). The app uses original shortcut pictograms and settings diagrams. Third-party software and trademarks remain subject to their own terms.

@@ -421,7 +421,7 @@ Ui.Help.PairingLetsThisPCDebugThe	Pairing lets this PC debug the whole phone. Tu
 Ui.Help.HowDoIRevokeAccess	How do I revoke access?
 Ui.Help.InWirelessDebuggingPairedDevicesTap	In Wireless debugging → Paired devices, tap this PC and select Forget or Unpair.
 Ui.Help.WhereAreComponentsStored	Where are components stored?
-Ui.Help.TheAppRunsLocallyAndDoesnt	The app runs locally and doesn’t start with Windows. Find scrcpy, ADB, the virtual mouse client, QRCoder and their licenses in %LOCALAPPDATA%\SuiShouMirror.
+Ui.Help.TheAppRunsLocallyAndDoesnt	Components are in %LOCALAPPDATA%\SuiShouMirror. If ADB is missing, get it from Google or import it offline.
 Ui.Help.SelectCleanUpBelowToChoose	Select Clean up to move old versions to the Recycle Bin. To change languages, click the globe on the home screen or in setup. Your choice is saved.
 Ui.Help.BackUpLayoutsAndPreferences	Back up layouts and preferences
 Ui.Help.SelectConfigFolderBelowBackUp	Select Config folder below. Back up game-layouts.v2 and the settings text files. To share one layout, export it from Key mapping.
@@ -438,13 +438,13 @@ Ui.Help.AnInstalledCopyUpgradesInPlace	An installed copy upgrades in place and r
 Ui.Notices.Nav	Licenses
 Ui.Notices.Title	Open-source licenses and third-party notices
 Ui.Notices.Scope	MIT covers our code. Third-party works have their own terms.
-Ui.Notices.ThirdParty	Third-party software and artwork
+Ui.Notices.ThirdParty	Components and sources
 Ui.Notices.All	View all notices
 Ui.Notices.FullText	All notices
 Ui.Notices.Multiple	Various
-Ui.Notices.Assets	Icons and artwork
-Ui.Notices.Sources	Sources
-Ui.Notices.Tip	Select an item to read the original text offline. The full notices describe our changes to scrcpy for touch, dragging, scrolling and mouse movement.
+Ui.Notices.Assets	Project credits
+Ui.Notices.Sources	Info
+Ui.Notices.Tip	FFmpeg and libusb use LGPL 2.1+. Get the code under Library sources.
 Ui.Notices.Back	←  Back to list
 Ui.Notices.Find	Find in text  (Ctrl+F)
 Ui.Notices.FindNext	Find next
@@ -972,3 +972,25 @@ Ui.AdbSession.AppIsClosing	SuiShouMirror is closing.
 Ui.AdbSession.CouldntCreateASeparateADBSession	Couldn’t create a separate ADB session.
 Ui.AdbSession.CouldntManageTheADBProcessIndependently	Couldn’t manage the ADB process independently.
 Ui.AdbSession.TheSeparateADBServiceIsntReady	The separate ADB service isn’t ready. Try again.
+Ui.Tools.Missing	Android Debug Bridge (ADB) is required.
+Ui.Tools.Title	Set up the Android connection
+Ui.Tools.Kicker	GET STARTED   /   THIS PC
+Ui.Tools.Intro	This PC needs Android Debug Bridge (ADB). Set it up once. Existing pairings are kept.
+Ui.Tools.Online	Get it from Google  ·  8 MB
+Ui.Tools.OnlineDetail	Review the terms below. If you agree, select “Get from Google”. We verify the archive and extract only the three ADB files.
+Ui.Tools.Offline	Already have a ZIP? Import it offline
+Ui.Tools.OfflineDetail	Choose the original Windows ZIP for Platform Tools 37.0.4 or scrcpy 5.1 (x64).
+Ui.Tools.Terms	Read the Android SDK terms  ↗
+Ui.Tools.OpenFailed	Open developer.android.com/studio/terms in a browser.
+Ui.Tools.Download	Get from Google
+Ui.Tools.Import	Import ZIP
+Ui.Tools.Working	Downloading and verifying Platform Tools from Google…
+Ui.Tools.Checking	Checking local components…
+Ui.Tools.BadZip	Verification failed. Choose an unmodified official ZIP of either version listed above.
+Ui.Tools.DownloadError	Couldn’t reach Google. Retry or import the ZIP from another PC.
+Ui.Tools.FolderError	Couldn’t read or save the tools. Check file access and write permissions.
+Ui.Notices.LibrarySources	Library sources
+Ui.Notices.Download	Download source ZIP
+Ui.Notices.External	Separate
+Ui.Notices.HowTo	SuiShouMirror {0}  ·  Library sources\n\nAll three links include the same FFmpeg, libusb, dav1d and zlib sources and build scripts. FFmpeg and libusb use LGPL 2.1 or later. You may modify the software for your own use and reverse engineer it to debug those changes.\n\nOptional DLL replacement\n\n1. Quit from the tray. In a shortcut to the main EXE, append a space and the following flag after the quoted target path. Start once, then quit from the tray.\n--use-local-libraries\n\n2. Put compatible Windows x64 builds in this directory.\n{1}\n\nYou can replace avcodec-63.dll, avformat-63.dll, avutil-61.dll, swresample-7.dll and libusb-1.0.dll.\n\n3. Start with the shortcut. Only use trusted DLLs, since they run on your PC. Normal launches use the stock libraries and preserve this directory.
+Ui.Tools.Pending	ADB setup needed

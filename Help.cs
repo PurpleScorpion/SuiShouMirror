@@ -36,7 +36,7 @@ internal partial class Wizard {
         var topics=(StackPanel)dialog.FindName("Topics");
         var sections=(StackPanel)dialog.FindName("TopicBody");
         Action<bool> active=null;
-        var notices=new NoticePage(dialog);
+        var notices=new NoticePage(dialog,openRepository);
         Action<string,string,string,string,Action> topic=(name,caption,path,tip,render)=>{
             var icon=new Path{Data=Geometry.Parse(path),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,
                 StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,VerticalAlignment=VerticalAlignment.Center,Width=23};

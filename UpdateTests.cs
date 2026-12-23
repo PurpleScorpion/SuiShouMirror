@@ -20,7 +20,7 @@ internal partial class Wizard {
     static void ReleaseNotesTests(string tag){
         byte[] data={1,2,3};
         string hash=new string('A',64);
-        string notes=BilingualNotes.Replace("\n","\r\n")+"\r\n### SHA-256\r\n- ZIP　"+hash+"\r\n- SETUP　"+hash+"\r\n";
+        string notes=BilingualNotes.Replace("\n","\r\n")+"\r\n### SHA-256\r\n- ZIP　"+hash+"\r\n- SETUP　"+hash+"\r\n- SOURCES　"+new string('D',64)+"\r\n";
         var github=SampleRelease(tag,data,notes:notes);
         var gitee=SetupRelease(tag,true,null,notes);
         Assert(github.CanDownload&&gitee.CanDownload,"bilingual notes preserve GitHub and Gitee download metadata");
@@ -49,7 +49,9 @@ internal partial class Wizard {
             var hash="sha256:"+BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
             var json=new JavaScriptSerializer().Serialize(new{tag_name=tag,draft=draft,prerelease=false,
                 body=notes??BilingualNotes,
-                assets=new[]{new{name=name,size=bytes.Length,state="uploaded",digest=digest??hash,
+                assets=new[]{new{name="SuiShouMirror-"+tag+"-third-party-sources.zip",size=1234,state="uploaded",
+                    digest="sha256:"+new string('d',64),browser_download_url=MirrorRelease.Releases+"download/"+tag+"/SuiShouMirror-"+tag+"-third-party-sources.zip"},
+                    new{name=name,size=bytes.Length,state="uploaded",digest=digest??hash,
                     browser_download_url=(host??MirrorRelease.Releases)+"download/"+tag+"/"+name}}});
             return MirrorRelease.Parse(new MemoryStream(Encoding.UTF8.GetBytes(json)));
         }

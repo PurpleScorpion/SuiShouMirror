@@ -43,18 +43,19 @@
      </StackPanel>
     </ScrollViewer>
     <Grid Name="NoticeReader" Grid.Row="1" Visibility="Collapsed" Margin="0,0,5,0">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <DockPanel Margin="0,0,0,12">
       <Button Name="NoticeBack" MinHeight="32" Padding="11,5" Background="#E7F4EF" Foreground="#116559" Margin="0,0,12,0" Content="{DynamicResource Ui.Notices.Back}"/>
       <TextBlock Name="NoticeHeading" TextWrapping="Wrap" Foreground="#173C39" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
      </DockPanel>
-     <Border Grid.Row="1" CornerRadius="10" Background="#F6F9F8" BorderBrush="#DCEAE6" BorderThickness="1" Padding="12,9,3,9">
+     <StackPanel Name="LibraryLinks" Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10" Visibility="Collapsed"/>
+     <Border Grid.Row="2" CornerRadius="10" Background="#F6F9F8" BorderBrush="#DCEAE6" BorderThickness="1" Padding="12,9,3,9">
       <TextBox Name="NoticeText" IsReadOnly="True" IsUndoEnabled="False" TextWrapping="Wrap" AcceptsReturn="True"
        Background="Transparent" Foreground="#284642" BorderThickness="0" Padding="0,0,6,0" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled"
        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" TextBlock.LineHeight="21" SelectionBrush="#40A592" IsInactiveSelectionHighlightEnabled="True"
        AutomationProperties.LabeledBy="{Binding ElementName=NoticeHeading}"/>
      </Border>
-     <DockPanel Grid.Row="2" Margin="0,12,0,0">
+     <DockPanel Grid.Row="3" Margin="0,12,0,0">
       <Button Name="NoticeNext" DockPanel.Dock="Right" Padding="12,5" MinHeight="32" Margin="8,0,0,0" Content="{DynamicResource Ui.Notices.FindNext}"/>
       <TextBlock Name="NoticeResult" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#9A5019" AutomationProperties.LiveSetting="Polite"/>
       <Border BorderBrush="#C9E1DA" BorderThickness="1" CornerRadius="8" Padding="10,4">

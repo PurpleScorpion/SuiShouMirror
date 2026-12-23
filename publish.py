@@ -1,4 +1,5 @@
-"""Publish a matching portable ZIP and Windows installer on GitHub, Gitee and CNB."""
+"""Publish Windows packages and their corresponding library sources on all three hosts."""
+import third_party
 import argparse
 import base64
 from getpass import getpass
@@ -175,7 +176,7 @@ def validate_notes(notes):
     downloads = '## 下载 / Downloads'
     sections = {}
     current = None
-    require(not re.search(r'(?im)^\s*-\s+(ZIP|EXE|SETUP)\s+', notes),
+    require(not re.search(r'(?im)^\s*-\s+(ZIP|EXE|SETUP|SOURCES)\s+', notes),
             'Omit checksum lines. The publisher adds them.')
     for raw in notes.splitlines():
         line = raw.strip()
@@ -246,7 +247,20 @@ def prepare_release(args):
                 f'docs/installation.md checksum mismatch: {label} {value.upper()}')
     packages[f'SuiShouMirror-{tag}-win-x64-setup.exe'] = installer
     body += f'- SETUP　{setup_digest.upper()}\n'
-    return title, body, packages
+    source_name = third_party.asset(tag)
+    sources = (args.archive.parent / source_name).read_bytes()
+    third_party.verify(sources, third_party.manifest(tag))
+    require(source_name.encode() in app, 'Embedded notices must identify the matching source archive.')
+    require(source_name in notes, 'List the corresponding source archive in the download section.')
+    for doc in ('README.md', 'README.en.md'):
+        require((ROOT / doc).read_text(encoding='utf-8').count('/' + source_name + ')') == 3,
+                'Each README must link to the library sources on all three hosts.')
+    source_hash = sha(sources).upper()
+    require(guide.splitlines().count('| 第三方源码 ZIP | ' + source_hash + ' |') == 1,
+            'Library source checksum mismatch: ' + source_hash)
+    body += f'- SOURCES　{source_hash}\n'
+    # Upload matching sources before offering either executable.
+    return title, body, {source_name: sources, **packages}
 
 
 def publish(tag, title, body, packages):
