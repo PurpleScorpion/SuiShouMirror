@@ -111,6 +111,21 @@ internal partial class Wizard {
         var token=CancellationToken.None;
         var local=new LocalFiles();
         var output=Directory.CreateDirectory(Path.Combine(root,"export")).FullName;
+        int block=PhoneFiles.HashBlock;
+        var sample=new byte[2*block+731];new Random(31).NextBytes(sample);
+        string localSample=Path.Combine(output,"block.bin"),remoteSample="/sdcard/block.bin";
+        File.WriteAllBytes(localSample,sample);
+        File.WriteAllBytes(Path.Combine(path,"block.bin"),sample);
+        foreach(bool prefix in new[]{false,true}){
+            int length=sample.Length-(prefix?137:0);
+            var localProgress=new System.Collections.Generic.List<long>();
+            var remoteProgress=new System.Collections.Generic.List<long>();
+            string h=local.Hash(localSample,length,token,localProgress.Add,prefix);
+            string other=transport.Hash(remoteSample,length,token,remoteProgress.Add,prefix);
+            Assert(h==other&&localProgress.First()>0&&localProgress.Last()==length&&localProgress.Count>2&&
+                remoteProgress.SequenceEqual(new long[]{block,2*block,length}),"actual byte counts and identical SHA-256, prefix="+prefix);
+        }
+        transport.Delete(remoteSample,false,token);
         var items=local.List(pc,token);
         new TestCopy(local,transport,token,s=>{}).Copy(items,PhoneFiles.Root,Conflict.Keep);
         var back=transport.List(PhoneFiles.Root,token);
@@ -229,6 +244,23 @@ internal partial class Wizard {
         Assert(exported.Length==1&&File.Exists(Path.Combine(exported[0],"照片.jpg")),"Explorer staging preserves nested files");
         FileSample(manager);
         ResumeSample(manager);
+        ((Button)view.FindName("BackFiles")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var disks=manager.PC.Get<StackPanel>("Places").Children.OfType<Button>().First(b=>b.Content.ToString()=="磁盘");
+        disks.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        WaitFiles(()=>manager.PC.Ready&&!manager.PC.Loading&&manager.PC.Folder=="","load current computer drives");
+        var actual=manager.PC.Entries.Items.Cast<FileItem>().Select(f=>f.Path).ToArray();
+        Assert(actual.Contains(Path.GetPathRoot(pc))&&actual.All(d=>Directory.Exists(d)),"disk roots exist and include the test volume");
+        var demo=new[]{
+            FileManager.Disk(@"C:\",DriveType.Fixed,0,()=>true),
+            FileManager.Disk(@"D:\",DriveType.Fixed,0,()=>true),
+            FileManager.Disk(@"E:\",DriveType.CDRom,0,()=>true),
+            FileManager.Disk(@"F:\",DriveType.Network,0,()=>true),
+            FileManager.Disk(@"G:\",DriveType.Removable,0,()=>false),
+            FileManager.Disk(@"H:\",DriveType.Fixed,1<<7,()=>true),
+            FileManager.Disk(@"I:\",DriveType.Fixed,0,()=>false)
+        }.Where(d=>d!=null).ToList();
+        Assert(demo.Select(d=>d.Path).SequenceEqual(new[]{@"C:\",@"D:\"})&&FileManager.Disk(@"E:\",DriveType.Removable,0,()=>true)!=null,
+            "C and D only, exclude ISO, mapped, hidden and inaccessible drives, keep a ready USB drive");
         view.Close();
     }
     sealed class HeldFiles:LocalFiles {
@@ -289,7 +321,28 @@ internal partial class Wizard {
         m.PaintQueue();Spin(100);
         Assert(m.jobs.Sum(j=>j.Size)==50L*1024*1024*1024,"50 GB queue uses 64-bit sizes");
         Save((FrameworkElement)w.Content,"queue-test");
-        foreach(var job in m.jobs){job.Item=LocalFiles.Item(job.Item.Path);job.Done=0;job.Refresh();}
+        w.Width=w.MinWidth;
+        ((Button)w.FindName("BackFiles")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Spin(120);
+        var eta=(TextBlock)w.FindName("Eta");
+        Assert(eta.IsVisible&&eta.ActualWidth>=58&&eta.Text.Split(':').Length==3,"ETA visible while browsing at minimum width");
+        ((Button)w.FindName("QueueButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        w.Width=1080;Spin(90);
+        Func<double[]> positions=()=>new[]{"SentBytes","TotalBytes","Rate","Eta","WaitingCount","Summary"}
+            .Select(name=>((FrameworkElement)w.FindName(name)).TranslatePoint(new Point(),w).X).ToArray();
+        var before=positions();
+        var source=m.jobs[0];source.Phase="校验原文件";source.Done=0;source.CheckProgress(371,1000);
+        var resume=m.jobs[1];resume.Phase="核对续传位置";resume.Done=3L*1024*1024*1024;
+        resume.CheckProgress(1,2,0,500);Assert(resume.CheckPercent==25,"first half of resume verification");
+        resume.CheckProgress(1,2,500,500);Assert(resume.CheckPercent==75,"second half continues without resetting");
+        var target=m.jobs[2];target.Done=target.Size;target.Phase="校验接收文件";target.CheckProgress(93,100);
+        m.PaintQueue();Spin(100);
+        Assert(before.SequenceEqual(positions())&&source.Checking&&source.Percent==0&&target.Percent==100&&
+            resume.Percent==60&&source.CheckText=="37.1%","fixed footer columns and independent check/transfer progress");
+        Save((FrameworkElement)w.Content,"checking");
+        w.Width=w.MinWidth;Spin(120);
+        Save((FrameworkElement)w.Content,"checking-small");
+        w.Width=1080;
+        foreach(var job in m.jobs){job.Item=LocalFiles.Item(job.Item.Path);job.Done=0;job.Phase=null;job.Refresh();}
         var first=(ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
         var button=FindJobAction(first);
         Assert(button!=null&&button.Content.ToString()=="暂停","per-file pause bound");
@@ -459,7 +512,17 @@ internal partial class Wizard {
         }else{
             var fm=new FileManager("Large simulation",root,new LocalFiles(),root,saved);
             var j=fm.jobs.Single();
-            for(int i=0;i<6000&&j.Pending;i++)Spin(50);
+            var seen=new System.Collections.Generic.HashSet<string>();
+            double last=0;string stage=null;bool monotone=true;
+            for(int i=0;i<6000&&j.Pending;i++){
+                Spin(50);
+                string label=j.Phase;double pct=j.CheckPercent;
+                if(!j.Checking||label!=j.Phase||pct<=0||pct>=100)continue;
+                if(stage==label&&pct<last)monotone=false;
+                stage=label;last=pct;seen.Add(stage);
+            }
+            Assert(monotone&&seen.Contains("校验原文件")&&seen.Contains("核对续传位置")&&seen.Contains("校验接收文件"),
+                "live 5 GiB source, resume and destination checks all have intermediate monotone progress");
             Assert(j.Status==JobStatus.Done&&j.StartedAt==offset&&j.Done-j.StartedAt==1048576,"fresh process resumed above 4 GiB and copied only remaining 1 MiB");
             Assert(new FileInfo(destination).Length==size&&pc.Hash(destination,-1,CancellationToken.None)==j.Fingerprint,
                 "5 GiB restored file matched source SHA-256");

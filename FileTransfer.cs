@@ -40,7 +40,8 @@ internal abstract class FileStore {
     public abstract void Move(string from,string to,bool folder,bool replace,CancellationToken token);
     public abstract void Delete(string path,bool folder,CancellationToken token);
     public abstract long Length(string path,CancellationToken token);
-    public abstract string Hash(string path,long length,CancellationToken token);
+    // length is the expected size (-1 if unknown). Only prefix checks may stop before EOF.
+    public abstract string Hash(string path,long length,CancellationToken token,Action<long> progress=null,bool prefix=false);
     public abstract void Read(string path,long offset,Action<Stream> consume,CancellationToken token);
     public abstract void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token);
 }
@@ -84,17 +85,19 @@ internal class LocalFiles : FileStore {
         try{Profile.Plain(path);return new FileInfo(path).Length;}
         catch(FileNotFoundException){return -1;}
     }
-    public override string Hash(string path,long length,CancellationToken token){
+    public override string Hash(string path,long length,CancellationToken token,Action<long> progress=null,bool prefix=false){
         Profile.Plain(path);
         using(var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,131072,FileOptions.SequentialScan))
         using(var sha=new SHA256Cng()){
-            long left=length<0?f.Length:length;
+            if(!prefix&&length>=0&&f.Length!=length)throw new FileChanged("待校验的文件已改变。");
+            long size=length<0?f.Length:length,left=size;
             byte[] b=new byte[262144];
             while(left>0){
                 token.ThrowIfCancellationRequested();
                 int n=f.Read(b,0,(int)Math.Min(left,b.Length));
                 if(n==0)throw new IOException("待校验的文件已改变。");
                 sha.TransformBlock(b,0,n,null,0);left-=n;
+                if(progress!=null)progress(size-left);
             }
             sha.TransformFinalBlock(b,0,0);
             return BitConverter.ToString(sha.Hash).Replace("-","").ToLowerInvariant();
@@ -237,11 +240,34 @@ if [ $# -gt 0 ]; then batch ""$@""; fi";
         string s=Text(Guard(Parent(path))+"[ ! -L "+q+" ] || exit 1; if [ -f "+q+" ]; then stat -c %s "+q+"; else echo -1; fi",token);
         return long.Parse(s.Trim());
     }
-    public override string Hash(string path,long length,CancellationToken token){
+    internal const int HashBlock=16*1024*1024;
+    public override string Hash(string path,long length,CancellationToken token,Action<long> progress=null,bool prefix=false){
         string q=Quote(path);
-        string cmd=length<0?"sha256sum < "+q:"head -c "+length+" < "+q+" | sha256sum";
-        string s=Text(Guard(Parent(path))+"[ -f "+q+" ] && [ ! -L "+q+" ] && "+cmd,token);
+        string guard=Guard(Parent(path))+"[ -f "+q+" ] && [ ! -L "+q+" ] || exit 1; ";
+        if(!prefix&&length>=0)guard+="[ \"$(stat -c %s "+q+")\" = "+length+" ] || exit 1; ";
+        // Keep a single SHA-256 stream on the device. FD 3 reports only completed blocks
+        // over ADB. The explicit end marker also detects a failed producer in the pipe.
+        long blocks=length>0?(length-1)/HashBlock:0;
+        string last=prefix?"head -c "+(length-blocks*HashBlock):"cat";
+        string s=null;
+        if(blocks==0&&!prefix)s=Text(guard+"sha256sum < "+q,token);
+        else{
+            string cmd="exec 3>&1; { n="+blocks+"; while [ \"$n\" -gt 0 ]; do "+
+                "head -c "+HashBlock+" || exit 1; echo + >&3; n=$((n-1)); done; "+
+                last+" || exit 1; echo end >&3; } < "+q+" | sha256sum";
+            Run(guard+cmd,token,null,stream=>{
+                using(var lines=new StreamReader(stream,Encoding.ASCII,false,1024,true)){
+                    for(long n=1;n<=blocks;n++){
+                        if(lines.ReadLine()!="+")throw new IOException("手机校验数据不完整。");
+                        if(progress!=null)progress(n*HashBlock);
+                    }
+                    if(lines.ReadLine()!="end")throw new IOException("手机未完成读取。");
+                    s=lines.ReadLine()??"";
+                }
+            });
+        }
         if(!Regex.IsMatch(s,@"^[a-fA-F0-9]{64}\s"))throw new IOException("手机无法完成 SHA-256 校验。");
+        if(progress!=null&&length>=0)progress(length);
         return s.Substring(0,64).ToLowerInvariant();
     }
     public override void Read(string path,long offset,Action<Stream> consume,CancellationToken token){
@@ -308,7 +334,23 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
     public string PartId=Guid.NewGuid().ToString("N");
     public string Part {get{return Target.Child(Parent,".ssm-r-"+PartId+".part");}}
     public string Fingerprint,PreviousHash;
-    public volatile string Phase;
+    volatile string phase;
+    volatile int checkTenths=-1;
+    public string Phase {get{return phase;}set{checkTenths=-1;phase=value;}}
+    public bool Checking {get{return Status==JobStatus.Running&&phase!=null&&checkTenths>=0&&(Cancel==null||!Cancel.IsCancellationRequested);}}
+    public double CheckPercent {get{return Math.Max(0,checkTenths)/10.0;}}
+    public string CheckText {get{return CheckPercent.ToString("0.#")+"%";}}
+    internal void CheckProgress(long bytes,long size,int start=0,int span=1000){
+        checkTenths=start+(size<=0?span:(int)Math.Min(span,bytes*(double)span/size));
+    }
+    string Verify(string title,FileStore store,string path,long size,CancellationToken token){
+        Phase=title;checkTenths=0;
+        return store.Hash(path,size,token,n=>CheckProgress(n,size));
+    }
+    string DestinationHash(CancellationToken token){
+        long size=Target.Length(Destination,token);
+        return size<0?"":Verify("校验目标文件",Target,Destination,size,token);
+    }
     public long StartedAt;
     public volatile JobStatus StopAs=JobStatus.Canceled;
     public bool ActiveRecord {get{return Pending||Status==JobStatus.Paused||Status==JobStatus.Offline||CanRetry&&Status!=JobStatus.Canceled;}}
@@ -318,14 +360,14 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
         try{
             Phase="校验原文件";
             if(Source.Length(Item.Path,token)!=Size)throw new FileChanged("原文件大小已变化，请确认后重新传输。");
-            string hash=Source.Hash(Item.Path,-1,token);
+            string hash=Verify("校验原文件",Source,Item.Path,Size,token);
             if(Fingerprint!=null&&Fingerprint!=hash)throw new FileChanged("原文件内容已变化，请确认后重新传输。");
             long offset=Target.Length(temp,token);
-            if(offset<0&&Fingerprint!=null&&Target.Length(Destination,token)==Size&&Target.Hash(Destination,-1,token)==hash){
+            if(offset<0&&Fingerprint!=null&&Target.Length(Destination,token)==Size&&Verify("校验目标文件",Target,Destination,Size,token)==hash){
                 Done=Size;return;
             }
             if(Replace){
-                string current=Target.Length(Destination,token)<0?"":Target.Hash(Destination,-1,token);
+                string current=DestinationHash(token);
                 if(PreviousHash!=null&&PreviousHash!=current)throw new FileChanged("目标文件已被改动，未覆盖原文件。");
                 PreviousHash=current;
             }
@@ -335,8 +377,12 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
             token.ThrowIfCancellationRequested();
             if(offset>Size)throw new FileChanged("临时文件长度异常。");
             if(offset>0){
-                Phase="核对续传位置";
-                if(Target.Hash(temp,-1,token)!=(offset==Size?hash:Source.Hash(Item.Path,offset,token)))
+                Phase="核对续传位置";checkTenths=0;
+                // One continuous percentage for both sides. A complete part only needs one pass.
+                int split=offset==Size?1000:500;
+                string received=Target.Hash(temp,offset,token,n=>CheckProgress(n,offset,0,split));
+                string expected=offset==Size?hash:Source.Hash(Item.Path,offset,token,n=>CheckProgress(n,offset,split,500),true);
+                if(received!=expected)
                     throw new FileChanged("已传部分校验不一致，未继续写入。");
             }
             if(offset==0){Target.Delete(temp,false,token);offset=-1;}
@@ -354,12 +400,12 @@ internal sealed partial class TransferJob : System.ComponentModel.INotifyPropert
                     }
                 },token),token);
             }
-            Phase="校验接收文件";
             token.ThrowIfCancellationRequested();
-            if(Done!=Size||Target.Length(temp,token)!=Size||Target.Hash(temp,-1,token)!=hash)
+            if(Done!=Size||Target.Length(temp,token)!=Size||
+               (offset!=Size&&Verify("校验接收文件",Target,temp,Size,token)!=hash))
                 throw new FileChanged("文件未通过 SHA-256 校验，原文件已保留。");
             if(Replace){
-                string current=Target.Length(Destination,token)<0?"":Target.Hash(Destination,-1,token);
+                string current=DestinationHash(token);
                 if(current!=PreviousHash)throw new FileChanged("目标文件已变化，未覆盖。");
             }
             token.ThrowIfCancellationRequested();

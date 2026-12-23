@@ -147,6 +147,10 @@ internal sealed partial class FileManager {
         Get<TextBlock>("PhoneName").Text=title;
         PC=Create(new LocalFiles(),local,false);
         Mobile=Create(remote,root,true);
+        Window.SourceInitialized+=delegate{
+            var source=(System.Windows.Interop.HwndSource)PresentationSource.FromVisual(Window);
+            if(source!=null)source.AddHook(DeviceChange);
+        };
         restoring=true;SetupQueue();restoring=false;
         B("Dismiss").Click+=delegate{Dismiss();};
         B("Accept").Click+=delegate{Confirm();};
@@ -172,6 +176,8 @@ internal sealed partial class FileManager {
         Restore();
     }
     void Status(string title,string detail,bool error=false){
+        Get<Grid>("Counts").Visibility=Get<Grid>("Metrics").Visibility=Visibility.Collapsed;
+        Get<TextBlock>("Status").Visibility=Get<TextBlock>("Detail").Visibility=Visibility.Visible;
         var label=Get<TextBlock>("Status");
         label.Text=title;label.Foreground=error?Brushes.PeachPuff:Brushes.White;
         var line=Get<TextBlock>("Detail");line.Text=detail;line.ToolTip=detail;
@@ -277,6 +283,46 @@ internal sealed partial class FileManager {
         p.Button("Send").IsEnabled=ok&&count>0&&CanReceive(p==PC?Mobile:PC);
     }
     bool CanReceive(Pane p){return p!=null&&p.Ready&&p.Folder!=""&&!p.Loading&&!Busy&&!planning&&!staging&&!closing&&!offline&&(batch==null||!batch.IsCancellationRequested);}
+    IntPtr DeviceChange(IntPtr hwnd,int message,IntPtr change,IntPtr info,ref bool handled){
+        // WM_DEVICECHANGE: arrival / removal of a drive while the disk list is open.
+        if(message==0x219&&(change.ToInt64()==0x8000||change.ToInt64()==0x8004))
+            Window.Dispatcher.BeginInvoke((Action)(()=>{
+                if(!life.IsCancellationRequested&&PC.Ready&&PC.Folder=="")Load(PC,"");
+            }));
+        return IntPtr.Zero;
+    }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern bool GetVolumeNameForVolumeMountPoint(string root,System.Text.StringBuilder name,int capacity);
+    static int HiddenDrives(){
+        const string key=@"\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
+        int mask=0;
+        foreach(string hive in new[]{"HKEY_CURRENT_USER","HKEY_LOCAL_MACHINE"})
+            foreach(string policy in new[]{"NoDrives","NoViewOnDrive"}){
+                object value=Microsoft.Win32.Registry.GetValue(hive+key,policy,0);
+                if(value is int)mask|=(int)value;
+            }
+        return mask;
+    }
+    internal static FileItem Disk(string root,DriveType type,int hidden,Func<bool> accessible){
+        if((type!=DriveType.Fixed&&type!=DriveType.Removable)||(hidden&(1<<(char.ToUpperInvariant(root[0])-'A')))!=0||!accessible())return null;
+        return new FileItem{Folder=true,Name=(type==DriveType.Removable?"移动磁盘":"本地磁盘")+" ("+root.Substring(0,2)+")",Path=root};
+    }
+    internal static List<FileItem> Disks(){
+        var result=new List<FileItem>();
+        int hidden=HiddenDrives();
+        foreach(var drive in DriveInfo.GetDrives()){
+            try{
+                var item=Disk(drive.Name,drive.DriveType,hidden,()=>{
+                    var volume=new System.Text.StringBuilder(64);
+                    if(!drive.IsReady||!GetVolumeNameForVolumeMountPoint(drive.Name,volume,volume.Capacity))return false;
+                    using(var entries=Directory.EnumerateFileSystemEntries(drive.Name).GetEnumerator())entries.MoveNext();
+                    return true;
+                });
+                if(item!=null)result.Add(item);
+            }catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+        return result;
+    }
     async void Load(Pane p,string path){
         if(Busy||p.Loading)return;
         p.Loading=true;
@@ -293,8 +339,7 @@ internal sealed partial class FileManager {
             p.View.IsEnabled=false;
             Update(PC);Update(Mobile);
             if(!p.Ready){empty.Visibility=Visibility.Visible;empty.Text="正在读取文件…";}
-            var items=await Task.Run(()=>path==""?DriveInfo.GetDrives().Where(d=>d.IsReady)
-                .Select(d=>new FileItem{Folder=true,Name=d.Name,Path=d.Name}).ToList():p.Store.List(path,life.Token));
+            var items=await Task.Run(()=>p==PC&&path==""?Disks():p.Store.List(path,life.Token));
             if(life.IsCancellationRequested)return;
             p.Remember();
             string previous=p.Ready?p.Folder:null;
@@ -302,7 +347,7 @@ internal sealed partial class FileManager {
             var ordered=items.Where(i=>!System.Text.RegularExpressions.Regex.IsMatch(i.Name,@"^\.ssm-r-[0-9a-f]{32}\.part$")).OrderByDescending(x=>x.Folder).ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ToList();
             p.Entries.ItemsSource=ordered;
             p.Restore(ordered,previous);
-            empty.Text="此文件夹为空，可拖入文件或文件夹";
+            empty.Text=p==PC&&path==""?"未找到可访问的本地磁盘，请刷新重试":"此文件夹为空，可拖入文件或文件夹";
             empty.Visibility=items.Count==0?Visibility.Visible:Visibility.Collapsed;
         }catch(Exception ex){
             Status("无法打开目录",ex.GetBaseException().Message,true);

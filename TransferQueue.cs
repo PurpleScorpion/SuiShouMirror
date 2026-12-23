@@ -211,14 +211,27 @@ internal sealed partial class FileManager {
         if(paused>0)summary+="    已暂停 "+paused;
         string state=planning?"正在准备文件":offline?"等待原手机重新连接":batch==null?(paused>0?"已暂停":failed>0?"请检查失败项":"传输结束"):batch.IsCancellationRequested?"正在停止":
             "正在传输 "+running+" 项    等待 "+waiting.Count+" 项";
-        string detail=FileItem.Units(done)+" / "+FileItem.Units(total);
-        if(batch!=null&&speed>0){
-            var duration=TimeSpan.FromSeconds(Math.Min(31536000,Math.Ceiling((total-done)/speed)));
-            detail+="     "+FileItem.Units(speed)+"/s    预计还需 "+(duration.TotalHours>=1?(int)duration.TotalHours+" 小时 ":"")+
-                (duration.TotalMinutes>=1?duration.Minutes+" 分 ":"")+duration.Seconds+" 秒";
-        }
-        if(planningError!=null)detail=planningError;
+        string detail=planningError??(FileItem.Units(done)+" / "+FileItem.Units(total));
         if(offline)detail+="    连接原手机后将自动续传，手动暂停的文件除外。";
+        if(batch!=null&&!planning&&!offline&&!batch.IsCancellationRequested&&planningError==null&&saveError==null){
+            Get<TextBlock>("Status").Visibility=Get<TextBlock>("Detail").Visibility=Visibility.Collapsed;
+            Get<Grid>("Counts").Visibility=Get<Grid>("Metrics").Visibility=Visibility.Visible;
+            Get<TextBlock>("RunningCount").Text="正在传输 "+running+" 项";
+            Get<TextBlock>("WaitingCount").Text="等待 "+waiting.Count+" 项";
+            var summaryLabel=Get<TextBlock>("Summary");
+            summaryLabel.Text=summary;summaryLabel.ToolTip=summary;
+            summaryLabel.Foreground=failed>0?System.Windows.Media.Brushes.PeachPuff:System.Windows.Media.Brushes.White;
+            Get<TextBlock>("SentBytes").Text=FileItem.Units(done);
+            Get<TextBlock>("TotalBytes").Text=FileItem.Units(total);
+            Get<TextBlock>("Rate").Text=speed>0?FileItem.Units(speed)+"/s":"—";
+            string eta="—";
+            if(speed>0&&total>done){
+                var duration=TimeSpan.FromSeconds(Math.Min(31536000,Math.Ceiling((total-done)/speed)));
+                eta=string.Format("{0:00}:{1:00}:{2:00}",(int)duration.TotalHours,duration.Minutes,duration.Seconds);
+            }
+            Get<TextBlock>("Eta").Text=eta;
+            return;
+        }
         Status(state+"     "+summary,saveError??detail,failed>0||planningError!=null||saveError!=null);
     }
 }

@@ -188,13 +188,23 @@
          <TextBlock Text="{Binding Amount}" FontSize="12" Foreground="#4B6B67"/>
          <ProgressBar Height="5" Margin="0,6,0,0" BorderThickness="0" Foreground="#12947D" Background="#DFEEEA" Value="{Binding Percent,Mode=OneWay}"/>
         </StackPanel>
-        <TextBlock Name="State" Grid.Column="2" Text="{Binding Label}" VerticalAlignment="Center" FontSize="13" Foreground="#08816F"/>
+        <Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
+         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+         <TextBlock Name="State" Text="{Binding Label}" FontSize="13" Foreground="#08816F"/>
+         <TextBlock Name="CheckText" Visibility="Collapsed" Text="{Binding CheckText}" HorizontalAlignment="Right" FontSize="12" Foreground="#3262A4" FontWeight="SemiBold"/>
+         <ProgressBar Name="CheckBar" Visibility="Collapsed" Grid.Row="1" Value="{Binding CheckPercent,Mode=OneWay}" Height="5" Margin="0,6,0,0" BorderThickness="0" Background="#E2ECFA" Foreground="#5081CB"/>
+        </Grid>
         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
          <Button Name="Action" Content="{Binding ActionText}" MinWidth="56" Padding="7,5" Margin="0,0,6,0"/>
          <Button Name="CancelOne" Content="{Binding CancelText}" Foreground="#B04932" Background="#FFF1EB" Padding="9,5" ToolTip="取消并删除未完成的临时副本"/>
         </StackPanel>
        </Grid>
        <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Checking}" Value="True">
+         <Setter TargetName="CheckText" Property="Visibility" Value="Visible"/>
+         <Setter TargetName="CheckBar" Property="Visibility" Value="Visible"/>
+         <Setter TargetName="State" Property="Foreground" Value="#3262A4"/>
+        </DataTrigger>
         <DataTrigger Binding="{Binding ActionText}" Value=""><Setter TargetName="Action" Property="Visibility" Value="Hidden"/></DataTrigger>
         <DataTrigger Binding="{Binding CancelText}" Value=""><Setter TargetName="CancelOne" Property="Visibility" Value="Collapsed"/></DataTrigger>
         <DataTrigger Binding="{Binding Label}" Value="等待中"><Setter TargetName="State" Property="Foreground" Value="#68817D"/></DataTrigger>
@@ -210,11 +220,31 @@
    <DockPanel>
     <Button DockPanel.Dock="Right" Name="Cancel" Margin="10,0,0,0" Content="取消传输" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
     <Button DockPanel.Dock="Right" Name="PauseAll" Margin="10,0,0,0" Content="全部暂停" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
-    <Button DockPanel.Dock="Right" Name="QueueButton" Margin="18,0,0,0" Content="传输列表" Padding="14,8" VerticalAlignment="Center"/>
+    <Button DockPanel.Dock="Right" Name="QueueButton" Margin="10,0,0,0" Content="传输列表" Width="114" Padding="6,8" VerticalAlignment="Center"/>
     <StackPanel>
      <TextBlock Name="Status" FontWeight="SemiBold" Foreground="#EEFFFA" TextTrimming="CharacterEllipsis"/>
+     <Grid Name="Counts" Visibility="Collapsed" TextElement.FontWeight="SemiBold" TextElement.Foreground="#EEFFFA">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="116"/><ColumnDefinition Width="100"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <TextBlock Name="RunningCount"/>
+      <TextBlock Grid.Column="1" Name="WaitingCount"/>
+      <TextBlock Grid.Column="2" Name="Summary" TextTrimming="CharacterEllipsis"/>
+     </Grid>
      <ProgressBar Name="Progress" Height="5" Margin="0,8,0,2" Background="#346460" Foreground="#6FE3BF" BorderThickness="0" Visibility="Collapsed"/>
      <TextBlock Name="Detail" Foreground="#B0D8D3" TextTrimming="CharacterEllipsis" FontSize="12" Margin="0,4,0,0"/>
+     <Grid Name="Metrics" Visibility="Collapsed" Margin="0,4,0,0" TextElement.Foreground="#C2E6DF" TextElement.FontSize="12">
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="32"/><ColumnDefinition Width="*" MaxWidth="76"/><ColumnDefinition Width="32"/><ColumnDefinition Width="*" MaxWidth="76"/>
+       <ColumnDefinition Width="32"/><ColumnDefinition Width="1.16*" MaxWidth="84"/><ColumnDefinition Width="56"/><ColumnDefinition Width="72"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="已传" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="1" Name="SentBytes"/>
+      <TextBlock Grid.Column="2" Text="总计" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="3" Name="TotalBytes"/>
+      <TextBlock Grid.Column="4" Text="速度" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="5" Name="Rate"/>
+      <TextBlock Grid.Column="6" Text="预计还需" Foreground="#97C6BE"/>
+      <TextBlock Grid.Column="7" Name="Eta" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+     </Grid>
     </StackPanel>
    </DockPanel>
   </Border>
