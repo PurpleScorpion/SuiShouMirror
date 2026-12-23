@@ -356,7 +356,7 @@ internal partial class Wizard {
         Action onIdle=delegate{
             var help=w.win.OwnedWindows.OfType<Window>().Single();
             var topics=(StackPanel)help.FindName("Topics");
-            Assert(topics.Children.Count==8&&help.WindowStyle==WindowStyle.None,"custom help window");
+            Assert(topics.Children.Count==9&&help.WindowStyle==WindowStyle.None,"custom help window");
             var list=(ScrollViewer)help.FindName("TopicList");
             Assert(list.ScrollableHeight==0&&((TextBlock)help.FindName("HelpHotkey")).Text=="Alt+Q","all help topics and current key visible");
             Assert(((Button)help.FindName("HelpFolder")).IsVisible&&((Button)help.FindName("HelpCleanup")).IsVisible,"configuration and cleanup shortcuts always available");
@@ -370,6 +370,7 @@ internal partial class Wizard {
                 Assert(((TextBlock)help.FindName("TopicTitle")).Text==System.Windows.Automation.AutomationProperties.GetName(item)
                     &&scroll.ScrollableWidth==0&&scroll.ScrollableHeight==0,"help topic fits "+index+" overflow "+scroll.ScrollableHeight);
             }
+            CheckNotices(help);
             bool cleanupVisible=false;
             help.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
                 var manager=help.OwnedWindows.OfType<Window>().Single();

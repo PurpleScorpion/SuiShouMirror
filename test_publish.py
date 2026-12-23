@@ -1,7 +1,7 @@
-"""Offline checks for the one release description shared by all three hosts."""
+"""Offline checks for release notes and notices shared by all three hosts."""
 import unittest
 
-from publish import validate_notes
+from publish import ROOT, validate_notes, validate_notices
 
 
 class NotesTests(unittest.TestCase):
@@ -24,6 +24,20 @@ class NotesTests(unittest.TestCase):
                       '## 简体中文\n- 修改\n## English\n- Changes\n- SETUP　' + '0'*64]:
             with self.subTest(notes=notes), self.assertRaises(SystemExit):
                 validate_notes(notes)
+
+
+class NoticeTests(unittest.TestCase):
+    def test_same_document_in_zip_and_app(self):
+        data = (ROOT / 'packaging' / '许可与第三方声明.txt').read_bytes()
+        app = b'MZ...' + data + b'...'
+        validate_notices(data, app)
+        for text, program in [(data[1:], app), (data, b'MZ...'), (data, app[:-20])]:
+            with self.assertRaises(SystemExit):
+                validate_notices(text, program)
+        for source in ['LICENSE', 'licenses/scrcpy-Apache-2.0.txt', 'licenses/QRCoder-MIT.txt']:
+            with self.subTest(source=source):
+                original = (ROOT / source).read_text(encoding='utf-8-sig').strip()
+                self.assertIn(original, data.decode('utf-8-sig').replace('\r\n', '\n'))
 
 
 if __name__ == '__main__':

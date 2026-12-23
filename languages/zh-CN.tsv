@@ -435,6 +435,20 @@ Ui.Help.ChooseADownloadSource	选择下载来源
 Ui.Help.SelectUpdateNowAutoTriesCNB	点「立即更新」开始下载。自动模式依次尝试 CNB、GitHub、Gitee。手动指定时只使用所选平台，下载后校验文件。
 Ui.Help.SwitchToTheNewVersion	切换到新版
 Ui.Help.AnInstalledCopyUpgradesInPlace	安装版自动原位升级并重启，保留配置。后台下载后点「安装并重启」。便携版点「退出并启动新版」，旧文件保留。
+Ui.Notices.Nav	开源许可
+Ui.Notices.Title	开源许可与第三方声明
+Ui.Notices.Scope	MIT 许可适用于原创代码。第三方组件和素材遵循各自的条款。
+Ui.Notices.ThirdParty	第三方组件与素材
+Ui.Notices.All	查看完整声明
+Ui.Notices.FullText	完整声明
+Ui.Notices.Multiple	多项许可
+Ui.Notices.Assets	图标与素材
+Ui.Notices.Sources	来源
+Ui.Notices.Tip	点选任一项即可离线查看原文。随手投屏修改了 scrcpy 客户端的虚拟触控、拖动、滚轮和鼠标移动处理，详见完整声明。
+Ui.Notices.Back	←  返回列表
+Ui.Notices.Find	查找原文  (Ctrl+F)
+Ui.Notices.FindNext	查找下一个
+Ui.Notices.NoMatch	未找到
 Ui.Files.AppFiles	随手投屏 · 文件管理
 Ui.Files.UpOneLevelAlt	上一级 (Alt+↑)
 Ui.Files.EnterAFolderPathAndPress	输入目录后按 Enter

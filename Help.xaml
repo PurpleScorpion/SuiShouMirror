@@ -24,7 +24,9 @@
    <Grid Grid.Column="1" Margin="27,0,23,24">
     <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition/></Grid.RowDefinitions>
     <Grid Background="Transparent" Name="TitleDrag">
-     <TextBlock Name="TopicTitle" FontWeight="Bold" FontSize="22" Foreground="#123834" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+     <Viewbox Margin="0,0,44,0" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">
+      <TextBlock Name="TopicTitle" FontWeight="Bold" FontSize="22" Foreground="#123834" AutomationProperties.LiveSetting="Polite"/>
+     </Viewbox>
      <Button Name="HelpClose" Width="32" Height="32" MinHeight="32" Padding="0" Background="#F0F5F4" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{DynamicResource Ui.Wizard.CloseEsc}" IsCancel="True" AutomationProperties.Name="{DynamicResource Ui.Help.Close}">
       <Path Data="M1 1 L12 12 M1 12 L12 1" Stroke="#41615C" StrokeThickness="1.65" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
      </Button>
@@ -40,6 +42,37 @@
       </Border>
      </StackPanel>
     </ScrollViewer>
+    <Grid Name="NoticeReader" Grid.Row="1" Visibility="Collapsed" Margin="0,0,5,0">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <DockPanel Margin="0,0,0,12">
+      <Button Name="NoticeBack" MinHeight="32" Padding="11,5" Background="#E7F4EF" Foreground="#116559" Margin="0,0,12,0" Content="{DynamicResource Ui.Notices.Back}"/>
+      <TextBlock Name="NoticeHeading" TextWrapping="Wrap" Foreground="#173C39" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+     </DockPanel>
+     <Border Grid.Row="1" CornerRadius="10" Background="#F6F9F8" BorderBrush="#DCEAE6" BorderThickness="1" Padding="12,9,3,9">
+      <TextBox Name="NoticeText" IsReadOnly="True" IsUndoEnabled="False" TextWrapping="Wrap" AcceptsReturn="True"
+       Background="Transparent" Foreground="#284642" BorderThickness="0" Padding="0,0,6,0" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled"
+       FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" TextBlock.LineHeight="21" SelectionBrush="#40A592" IsInactiveSelectionHighlightEnabled="True"
+       AutomationProperties.LabeledBy="{Binding ElementName=NoticeHeading}"/>
+     </Border>
+     <DockPanel Grid.Row="2" Margin="0,12,0,0">
+      <Button Name="NoticeNext" DockPanel.Dock="Right" Padding="12,5" MinHeight="32" Margin="8,0,0,0" Content="{DynamicResource Ui.Notices.FindNext}"/>
+      <TextBlock Name="NoticeResult" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#9A5019" AutomationProperties.LiveSetting="Polite"/>
+      <Border BorderBrush="#C9E1DA" BorderThickness="1" CornerRadius="8" Padding="10,4">
+       <DockPanel>
+        <Path Data="M7 1 A6 6 0 1 0 7.01 1 M11 11 L16 16" Stroke="#45837A" StrokeThickness="1.6" StrokeEndLineCap="Round" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <Grid>
+         <TextBox Name="NoticeFind" BorderThickness="0" Padding="0" Background="Transparent" Foreground="#173C39" VerticalContentAlignment="Center" AutomationProperties.Name="{DynamicResource Ui.Notices.Find}"/>
+         <TextBlock Foreground="#58746F" VerticalAlignment="Center" Margin="2,0" IsHitTestVisible="False" Text="{DynamicResource Ui.Notices.Find}">
+          <TextBlock.Style><Style TargetType="TextBlock">
+           <Setter Property="Visibility" Value="Collapsed"/>
+           <Style.Triggers><DataTrigger Binding="{Binding ElementName=NoticeFind,Path=Text}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+          </Style></TextBlock.Style>
+         </TextBlock>
+        </Grid>
+       </DockPanel>
+      </Border>
+     </DockPanel>
+    </Grid>
    </Grid>
    <Border Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="#DEEBE8" BorderThickness="0,1,0,0" Padding="20,0">
     <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Center">

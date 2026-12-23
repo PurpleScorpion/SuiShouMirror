@@ -194,6 +194,13 @@ def validate_notes(notes):
             'Provide visible release notes under both ## 简体中文 and ## English.')
 
 
+def validate_notices(packaged, app):
+    """Check offline access in the standalone EXE, also embedded in the installer."""
+    notices = (ROOT / 'packaging' / '许可与第三方声明.txt').read_bytes()
+    require(notices and packaged == notices, 'Portable license mismatch.')
+    require(notices in app, 'Missing or outdated embedded license notices.')
+
+
 def prepare_release(args):
     """Validate the exact bytes to upload against the source tree and published checksums."""
     tag = args.tag
@@ -217,8 +224,7 @@ def prepare_release(args):
         readme = (templates / '使用前请读.txt').read_bytes()
         readme = readme.replace(b'{{tag}}', tag.encode()).replace(b'{{sha256}}', exe_digest.upper().encode())
         require(z.read(files['便携版/使用前请读.txt']) == readme, 'Portable instructions or EXE hash mismatch.')
-        require(z.read(files['便携版/许可与第三方声明.txt']) == (templates / '许可与第三方声明.txt').read_bytes(),
-                'Portable license mismatch.')
+        validate_notices(z.read(files['便携版/许可与第三方声明.txt']), app)
     title, notes = args.notes.read_text(encoding='utf-8-sig').strip().split('\n', 1)
     title = title.lstrip('# ').strip()
     require(re.search(r'(?<![\w.])' + re.escape(tag) + r'(?![\w.])', title), 'Use the tag in the title.')

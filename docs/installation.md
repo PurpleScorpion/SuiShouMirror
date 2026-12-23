@@ -1,6 +1,6 @@
-# 随手投屏 v1.20.1 安装版
+# 随手投屏 v1.20.2 安装版
 
-从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64-setup.exe)、[GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64-setup.exe) 或 [Gitee](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
+从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe)、[GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) 或 [Gitee](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
 
 可在安装向导中选择简体中文或 English。安装后，点击首页「文件管理」左侧的地球按钮即可更改语言。
 
@@ -18,6 +18,6 @@
 
 | 文件 | 校验值 |
 | --- | --- |
-| 安装版 EXE | 6A9B5D2A25D46A13398E62E2530A3787619B40C5686FB5F09E07340B3A3BEB75 |
-| 便携版 ZIP | 294AF38A6CB5561E859D9F58F89C284BA9B823D4AEFE4AE547BA5D4968B89142 |
-| 两个版本的主程序 | 4113EBF317E56887B42A7E1FA2A61B47A45378769C9FDD2368A31267A6194F25 |
+| 安装版 EXE | 02ED5C26CB0318D034119BC9415C53AD9B3F9CA03CFA7DB30DCA609BA89C67AC |
+| 便携版 ZIP | 4982BF517A69559D0DF9549155D86739F81A8C759EF3E4CFEFA0569A8735730E |
+| 两个版本的主程序 | 2843084BF3C57D3ABC1693B49A568DF8EF0E6780B9E844A8649D9A3FA7EC6D05 |

@@ -6,19 +6,21 @@ Mirror and control Android phones from Windows over your local network. Use your
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.20.1](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.1)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.20.2](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.2)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-## Download v1.20.1
+**New in v1.20.2** · Open Help → [Licenses](#license-and-credits) to read and search third-party notices offline.
+
+## Download v1.20.2
 
 | Edition | Best for | GitHub | CNB | Gitee |
 | --- | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64-setup.exe) | [Setup](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64.zip) | [ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.1/SuiShouMirror-v1.20.1-win-x64.zip) |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) | [Setup](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64.zip) | [ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.2/SuiShouMirror-v1.20.2-win-x64.zip) |
 
 Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. Gitee may require sign-in for large files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.20.1.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.20.2.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -102,11 +104,11 @@ The app protects unfinished jobs and up to 100 recent completed records per phon
 
 ## Updates, backups and removal
 
-**Release notes follow the app language in v1.20.1.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
+**Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. The next time v1.20.1 finds an update, it will show the notes in your selected language. The screenshot uses v1.20.2 as an example.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot uses v1.20.3 as an example.
 
-![SuiShouMirror v1.20.1 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.20.2 showing English release notes and download sources](docs/screenshots/en/download.png)
 
 - **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB, GitHub and Gitee in that order. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
 - By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
@@ -147,4 +149,8 @@ These checks use simulated devices. The language check validates [Chinese](langu
 
 ## License and credits
 
-The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0). See the [native build script](build-mouse.ps1), [local touch implementation](local-touch.h), [compatibility input code](motion.h) and [third-party notices](packaging/许可与第三方声明.txt). Third-party components, icons and device-setting images retain their respective rights.
+Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
+
+![Open-source licenses and third-party notices in SuiShouMirror v1.20.2](docs/screenshots/en/licenses.png)
+
+The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) under [Apache 2.0](licenses/scrcpy-Apache-2.0.txt) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) under [MIT](licenses/QRCoder-MIT.txt). See the [native build script](build-mouse.ps1), [local touch implementation](local-touch.h), [compatibility input code](motion.h) and [third-party notices](packaging/许可与第三方声明.txt). Third-party components, icons and device-setting images retain their respective rights.

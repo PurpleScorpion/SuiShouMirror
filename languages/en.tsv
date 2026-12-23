@@ -435,6 +435,20 @@ Ui.Help.ChooseADownloadSource	Choose a download source
 Ui.Help.SelectUpdateNowAutoTriesCNB	Select Update now. Auto tries CNB, GitHub and Gitee in that order. A manual choice uses only that source. The app verifies the download.
 Ui.Help.SwitchToTheNewVersion	Switch to the new version
 Ui.Help.AnInstalledCopyUpgradesInPlace	An installed copy upgrades in place and restarts with settings intact. After a background download, select Install and restart. For a portable copy, select Quit and start new version. The old file is kept.
+Ui.Notices.Nav	Licenses
+Ui.Notices.Title	Open-source licenses and third-party notices
+Ui.Notices.Scope	MIT covers our code. Third-party works have their own terms.
+Ui.Notices.ThirdParty	Third-party software and artwork
+Ui.Notices.All	View all notices
+Ui.Notices.FullText	All notices
+Ui.Notices.Multiple	Various
+Ui.Notices.Assets	Icons and artwork
+Ui.Notices.Sources	Sources
+Ui.Notices.Tip	Select an item to read the original text offline. The full notices describe our changes to scrcpy for touch, dragging, scrolling and mouse movement.
+Ui.Notices.Back	←  Back to list
+Ui.Notices.Find	Find in text  (Ctrl+F)
+Ui.Notices.FindNext	Find next
+Ui.Notices.NoMatch	No match
 Ui.Files.AppFiles	SuiShouMirror · Files
 Ui.Files.UpOneLevelAlt	Up one level (Alt+↑)
 Ui.Files.EnterAFolderPathAndPress	Enter a folder path and press Enter

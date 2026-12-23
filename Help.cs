@@ -36,15 +36,17 @@ internal partial class Wizard {
         var topics=(StackPanel)dialog.FindName("Topics");
         var sections=(StackPanel)dialog.FindName("TopicBody");
         Action<bool> active=null;
-        Action<string,string,string,string[],bool> add=(name,path,tip,items,keys)=>{
+        var notices=new NoticePage(dialog);
+        Action<string,string,string,string,Action> topic=(name,caption,path,tip,render)=>{
             var icon=new Path{Data=Geometry.Parse(path),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,
                 StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,VerticalAlignment=VerticalAlignment.Center,Width=23};
             var row=new StackPanel{Orientation=Orientation.Horizontal,Width=L.Chinese?120:143};
             row.Children.Add(icon);
             row.Children.Add(new Viewbox{StretchDirection=StretchDirection.DownOnly,MaxWidth=row.Width-31,Margin=new Thickness(8,0,0,0),
-                Child=new TextBlock{Text=name,VerticalAlignment=VerticalAlignment.Center}});
+                Child=new TextBlock{Text=caption,VerticalAlignment=VerticalAlignment.Center}});
             var button=new Button{Content=row,Padding=new Thickness(4),Margin=new Thickness(0,0,0,4),MinHeight=40};
             System.Windows.Automation.AutomationProperties.SetName(button,name);
+            if(caption!=name)button.ToolTip=name;
             Action<bool> highlight=selected=>{
                 button.Foreground=icon.Stroke=C(selected?"FFFFFF":"305650");
                 button.Background=selected?C("08796B"):Brushes.Transparent;
@@ -55,7 +57,17 @@ internal partial class Wizard {
                 active=highlight;highlight(true);
                 ((TextBlock)dialog.FindName("TopicTitle")).Text=name;
                 ((TextBlock)dialog.FindName("TopicTip")).Text=tip;
+                notices.CloseText();
                 sections.Children.Clear();
+                render();
+                ((ScrollViewer)dialog.FindName("TopicScroll")).ScrollToTop();
+            };
+            button.Click+=delegate{show();};
+            topics.Children.Add(button);
+            if(active==null)show();
+        };
+        Action<string,string,string,string[],bool> add=(name,path,tip,items,keys)=>{
+            topic(name,name,path,tip,delegate{
                 if(name==L.T("Ui.Help.SettingsCleanup"))sections.Children.Add(ConfigCard(dialog));
                 for(int i=0;i<items.Length;i+=2){
                     var line=new DockPanel{Margin=new Thickness(0,0,0,keys?11:18)};
@@ -75,11 +87,7 @@ internal partial class Wizard {
                     detail.Margin=new Thickness(0,keys?0:4,0,0);
                     text.Children.Add(detail);line.Children.Add(text);sections.Children.Add(line);
                 }
-                ((ScrollViewer)dialog.FindName("TopicScroll")).ScrollToTop();
-            };
-            button.Click+=delegate{show();};
-            topics.Children.Add(button);
-            if(active==null)show();
+            });
         };
         add(L.T("Ui.Home.Connect"),"M5 1 H15 Q17 1 17 3 V18 Q17 20 15 20 H5 Q3 20 3 18 V3 Q3 1 5 1 Z M8 17 H12",
             L.T("Ui.Help.PairAgainOnEachNewPC"),new[]{
@@ -133,6 +141,9 @@ internal partial class Wizard {
             L.T("Ui.Help.ChooseADownloadSource"),L.T("Ui.Help.SelectUpdateNowAutoTriesCNB"),
             L.T("Ui.Help.SwitchToTheNewVersion"),L.T("Ui.Help.AnInstalledCopyUpgradesInPlace")
         },false);
+        topic(L.T("Ui.Notices.Title"),L.T("Ui.Notices.Nav"),
+            "M3 1 H13 L18 6 V19 H3 Z M13 1 V6 H18 M6 9 H14 M6 12 H14 M6 15 H11",
+            L.T("Ui.Notices.Tip"),()=>notices.ShowIndex(sections));
         return dialog;
     }
 }

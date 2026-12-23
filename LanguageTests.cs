@@ -172,13 +172,77 @@ internal partial class Wizard {
         w.MouseSettings();InspectLocale(w.win,"advanced");
         w.Press("Compatibility · DPI");InspectLocale(w.win,"dpi");
         w.Press("Direct touch");InspectLocale(w.win,"touch");w.CloseAdvanced();
+        int priorHotId=w.hotId;
+        w.hotId=1; // Display the configured shortcut without registering it.
         var help=w.HelpDialog(delegate{});Offscreen(help);
+        w.hotId=priorHotId;
         int index=0;
         foreach(Button b in ((StackPanel)help.FindName("Topics")).Children){
             LocaleClick(b);InspectLocale(help,"help-"+(++index));
         }
-        Assert(index>=8,"all help topics rendered");
+        Assert(index==9,"all help topics rendered");
+        CheckNotices(help);
         help.Close();
+    }
+    // Operate the same controls in the Chinese and English help windows.
+    static void CheckNotices(Window help){
+        var topics=(StackPanel)help.FindName("Topics");
+        var title=(TextBlock)help.FindName("TopicTitle");
+        Assert(title.Text==(L.Chinese?"开源许可与第三方声明":"Open-source licenses and third-party notices"),"localized notices heading "+L.Code);
+        var reader=(Grid)help.FindName("NoticeReader");
+        var scroll=(ScrollViewer)help.FindName("TopicScroll");
+        var text=(TextBox)help.FindName("NoticeText");
+        var back=(Button)help.FindName("NoticeBack");
+        var find=(TextBox)help.FindName("NoticeFind");
+        var next=(Button)help.FindName("NoticeNext");
+        var links=Visuals<Button>((StackPanel)help.FindName("TopicBody")).ToDictionary(b=>(string)b.Tag);
+        Assert(links.Count==10&&scroll.ScrollableHeight==0&&!reader.IsVisible,"notices index fits without scrolling "+L.Code+" overflow "+scroll.ScrollableHeight+" links "+links.Count);
+        string original;
+        using(var source=new StreamReader(Bridge.Resource("notices.txt")))original=source.ReadToEnd();
+        Assert(original.Contains("Copyright (c) 2026 PurpleScorpion")&&original.Contains("mouse_uhid.c")&&
+            original.Contains("AdbWinUsbApi.dll")&&original.Contains("The MIT License (MIT)"),"embedded notices contain original attribution and client changes");
+        foreach(string id in new[]{"SuiShouMirror","scrcpy","QRCoder","SDL","dav1d","libusb","FFmpeg","Android SDK Platform Tools","Assets","All"}){
+            LocaleClick(links[id]);help.UpdateLayout();
+            string expected=original;
+            if(id=="Assets")expected=original.Substring(0,original.IndexOf("====== SuiShouMirror ======",StringComparison.Ordinal));
+            else if(id!="All"){
+                string mark="====== "+id+" ======";
+                int start=original.IndexOf(mark,StringComparison.Ordinal)+mark.Length;
+                int end=original.IndexOf("\n====== ",start,StringComparison.Ordinal);
+                if(id=="FFmpeg")end=original.IndexOf("====== Android SDK Platform Tools ======",StringComparison.Ordinal);
+                expected=original.Substring(start,(end<0?original.Length:end)-start);
+            }
+            Assert(reader.IsVisible&&!scroll.IsVisible&&text.IsReadOnly&&!text.IsUndoEnabled&&
+                   text.Text.Trim()==expected.Trim()&&find.Text=="","complete offline text "+id+" "+L.Code);
+            if(id=="scrcpy"){
+                InspectLocale(help,"notice-scrcpy");
+                find.Text="patent";LocaleClick(next);
+                int hit=text.SelectionStart;
+                Assert(hit>0&&text.SelectedText.ToLowerInvariant()=="patent","find in license");
+                LocaleClick(next);
+                Assert(text.SelectionStart>hit,"next occurrence in license");
+                find.Text="not-a-match-ssm";LocaleClick(next);help.UpdateLayout();
+                Assert(((TextBlock)help.FindName("NoticeResult")).Text==(L.Chinese?"未找到":"No match"),"localized search feedback");
+            }
+            if(id=="All"){
+                Assert(text.Text==original&&original.Length>1000000,"all notices preserved including final newline");
+                find.Text="Windows client built";LocaleClick(next);
+                Assert(text.SelectedText==find.Text,"search covers attribution");
+                // A unique phrase near the end of the bundled ADB notice.
+                find.Text="Neither the name Facebook, nor Meta";LocaleClick(next);help.UpdateLayout();
+                var position=text.GetRectFromCharacterIndex(text.SelectionStart);
+                Assert(text.SelectedText==find.Text&&!position.IsEmpty&&position.Y>=-2&&position.Y<text.ActualHeight,
+                    "wrapped search result scrolls into view near the end of the document");
+                find.Text="Windows client built";LocaleClick(next);help.UpdateLayout();
+                Assert(text.SelectedText==find.Text&&text.VerticalOffset<text.ExtentHeight/2,"search wraps to the beginning");
+            }
+            LocaleClick(back);help.UpdateLayout();
+            Assert(!reader.IsVisible&&scroll.IsVisible&&text.Text=="","back to notices without keeping a second text copy");
+        }
+        LocaleClick(links["scrcpy"]);
+        LocaleClick((Button)topics.Children[0]);help.UpdateLayout();
+        Assert(!reader.IsVisible&&scroll.IsVisible&&text.Text==""&&title.Text==L.T("Ui.Home.Connect"),"switch topics while reading");
+        LocaleClick((Button)topics.Children[8]);help.UpdateLayout();
     }
     static void LanguageFiles(Wizard w,string root){
         string pc=Path.Combine(root,"Documents"),phone=Path.Combine(root,"Download");

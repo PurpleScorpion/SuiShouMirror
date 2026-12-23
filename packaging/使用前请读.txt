@@ -75,5 +75,9 @@ Full guide  https://github.com/PurpleScorpion/SuiShouMirror/blob/main/README.en.
 
 「载入原神预设」可恢复内置的 18 个键位（新增 M、B、C、J、V），已有的自定义方案会保留。
 
+开源许可与第三方声明 / Open-source licenses and third-party notices
+在「使用帮助 → 开源许可」按组件离线查看原文。打开「查看完整声明」后，按 Ctrl+F 查找内容。本文档旁的「许可与第三方声明.txt」与程序内的完整声明一致。
+Go to Help → Licenses to read the original texts offline. Select View all notices and press Ctrl+F to search the entire document. A separate copy is included in this folder.
+
 Executable hash / 主程序校验（SHA-256）
 {{sha256}}
