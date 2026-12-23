@@ -432,7 +432,7 @@ Ui.Help.VersionByDefaultTheAppChecks	Version {0}    ·    By default the app che
 Ui.Help.ChooseWhereToCheck	Choose where to check
 Ui.Help.SelectCheckForUpdatesBelowOr	Select Check for updates below or right-click the tray icon. Choose Auto, GitHub or Gitee, then select Check now.
 Ui.Help.ChooseADownloadSource	Choose a download source
-Ui.Help.SelectUpdateNowAutoTriesCNB	Select Update now. Auto tries CNB, GitHub and Gitee in that order. A manual choice uses only that source. The app verifies the download.
+Ui.Help.SelectUpdateNowAutoTriesCNB	Auto tries CNB first, then GitHub. You can also choose just CNB or GitHub. Select Update now to download and verify the file.
 Ui.Help.SwitchToTheNewVersion	Switch to the new version
 Ui.Help.AnInstalledCopyUpgradesInPlace	An installed copy upgrades in place and restarts with settings intact. After a background download, select Install and restart. For a portable copy, select Quit and start new version. The old file is kept.
 Ui.Notices.Nav	Licenses
@@ -765,7 +765,7 @@ Ui.UpdatePanel.CouldntOpenTheBrowserTryAgain	Couldn’t open the browser. Try ag
 Ui.UpdatePanel.DownloadFrom	Download from
 Ui.UpdatePanel.CheckOn	Check on
 Ui.UpdatePanel.Selected	 selected
-Ui.UpdatePanel.TryCNBFirstThenGitHubAnd	Try CNB first, then GitHub and Gitee if needed.
+Ui.UpdatePanel.TryCNBThenGitHub	Try CNB first, then GitHub if the download fails.
 Ui.UpdatePanel.CheckGitHubFirstTryGiteeIf	Check GitHub first. Try Gitee if the connection fails.
 Ui.UpdatePanel.DownloadOnlyFromAndVerifyIt	Download {1} only from {0} and verify it against the checksum from {2}.
 Ui.UpdatePanel.CheckOnlyThisTimeStartupChecks	Check only {0} this time. Startup checks are unchanged.
@@ -993,7 +993,7 @@ Ui.Tools.FolderError	Couldn’t read or save the tools. Check file access and wr
 Ui.Notices.LibrarySources	Library sources
 Ui.Notices.Download	Download source ZIP
 Ui.Notices.External	Separate
-Ui.Notices.HowTo	SuiShouMirror {0}  ·  Library sources\n\nAll three links include the same FFmpeg, libusb, dav1d and zlib sources and build scripts. FFmpeg and libusb use LGPL 2.1 or later. You may modify the software for your own use and reverse engineer it to debug those changes.\n\nOptional DLL replacement\n\n1. Quit from the tray. In a shortcut to the main EXE, append a space and the following flag after the quoted target path. Start once, then quit from the tray.\n--use-local-libraries\n\n2. Put compatible Windows x64 builds in this directory.\n{1}\n\nYou can replace avcodec-63.dll, avformat-63.dll, avutil-61.dll, swresample-7.dll and libusb-1.0.dll.\n\n3. Start with the shortcut. Only use trusted DLLs, since they run on your PC. Normal launches use the stock libraries and preserve this directory.
+Ui.Notices.HowTo	SuiShouMirror {0}  ·  Library sources\n\nBoth downloads include the same FFmpeg, libusb, dav1d and zlib sources and build scripts. FFmpeg and libusb use LGPL 2.1 or later. You may modify the software for your own use and reverse engineer it to debug those changes.\n\nOptional DLL replacement\n\n1. Quit from the tray. In a shortcut to the main EXE, append a space and the following flag after the quoted target path. Start once, then quit from the tray.\n--use-local-libraries\n\n2. Put compatible Windows x64 builds in this directory.\n{1}\n\nYou can replace avcodec-63.dll, avformat-63.dll, avutil-61.dll, swresample-7.dll and libusb-1.0.dll.\n\n3. Start with the shortcut. Only use trusted DLLs, since they run on your PC. Normal launches use the stock libraries and preserve this directory.
 Ui.Tools.Pending	ADB setup needed
 Ui.Tools.PickZip	Choose a local ZIP
 Ui.Tools.Direct	Download now

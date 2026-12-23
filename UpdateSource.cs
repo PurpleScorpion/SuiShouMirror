@@ -49,7 +49,7 @@ internal sealed class MirrorRelease {
     internal const string CNBRepo="https://cnb.cool/purplescorpion-2026/SuiShouMirror";
     internal bool Gitee {get;private set;}
     internal string Source {get{return Gitee?"Gitee":"GitHub";}}
-    internal string Page {get{return Gitee?GiteeReleases:Releases+"tag/"+tag_name;}}
+    internal string Page {get{return (Gitee?GiteeReleases:Releases)+"tag/"+tag_name;}}
     UpdateHost downloadHost;
     internal string DownloadSource {get{return downloadHost==UpdateHost.Auto?null:downloadHost.ToString();}}
     const int Limit=96*1024*1024;
@@ -117,39 +117,37 @@ internal sealed class MirrorRelease {
     }
     internal bool Installer {get;private set;}
     string AssetName {get{return "SuiShouMirror-"+tag_name+"-win-x64"+(Installer?"-setup.exe":".zip");}}
-    internal string AssetUrl(UpdateHost host){
-        string root;
+    // The order is shared by automatic downloads and the download selector.
+    internal static UpdateHost[] DownloadHosts {get{return new[]{UpdateHost.CNB,UpdateHost.GitHub};}}
+    internal static string DownloadRoot(UpdateHost host){
         switch(host){
-            case UpdateHost.CNB:root=CNBRepo+"/-/releases/";break;
-            case UpdateHost.GitHub:root=Releases;break;
-            case UpdateHost.Gitee:root=GiteeReleases;break;
+            case UpdateHost.CNB:return CNBRepo+"/-/releases/download/";
+            case UpdateHost.GitHub:return Releases+"download/";
             default:throw new ArgumentOutOfRangeException("host");
         }
-        return root+"download/"+tag_name+"/"+AssetName;
     }
+    internal string AssetUrl(UpdateHost host){return DownloadRoot(host)+tag_name+"/"+AssetName;}
     internal static MirrorRelease Parse(Stream stream,bool mirror=false,bool installer=false){
         var r=(MirrorRelease)new DataContractJsonSerializer(typeof(MirrorRelease)).ReadObject(stream);
         if(r==null||r.draft==true||(!mirror&&r.draft==null)||r.prerelease||Number(r.tag_name)==null)
             throw new InvalidDataException(L.T("Ui.UpdateSource.InvalidStableReleaseInformation"));
         r.ReadNotes();
         r.Gitee=mirror;r.Installer=installer;
-        var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&a.browser_download_url==r.AssetUrl(mirror?UpdateHost.Gitee:UpdateHost.GitHub));
-        if(asset==null)return r;
         if(mirror){
-            // Gitee omits the digest and byte count. Match exactly the requested package.
+            // Gitee publishes metadata only. Ignore all attachment URLs, including those on older releases.
             var sums=Regex.Matches(r.body??"", @"(?im)^-[ \t]+"+(installer?"SETUP":"ZIP")+@"[ \t\u3000]+([a-f0-9]{64})[ \t]*\r?$");
-            if(sums.Count!=1)return r;
-            asset.digest="sha256:"+sums[0].Groups[1].Value;
-            asset.size=0;
-        }else if(asset.state!="uploaded"||asset.size<=0||asset.size>Limit||
-            !Regex.IsMatch(asset.digest??"",@"\Asha256:[a-fA-F0-9]{64}\z"))return r;
-        r.package=asset;
+            if(sums.Count==1)r.package=new Asset{name=r.AssetName,digest="sha256:"+sums[0].Groups[1].Value};
+        }else{
+            var asset=(r.assets??new Asset[0]).SingleOrDefault(a=>a!=null&&a.name==r.AssetName&&
+                a.browser_download_url==r.AssetUrl(UpdateHost.GitHub));
+            if(asset!=null&&asset.state=="uploaded"&&asset.size>0&&asset.size<=Limit&&
+                Regex.IsMatch(asset.digest??"",@"\Asha256:[a-fA-F0-9]{64}\z"))r.package=asset;
+        }
         return r;
     }
     internal static bool RedirectAllowed(Uri next,UpdateHost host){
         if(next.Scheme!="https"||!next.IsDefaultPort||next.UserInfo!="")return false;
         if(host==UpdateHost.CNB)return next.Host=="asset.cnb.cool";
-        if(host==UpdateHost.Gitee)return next.Host=="gitee.com"||next.Host=="foruda.gitee.com";
         return host==UpdateHost.GitHub&&
             (next.Host=="release-assets.githubusercontent.com"||next.Host=="objects.githubusercontent.com");
     }
@@ -230,11 +228,13 @@ internal sealed class MirrorRelease {
     }
     internal string Download(string folder,CancellationToken cancel,IProgress<int> progress,UpdateHost source=UpdateHost.Auto){
         if(!CanDownload)throw new InvalidDataException();
+        var hosts=DownloadHosts;
+        if(source!=UpdateHost.Auto){
+            if(!hosts.Contains(source))throw new ArgumentOutOfRangeException("source");
+            hosts=new[]{source};
+        }
         using(var zip=new MemoryStream((int)package.size)){
-            // A retry always requests the SAME tag and verifies the ORIGINAL digest.
-            // A manual choice overrides the host, never the release identity or digest.
-            var hosts=source==UpdateHost.Auto
-                ?new[]{UpdateHost.CNB,UpdateHost.GitHub,UpdateHost.Gitee}:new[]{source};
+            // Every attempt keeps the tag and digest from the original version check.
             for(int attempt=0;attempt<hosts.Length;attempt++){
                 var host=hosts[attempt];
                 cancel.ThrowIfCancellationRequested();
@@ -335,7 +335,7 @@ internal sealed class MirrorRelease {
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
     static extern SafeFileHandle CreateFile(string path,uint access,int share,IntPtr security,int creation,int flags,IntPtr template);
     void MarkDownload(string file){
-        MarkDownload(file,AssetUrl(downloadHost==UpdateHost.Auto?(Gitee?UpdateHost.Gitee:UpdateHost.GitHub):downloadHost));
+        MarkDownload(file,AssetUrl(downloadHost==UpdateHost.Auto?DownloadHosts[0]:downloadHost));
     }
     internal static void MarkDownload(string file,string source){
         using(var h=CreateFile(file+":Zone.Identifier",0x40000000,0,IntPtr.Zero,2,0,IntPtr.Zero)){

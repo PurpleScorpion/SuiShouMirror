@@ -1,4 +1,4 @@
-"""Publish Windows packages and their corresponding library sources on all three hosts."""
+"""Publish downloads on CNB and GitHub, and sync release metadata to Gitee."""
 import third_party
 import argparse
 import base64
@@ -14,7 +14,6 @@ import sys
 import tempfile
 import time
 from urllib import request, error, parse
-import uuid
 import zipfile
 
 GH = 'PurpleScorpion/SuiShouMirror'
@@ -42,24 +41,15 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
-def gitee(path, token=None, data=None, mime='application/json'):
-    headers = {'User-Agent': 'SuiShouMirror-Publisher', 'Content-Type': mime}
-    if token:
-        headers['Authorization'] = 'token ' + token
-    if isinstance(data, dict):
-        data = json.dumps(data).encode()
-    req = request.Request(API + path, data=data, headers=headers)
+def gitee(path, token, data=None):
+    # Gitee receives only repository and release metadata. No attachment upload endpoint.
+    require(path in ('', '/releases?per_page=100', '/releases'), 'Unexpected Gitee endpoint.')
+    require(data is None or (path == '/releases' and isinstance(data, dict)), 'Expected release metadata.')
+    headers = {'User-Agent': 'SuiShouMirror-Publisher', 'Content-Type': 'application/json',
+               'Authorization': 'token ' + token}
+    req = request.Request(API + path, data=None if data is None else json.dumps(data).encode(), headers=headers)
     with request.build_opener(NoRedirect).open(req, timeout=100) as response:
         return json.load(response)
-
-
-def upload(release_id, name, data, token):
-    boundary = uuid.uuid4().hex
-    part = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"'
-            '\r\nContent-Type: application/zip\r\n\r\n').encode()
-    form = part + data + f'\r\n--{boundary}--\r\n'.encode()
-    gitee(f'/releases/{release_id}/attach_files', token, form,
-          'multipart/form-data; boundary=' + boundary)
 
 
 def github_release(tag):
@@ -133,8 +123,7 @@ def cnb_release(tag, title, body, packages, token):
             raise
         release = cnb_api('/-/releases', token, dict(tag_name=tag, target_commitish='main',
                           name=title, body=body, draft=False, prerelease=False, make_latest='true'))
-    require(release['tag_name'] == tag and not release.get('draft') and not release.get('prerelease')
-            and all(sha(data) in release['body'].lower() for data in packages.values()),
+    require(same_release(release, tag, title, body),
             'Conflicting CNB release. Existing files were not replaced.')
     for name, data in packages.items():
         if not any(a['name'] == name for a in (release.get('assets') or [])):
@@ -202,6 +191,33 @@ def validate_notices(packaged, app):
     require(notices in app, 'Missing or outdated embedded license notices.')
 
 
+def download_urls(tag, name):
+    suffix = f'/releases/download/{tag}/{name}'
+    return (CNB + '/-' + suffix, 'https://github.com/' + GH + suffix)
+
+
+def download_notes(notes, tag, portable, setup, sources):
+    # Older clients require an attachment on the metadata host. Give them direct links on the release page.
+    require('gitee.com/' + GE.lower() + '/releases/download/' not in notes.lower(),
+            'Gitee is for release notes only. Use the generated download links.')
+    heading = '## 下载 / Downloads'
+    lines = [heading, '']
+    for label, filename in [('安装版 / Installer', setup), ('便携版 / Portable ZIP', portable),
+                            ('第三方源码 / Library sources', sources)]:
+        cnb, github = download_urls(tag, filename)
+        lines.append(f'- {label} · [CNB]({cnb}) · [GitHub]({github})')
+    main, _, extra = notes.partition(heading)
+    return '\n\n'.join(part for part in [main.strip(), '\n'.join(lines), extra.strip()] if part)
+
+
+def validate_readme(text, tag, names):
+    for name in names:
+        for url in download_urls(tag, name):
+            require('(' + url + ')' in text, 'Missing download link: ' + url)
+    require('gitee.com/' + GE.lower() + '/releases/download/' not in text.lower(),
+            'Remove Gitee attachment links from the README.')
+
+
 def prepare_release(args):
     """Validate the exact bytes to upload against the source tree and published checksums."""
     tag = args.tag
@@ -230,6 +246,9 @@ def prepare_release(args):
     title = title.lstrip('# ').strip()
     require(re.search(r'(?<![\w.])' + re.escape(tag) + r'(?![\w.])', title), 'Use the tag in the title.')
     validate_notes(notes)
+    setup_name = f'SuiShouMirror-{tag}-win-x64-setup.exe'
+    source_name = third_party.asset(tag)
+    notes = download_notes(notes, tag, name, setup_name, source_name)
     body = notes.strip() + f'\n\n### SHA-256\n\n- ZIP　{digest.upper()}\n- EXE　{exe_digest.upper()}\n'
     packages = {name: data}
     setup = args.archive.with_name(f'随手投屏 {tag} 安装版.exe')
@@ -245,16 +264,13 @@ def prepare_release(args):
         rows = [row for row in guide.splitlines() if row.startswith(f'| {label} |')]
         require(rows == [f'| {label} | {value.upper()} |'],
                 f'docs/installation.md checksum mismatch: {label} {value.upper()}')
-    packages[f'SuiShouMirror-{tag}-win-x64-setup.exe'] = installer
+    packages[setup_name] = installer
     body += f'- SETUP　{setup_digest.upper()}\n'
-    source_name = third_party.asset(tag)
     sources = (args.archive.parent / source_name).read_bytes()
     third_party.verify(sources, third_party.manifest(tag))
     require(source_name.encode() in app, 'Embedded notices must identify the matching source archive.')
-    require(source_name in notes, 'List the corresponding source archive in the download section.')
     for doc in ('README.md', 'README.en.md'):
-        require((ROOT / doc).read_text(encoding='utf-8').count('/' + source_name + ')') == 3,
-                'Each README must link to the library sources on all three hosts.')
+        validate_readme((ROOT / doc).read_text(encoding='utf-8'), tag, [name, setup_name, source_name])
     source_hash = sha(sources).upper()
     require(guide.splitlines().count('| 第三方源码 ZIP | ' + source_hash + ' |') == 1,
             'Library source checksum mismatch: ' + source_hash)
@@ -277,19 +293,9 @@ def publish(tag, title, body, packages):
     require(run('gh', 'api', 'user', '--jq', '.login') == 'PurpleScorpion', 'Check GitHub account.')
     push(tag, token)
     cnb_release(tag, title, body, packages, cn_token)
-    release = next((r for r in gitee('/releases?per_page=100', token) if r['tag_name'] == tag), None)
-    if not release:
-        release = gitee('/releases', token, dict(tag_name=tag, name=title, body=body,
-                                                 target_commitish='main', prerelease=False))
-    require(not release['prerelease'] and all(d in release['body'].lower() for d in checks.values()), 'Conflicting Gitee release.')
-    for asset, payload in packages.items():
-        if not any(a['name'] == asset for a in (release.get('assets') or [])):
-            upload(release['id'], asset, payload, token)
-        url = 'https://gitee.com/' + GE + '/releases/download/' + tag + '/' + asset
-        with request.urlopen(url, timeout=90) as response:
-            require(sha(response.read(len(payload)+1)) == checks[asset], 'Public Gitee hash mismatch: '+asset)
-    print('Gitee verified', tag, flush=True)
     gh = github_release(tag)
+    if gh:
+        require(same_release(gh, tag, title, body), 'Conflicting GitHub release.')
     with tempfile.TemporaryDirectory() as temp:
         paths = []
         for asset, payload in packages.items():
@@ -304,35 +310,42 @@ def publish(tag, title, body, packages):
             run('gh', 'release', 'create', tag, *paths, '--repo', GH, '--verify-tag',
                 '--latest', '--title', title, '--notes-file', str(text))
         elif paths:
-            require(all(d in gh['body'].lower() for d in checks.values()), 'Conflicting GitHub release.')
             run('gh', 'release', 'upload', tag, *paths, '--repo', GH)
-    for asset, checksum in checks.items():
-        verify_latest(tag, asset, checksum, token)
+    verify_github(tag, title, body, checks)
+    # Announce a new version on Gitee only once both download hosts are ready.
+    publish_gitee_notes(tag, title, body, token)
 
 
-def verify_latest(tag, name, digest, token):
-    # An immediate metadata lookup can return a cached pre-publication 404.
-    # Poll metadata only. Never repeat an upload in response to a stale lookup.
+def same_release(release, tag, title, body):
+    return (release.get('tag_name') == tag and not release.get('draft') and not release.get('prerelease')
+            and release.get('name') == title and
+            (release.get('body') or '').replace('\r\n', '\n').strip() == body.strip())
+
+
+def publish_gitee_notes(tag, title, body, token):
+    release = next((r for r in gitee('/releases?per_page=100', token) if r['tag_name'] == tag), None)
+    if not release:
+        release = gitee('/releases', token, dict(tag_name=tag, name=title, body=body,
+                                                 target_commitish='main', prerelease=False))
+    require(same_release(release, tag, title, body), 'Conflicting Gitee release. Existing files were not changed.')
+    print('Gitee release notes published', tag, flush=True)
+
+
+def verify_github(tag, title, body, checks):
+    # Poll only metadata. Never repeat an upload in response to a stale lookup.
     for delay in (0, 2, 5, 10, 20):
         time.sleep(delay)
         try:
             gh = json.loads(run('gh', 'api', 'repos/'+GH+'/releases/latest'))
-            ge = gitee('/releases/latest', token)
         except (OSError, subprocess.CalledProcessError, ValueError):
             continue
-        if gh.get('tag_name') != tag or ge.get('tag_name') != tag:
+        if not same_release(gh, tag, title, body):
             continue
-        if gh.get('prerelease') or ge.get('prerelease') or gh.get('draft'):
-            continue
-        if not any(a['name'] == name for a in ge.get('assets') or []):
-            continue
-        if not any(a['name'] == name and a.get('state') == 'uploaded' and
-                   a.get('digest') == 'sha256:'+digest for a in gh.get('assets') or []):
-            continue
-        require(digest in ge['body'].lower(), 'Check Gitee release checksum.')
-        print('GitHub + Gitee verified', tag, digest)
-        return
-    raise SystemExit('Latest release metadata not confirmed. Check all hosts and retry with the same ZIP.')
+        uploaded = {a['name']: a.get('digest') for a in gh.get('assets') or [] if a.get('state') == 'uploaded'}
+        if all(uploaded.get(name) == 'sha256:' + digest for name, digest in checks.items()):
+            print('GitHub verified', tag, flush=True)
+            return
+    raise SystemExit('GitHub latest release not confirmed. Retry with the same artifacts.')
 
 
 if __name__ == '__main__':

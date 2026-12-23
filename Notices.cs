@@ -22,9 +22,9 @@ internal partial class Wizard {
         internal NoticePage(Window dialog,Action<string> open){
             links=(StackPanel)dialog.FindName("LibraryLinks");
             links.Children.Add(Txt(L.T("Ui.Notices.Download"),13,"316059",true));
-            string tail="/releases/download/"+DisplayVersion+"/SuiShouMirror-"+DisplayVersion+"-third-party-sources.zip";
-            foreach(var host in new[]{"GitHub","CNB","Gitee"}){
-                string url=(host=="CNB"?MirrorRelease.CNBRepo+"/-":host=="Gitee"?MirrorRelease.GiteeRepo:MirrorRelease.GitHubRepo)+tail;
+            string tail=DisplayVersion+"/SuiShouMirror-"+DisplayVersion+"-third-party-sources.zip";
+            foreach(var host in MirrorRelease.DownloadHosts){
+                string url=MirrorRelease.DownloadRoot(host)+tail;
                 var link=Btn(host+" ↗",delegate{
                     try{open(url);}
                     catch(System.ComponentModel.Win32Exception){new AppPrompt(PromptKind.Error,L.T("Ui.Home.CouldntOpenTheBrowserVisit")+url).Show(dialog);}

@@ -224,8 +224,8 @@ internal partial class Wizard {
                 if(urls!=null){
                     foreach(Button link in panel.Children.OfType<Button>())LocaleClick(link);
                     string tail="/releases/download/"+DisplayVersion+"/SuiShouMirror-"+DisplayVersion+"-third-party-sources.zip";
-                    Assert(urls.SequenceEqual(new[]{MirrorRelease.GitHubRepo+tail,MirrorRelease.CNBRepo+"/-"+tail,MirrorRelease.GiteeRepo+tail}),
-                        "three source links match the version and hosting sites");
+                    Assert(urls.SequenceEqual(new[]{MirrorRelease.CNBRepo+"/-"+tail,MirrorRelease.GitHubRepo+tail}),
+                        "only CNB and GitHub offer library source downloads for this version");
                 }
                 InspectLocale(help,"notice-sources");
             }

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Diagnostics;
 using System.Reflection;
 using System.Threading;
@@ -142,7 +143,9 @@ internal partial class Wizard {
         var panel=new StackPanel{Margin=new Thickness(0,16,0,0)};
         string label=download?L.T("Ui.UpdatePanel.DownloadFrom"):L.T("Ui.UpdatePanel.CheckOn");
         panel.Children.Add(Txt(label,14,"154B44",true));
-        var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=download?4:3,Rows=1};
+        var hosts=download?MirrorRelease.DownloadHosts:new[]{UpdateHost.GitHub,UpdateHost.Gitee};
+        var choices=new[]{UpdateHost.Auto}.Concat(hosts).ToArray();
+        var row=new System.Windows.Controls.Primitives.UniformGrid{Columns=choices.Length,Rows=1};
         var track=Box(row,"EDF4F2",4);track.Margin=new Thickness(0,7,0,0);
         panel.Children.Add(track);
         var hint=Txt("",13,"4D6E69");hint.TextWrapping=TextWrapping.Wrap;
@@ -156,14 +159,12 @@ internal partial class Wizard {
                 System.Windows.Automation.AutomationProperties.SetName(button,label+" "+button.Content+(active?L.T("Ui.UpdatePanel.Selected"):""));
             }
             if(selectedHost==UpdateHost.Auto){
-                hint.Text=download?L.T("Ui.UpdatePanel.TryCNBFirstThenGitHubAnd"):L.T("Ui.UpdatePanel.CheckGitHubFirstTryGiteeIf");
+                hint.Text=download?L.T("Ui.UpdatePanel.TryCNBThenGitHub"):L.T("Ui.UpdatePanel.CheckGitHubFirstTryGiteeIf");
             }else{
                 hint.Text=download?L.F("Ui.UpdatePanel.DownloadOnlyFromAndVerifyIt",selectedHost,update.tag_name,update.Source):
                     L.F("Ui.UpdatePanel.CheckOnlyThisTimeStartupChecks",selectedHost);
             }
         };
-        var choices=download?new[]{UpdateHost.Auto,UpdateHost.CNB,UpdateHost.GitHub,UpdateHost.Gitee}
-            :new[]{UpdateHost.Auto,UpdateHost.GitHub,UpdateHost.Gitee};
         foreach(UpdateHost host in choices){
             var b=Btn(host==UpdateHost.Auto?L.T("Ui.UpdatePanel.Auto"):host.ToString(),()=>{
                 if(download)downloadHost=host;else checkHost=host;
@@ -217,7 +218,7 @@ internal partial class Wizard {
             button(L.T("Ui.UpdatePanel.InstallLater"),()=>updateDialog.Close(),false);
             button(L.T("Ui.UpdatePanel.InstallAndRestart"),SwitchVersion,true);
         }else if(ready){
-            info(L.F("Ui.UpdatePanel.DownloadFromVerifiedWithSHA256",update.DownloadSource??update.Source),"08695F");
+            info(L.F("Ui.UpdatePanel.DownloadFromVerifiedWithSHA256",update.DownloadSource??MirrorRelease.DownloadHosts[0].ToString()),"08695F");
             info(downloaded,"435F61");
             button(L.T("Ui.UpdatePanel.OpenFolder"),ShowDownload,false);
             button(L.T("Ui.UpdatePanel.QuitAndStartNewVersion"),SwitchVersion,true);
@@ -263,7 +264,7 @@ internal partial class Wizard {
         return card;
     }
     string ProgressText(){
-        string host=downloadHost==UpdateHost.Auto?(update.DownloadSource??"CNB"):downloadHost.ToString();
+        string host=downloadHost==UpdateHost.Auto?(update.DownloadSource??MirrorRelease.DownloadHosts[0].ToString()):downloadHost.ToString();
         return downloadedPercent>=98?L.T("Ui.UpdatePanel.DownloadCompleteVerifyingSHA256"):downloadedPercent==0?L.F("Ui.UpdatePanel.ConnectingTo",host):host+L.T("Ui.UpdatePanel.Downloading2")+downloadedPercent+"%";
     }
     async void StartDownload(){

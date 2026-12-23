@@ -6,24 +6,24 @@ Mirror and control Android phones from Windows over your local network. Use your
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.20.4](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.4)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.20.5](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.5)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-**New in v1.20.4** · [ADB setup](#first-time-adb-setup) tries Google’s China server first and switches to the global server if needed. Download ADB during installation or at first launch, or import a ZIP offline. To prepare another PC, select **Help → Connect → Save offline ADB ZIP**.
+**New in v1.20.5** · Check for updates on GitHub or Gitee. Download the installer, portable ZIP and library sources from CNB or GitHub. Automatic downloads try CNB first, then GitHub.
 
-## Download v1.20.4
+## Download v1.20.5
 
-| Edition | Best for | GitHub | CNB | Gitee |
-| --- | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.4/SuiShouMirror-v1.20.4-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.4/SuiShouMirror-v1.20.4-win-x64-setup.exe) | [Setup](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.4/SuiShouMirror-v1.20.4-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.4/SuiShouMirror-v1.20.4-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.4/SuiShouMirror-v1.20.4-win-x64.zip) | [ZIP](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.4/SuiShouMirror-v1.20.4-win-x64.zip) |
-| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.4/SuiShouMirror-v1.20.4-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.4/SuiShouMirror-v1.20.4-third-party-sources.zip) | [Sources](https://gitee.com/fishsweet/SuiShouMirror/releases/download/v1.20.4/SuiShouMirror-v1.20.4-third-party-sources.zip) |
+| Edition | Best for | GitHub | CNB |
+| --- | --- | --- | --- |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.5/SuiShouMirror-v1.20.5-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.5/SuiShouMirror-v1.20.5-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.5/SuiShouMirror-v1.20.5-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.5/SuiShouMirror-v1.20.5-win-x64.zip) |
+| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.5/SuiShouMirror-v1.20.5-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.5/SuiShouMirror-v1.20.5-third-party-sources.zip) |
 
-Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. Gitee may require sign-in for large files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
+Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
 SuiShouMirror uses FFmpeg 9.1 and libusb 1.0.30 under LGPL 2.1 or later. The third download row provides their corresponding sources. See [build and replacement instructions](docs/third-party-sources.md). Only the installer or portable ZIP is needed to run the app.
 
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.20.4.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.20.5.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -130,12 +130,13 @@ The app protects unfinished jobs and up to 100 recent completed records per phon
 
 **Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot uses v1.20.5 as an example.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot uses v1.20.6 as an example.
 
-![SuiShouMirror v1.20.4 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.20.5 showing English release notes and download sources](docs/screenshots/en/download.png)
 
-- **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB, GitHub and Gitee in that order. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
+- **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB first and switch to GitHub if needed. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
 - By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
+- **Upgrading from v1.20.4 or earlier** · If checking on Gitee shows an update without an **Update now** button, check again on GitHub or use the download links above.
 - **Installed copies** from v1.16.0 onward upgrade in place. Choose **Install and restart** when ready. If initialization fails, the updater tries to reopen the previous version. **Portable copies** keep the original executable and settings. Existing shortcuts still point to the old file.
 - **Help → Config folder** opens the folder for backup. Installed copies default to the program folder. Portable copies use `%LOCALAPPDATA%\SuiShouMirror`. A first installation in an empty folder can copy the portable settings. The two copies then store their preferences independently.
 - Use **Help → Settings & cleanup → Change location** to move settings. The original files remain available. **Help → Clean up** lists old builds and packages. Only files you select and confirm go to the Recycle Bin.
@@ -178,9 +179,9 @@ These checks use simulated devices. The language check validates [Chinese](langu
 
 Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
 
-![Open-source licenses and third-party notices in SuiShouMirror v1.20.4](docs/screenshots/en/licenses.png)
+![Open-source licenses and third-party notices in SuiShouMirror v1.20.5](docs/screenshots/en/licenses.png)
 
-Choose **Library sources** to download the version-matched code from GitHub, CNB or Gitee. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
+Choose **Library sources** to download the version-matched code from CNB or GitHub. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
 
 ![Library source downloads and optional DLL replacement](docs/screenshots/en/sources.png)
 

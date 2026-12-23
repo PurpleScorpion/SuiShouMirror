@@ -9,13 +9,12 @@ FFmpeg and libusb are used under the GNU Lesser General Public License
 version 2.1 or later. See the sections below for copyright, license texts,
 source code access and replacement instructions.
 
-Download SuiShouMirror-v1.20.4-third-party-sources.zip from the same
-v1.20.4 release as your installer or portable ZIP. This contains complete
+Download SuiShouMirror-v1.20.5-third-party-sources.zip from the same
+v1.20.5 release as your installer or portable ZIP. This contains complete
 upstream FFmpeg and libusb source archives, dav1d, zlib and library
 build scripts. No local changes were made to these libraries.
-https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.4
-https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases
-https://gitee.com/fishsweet/SuiShouMirror/releases
+https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.5
+https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/tag/v1.20.5
 
 To run compatible modified DLLs, exit via the system tray and launch the
 main EXE with --use-local-libraries. Exit once more and replace any of
