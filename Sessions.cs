@@ -9,6 +9,17 @@ using System.Windows.Forms;
 internal partial class Wizard {
     sealed class Projection {
         public GameInput Game;
+        public Phone Device;
+        public PhoneTask Detached;
+        public int DisplayId,EmptySamples;
+        public bool Returning,CheckingEmpty;
+        public IntPtr Video;
+        public MirrorWindow Frame;
+        public bool Protected;
+        public long ProtectedAt;
+        public bool Navigating;
+        public bool Independent {get{return Detached!=null;}}
+        public string Key {get{return Independent?PhoneId+"#"+Detached.Package:PhoneId;}}
         public Process Client;
         public string Address,PhoneId,Label,Extra;
         public bool RefreshTitle;
@@ -26,10 +37,10 @@ internal partial class Wizard {
     Projection SessionFor(Phone p){
         if(p==null)return null;
         Projection s;
-        if(sessions.TryGetValue(p.Id,out s))return s.Client.HasExited?null:s;
+        if(sessions.TryGetValue(p.Id,out s))return s.Client.HasExited||s.Returning?null:s;
         // mDNS may become available after a window was launched by IP.
         var ep=Bridge.Address(p,snapshot);
-        return ep==null?null:sessions.Values.FirstOrDefault(x=>x.Address==ep&&!x.Client.HasExited);
+        return ep==null?null:sessions.Values.FirstOrDefault(x=>!x.Independent&&!x.Returning&&x.Address==ep&&!x.Client.HasExited);
     }
     string ProjectionSuffix(Phone device){
         return snapshot.Phones.Count(p=>Model(p)==Model(device))>1?" · "+DeviceAddress(device):"";
@@ -46,30 +57,42 @@ internal partial class Wizard {
         var handle=ProjectionHandle(s);
         if(handle==IntPtr.Zero)handle=hidden.FirstOrDefault(p=>p.Value==s.Client.Id&&Belongs(p.Key,s.Client.Id)).Key;
         if(handle==IntPtr.Zero){s.RefreshTitle=s.WaitingForWindow;return;}
-        string title=L.T(s.Control?"Ui.Wizard.MirrorControl":"Ui.Wizard.PhoneMirrorViewOnly");
+        string title=s.Independent?s.Detached.Caption:L.T(s.Control?"Ui.Wizard.MirrorControl":"Ui.Wizard.PhoneMirrorViewOnly");
+        if(s.Independent&&s.Protected)title=L.F("Ui.Guard.Window",title);
         string model=string.IsNullOrEmpty(s.Label)?L.T("Ui.Home.AndroidPhone"):s.Label;
+        if(s.Frame!=null)s.Frame.SetTitle(title,model+s.Extra);
         UIntPtr result;
         SendTitle(handle,0x000C,IntPtr.Zero,title+" · "+model+s.Extra,0x0003,100,out result);
         s.RefreshTitle=false;
     }
-    void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback){
-        var s=new Projection{Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
+    void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback,PhoneTask separate=null,int display=0){
+        var s=new Projection{Device=p,Detached=separate,DisplayId=display,Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
             Label=DeviceLabel(p),Extra=ProjectionSuffix(p),Virtual=useVirtual,Local=localCursor,Scale=Scale};
-        sessions.Add(p.Id,s);
-        if(control)ListenForScreenPower(s);
+        sessions.Add(s.Key,s);
+        if(control&&!s.Independent)ListenForScreenPower(s);
         ApplyWindowOptions(s);
-        p.Info.ScreenSeen=true;
+        if(!s.Independent)p.Info.ScreenSeen=true;
         watch.Start();ModeBar();UpdateCards();
+        if(s.Returning)throw new InvalidOperationException(L.T("Ui.Nav.Unavailable"));
     }
     [DllImport("user32.dll",EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd,int index);
     static bool IsPinned(IntPtr h){return h!=IntPtr.Zero&&(GetWindowLong(h,-20)&8)!=0;}
     readonly HashSet<string> pinnedPhones=new HashSet<string>();
 
+    // A scrcpy child is no longer a process main window. The child remains
+    // the target for device commands, the frame for all desktop operations.
     static IntPtr ProjectionHandle(Projection s){
         if(s==null||s.Client.HasExited)return IntPtr.Zero;
+        if(s.Video!=IntPtr.Zero)return Belongs(s.Video,s.Client.Id)?s.Video:IntPtr.Zero;
         s.Client.Refresh();
         var h=s.Client.MainWindowHandle;
         return Belongs(h,s.Client.Id)?h:IntPtr.Zero;
+    }
+    static IntPtr FrameHandle(Projection s){
+        if(s==null||s.Client.HasExited)return IntPtr.Zero;
+        if(s.Frame==null)return ProjectionHandle(s);
+        var h=s.Frame.Handle;
+        return Belongs(h,LocalPid)?h:IntPtr.Zero;
     }
     static bool PinWindow(IntPtr h,bool pin){
         if(h==IntPtr.Zero)return false;
@@ -78,27 +101,43 @@ internal partial class Wizard {
     }
     void ApplyWindowOptions(Projection s){
         var h=ProjectionHandle(s);
-        if(h==IntPtr.Zero)return; // A slow client may still be creating its window.
+        if(h==IntPtr.Zero||s.Returning)return;
+        s.Video=h;
         s.WaitingForWindow=false;
-        if(s.RefreshTitle)RefreshProjectionTitle(s);
-        if(pinnedPhones.Contains(s.PhoneId)&&!PinWindow(h,true)){
+        AttachFrame(s,h);
+        if(s.Returning)return;
+        RefreshProjectionTitle(s);
+        if(!s.Independent&&pinnedPhones.Contains(s.PhoneId)&&!PinWindow(FrameHandle(s),true)){
             pinnedPhones.Remove(s.PhoneId);
             Note(L.T("Ui.Sessions.CouldntPinThisWindowSelectKeep"));
         }
+        if(s.Frame!=null)s.Frame.RefreshPin();
     }
     void TogglePin(){
         if(selected==null||selected.Info.Blocked)return;
         var s=SessionFor(selected);
-        string id=s==null?selected.Id:s.PhoneId;
+        SetPin(s,selected.Id);
+    }
+    void SetPin(Projection s,string deviceId){
+        if(s!=null&&(!CurrentSession(s)||s.Returning))return;
+        string id=s==null?deviceId:s.PhoneId;
+        if(s!=null&&s.Independent){
+            var h=FrameHandle(s);
+            if(!PinWindow(h,!IsPinned(h)))Note(L.T("Ui.Sessions.CouldntPinThisWindowSelectKeep"));
+            if(s.Frame!=null)s.Frame.RefreshPin();
+            return;
+        }
         bool pin=!pinnedPhones.Contains(id);
-        if(s!=null&&!PinWindow(ProjectionHandle(s),pin)){
+        if(s!=null&&!PinWindow(FrameHandle(s),pin)){
             Note(L.T("Ui.Sessions.WaitForTheMirrorWindowTo"));return;
         }
         if(pin)pinnedPhones.Add(id);else pinnedPhones.Remove(id);
+        if(s!=null&&s.Frame!=null)s.Frame.RefreshPin();
         UpdateWindowControls();
         Note(!pin?L.T("Ui.Sessions.ThisPhonesWindowIsNoLonger"):s==null?L.T("Ui.Sessions.ThisPhonesNextMirrorWindowWill"):L.T("Ui.Sessions.PinnedForGamesUseBorderlessWindowed"),false);
     }
     void UpdateWindowControls(){
+        SyncTools();
         var s=SessionFor(selected);
         Find<System.Windows.Controls.TextBlock>("GameText").Text=s!=null&&s.Game!=null?L.T("Ui.Sessions.MappingOn"):L.T("Ui.Wizard.KeyMapping");
         UpdateScreenSwitch(s);
@@ -112,7 +151,8 @@ internal partial class Wizard {
         pin.ToolTip=pinned?L.T("Ui.Sessions.UnpinThisPhonesMirrorWindow"):L.T("Ui.Sessions.KeepThisPhonesWindowAboveOther");
     }
     void PruneSessions(){
-        foreach(var session in sessions.Values.Where(s=>s.WaitingForWindow)){
+        PruneAudio();
+        foreach(var session in sessions.Values.Where(s=>s.WaitingForWindow&&!s.Returning).ToArray()){
             ApplyWindowOptions(session);
             if(!session.WaitingForWindow)UpdateWindowControls();
         }
@@ -120,12 +160,13 @@ internal partial class Wizard {
         if(ended.Length==0)return;
         foreach(var pair in ended){
             EndGame(pair.Value);
+            ReleaseFrame(pair.Value);
             sessions.Remove(pair.Key);
             var proc=pair.Value.Client;
             foreach(var h in hidden.Where(kv=>kv.Value==proc.Id).Select(kv=>kv.Key).ToArray())hidden.Remove(h);
             proc.Dispose();
         }
-        if(sessions.Count==0)watch.Stop();
+        if(sessions.Count==0&&audio.Count==0)watch.Stop();
         if(page!=3)return;
         ModeBar();UpdateCards();
         if(busy||selected==null||selected.Info.Blocked)return;
@@ -141,23 +182,16 @@ internal partial class Wizard {
 
     // Keep the current client aspect ratio and account for each window's non-client frame.
     bool TileWindows(Rectangle area){
-        var windows=new List<IntPtr>();
-        foreach(var p in snapshot.Phones){
-            var s=SessionFor(p);
-            if(s==null)continue;
-            s.Client.Refresh();
-            var h=s.Client.MainWindowHandle;
-            if(Belongs(h,s.Client.Id))windows.Add(h);
-        }
+        var windows=snapshot.Phones.Select(SessionFor).Where(s=>s!=null&&FrameHandle(s)!=IntPtr.Zero).Distinct().ToList();
         if(windows.Count<2||concealed)return false;
         int cols=Math.Min(windows.Count,Math.Max(2,area.Width/320));
         int rows=(windows.Count+cols-1)/cols;
         int cw=area.Width/cols,ch=area.Height/rows;
         for(int i=0;i<windows.Count;i++){
-            var h=windows[i];
+            var s=windows[i];var h=FrameHandle(s);
             if(IsIconic(h)||IsZoomed(h))ShowWindow(h,9);
             Bounds outer,inner;
-            if(!GetWindowRect(h,out outer)||!GetClientRect(h,out inner)||inner.Right<=0||inner.Bottom<=0)return false;
+            if(!GetWindowRect(h,out outer)||!GetClientRect(ProjectionHandle(s),out inner)||inner.Right<=0||inner.Bottom<=0)return false;
             int dx=outer.Right-outer.Left-inner.Right,dy=outer.Bottom-outer.Top-inner.Bottom;
             double scale=Math.Min((cw-dx-8.0)/inner.Right,(ch-dy-12.0)/inner.Bottom);
             if(scale<=0)return false;

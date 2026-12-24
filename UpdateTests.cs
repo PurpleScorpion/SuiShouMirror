@@ -348,9 +348,9 @@ internal partial class Wizard {
         Action onIdle=delegate{
             var help=w.win.OwnedWindows.OfType<Window>().Single();
             var topics=(StackPanel)help.FindName("Topics");
-            Assert(topics.Children.Count==9&&help.WindowStyle==WindowStyle.None,"custom help window");
+            Assert(topics.Children.Count==10&&help.WindowStyle==WindowStyle.None,"custom help window");
             var list=(ScrollViewer)help.FindName("TopicList");
-            Assert(list.ScrollableHeight==0&&((TextBlock)help.FindName("HelpHotkey")).Text=="Alt+Q","all help topics and current key visible");
+            Assert(list.ScrollableHeight==0&&((TextBlock)help.FindName("HelpHotkey")).Text=="Alt+Q · F11","all help topics and current key visible");
             Assert(((Button)help.FindName("HelpFolder")).IsVisible&&((Button)help.FindName("HelpCleanup")).IsVisible,"configuration and cleanup shortcuts always available");
             var saveAdb=(Button)help.FindName("HelpAdb");
             bool openedExport=false;
@@ -368,7 +368,7 @@ internal partial class Wizard {
                 help.UpdateLayout();
                 var scroll=(ScrollViewer)help.FindName("TopicScroll");
                 Assert(saveAdb.IsVisible==(index==0),"ADB export belongs to connection help only "+index);
-                if(index==6)Assert(PanelButton(help,"更改位置")!=null,"configuration location editable in help");
+                if(index==7)Assert(PanelButton(help,"更改位置")!=null,"configuration location editable in help");
                 Save((FrameworkElement)help.Content,"help-"+index++);
                 Assert(((TextBlock)help.FindName("TopicTitle")).Text==System.Windows.Automation.AutomationProperties.GetName(item)
                     &&scroll.ScrollableWidth==0&&scroll.ScrollableHeight==0,"help topic fits "+index+" overflow "+scroll.ScrollableHeight);
@@ -405,7 +405,7 @@ internal partial class Wizard {
                 ((Button)help.FindName(action)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
                     var target=w.win.OwnedWindows.OfType<Window>().Single();
-                    opened=action=="HelpBoss"?target.Title.Contains("老板键"):
+                    opened=action=="HelpBoss"?target.Title.Contains("快捷键设置")&&target.FindName("ImmersiveField")!=null&&target.FindName("DefaultKeys")!=null:
                         target.Title==L.T("Ui.Adb.Confirm")&&((TextBlock)target.FindName("Detail")).Text.Contains("adb.exe")&&
                         ((Button)target.FindName("Accept")).Content.ToString()==L.T("Ui.Adb.RemoveExit");
                     if(action=="HelpUninstall")Save((FrameworkElement)target.Content,"remove-adb-prompt");

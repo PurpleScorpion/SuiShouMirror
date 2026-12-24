@@ -151,7 +151,7 @@
      </Border>
      <Grid Grid.Row="1" Margin="0,0,0,2">
       <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <Viewbox Width="43" Height="81" HorizontalAlignment="Left">
+      <Viewbox Width="39" Height="70" HorizontalAlignment="Left">
        <Canvas Width="50" Height="96">
         <Rectangle Width="50" Height="96" RadiusX="10" RadiusY="10" Fill="#122F39" Stroke="{Binding Frame}" StrokeThickness="1.6"/>
         <Canvas Canvas.Left="3" Canvas.Top="3" Width="44" Height="90" Clip="M7 0 H37 Q44 0 44 7 V83 Q44 90 37 90 H7 Q0 90 0 83 V7 Q0 0 7 0Z" Background="{Binding Sky}">
@@ -217,9 +217,9 @@
  </StackPanel></Viewbox>
 </Grid>
 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Name="HomeScroll">
-<StackPanel Margin="32,5,32,4" MaxWidth="1080">
+<StackPanel Margin="32,5,32,1" MaxWidth="1080">
  <Grid Name="MultiHome" Visibility="Collapsed">
-  <Grid.RowDefinitions><RowDefinition Height="41"/><RowDefinition Height="176"/></Grid.RowDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="37"/><RowDefinition Height="161"/></Grid.RowDefinitions>
   <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Height="33">
    <TextBlock Text="{DynamicResource Ui.Wizard.MyDevices}" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
    <TextBlock Name="DeviceCount" Margin="14,2,0,0" FontSize="14" Foreground="#416963" VerticalAlignment="Center"/>
@@ -238,7 +238,7 @@
   </StackPanel>
   <UniformGrid Name="PhoneCards" Grid.Row="1" Rows="1" Margin="-6,0"/>
  </Grid>
- <Border Name="SingleHome" CornerRadius="21" Height="202" ClipToBounds="True">
+ <Border Name="SingleHome" CornerRadius="21" Height="180" ClipToBounds="True">
   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.72">
    <GradientStop Color="#103638" Offset="0"/><GradientStop Color="#0B5552" Offset=".66"/><GradientStop Color="#19887B" Offset="1"/>
   </LinearGradientBrush></Border.Background>
@@ -305,7 +305,7 @@
 </Viewbox></Grid>
   </Grid>
  </Border>
- <Grid Margin="0,11,0,9">
+ <Grid Margin="0,7,0,6">
  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
  <TextBlock Text="{DynamicResource Ui.Wizard.Mirroring}" FontWeight="Bold" FontSize="19" VerticalAlignment="Center"/>
  <TextBlock Grid.Column="1" HorizontalAlignment="Left" Name="TargetPhone" FontSize="14" Foreground="#086B60" FontWeight="SemiBold" Margin="13,2,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
@@ -357,7 +357,7 @@
  </Button>
  </StackPanel>
  </Grid>
- <UniformGrid Rows="1" Columns="2" Height="84" Name="Modes">
+ <UniformGrid Rows="1" Columns="2" Height="76" Name="Modes">
   <Button Name="Cast" Style="{StaticResource Mode}" Margin="0,0,6,0" AutomationProperties.Name="{DynamicResource Ui.Wizard.MirrorControl}">
    <Grid Margin="18,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -385,7 +385,38 @@
    </Grid>
   </Button>
  </UniformGrid>
- <Grid Margin="0,10,0,6" Height="29">
+ <Border Name="ProjectionTools" Margin="0,9,0,0" Padding="11,5,6,5" Background="#E8F3EF" CornerRadius="12">
+  <Grid Height="34">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Path Data="M4 1 H12 Q14 1 14 3 V17 Q14 19 12 19 H4 Q2 19 2 17 V3 Q2 1 4 1 Z M6.5 16 H9.5" Stroke="#4C7870" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+    <TextBlock Text="{DynamicResource Ui.Dock.Active}" Foreground="#476D65" FontSize="13" VerticalAlignment="Center" Margin="7,0,10,0"/>
+    <Border Background="#B5D7CE" Margin="0,2,10,2" Width="1"/>
+   </StackPanel>
+   <Grid Grid.Column="1" Margin="0,0,9,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBlock Name="CurrentApp" Foreground="#163C36" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <TextBlock Grid.Column="1" Name="DetachReason" FontSize="12" Foreground="#6D5040" VerticalAlignment="Center"/>
+   </Grid>
+   <StackPanel Grid.Column="2" Orientation="Horizontal">
+    <Button Name="DetachTask" MinHeight="32" Padding="12,4" FontSize="13" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="220">
+     <StackPanel Orientation="Horizontal">
+      <Path Data="M10 2 H16 V8 M16 2 L8 10 M6 4 H3 Q1 4 1 6 V15 Q1 17 3 17 H12 Q14 17 14 15 V12" Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
+      <TextBlock Text="{DynamicResource Ui.Dock.Detach}" VerticalAlignment="Center"/>
+     </StackPanel>
+    </Button>
+    <Border Background="#C6DFD7" Margin="12,6" Width="1"/>
+    <Button Name="SoundButton" Background="#FFFFFF" Foreground="#145D53" MinHeight="32" FontSize="13" Padding="11,4" ToolTip="{DynamicResource Ui.Sound.Hint}" ToolTipService.ShowOnDisabled="True">
+     <StackPanel Orientation="Horizontal">
+      <Path Data="M1 6 H5 L10 2 V16 L5 12 H1 Z M13 6 Q16 9 13 12 M16 3 Q22 9 16 15" Stroke="#08796B" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
+      <TextBlock Name="SoundState" VerticalAlignment="Center"/>
+      <Path Data="M0 0 L4 4 L8 0" Stroke="#397E73" StrokeThickness="1.5" VerticalAlignment="Center" Margin="7,0,0,0"/>
+     </StackPanel>
+    </Button>
+   </StackPanel>
+  </Grid>
+ </Border>
+ <Grid Margin="0,6,0,5" Height="29">
   <TextBlock Text="{DynamicResource Ui.Wizard.QuickLaunch}" FontSize="16" FontWeight="SemiBold" Foreground="#294C49" VerticalAlignment="Center"/>
   <Button Name="RetryApps" HorizontalAlignment="Right" Background="Transparent" Foreground="#086E61" FontSize="13" Padding="6,2" MinHeight="28" ToolTip="{DynamicResource Ui.Wizard.CheckWhichAppsAreInstalledOn}">
    <StackPanel Orientation="Horizontal">
@@ -394,7 +425,7 @@
    </StackPanel>
   </Button>
  </Grid>
- <UniformGrid Name="AppRow" Rows="1" Columns="5" Margin="-4,0" Height="66">
+ <UniformGrid Name="AppRow" Rows="1" Columns="5" Margin="-4,0" Height="62">
   <Button Name="Novel" Style="{StaticResource Mode}" Margin="4,0">
    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,5,0">
     <StackPanel Orientation="Horizontal">
@@ -451,12 +482,12 @@
    </Viewbox>
   </Button>
  </UniformGrid>
- <TextBlock Name="HomeMessage" FontSize="14" Foreground="#45625F" Margin="0,9,0,1" LineHeight="22" AutomationProperties.LiveSetting="Polite"/>
+ <TextBlock Name="HomeMessage" FontSize="14" Foreground="#45625F" Margin="0,6,0,1" LineHeight="22" AutomationProperties.LiveSetting="Polite"/>
 </StackPanel>
 </ScrollViewer>
-<StackPanel Grid.Row="2" Margin="32,4,32,10">
+<StackPanel Grid.Row="2" Margin="32,3,32,8">
  <ProgressBar Name="HomeProgress" IsIndeterminate="True" Height="3" Visibility="Hidden" Foreground="#078877" Background="#D8E9E6"/>
- <Border BorderBrush="#DAE7E3" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+ <Border BorderBrush="#DAE7E3" BorderThickness="0,1,0,0" Padding="0,8,0,0">
  <Grid Name="HomeFooter">
   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
   <TextBlock Name="TrayHint" Margin="0,0,14,0" FontSize="13" Foreground="#52716C" VerticalAlignment="Center" Text="{DynamicResource Ui.Wizard.CloseToTrayRightClickThe}"/>

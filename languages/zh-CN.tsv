@@ -299,23 +299,13 @@ Ui.Tray.NotSet	未设置
 Ui.Tray.HideWindows	隐藏窗口
 Ui.Tray.OpenApp	打开随手投屏
 Ui.Tray.CheckForUpdates	检查更新…
-Ui.Tray.SetHideShortcut	设置老板键…
+Ui.Tray.SetHideShortcut	快捷键设置…
 Ui.Tray.QuitApp	退出随手投屏
 Ui.Tray.AppHideShortcut	随手投屏  ·  老板键\s
 Ui.Tray.RestoreWindows	恢复窗口
-Ui.Tray.AppHideShortcut2	随手投屏  ·  老板键
+Ui.Tray.AppHideShortcut2	随手投屏  ·  快捷键设置
 Ui.Tray.HideShortcut	老板键
-Ui.Tray.PressOnceToHideTheApp	按一次隐藏随手投屏和投屏画面，再按一次恢复。主窗口已收进托盘时，只切换投屏画面。
-Ui.Tray.PressANewKeyCombination	按下新的组合键
-Ui.Tray.ClickTheBoxAbovePressCtrl	点击上框，按下 Ctrl 或 Alt 加字母、数字或 F1–F11，也可加 Shift。全局快捷键会占用其他应用的同名按键，例如浏览器的 Alt+D。
-Ui.Tray.ThePreviousShortcutIsInUse	原快捷键已被占用，请换一组。
-Ui.Tray.ClosingTheMainWindowSendsIt	关闭主窗口会收进托盘。右键托盘图标可退出。
-Ui.Tray.ShortcutActive	当前快捷键已生效。
-Ui.Tray.UseCtrlOrAltWithA	请使用 Ctrl 或 Alt 搭配字母、数字或功能键。
-Ui.Tray.ChangesTakeEffectWhenYouSave	保存后立即生效。
-Ui.Tray.ShortcutInUseTheOldSetting	组合键已被占用，原设置已保留。请换一组。
-Ui.Tray.CouldntSaveChangesThePreviousShortcut	未能保存设置，原快捷键仍然有效。
-Ui.Tray.DisableShortcut	停用老板键
+Ui.Tray.CouldntSaveChangesThePreviousShortcut	无法保存设置，原快捷键已保留。请检查配置文件夹的写入权限。
 Ui.Tray.Cancel	取消
 Ui.Tray.Save	保存
 Ui.Mouse.Mapping	映射 ·\s
@@ -363,7 +353,6 @@ Ui.Mouse.IfTapsDontWorkOrMiss	若点击无响应或横屏定位不准，可改�
 Ui.Mouse.ClickTheMirrorToCaptureThe	点击投屏窗口捕获鼠标，轻按左 Alt 释放。拖动滑块或输入 DPI 调节速度。
 Ui.Help.AppHelp	随手投屏 · 使用帮助
 Ui.Help.Close	关闭
-Ui.Help.HideShortcut	老板键设置
 Ui.Help.CheckForUpdates	检查更新
 Ui.Help.OpenConfigFolder	打开配置文件夹
 Ui.Help.OpenTheConfigFolderChangeIts	打开配置文件夹，在「配置与清理」更改位置
@@ -380,10 +369,10 @@ Ui.Help.PairWithTheScannerInWireless	用无线调试里的扫码入口配对
 Ui.Help.OnThePhoneTapPairDevice	在手机的「无线调试」页面点「扫描二维码配对设备」，对准电脑上的二维码。系统相机、微信扫一扫都无法完成配对。
 Ui.Help.Mirroring	投屏操作
 Ui.Help.OpenFilesToDragFilesAnd	无需投屏，点「文件管理」可在两栏间或与资源管理器互拖文件和文件夹。断线后连接原手机可自动续传。手动暂停后，在「传输列表」点「继续」。
-Ui.Help.MirrorControlSupportsClickingDraggingAnd	「手机投屏」支持点击、拖动和滚轮滑动。「仅看画面」只显示屏幕。默认使用本地光标，鼠标可直接移出窗口。
-Ui.Help.TheAppOnlyChecksForFanqie	只检测番茄小说、抖音、红果短剧、哔哩哔哩和原神。点已安装的应用即可打开，原神优先国服。安装后可点「重新检测」。
+Ui.Help.MirrorControlSupportsClickingDraggingAnd	「手机投屏」可点按、拖动和滚动。「仅看画面」不控制手机。
+Ui.Help.TheAppOnlyChecksForFanqie	点击快捷入口会在手机上打开应用。只检测列出的五款应用，原神优先国服。新装后点「重新检测」。
 Ui.Help.ScreenOffAndKeepOnTop	手机息屏与窗口置顶
-Ui.Help.WithControlEnabledTurnOnScreen	可控投屏时打开「手机息屏」，电脑端仍能操作。关掉可恢复亮屏。点「投屏置顶」可让当前手机窗口保持在最前，再点取消。退出程序后置顶重置。
+Ui.Help.WithControlEnabledTurnOnScreen	点标题栏图钉置顶，再点取消。「···」可切换外观。只有可操作的普通投屏支持手机息屏和亮屏。
 Ui.Help.PressAKeyToAddIt	添加键位时直接按键，双击换键，滚轮调大小。要保留修改请点「保存布局」。小米若无法操作，可开「USB 调试（安全设置）」并重启。
 Ui.Help.StartMapping	启用映射
 Ui.Help.StartMirroringSelectKeyMappingOn	投屏后点首页「键鼠映射」，选好横屏或竖屏布局，点「启用映射」。
@@ -395,12 +384,11 @@ Ui.Help.SendTheAndroidBackAction	触发安卓系统的返回键。
 Ui.Help.Space	←   →   空格
 Ui.Help.InFanqieReaderPressForThe	番茄小说用 ← 上一页，→ 或空格下一页。
 Ui.Help.TrayShortcuts	托盘与快捷键
-Ui.Help.SelectHideShortcutBelowToChange	点下方「老板键设置」可修改组合键。隐藏窗口后投屏仍在继续，手机也不会因此锁屏或断开。
+Ui.Help.SelectHideShortcutBelowToChange	点下方「快捷键设置」修改、停用或恢复默认值。隐藏窗口不会锁屏，也不会断开投屏。
 Ui.Help.CloseMainWindow	关闭主窗口
 Ui.Help.TheAppMovesToTheSystem	程序收进系统托盘，左键单击图标恢复。关闭投屏窗口会结束对应手机的投屏。
 Ui.Help.QuitTheApp	退出程序
 Ui.Help.RightClickTheTrayIconAnd	右键托盘图标选「退出随手投屏」，关闭投屏和本程序的独立 ADB 服务，保留配对记录。
-Ui.Help.AltQDefault	默认 Alt+Q
 Ui.Help.HideOrRestoreTheMainWindow	隐藏或恢复电脑上的主窗口和投屏窗口。
 Ui.Help.LeftAltO	左 Alt+O
 Ui.Help.TurnOffThePhoneScreenFrom	在可控投屏窗口让手机息屏。手机仍可能按系统设置自动休眠。
@@ -1049,3 +1037,99 @@ Ui.Adb.FailedDetail	{0}\n随手投屏将退出。请检查文件状态后重试�
 Ui.Adb.Unsafe	组件目录包含链接或无法访问，已停止移除。
 Ui.Adb.Unknown	{0} 已更改、只读或来源不明，已停止移除。
 Ui.Adb.InUse	无法移除 ADB 文件。请关闭占用文件的程序并检查文件权限。
+Ui.Dock.Active	当前应用
+Ui.Dock.OpenFirst	请在手机上打开应用
+Ui.Dock.Detach	分离到电脑
+Ui.Dock.Changed	手机前台已变化，未分离。请确认当前应用后再试。
+Ui.Dock.WindowFailed	未能建立独立窗口。请确认手机已解锁并支持虚拟显示。
+Ui.Dock.TaskUnsupported	无法单独移动当前任务。请退出分屏或小窗，让应用在手机上全屏显示。
+Ui.Dock.MoveBlocked	系统或应用未允许移动这个任务。请在手机上继续使用，或选择普通投屏。
+Ui.Dock.Permission	手机拒绝了控制请求。小米可检查「USB 调试（安全设置）」并重启手机。
+Ui.Dock.EndGame	请先停用这台手机的键鼠映射。
+Ui.Dock.OnlyActive	只分离当前手机前台应用。桌面、锁屏和系统界面不可分离。
+Ui.Dock.MoveHint	将「{0}」当前任务移到独立窗口。关闭窗口时任务会交回手机，部分应用会重新加载。
+Ui.Dock.Moving	正在将「{0}」移到独立窗口…
+Ui.Dock.Detached	「{0}」已分离。手机上可打开其他应用，重新打开同一应用会收起独立窗口。
+Ui.Dock.Returned	「{0}」已回到手机，已关闭对应的独立窗口。
+Ui.Dock.Finished	「{0}」已退出，独立窗口已关闭。
+Ui.Dock.Help	在手机上全屏打开应用，点「分离到电脑」。微信、支付宝（含双开）、银行应用和未收录的应用禁止分离。在手机上重开应用可收回窗口。
+Ui.Dock.Privacy	首页识别手机前台应用。分离时检查页面是否受保护，以及应用是否已回到手机。使用记录不写入配置。
+Ui.Sound.Title	手机声音
+Ui.Sound.Hint	选择整机声音播放位置。无需先投屏。
+Ui.Sound.PhoneLabel	声音 · 手机
+Ui.Sound.PCLabel	声音 · 电脑
+Ui.Sound.BothLabel	声音 · 两端
+Ui.Sound.Connecting	连接声音…
+Ui.Sound.Phone	仅手机播放
+Ui.Sound.PC	仅电脑播放
+Ui.Sound.Both	手机和电脑同时播放
+Ui.Sound.AllAudio	{0} · 转发整机可采集的声音，其他应用的声音也可能听到。不会启用麦克风。
+Ui.Sound.PhoneHelp	默认方式。停止这台手机到电脑的音频转发。
+Ui.Sound.PCHelp	用电脑扬声器或耳机播放，手机停止外放。可单独听声音。
+Ui.Sound.BothHelp	两端均有声音，可能存在时差。应用可禁止采集。
+Ui.Sound.DualLimit	需 Android 13 或更高版本。
+Ui.Sound.Reminder	Android 11 请先解锁手机。关闭投屏窗口不停止声音，可在这里选「仅手机播放」，或在托盘中停止全部转发。
+Ui.Sound.Starting	正在连接手机声音。Android 11 请保持手机解锁。
+Ui.Sound.Stopped	已停止向电脑转发声音。
+Ui.Sound.StopAll	停止所有手机的声音转发
+Ui.Sound.Failed	手机声音连接已中断或未能建立。请解锁手机，检查电脑播放设备后重试。
+Ui.Sound.LivePC	手机声音已转到电脑。若要停止，请选「声音 → 仅手机播放」。
+Ui.Sound.LiveBoth	已连接两端播放，部分应用可能禁止采集声音。
+Ui.Sound.Help	在首页点「声音」选整机播放位置。两端播放需 Android 13+。关闭画面后仍可听声音，可在托盘停止。断线后需手动开启。
+Ui.Nav.Title	投屏窗口
+Ui.Nav.Recents	最近任务
+Ui.Nav.Home	返回主页
+Ui.Nav.Back	返回
+Ui.Nav.Close	关闭
+Ui.Nav.Show	显示投屏底部导航栏
+Ui.Nav.Hint	手机投屏底部有最近任务、主页和返回。独立应用左上角只有返回。仅看画面和键鼠映射时隐藏底栏。
+Ui.Nav.Blocked	操作未完成，请检查手机权限
+Ui.Nav.Unavailable	无法创建投屏窗口，请关闭本次投屏后重试。
+Ui.Frame.Menu	窗口选项 · 沉浸模式 {0}
+Ui.Frame.Minimize	最小化
+Ui.Frame.Maximize	最大化
+Ui.Frame.Restore	还原
+Ui.Frame.Enter	进入沉浸模式
+Ui.Frame.Leave	退出沉浸模式
+Ui.Frame.ExitHint	按 {0} 退出沉浸
+Ui.Frame.ShowBar	显示导航栏
+Ui.Frame.Wake	恢复手机亮屏
+Ui.Frame.Recover	尝试亮屏
+Ui.Frame.Checked	已选中
+Ui.Frame.System	跟随系统
+Ui.Frame.Light	浅色
+Ui.Frame.Dark	深色
+Ui.Frame.Theme	窗口外观
+Ui.Frame.Immersive	沉浸模式 · {0}
+Ui.Frame.Guide	在投屏或独立应用窗口按快捷键，或点「···」切换。鼠标移到上沿呼出标题栏，下沿呼出已开启的底栏。
+Ui.Dock.CannotRead	无法识别前台应用
+Ui.Dock.Tools	应用与声音
+Ui.Guard.Title	画面受限
+Ui.Guard.Window	{0} · 画面可能受限
+Ui.Guard.Help	部分页面可能黑屏，独立窗口标题栏会提示「画面可能受限」。可点左上角返回，或关闭窗口回到手机操作。
+Ui.Dock.BankBlocked	银行应用禁止分离
+Ui.Dock.AppBlocked	{0}禁止分离
+Ui.Dock.AppBlockedHint	为降低黑屏和手机截屏受限的风险，{0}（含系统双开）禁止分离。仍可使用「手机投屏」。
+Ui.Dock.Unlisted	暂未收录，无法分离
+Ui.Dock.UnlistedHint	仅支持分离已核对并允许的应用。
+Ui.Dock.RestrictedWindow	{0}，已关闭对应的独立窗口。
+Ui.Frame.Pin	置顶窗口
+Ui.Frame.Unpin	取消置顶
+Ui.Keys.Title	快捷键设置
+Ui.Keys.Immersive	沉浸模式
+Ui.Keys.Global	全局生效，隐藏或恢复所有窗口
+Ui.Keys.Local	仅切换当前投屏或独立应用窗口
+Ui.Keys.Defaults	恢复默认值
+Ui.Keys.Instructions	点击右侧键位，按下想用的键，再点「保存」。
+Ui.Keys.Capture	点击后按下新的快捷键
+Ui.Keys.Listening	请按键…
+Ui.Keys.Escape	按下单键或组合键，按 Esc 取消本次录入。
+Ui.Keys.Supported	字母、数字或 F1–F11 可搭配 Ctrl、Alt、Shift。F8、F9 留给键鼠映射。
+Ui.Keys.Unsupported	请用字母、数字、F1–F11 或 Insert 等键，可搭配 Ctrl、Alt、Shift。按 Esc 取消。
+Ui.Keys.Duplicate	两个功能都使用了 {0}。请更换其中一个快捷键，或关掉一个开关。
+Ui.Keys.Occupied	{0} 已被系统或其他程序占用，请换一个快捷键。
+Ui.Keys.Reserved	{0} 已用于窗口、手机控制或键鼠映射，请换一个快捷键。
+Ui.Keys.TypingWarning	老板键全局生效。在其他软件中输入 {0} 也会隐藏窗口，建议改用功能键或组合键。
+Ui.Keys.ToggleWindow	切换当前窗口的沉浸模式。
+Ui.Keys.Mapped	{0} 已用于「{1}」映射。请更改键位或到「使用帮助 → 快捷键设置」换键。
+Ui.Keys.ExitByMenu	移到上沿，点「···」退出

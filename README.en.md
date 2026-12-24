@@ -6,24 +6,24 @@ Mirror and control Android phones from Windows over your local network. Use your
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.20.6](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.6)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.21.7](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.7)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-**New in v1.20.6** · Choose a server for ADB and switch while downloading. The portable app now has a **Remove ADB** button in Help.
+**New in v1.21.7** · Detach the app you’re using on your phone, forward phone audio, pin a window or switch to immersive mode. Customize both keyboard shortcuts in Help.
 
-## Download v1.20.6
+## Download v1.21.7
 
 | Edition | Best for | GitHub | CNB |
 | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64.zip) |
-| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-third-party-sources.zip) |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64.zip) |
+| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-third-party-sources.zip) |
 
 Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
 SuiShouMirror uses FFmpeg 9.1 and libusb 1.0.30 under LGPL 2.1 or later. The third download row provides their corresponding sources. See [build and replacement instructions](docs/third-party-sources.md). Only the installer or portable ZIP is needed to run the app.
 
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.20.6.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.21.7.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -82,10 +82,41 @@ On first use, the app checks the PC’s time zone. It selects Simplified Chinese
 ## Mirror and control
 
 - The local cursor lets you click, drag, scroll and move outside the mirror window. Use **Advanced** to change control mode or pointer speed. In captured mouse mode, tap **Left Alt** to release or recapture the pointer.
-- Use **Screen off** to darken the physical display while mirroring continues. Click **Wake screen** to restore it. The mirror shortcuts are **Left Alt + O** and **Left Alt + Shift + O**. This requires control mode and does not lock the phone.
+- Choose **··· → Screen off** in a regular mirror with control enabled. Click **Wake phone screen** to restore it. Detached apps, view-only sessions and audio forwarding have no screen power controls. The mirror shortcuts are **Left Alt + O** and **Left Alt + Shift + O**. This requires control mode and does not lock the phone.
 - Select a phone card to act on that device. Start a separate mirror for each phone, use **Tile windows** to arrange them and **Keep on top** to pin the selected mirror.
 - **Quick launch** checks for Fanqie Reader, Douyin, Hongguo, Bilibili and Genshin Impact. Click **Check again** after installing or removing an app. If both Genshin editions are available, the Chinese edition takes priority.
-- **Alt + Q** hides or restores the windows together. Change the shortcut in **Help**. Closing the main window leaves the app in the system tray. Right-click the tray icon and choose **Quit SuiShouMirror** to close its mirrors and its private ADB service. Other apps’ ADB services and your phone pairings remain available.
+- **Alt + Q** (default) hides or restores the windows together. Change the shortcut in **Help → Keyboard shortcuts**. Closing the main window leaves the app in the system tray. Right-click the tray icon and choose **Quit SuiShouMirror** to close its mirrors and its private ADB service. Other apps’ ADB services and your phone pairings remain available.
+
+### App windows and audio
+
+- **Detach the active app.** Open an app full screen on your phone. When its name appears under **On phone**, select **Detach to PC**. Repeat for other apps. Reopening one on your phone closes its own PC window. Quick launch still opens apps on the phone. Some Android builds and apps block the move or reload the page.
+- **Restrictions.** WeChat, Alipay, their system clones, and banking or bank card apps cannot be detached. Regular phone mirroring remains available. Only exact package IDs approved in the [built-in app list](assets/app-names.tsv) are eligible. If a detached window switches to a blocked or unlisted app, that window closes upon detection. Other mirrors stay active.
+- **Protected screens.** If Android reports protected content in a detached window, a notice appears in its title bar. If the screen goes blank, use Back or close the window and continue on your phone.
+- **Audio.** Choose phone, PC, or both. Audio works without video and covers the device, including other apps. Dual playback needs Android 13+ and apps may block capture. Closing the video window leaves audio running. Use the tray menu to stop it.
+- **Window controls.** A regular mirror has Recents, Home and Back at the bottom. Detached apps have Back at the top left. View-only sessions and key mapping hide the bottom bar. Click the title bar pin to keep that window on top. Open **···** to change the theme.
+- **Immersive mode.** Press **F11** by default or choose **··· → Enter immersive mode**. Hover at the top to reveal the title bar, or at the bottom to reveal navigation if enabled. Press the shortcut again or select **··· → Exit immersive mode**.
+
+<details>
+<summary>See the three audio options</summary>
+
+![Choose phone, PC or simultaneous playback](docs/screenshots/en/audio.png)
+
+</details>
+
+![The highlighted pin keeps this window on top](docs/screenshots/en/pin.png)
+
+### Keyboard shortcuts
+
+Open **Help → Keyboard shortcuts**, or right-click the tray icon and select **Keyboard shortcuts**. Click a shortcut, press a key or combination, then choose **Save**. You can turn either shortcut off or choose **Restore defaults** and save.
+
+| Action | Default | Scope |
+| --- | --- | --- |
+| Hide windows | Alt+Q | Hide or restore SuiShouMirror windows from any app |
+| Immersive mode | F11 | Toggle only the active mirror or detached app |
+
+A single letter assigned to Hide windows can interrupt typing in other apps. Choose a function key or a combination instead. The two active shortcuts must differ. F8 and F9 control key mapping. Left Alt+O and Left Alt+Shift+O turn the phone screen off and on during a regular control session.
+
+![Customize both keyboard shortcuts](docs/screenshots/en/keyboard-shortcuts.png)
 
 ## Map keys to touch controls
 
@@ -132,9 +163,9 @@ The app protects unfinished jobs and up to 100 recent completed records per phon
 
 **Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot uses v1.20.6 as an example.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.8.
 
-![SuiShouMirror v1.20.6 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.21.7 showing English release notes and download sources](docs/screenshots/en/download.png)
 
 - **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB first and switch to GitHub if needed. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
 - By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
@@ -174,6 +205,10 @@ pwsh -File .\build.ps1 -Test
 & .\.build\Check.exe files
 & .\.build\Check.exe layouts
 & .\.build\Check.exe multi
+& .\.build\Check.exe projection
+& .\.build\Check.exe native-tools
+& .\.build\Check.exe native-window
+& .\.build\Check.exe shortcuts
 & .\.build\Check.exe updates
 ```
 
@@ -185,7 +220,7 @@ These checks use simulated devices. The language check validates [Chinese](langu
 
 Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
 
-![Open-source licenses and third-party notices in SuiShouMirror v1.20.6](docs/screenshots/en/licenses.png)
+![Open-source licenses and third-party notices in SuiShouMirror v1.21.7](docs/screenshots/en/licenses.png)
 
 Choose **Library sources** to download the version-matched code from CNB or GitHub. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
 

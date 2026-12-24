@@ -294,7 +294,12 @@ internal partial class Wizard {
             File.Copy(app,oldWorker);File.Copy(app,Path.Combine(cache,WindowCaption+".exe"));
             foreach(var file in Profile.Files)File.Delete(Path.Combine(install,file));
             File.WriteAllText(Path.Combine(install,"hotkey.txt"),"1,81");
-            File.WriteAllText(Path.Combine(local,"mouse.txt"),"virtual\n800\n400\nlocal");
+            foreach(string suffix in new[]{"","\nlocal","\nrelative\nnav","\nlocal\nno-nav\nauto","\nrelative\nnav\nmanual"})
+                Assert(Profile.MouseSettings(("virtual\n800\n400"+suffix).Split('\n')),"recognize mouse configuration length "+(3+suffix.Count(c=>c=='\n')));
+            foreach(string suffix in new[]{"\nlocal\nnotes","\nrelative\nnav\nprivate","\nlocal\nnav\nauto\nextra"})
+                Assert(!Profile.MouseSettings(("virtual\n800\n400"+suffix).Split('\n')),"reject an unknown mouse configuration");
+            File.WriteAllText(Path.Combine(install,"mouse.txt"),"direct\n800\n400\nrelative\nnav");
+            File.WriteAllText(Path.Combine(local,"mouse.txt"),"virtual\n800\n400\nlocal\nno-nav\nmanual");
             File.WriteAllText(Path.Combine(local,"updates.txt"),"on\n20261221\n\n\n");
             File.WriteAllText(Path.Combine(local,"last-phone.txt"),"\nPhone");
             File.WriteAllText(Path.Combine(install,Profile.Location),custom);

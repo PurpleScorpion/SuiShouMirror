@@ -18,7 +18,8 @@ internal partial class Wizard {
     void ReadMouse(){
         try{
             var parts=File.ReadAllLines(MouseFile);int src,dest;
-            if((parts.Length==3||parts.Length==4) && (parts[0]=="virtual"||parts[0]=="direct") && int.TryParse(parts[1],out src) && int.TryParse(parts[2],out dest)&&ValidDpi(src,dest)){
+            if(Profile.MouseSettings(parts) && int.TryParse(parts[1],out src) && int.TryParse(parts[2],out dest)&&ValidDpi(src,dest)){
+                navigationEnabled=parts.Length<5||parts[4]!="no-nav";
                 useVirtual=parts[0]=="virtual";localCursor=parts.Length<4||parts[3]!="relative";baseDpi=src;targetDpi=dest;
             }
         }catch(IOException){}catch(UnauthorizedAccessException){}
@@ -63,7 +64,7 @@ internal partial class Wizard {
         ModeBar();
         try{
             Directory.CreateDirectory(Path.GetDirectoryName(MouseFile));
-            File.WriteAllLines(MouseFile,new[]{v?"virtual":"direct",baseDpi.ToString(),targetDpi.ToString(),localCursor?"local":"relative"});
+            File.WriteAllLines(MouseFile,new[]{v?"virtual":"direct",baseDpi.ToString(),targetDpi.ToString(),localCursor?"local":"relative",navigationEnabled?"nav":"no-nav"});
         }catch(Exception){Note(L.T("Ui.Mouse.AppliedForThisSessionButCouldnt"));return;}
         Note(Changed()?L.T("Ui.Mouse.SavedCloseAndReopenTheMirror"):ModeHint(),false);
     }
@@ -146,6 +147,9 @@ internal partial class Wizard {
         var info=Txt("",13,"456561");
         info.TextWrapping=TextWrapping.Wrap;s.Children.Add(info);
         var warning=Txt("",13,"A24A19");warning.TextWrapping=TextWrapping.Wrap;warning.Margin=new Thickness(0,7,0,9);s.Children.Add(warning);
+        var navigation=new CheckBox{Content=L.T("Ui.Nav.Show"),IsChecked=navigationEnabled,ToolTip=L.T("Ui.Nav.Hint"),
+            Foreground=C("265A52"),FontSize=13,VerticalContentAlignment=VerticalAlignment.Center,Margin=new Thickness(0,4,0,6)};
+        s.Children.Add(navigation);
         var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
         var autoCheck=new CheckBox{Content=L.T("Ui.Mouse.CheckForUpdatesAtStartup"),IsChecked=updates.Enabled,ToolTip=L.T("Ui.Mouse.ChecksOnceADayAndTries"),
             Foreground=C("265A52"),FontSize=13,VerticalAlignment=VerticalAlignment.Center,VerticalContentAlignment=VerticalAlignment.Center};
@@ -154,6 +158,7 @@ internal partial class Wizard {
             int a=0,b=0;
             if(mode==ControlMode.Relative&&(!int.TryParse(src.Text,out a)||!int.TryParse(dest.Text,out b)||!ValidDpi(a,b)))return;
             SetAutomatic(autoCheck.IsChecked==true);
+            ShowNavigation(navigation.IsChecked==true);
             if(mode==ControlMode.Direct){ChooseMode(false);CloseAdvanced();return;}
             if(mode==ControlMode.Local){localCursor=true;ChooseMode(true);CloseAdvanced();return;}
             localCursor=false;baseDpi=a;targetDpi=b;ChooseMode(true);CloseAdvanced();

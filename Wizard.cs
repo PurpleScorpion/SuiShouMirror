@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.20.6.0")]
+[assembly: AssemblyVersion("1.21.7.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -98,6 +98,7 @@ internal partial class Wizard {
         // Closing the launcher only hides it. The loop ends on real tray exit.
         try{application.Run(win);}
         finally{
+            StopAllAudio();
             try{
                 // Let scrcpy finish its last commands while the private server is alive.
                 var clock=Stopwatch.StartNew();
@@ -145,7 +146,7 @@ internal partial class Wizard {
         win.MinHeight=Math.Min(win.MinHeight,win.MaxHeight);
         win.MinWidth=Math.Min(win.MinWidth,win.MaxWidth);
         body=Find<StackPanel>("Body");left=Find<StackPanel>("Left");right=Find<StackPanel>("Right");
-        HomeSetup();UpdateSetup();
+        HomeSetup();UpdateSetup();SetupProjectionTools();
         Find<Button>("Help").Click+=delegate{Help();};
         win.Closed+=delegate{closed=true;poll.Stop();watch.Stop();qrPass=null;};
         poll.Interval=TimeSpan.FromSeconds(1.8);poll.Tick+=delegate{Refresh();};
@@ -171,6 +172,7 @@ internal partial class Wizard {
         foreach(var manager in managers.Values)manager.LanguageChanged(oldCode);
         foreach(var session in sessions.Values){
             if(session.Game!=null)session.Game.LanguageChanged();
+            if(session.Frame!=null)session.Frame.Relabel();
             if(oldCode!=L.Code)RefreshProjectionTitle(session);
         }
         lastNetwork=DateTime.MinValue;
@@ -463,6 +465,7 @@ internal partial class Wizard {
                 if(busy||closed||rev!=revision)return;
             }
             snapshot=updated;UpdateFileDevices(snapshot);Status();UpdateDetails();
+            CheckAudioDevices();
             if(qrName!=null){
                 if(DateTime.UtcNow>=qrExpiry){PairQR();Note(L.T("Ui.Wizard.QRCodeRefreshedScanTheNew"),false);return;}
                 PairingState();

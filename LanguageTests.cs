@@ -190,8 +190,12 @@ internal partial class Wizard {
         int index=0;
         foreach(Button b in ((StackPanel)help.FindName("Topics")).Children){
             LocaleClick(b);InspectLocale(help,"help-"+(++index));
+            if(index==2||index==3||index==5||index==7){
+                var scroller=(ScrollViewer)help.FindName("TopicScroll");
+                Assert(scroller.ScrollableWidth==0&&scroller.ScrollableHeight==0,"mirror/tools/privacy fit "+L.Code+" "+index+" "+scroller.ScrollableHeight);
+            }
         }
-        Assert(index==9,"all help topics rendered");
+        Assert(index==10,"all help topics rendered");
         CheckNotices(help,urls);
         help.Close();
     }
@@ -267,7 +271,7 @@ internal partial class Wizard {
         LocaleClick(links["scrcpy"]);
         LocaleClick((Button)topics.Children[0]);help.UpdateLayout();
         Assert(!reader.IsVisible&&scroll.IsVisible&&text.Text==""&&title.Text==L.T("Ui.Home.Connect"),"switch topics while reading");
-        LocaleClick((Button)topics.Children[8]);help.UpdateLayout();
+        LocaleClick((Button)topics.Children[topics.Children.Count-1]);help.UpdateLayout();
     }
     static void LanguageFiles(Wizard w,string root){
         string pc=Path.Combine(root,"Documents"),phone=Path.Combine(root,"Download");
@@ -379,7 +383,7 @@ internal partial class Wizard {
         var cleanup=w.CleanupDialog(new[]{root});Offscreen(cleanup);Spin(300);
         InspectLocale(cleanup,"cleanup");cleanup.Close();
         var shortcuts=w.ShortcutDialog();
-        Offscreen(shortcuts);InspectLocale(shortcuts,"shortcuts");shortcuts.Close();w.shortcutInput=null;w.useExistingKey=null;
+        Offscreen(shortcuts);InspectLocale(shortcuts,"shortcuts");shortcuts.Close();
         w.pickingCheck=true;
         UpdatePicture(w,"lang-en-update");
         w.pickingCheck=false;
@@ -412,7 +416,7 @@ internal partial class Wizard {
                 w.ChangeLanguage("zh-CN");
                 Assert(w.trayMenu.Items[0].Text==L.T("Ui.Tray.OpenApp"),"Chinese system tray menu");
                 w.ChangeLanguage("en");
-                Assert(w.trayMenu.Items[5].Text=="Quit SuiShouMirror","English system tray menu");
+                Assert(w.trayMenu.Items[6].Text=="Quit SuiShouMirror","English system tray menu");
                 foreach(System.Windows.Forms.ToolStripItem item in w.trayMenu.Items)CheckLabels("tray",item.Text);
                 w.tray=null;w.trayMenu.Dispose();
             }

@@ -38,20 +38,27 @@ internal partial class Wizard {
         var phone=new Phone{Id="fake-layout",Name="Test",Info=new DeviceInfo{Api=35,Brand="Android",Release="15",Hid="rw"}};
         var wizard=new Wizard();wizard.snapshot.Phones.Add(phone);wizard.selected=phone;
         var client=Bridge.Mirror(phone,null,true,"test");
-        var s=new Projection{Client=client,PhoneId=phone.Id,Control=true};
-        wizard.sessions.Add(phone.Id,s);
+        wizard.RegisterMirror(phone,client,null,true,false);
+        wizard.watch.Stop();
+        var s=wizard.SessionFor(phone);
         try{
             var channel=GameChannel.Connect(phone);
             Assert(channel.Alive&&channel.Width==2400&&channel.Height==1080&&!File.Exists(Path.Combine(folder,"fake-port")),"reverse handshake and mapping cleanup");
-            var h=ProjectionHandle(s);
+            var h=ProjectionHandle(s);var frame=FrameHandle(s);
             s.Game=new GameInput(wizard,s,h,layout,channel);s.Game.Start();Spin(150);
-            Assert(s.Game!=null&&s.Game.OwnedBy(h),"owned input layer follows mock video client");
+            Assert(s.Game!=null&&s.Game.OwnedBy(frame),"owned input layer follows mock video client");
+            s.Frame.Sync();Spin(130);s.Game.CheckImmersive();
+            var moveKey=new Shortcut(0,87);
+            Assert(MappedShortcut(moveKey,s.Game.Layout)!=null&&MappedShortcut(moveKey.Switch(false),s.Game.Layout)==null&&
+                MappedShortcut(new Shortcut(2,87),s.Game.Layout)==null,"recognize WASD conflicts without blocking modified chords");
+            Assert(wizard.CheckShortcuts(moveKey,Shortcut.ImmersiveDefault)!=null&&wizard.CheckShortcuts(Shortcut.HideDefault.Switch(false),moveKey)!=null,
+                "busy game key is rejected for either action");
             s.Game.CheckStrip();
             s.Game.Simulate();wizard.ToggleAll();Spin(160);
             Assert(s.Game!=null&&s.Game.Hidden,"boss key releases and hides game layer");
             wizard.ToggleAll();Spin(200);
-            Assert(s.Game!=null&&s.Game.OwnedBy(h),"restored projection restores input surface");
-            SetWindowPos(h,IntPtr.Zero,-10700,-10700,700,390,0x0014);Spin(200);
+            Assert(s.Game!=null&&s.Game.OwnedBy(frame),"restored projection restores input surface");
+            SetWindowPos(frame,IntPtr.Zero,-10700,-10700,700,390,0x0014);Spin(200);
             Assert(s.Game!=null&&s.Game.MatchesVideo(),"center over resized video including black bars");
             s.Game.PressF9();
             Assert(s.Game!=null,"first F9 after focus loss re-enters camera");
@@ -68,7 +75,7 @@ internal partial class Wizard {
             Assert(data[touch+1]==0&&data[touch+12]==2&&data[touch+13]==88,"Alt click uses actual pointer x, not mapped attack");
             Assert(Enumerable.Range(0,24).Count(i=>data[i*32+1]==1)==10,"touches released across Alt, focus loss, hide and F9");
             string marker=Path.Combine(folder,"portrait");File.WriteAllText(marker,"");
-            SetWindowPos(h,IntPtr.Zero,-10700,-10700,360,720,0x0014);Spin(120);
+            SetWindowPos(frame,IntPtr.Zero,-10700,-10700,360,720,0x0014);Spin(120);
             var second=GameChannel.Connect(phone,true);
             var reading=GameBook.Load(Path.Combine(folder,"default-not-created")).Items[2];
             s.Game=new GameInput(wizard,s,h,reading,second);s.Game.Start();Spin(150);

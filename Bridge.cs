@@ -27,7 +27,7 @@ internal class Snapshot {
     public List<Phone> Phones=new List<Phone>();
     public List<Service> Services=new List<Service>();
 }
-internal static class Bridge {
+internal static partial class Bridge {
     public static string Bin {
         get{return PlatformTools.Folder;}
 #if TEST
@@ -220,12 +220,9 @@ internal static class Bridge {
         }
     }
     public static ProcessStartInfo MirrorInfo(Phone p,AppLink app,bool control,string title,bool useVirtual,double scale,bool local=false){
-        string opts="--serial="+p.Id+" --no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
-        (!control?"--no-control":useVirtual?"--mouse=uhid --keyboard=uhid":"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
-        var psi=new ProcessStartInfo(control&&useVirtual?SmoothExe:Path.Combine(ClientBin,"scrcpy.exe"),opts){WorkingDirectory=ClientBin,UseShellExecute=false,CreateNoWindow=true};
-        psi.EnvironmentVariables["ADB"]=Adb;
-        psi.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Path.Combine(ClientBin,"scrcpy-server");
-        psi.EnvironmentVariables.Remove("SSM_LOCAL_TOUCH");
+        string opts=WindowOptions+"--no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
+        (!control?"--no-control":useVirtual?(local?"--mouse=uhid --keyboard=sdk":"--mouse=uhid --keyboard=uhid"):"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
+        var psi=ClientInfo(p,opts,control&&useVirtual);
         if(control && useVirtual && local){
             psi.EnvironmentVariables["SSM_LOCAL_TOUCH"]="0";
         }else if(control && useVirtual){
@@ -234,7 +231,7 @@ internal static class Bridge {
             psi.EnvironmentVariables["SDL_MOUSE_RELATIVE_SYSTEM_SCALE"]="0";
             psi.EnvironmentVariables["SDL_MOUSE_INTEGER_MODE"]="1";psi.EnvironmentVariables["SDL_TIMER_RESOLUTION"]="1";
         }
-        return Server.Bind(psi);
+        return psi;
     }
     public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false){
         var start=MirrorInfo(p,app,control,title,useVirtual,scale,local);

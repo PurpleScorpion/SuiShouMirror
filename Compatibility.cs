@@ -9,6 +9,7 @@ using System.Windows.Controls;
 internal sealed class DeviceInfo {
     public string Brand="",Maker="",Release="",Label="",Hid="unknown";
     public int Api;
+    internal string Launcher;
     public bool TouchSeen,MouseSeen,ScreenSeen,DirectAccepted;
     public bool TouchChecked,MouseChecked;
     public string GuideId {get{return BrandGuide.Match(Brand,Maker);}}

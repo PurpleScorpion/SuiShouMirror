@@ -48,9 +48,9 @@ internal sealed class Removal {
         }
         var lines=File.ReadAllLines(path);
         if(name==L.FileName)return lines.Length==1&&(L.Codes.Contains(lines[0])||lines[0]==L.Auto);
-        if(name=="hotkey.txt")return lines.Length==1&&Regex.IsMatch(lines[0],@"^(off|[1-7],\d{2,3})$");
+        if(name=="hotkey.txt")return Shortcut.KnownFile(lines);
         if(name=="last-phone.txt")return lines.Length==2&&Regex.IsMatch(lines[0],@"^([A-F0-9]{64})?$")&&lines[1].Length<=100;
-        if(name=="mouse.txt")return Regex.IsMatch(string.Join(",",lines),@"^(virtual|direct),\d+,\d+(,local|,relative)?$");
+        if(name=="mouse.txt")return Profile.MouseSettings(lines);
         if(name=="updates.txt")return lines.Length==4&&Regex.IsMatch(lines[0],"^(on|off)$")&&
             Regex.IsMatch(lines[1],@"^(\d{8})?$")&&lines.Skip(2).All(line=>Regex.IsMatch(line,@"^(v\d+\.\d+\.\d+)?$"));
         return false;

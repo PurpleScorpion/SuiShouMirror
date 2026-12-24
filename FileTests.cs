@@ -229,7 +229,10 @@ internal partial class Wizard {
         manager.Mobile.Entries.SelectedIndex=0;
         manager.Mobile.Button("Rename").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         var input=(TextBox)view.FindName("Input");input.Text="重命名测试";
-        ((Button)view.FindName("Accept")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Spin(300);
+        ((Button)view.FindName("Accept")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // The filesystem operation can complete before the pane has finished reloading.
+        WaitFiles(()=>manager.Mobile.Ready&&!manager.Mobile.Loading&&
+            manager.Mobile.Entries.Items.Cast<FileItem>().Any(f=>f.Name=="重命名测试"),"renamed folder visible and ready for drag");
         Assert(Directory.Exists(Path.Combine(phone,"重命名测试")),"rename selected folder");
         string external=Directory.CreateDirectory(Path.Combine(pc,"拖入")).FullName;
         File.WriteAllText(Path.Combine(external,"文档.txt"),"双向");

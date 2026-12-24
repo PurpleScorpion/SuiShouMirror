@@ -42,6 +42,8 @@ internal partial class Wizard {
             if(editor.Stop){EndGame(session);return;}
             var layout=editor.Apply;
             if(layout==null)return;
+            var conflict=(hotId!=0?MappedShortcut(hideKey,layout):null)??MappedShortcut(immersiveKey,layout);
+            if(conflict!=null){Note(conflict);return;}
             if(session.Virtual&&!session.Local&&!session.Fallback){
                 Note(L.T("Ui.GameSession.CompatibilityModeLocksTheCursorIn"));return;
             }
@@ -49,7 +51,7 @@ internal partial class Wizard {
             try{
                 Note(L.T("Ui.GameSession.OpeningASeparateTouchChannel"),false);
                 var window=ProjectionHandle(session);Bounds client;
-                bool portrait=window!=IntPtr.Zero&&!IsZoomed(window)&&GetClientRect(window,out client)&&client.Bottom>0?
+                bool portrait=window!=IntPtr.Zero&&!IsZoomed(FrameHandle(session))&&GetClientRect(window,out client)&&client.Bottom>0?
                     client.Right<client.Bottom:layout.Portrait;
                 var channel=await Task.Run(()=>GameChannel.Connect(phone,portrait));
                 if(!CurrentSession(session)||concealed||session!=SessionFor(phone)){channel.Dispose();return;}
@@ -60,6 +62,7 @@ internal partial class Wizard {
                 try{
                     session.Game=new GameInput(this,session,h,layout,channel);
                     session.Game.Start();
+                    if(session.Frame!=null)session.Frame.Sync();
                 }catch{EndGame(session);channel.Dispose();throw;}
                 ModeBar();Note(ModeHint(),false);
             }finally{Lock(false);}
@@ -68,6 +71,7 @@ internal partial class Wizard {
     void EndGame(Projection s,string error=null){
         if(s==null||s.Game==null)return;
         var input=s.Game;s.Game=null;input.Dispose();
+        if(s.Frame!=null&&!s.Returning)s.Frame.Sync();
         if(!closed&&!quit&&page==3){
             ModeBar();Note(error??L.T("Ui.GameSession.MappingStoppedNormalMirrorControlsRestored"),error!=null);
         }
@@ -92,7 +96,20 @@ internal partial class Wizard {
         bool closed,look,drag,releasing;
         int altMask;
         bool Captured {get{return look&&altMask==0;}}
-        int left,top,width,height;
+        int left,top,width,height,clipTop;
+        internal bool CanReveal(IntPtr hit){return hit==handle&&!Captured&&!closed;}
+        // The transparent touch surface uses full-video coordinates. Clip its
+        // top hit area when the transient title bar is above the picture.
+        internal void ClipTitle(){
+            if(closed||handle==IntPtr.Zero||width<1||height<1)return;
+            int trim=session.Frame==null?0:session.Frame.CoveredTop(top,height);
+            if(clipTop==trim&&trim==0)return;
+            clipTop=trim;
+            if(trim==0){layer.Clip=null;return;}
+            double dpi=HwndSource.FromHwnd(handle).CompositionTarget.TransformToDevice.M11;
+            var area=new Rect(0,trim/dpi,width/dpi,(height-trim)/dpi);
+            if(layer.Clip==null||layer.Clip.Bounds!=area)layer.Clip=new System.Windows.Media.RectangleGeometry(area);
+        }
         DateTime lastLook;
         public GameInput(Wizard w,Projection s,IntPtr h,GameLayout map,GameChannel wire){
             app=w;session=s;owner=h;Layout=map;channel=wire;
@@ -163,6 +180,16 @@ internal partial class Wizard {
             Assert(!Captured&&pad.Count==0&&session.Game==this,"focus loss cancels capture even on late Alt up");
             surface.Background=null;
         }
+        public void CheckImmersive(){
+            var old=app.immersiveKey;
+            app.immersiveKey=new Shortcut(3,0x49);
+            Assert(!TryImmersive(Key.F11,ModifierKeys.None,false)&&!TryImmersive(Key.I,ModifierKeys.Control,false),"mapping releases old shortcut and matches exact modifiers");
+            Assert(TryImmersive(Key.I,ModifierKeys.Control|ModifierKeys.Alt,false)&&TryImmersive(Key.I,ModifierKeys.Control|ModifierKeys.Alt,true),"mapping uses custom immersive shortcut without auto-repeat");Spin(160);
+            Assert(clipTop>0&&CanReveal(handle)&&layer.Clip!=null,"transient title remains clickable under game mapping");
+            app.immersiveKey=old;
+            TryImmersive(Key.F11,ModifierKeys.None,false);Spin(120);
+            Assert(clipTop==0&&layer.Clip==null&&session.Game==this,"F11 restores full touch layer without changing mapping");
+        }
         public void PressF9(){HandleKey(Key.F9,true);HandleKey(Key.F9,false);}
         public void Simulate(){
             labels.Visibility=Visibility.Visible;Hints();
@@ -173,7 +200,7 @@ internal partial class Wizard {
         }
 #endif
         public void Start(){
-            var helper=new WindowInteropHelper(layer){Owner=owner};
+            var helper=new WindowInteropHelper(layer){Owner=FrameHandle(session)};
             handle=helper.EnsureHandle();Follow();
             if(closed)throw new IOException(L.T("Ui.GameSession.MirrorWindowClosed"));
             if(layer.IsVisible){layer.Activate();layer.Focus();}
@@ -238,11 +265,11 @@ internal partial class Wizard {
             if(!app.CurrentSession(session)||!Belongs(owner,session.Client.Id)){app.EndGame(session);return;}
             if(!channel.Alive)throw new IOException(channel.Error??L.T("Ui.GameSession.TouchChannelDisconnected"));
             Bounds box;var point=new System.Drawing.Point();
-            if(app.concealed||!IsWindowVisible(owner)||IsIconic(owner)||!GetClientRect(owner,out box)||
+            if(app.concealed||!IsWindowVisible(owner)||IsIconic(FrameHandle(session))||!GetClientRect(owner,out box)||
                 !ClientToScreen(owner,ref point)||box.Right<2||box.Bottom<2){
                 if(layer.IsVisible)Hide();return;
             }
-            if(!IsZoomed(owner)&&((channel.Width>channel.Height&&box.Right<box.Bottom*.86)||
+            if(!IsZoomed(FrameHandle(session))&&((channel.Width>channel.Height&&box.Right<box.Bottom*.86)||
                 (channel.Width<channel.Height&&box.Bottom<box.Right*.86)))
                 throw new IOException(L.T("Ui.GameSession.OrientationChangedRestartTheCurrentLayout"));
             double scale=Math.Min((double)box.Right/channel.Width,(double)box.Bottom/channel.Height);
@@ -255,7 +282,13 @@ internal partial class Wizard {
                 if(!SetWindowPos(handle,IntPtr.Zero,x,y,w,h,0x0014))throw new IOException(L.T("Ui.GameSession.CantLocateTheMirrorContent"));
                 if(look)Release();
             }
+            ClipTitle();
             if(Captured&&(DateTime.UtcNow-lastLook).TotalMilliseconds>100)pad.Lift("Look");
+        }
+        bool TryImmersive(Key key,ModifierKeys mods,bool repeat){
+            if(!app.immersiveKey.Matches(key,mods)||session.Frame==null)return false;
+            if(!repeat)session.Frame.ToggleImmersive();
+            return true;
         }
         void KeyEvent(KeyEventArgs e,bool down){
             var key=e.Key==Key.System?e.SystemKey:e.Key;
@@ -263,10 +296,11 @@ internal partial class Wizard {
                 if(down&&!e.IsRepeat)PostMessage(owner,0x10,IntPtr.Zero,IntPtr.Zero);
                 e.Handled=true;return;
             }
+            if(down&&layer.IsActive&&TryImmersive(key,Keyboard.Modifiers,e.IsRepeat)){e.Handled=true;return;}
             bool alt=key==Key.LeftAlt||key==Key.RightAlt;
             if(!alt&&key==Key.O&&Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)){
                 e.Handled=true;
-                if(down&&!e.IsRepeat)ScreenShortcut(owner,Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+                if(down&&!e.IsRepeat)app.SwitchScreen(session,Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
                 if(!down)Safe(()=>pad.Key("O",false));
                 return;
             }
@@ -293,7 +327,7 @@ internal partial class Wizard {
                 if(!down)return;
                 if(look||Layout.Get("Look")==null){
                     app.EndGame(session);
-                    if(Belongs(owner,session.Client.Id))SetForegroundWindow(owner);
+                    if(Belongs(owner,session.Client.Id))SetForegroundWindow(FrameHandle(session));
                     return;
                 }
                 Release();look=true;

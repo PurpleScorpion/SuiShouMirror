@@ -89,10 +89,10 @@
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Viewbox Margin="0,0,12,0" HorizontalAlignment="Left" StretchDirection="DownOnly" Stretch="Uniform">
       <StackPanel Orientation="Horizontal">
-       <Button Name="HelpBoss" Background="#E7F4EF" Foreground="#116559" Padding="14,7" Height="40" AutomationProperties.Name="{DynamicResource Ui.Help.HideShortcut}">
+       <Button Name="HelpBoss" Background="#E7F4EF" Foreground="#116559" Padding="14,7" Height="40" AutomationProperties.Name="{DynamicResource Ui.Keys.Title}">
         <StackPanel Orientation="Horizontal">
          <Path Data="M1 3 H19 V16 H1 Z M5 7 H6 M9 7 H10 M13 7 H14 M7 12 H13" Stroke="#116559" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
-         <TextBlock Text="{DynamicResource Ui.Help.HideShortcut}" VerticalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource Ui.Keys.Title}" VerticalAlignment="Center"/>
          <Border CornerRadius="5" Background="White" BorderBrush="#C7E1D9" BorderThickness="1,1,1,2" Padding="7,1" Margin="10,0,0,0">
           <TextBlock Name="HelpHotkey" FontSize="12" VerticalAlignment="Center"/>
          </Border>

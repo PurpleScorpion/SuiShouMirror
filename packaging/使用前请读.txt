@@ -19,6 +19,17 @@ You can also import the original Windows ZIP for Platform Tools 37.0.4 or scrcpy
 6. To remove the app’s ADB files, close mirroring and File Manager, then choose Help → Remove ADB.
    This exits the portable app. The installed edition shares these files and will need ADB again.
    Pairings, settings, key layouts, saved ZIPs and other software’s copies of ADB are kept.
+
+App windows and sound
+- Detach the active app. Open an app full screen on your phone. When its name appears under On phone, select Detach to PC. Repeat for other apps. Reopening one on your phone closes its own PC window. Quick launch still opens apps on the phone. Some Android builds and apps block the move or reload the page.
+- Restrictions. WeChat, Alipay, their system clones, and banking or bank card apps cannot be detached. Regular phone mirroring remains available. Only exact package IDs approved in the built-in app list are eligible. If a detached window switches to a blocked or unlisted app, that window closes upon detection. Other mirrors stay active.
+- Protected screens. If Android reports protected content in a detached window, a notice appears in its title bar. If the screen goes blank, use Back or close the window and continue on your phone.
+- Audio. Choose phone, PC, or both. Audio works without video and covers the device, including other apps. Dual playback needs Android 13+ and apps may block capture. Closing the video window leaves audio running. Use the tray menu to stop it.
+- Navigation. A regular mirror has Recents, Home and Back below the video. Detached apps have Back at the top left. View-only sessions and key mapping hide the bottom bar.
+- Immersive mode. Press F11 by default or choose ··· → Enter immersive mode. Hover at the top for the title bar and at the bottom for navigation if enabled. Repeat the shortcut or use ··· to exit.
+- Click the title bar pin to keep a window on top. Choose a theme under ···. Only Mirror & control can turn the phone screen off and on.
+- Open Help → Keyboard shortcuts or use the tray menu. Hide windows (Alt+Q) works globally. Immersive mode (F11) affects the active window. Click a key, press a new shortcut and select Save. Turn each shortcut off separately or choose Restore defaults and save.
+
 Full guide  https://github.com/PurpleScorpion/SuiShouMirror/blob/main/README.en.md
 
 简体中文
@@ -50,6 +61,14 @@ Full guide  https://github.com/PurpleScorpion/SuiShouMirror/blob/main/README.en.
 多台手机在线时，选中手机卡片再选投屏方式。每台手机可以独立投屏。
 点「并排显示」排列窗口，点「查看窗口」回到对应画面。老板键会一起隐藏或恢复投屏。
 
+应用分离与声音
+- 分离当前应用　先在手机上全屏打开应用。等首页「当前应用」显示它的名字，点「分离到电脑」。可以依次分离多个不同应用。在手机重新打开同一个应用，会关闭对应的独立窗口。快捷入口只负责在手机上打开应用。部分系统和应用会拒绝移动或重载页面。
+- 分离限制　微信、支付宝（均含系统双开）以及银行应用（含信用卡客户端）禁止分离。普通投屏仍可使用。暂未收录的应用也不能分离。若检测到独立窗口跳转到禁止分离或未收录的应用，随手投屏只关闭该窗口，其他投屏不受影响。
+- 受保护的页面　手机可能限制部分页面的显示，随手投屏检测到后会在独立窗口标题栏提示「画面可能受限」。如果画面变黑，请点左上角的返回键，或关闭窗口结束分离，回到手机操作。
+- 手机声音　连接后点「声音」，选手机、电脑或两端播放。无需打开画面。转发范围是整部手机，双端播放需 Android 13+，应用可禁止采集。关闭画面后声音仍会播放，右键托盘可停止转发。
+- 投屏窗口　普通投屏底部有最近任务、主页和返回。独立应用只有标题栏左侧的返回键。「仅看画面」和键鼠映射不显示底栏。点击标题栏图钉置顶或取消，点「···」切换深浅色。
+- 沉浸模式　默认按 F11 或点「··· → 进入沉浸模式」。鼠标移到上沿呼出标题栏，移到下沿呼出已启用的底栏。再按一次快捷键或从「···」退出。
+
 双向文件管理
 选中已连接的手机，点「文件管理」，无需先投屏。左侧电脑，右侧手机。
 打开目标目录后，把文件或文件夹拖到另一栏即可复制。按 Ctrl 或 Shift 多选。
@@ -63,11 +82,12 @@ Full guide  https://github.com/PurpleScorpion/SuiShouMirror/blob/main/README.en.
 
 投屏操作
 连接后可在「连接详情」查看系统版本和虚拟输入检测结果。默认使用本地光标。需要调节速度或切换控制方式时，打开「高级设置」。
-投屏时点首页「手机息屏」可关闭手机屏幕，电脑继续投屏。再点一次亮屏。「仅看画面」不支持此功能。
+仅可控制的普通投屏能息屏。点窗口右上角「··· → 手机息屏」或首页开关，电脑继续投屏。点「恢复手机亮屏」即可恢复。独立应用、仅看画面和声音转发都不能息屏。
 投屏窗口快捷键为左 Alt + O 息屏、左 Alt + Shift + O 亮屏。息屏不会主动锁定手机。
-「投屏置顶」只影响选中手机。玩游戏时建议使用无边框窗口模式。
-在「高级设置」左侧点「投屏置顶」，再点「已置顶」即可取消。红果短剧可按住左键上拖切集。
-老板键默认 Alt+Q，可在「使用帮助 → 老板键设置」修改或停用。关闭主窗口会收进托盘，投屏会继续。
+独立应用可通过标题栏图钉单独置顶。首页「投屏置顶」只影响选中手机的普通投屏。玩游戏时建议使用无边框窗口模式。
+首页「投屏置顶」可在开始投屏前设置。红果短剧可按住左键上拖切集。
+在「使用帮助 → 快捷键设置」或托盘右键菜单里，点击键位后按下单键或组合键，再点「保存」。老板键默认 Alt+Q，全局生效。沉浸模式默认 F11，只切换当前窗口。可分别停用，点击「恢复默认值」后保存可还原两项。
+关闭主窗口会收进托盘，投屏和声音转发仍会继续。
 右键托盘图标选择「退出随手投屏」，会关闭本软件的投屏窗口和独立 ADB 服务。
 其他软件的 ADB 服务会继续运行，手机配对记录会保留。
 如需移除 ADB，请先结束投屏、传输和下载，关闭文件管理，再点「使用帮助 → 移除 ADB → 移除并退出」。

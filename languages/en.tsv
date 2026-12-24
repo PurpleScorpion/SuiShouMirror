@@ -299,23 +299,13 @@ Ui.Tray.NotSet	Not set
 Ui.Tray.HideWindows	Hide windows
 Ui.Tray.OpenApp	Open SuiShouMirror
 Ui.Tray.CheckForUpdates	Check for updates…
-Ui.Tray.SetHideShortcut	Set hide shortcut…
+Ui.Tray.SetHideShortcut	Keyboard shortcuts…
 Ui.Tray.QuitApp	Quit SuiShouMirror
 Ui.Tray.AppHideShortcut	SuiShouMirror  ·  Hide shortcut\s
 Ui.Tray.RestoreWindows	Restore windows
-Ui.Tray.AppHideShortcut2	SuiShouMirror  ·  Hide shortcut
-Ui.Tray.HideShortcut	Hide shortcut
-Ui.Tray.PressOnceToHideTheApp	Press once to hide the app and mirror windows, and again to restore them. When the app is in the tray, only the mirrors toggle.
-Ui.Tray.PressANewKeyCombination	Press a new key combination
-Ui.Tray.ClickTheBoxAbovePressCtrl	Click the box above. Press Ctrl or Alt with a letter, number or F1–F11. You can add Shift. This shortcut takes priority over shortcuts in other apps, such as Alt+D in your browser.
-Ui.Tray.ThePreviousShortcutIsInUse	The previous shortcut is in use. Choose another.
-Ui.Tray.ClosingTheMainWindowSendsIt	Closing the main window sends it to the tray. Right-click the tray icon to quit.
-Ui.Tray.ShortcutActive	Shortcut active.
-Ui.Tray.UseCtrlOrAltWithA	Use Ctrl or Alt with a letter, number or function key.
-Ui.Tray.ChangesTakeEffectWhenYouSave	Changes take effect when you save.
-Ui.Tray.ShortcutInUseTheOldSetting	Shortcut in use. The old setting is unchanged. Choose another combination.
-Ui.Tray.CouldntSaveChangesThePreviousShortcut	Couldn’t save changes. The previous shortcut still works.
-Ui.Tray.DisableShortcut	Disable shortcut
+Ui.Tray.AppHideShortcut2	SuiShouMirror  ·  Keyboard shortcuts
+Ui.Tray.HideShortcut	Hide windows
+Ui.Tray.CouldntSaveChangesThePreviousShortcut	Couldn’t save the shortcuts. Check permissions on the settings folder. Your previous keys are unchanged.
 Ui.Tray.Cancel	Cancel
 Ui.Tray.Save	Save
 Ui.Mouse.Mapping	Mapping ·\s
@@ -363,7 +353,6 @@ Ui.Mouse.IfTapsDontWorkOrMiss	If taps don’t work or miss their target in lands
 Ui.Mouse.ClickTheMirrorToCaptureThe	Click the mirror to capture the mouse. Tap Left Alt to release it. Drag the slider or enter DPI values to adjust speed.
 Ui.Help.AppHelp	SuiShouMirror · Help
 Ui.Help.Close	Close
-Ui.Help.HideShortcut	Hide shortcut
 Ui.Help.CheckForUpdates	Check for updates
 Ui.Help.OpenConfigFolder	Open config folder
 Ui.Help.OpenTheConfigFolderChangeIts	Open the config folder. Change its location in Settings & cleanup.
@@ -379,11 +368,11 @@ Ui.Help.SelectPairPhoneOnTheHome	Select Pair phone on the home screen, choose a 
 Ui.Help.PairWithTheScannerInWireless	Pair with the scanner in Wireless debugging
 Ui.Help.OnThePhoneTapPairDevice	On the phone, tap Pair device with QR code under Wireless debugging and scan the code on your PC. The camera app and WeChat can’t pair devices.
 Ui.Help.Mirroring	Mirroring
-Ui.Help.OpenFilesToDragFilesAnd	Open Files to drag files and folders between panes or to and from File Explorer, even without mirroring. Reconnect the same phone to resume automatically. For manually paused files, select Resume in Transfers.
-Ui.Help.MirrorControlSupportsClickingDraggingAnd	Mirror & control supports clicking, dragging and scrolling. View only displays the screen. With the default local cursor, the pointer can leave the window freely.
-Ui.Help.TheAppOnlyChecksForFanqie	The app only checks for Fanqie Reader, Douyin, Hongguo, Bilibili and Genshin Impact. Click an installed app to open it. Genshin prefers the China edition. After installing an app, select Check again.
+Ui.Help.OpenFilesToDragFilesAnd	Use Files to drag files and folders both ways. Reconnect to resume, or select Resume in Transfers if you paused a file.
+Ui.Help.MirrorControlSupportsClickingDraggingAnd	Mirror & control lets you click, drag and scroll. View only disables input.
+Ui.Help.TheAppOnlyChecksForFanqie	Click a shortcut to open the app on your phone. Use Check again after installing. Genshin Impact prefers the Chinese edition.
 Ui.Help.ScreenOffAndKeepOnTop	Screen off and Keep on top
-Ui.Help.WithControlEnabledTurnOnScreen	With control enabled, turn on Screen off to keep using the phone on your PC. Turn it off to wake the screen. Click Keep on top to pin or unpin this window. Pinning resets when you quit.
+Ui.Help.WithControlEnabledTurnOnScreen	Click the title bar pin to keep a window on top. Use ··· for themes. Only Mirror & control can turn the phone screen off or on.
 Ui.Help.PressAKeyToAddIt	Press a key to add it, double-click to rebind it and scroll to resize it. Select Save layout to keep changes. On Xiaomi, you may need to enable USB debugging (Security settings) and restart.
 Ui.Help.StartMapping	Start mapping
 Ui.Help.StartMirroringSelectKeyMappingOn	Start mirroring. Select Key mapping on the home screen, choose a portrait or landscape layout, then select Start mapping.
@@ -395,17 +384,16 @@ Ui.Help.SendTheAndroidBackAction	Send the Android Back action.
 Ui.Help.Space	←   →   Space
 Ui.Help.InFanqieReaderPressForThe	In Fanqie Reader, press ← for the previous page or → or Space for the next page.
 Ui.Help.TrayShortcuts	Tray & shortcuts
-Ui.Help.SelectHideShortcutBelowToChange	Select Hide shortcut below to change the keys. Hiding windows keeps mirroring active. It won’t lock or disconnect the phone.
+Ui.Help.SelectHideShortcutBelowToChange	Use Keyboard shortcuts below to change, disable or reset either key. Hidden windows stay connected.
 Ui.Help.CloseMainWindow	Close main window
-Ui.Help.TheAppMovesToTheSystem	The app moves to the system tray. Click its icon to restore it. Closing a mirror window ends mirroring for that phone.
+Ui.Help.TheAppMovesToTheSystem	Click the tray icon to reopen the app. Closing a mirror stops that session.
 Ui.Help.QuitTheApp	Quit the app
-Ui.Help.RightClickTheTrayIconAnd	Right-click the tray icon and select Quit SuiShouMirror. This closes all mirrors and the app’s own ADB service. Pairings stay saved.
-Ui.Help.AltQDefault	Alt+Q (default)
-Ui.Help.HideOrRestoreTheMainWindow	Hide or restore the main window and mirror windows.
+Ui.Help.RightClickTheTrayIconAnd	Choose Quit SuiShouMirror in the tray to close its windows and ADB. Pairings stay saved.
+Ui.Help.HideOrRestoreTheMainWindow	Hide or restore all app windows.
 Ui.Help.LeftAltO	Left Alt+O
-Ui.Help.TurnOffThePhoneScreenFrom	Turn off the phone screen from a mirror window with control enabled. The phone may still sleep according to system settings.
+Ui.Help.TurnOffThePhoneScreenFrom	Screen off in Mirror & control. The phone can still go to sleep.
 Ui.Help.LeftAltShiftO	Left Alt+Shift+O
-Ui.Help.WakeThePhoneScreenFromA	Wake the phone screen from a mirror window with control enabled.
+Ui.Help.WakeThePhoneScreenFromA	Wake the screen in Mirror & control.
 Ui.Help.Troubleshooting	Troubleshooting
 Ui.Help.OnceConnectedOpenDetailsToSee	Once connected, open Details to see the Android version and virtual input results. The checks never tap the screen.
 Ui.Help.PairedPhoneNotFound	Paired phone not found
@@ -1049,3 +1037,99 @@ Ui.Adb.FailedDetail	{0}\nSuiShouMirror will exit. Check the files and try again.
 Ui.Adb.Unsafe	Removal stopped because the folder contains a link or is inaccessible.
 Ui.Adb.Unknown	Removal stopped because {0} was changed, is read-only or could not be verified.
 Ui.Adb.InUse	Close any program using these ADB files and check your file permissions.
+Ui.Dock.Active	On phone
+Ui.Dock.OpenFirst	Open an app on your phone
+Ui.Dock.Detach	Detach to PC
+Ui.Dock.Changed	The foreground task changed. Check the app on your phone and try again.
+Ui.Dock.WindowFailed	Could not create an app window. Unlock the phone and check virtual display support.
+Ui.Dock.TaskUnsupported	Cannot move this task on its own. Exit split screen or floating mode and open the app full screen.
+Ui.Dock.MoveBlocked	Android or the app did not allow this move. Use the phone or normal mirroring.
+Ui.Dock.Permission	The phone denied control. On Xiaomi, check USB debugging (Security settings) and restart the phone.
+Ui.Dock.EndGame	Stop key mapping on this phone first.
+Ui.Dock.OnlyActive	Only a foreground app can be detached. Home, lock screen and system controls are excluded.
+Ui.Dock.MoveHint	Move the current {0} task to its own window. Closing it returns the task to the phone. Some apps may reload.
+Ui.Dock.Moving	Moving {0} into its own window…
+Ui.Dock.Detached	{0} is now in its own window. Reopening it on the phone closes this window.
+Ui.Dock.Returned	{0} is back on the phone. Its PC window has closed.
+Ui.Dock.Finished	{0} exited and its window closed.
+Ui.Dock.Help	Choose Detach to PC for an open app. WeChat, Alipay, their clones, banking apps and unlisted apps cannot be detached. Reopen the app on your phone to bring it back.
+Ui.Dock.Privacy	Home checks the foreground app. Detached windows check for protected screens and when an app returns to the phone. No app history is saved.
+Ui.Sound.Title	Phone audio
+Ui.Sound.Hint	Choose where to play the phone's audio, even without a video window.
+Ui.Sound.PhoneLabel	Audio · Phone
+Ui.Sound.PCLabel	Audio · PC
+Ui.Sound.BothLabel	Audio · Both
+Ui.Sound.Connecting	Connecting…
+Ui.Sound.Phone	Phone only
+Ui.Sound.PC	PC only
+Ui.Sound.Both	Phone and PC
+Ui.Sound.AllAudio	{0} · This routes device audio. You may hear other apps too. The microphone stays off.
+Ui.Sound.PhoneHelp	Default. Stop forwarding this phone’s audio to the PC.
+Ui.Sound.PCHelp	Listen through the PC speakers or headphones. Playback on the phone is muted.
+Ui.Sound.BothHelp	Play on both devices. There may be a delay. Some apps block audio capture.
+Ui.Sound.DualLimit	Requires Android 13 or later.
+Ui.Sound.Reminder	Unlock Android 11 before starting. Closing video does not stop audio. Select Phone only here or stop all audio in the tray.
+Ui.Sound.Starting	Connecting audio. Keep Android 11 unlocked while connecting.
+Ui.Sound.Stopped	Audio forwarding stopped.
+Ui.Sound.StopAll	Stop all phone audio
+Ui.Sound.Failed	Audio stopped or could not start. Unlock the phone and check your PC playback device.
+Ui.Sound.LivePC	Phone audio is routed to the PC. Choose Audio → Phone only to stop.
+Ui.Sound.LiveBoth	Audio is connected on both devices. Some apps may block capture.
+Ui.Sound.Help	Choose Audio on Home. Dual playback needs Android 13+. Audio works without video. Stop it in the tray. Reconnect audio manually after a disconnect.
+Ui.Nav.Title	Mirror window
+Ui.Nav.Recents	Recent apps
+Ui.Nav.Home	Home
+Ui.Nav.Back	Back
+Ui.Nav.Close	Close
+Ui.Nav.Show	Show navigation below the mirror
+Ui.Nav.Hint	Recents, Home and Back sit below the mirror. Detached apps have Back at the top left. View-only sessions and key mapping hide the bottom bar.
+Ui.Nav.Blocked	Check phone permissions
+Ui.Nav.Unavailable	Could not create the mirror window. Try opening the mirror again.
+Ui.Frame.Menu	Window options · Immersive mode {0}
+Ui.Frame.Minimize	Minimize
+Ui.Frame.Maximize	Maximize
+Ui.Frame.Restore	Restore
+Ui.Frame.Enter	Enter immersive mode
+Ui.Frame.Leave	Exit immersive mode
+Ui.Frame.ExitHint	{0} to exit
+Ui.Frame.ShowBar	Show navigation
+Ui.Frame.Wake	Wake phone screen
+Ui.Frame.Recover	Try waking screen
+Ui.Frame.Checked	Selected
+Ui.Frame.System	System
+Ui.Frame.Light	Light
+Ui.Frame.Dark	Dark
+Ui.Frame.Theme	Window theme
+Ui.Frame.Immersive	Immersive mode · {0}
+Ui.Frame.Guide	Use the shortcut or ··· in a mirror or detached app. Hover at the top or bottom for controls.
+Ui.Dock.CannotRead	App not detected
+Ui.Dock.Tools	Apps and audio
+Ui.Guard.Title	Protected screens
+Ui.Guard.Window	{0} · Screen may be limited
+Ui.Guard.Help	A title bar notice means the phone may block the picture. If it goes blank, use Back at the top left or close the window.
+Ui.Dock.BankBlocked	Banking apps blocked
+Ui.Dock.AppBlocked	{0} cannot be detached
+Ui.Dock.AppBlockedHint	Detaching {0} and its clones is disabled to reduce the risk of a blank screen or blocked screenshots. You can still mirror your phone.
+Ui.Dock.Unlisted	Unlisted app
+Ui.Dock.UnlistedHint	Only approved apps in the built-in list can be detached.
+Ui.Dock.RestrictedWindow	{0}. The affected window has been closed.
+Ui.Frame.Pin	Keep on top
+Ui.Frame.Unpin	Unpin window
+Ui.Keys.Title	Keyboard shortcuts
+Ui.Keys.Immersive	Immersive mode
+Ui.Keys.Global	Global · Hide or restore all windows
+Ui.Keys.Local	Active mirror or detached app only
+Ui.Keys.Defaults	Restore defaults
+Ui.Keys.Instructions	Click a shortcut, press the keys you want, then choose Save.
+Ui.Keys.Capture	Click to record a new shortcut
+Ui.Keys.Listening	Press keys…
+Ui.Keys.Escape	Press a key or a combination. Press Esc to cancel recording.
+Ui.Keys.Supported	Use letters, numbers or F1–F11 with or without Ctrl, Alt or Shift. F8 and F9 control key mapping.
+Ui.Keys.Unsupported	Try a letter, number, F1–F11 or Insert, alone or with Ctrl, Alt or Shift. Esc cancels.
+Ui.Keys.Duplicate	Both actions use {0}. Choose a different shortcut or turn one off.
+Ui.Keys.Occupied	Windows or another app is already using {0}. Choose another shortcut.
+Ui.Keys.Reserved	{0} is reserved for window controls, phone controls or key mapping. Choose another shortcut.
+Ui.Keys.TypingWarning	Typing {0} in any app will also hide your windows. Consider using a function key or a combination.
+Ui.Keys.ToggleWindow	Toggle immersive mode in the active window.
+Ui.Keys.Mapped	{0} is mapped in {1}. Edit the layout or change the key under Help → Keyboard shortcuts.
+Ui.Keys.ExitByMenu	Use ··· at the top to exit

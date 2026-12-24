@@ -105,20 +105,24 @@ internal partial class Wizard {
         Directory.CreateDirectory(Path.GetDirectoryName(memoryPath));
         File.WriteAllText(ShortcutFile,"3,75");
         var test=new Wizard();
+        Func<uint,uint,bool,bool> apply=(mods,vk,enabled)=>test.SaveShortcuts(new Shortcut(mods,vk,enabled),test.immersiveKey)==null;
         var app=Application.Current;app.ShutdownMode=ShutdownMode.OnExplicitShutdown;
         try{
             test.win.SourceInitialized+=delegate{test.TraySetup();};test.win.Show();Spin(180);
             if(live){Bridge.Prepare();test.snapshot=Bridge.Scan();}
             test.Ready();test.Lock(false);
             Assert(test.tray.Visible&&test.hotId!=0,"tray + Ctrl Alt K registered");
-            Assert(test.ApplyKey(1,68,true,true),"Alt D registration");
-            Assert(test.ApplyKey(7,82,true,true),"Ctrl Shift Alt R changed");
-            Assert(!test.ApplyKey(0,65,true,true)&&test.hotMods==7,"invalid key rejected");
+            Assert(apply(1,68,true),"Alt D registration");
+            Assert(apply(7,82,true),"Ctrl Shift Alt R changed");
+            Assert(apply(0,0x76,true),"single F7 boss key");
+            Assert(!apply(0,0x7A,true),"boss cannot reuse the immersive shortcut");
+            Assert(apply(7,82,true),"restore combination before collision test");
+            Assert(!apply(0,0x77,true)&&test.hideKey.Mods==7,"reserved F8 rejected");
             Assert(RegisterHotKey(test.ownerHandle,0x5800,0x4003,0x51),"temporary collision registered");
-            Assert(!test.ApplyKey(3,0x51,true,true)&&test.hotMods==7,"conflict keeps existing key");
+            Assert(!apply(3,0x51,true)&&test.hideKey.Mods==7,"conflict keeps existing key");
             UnregisterHotKey(test.ownerHandle,0x5800);
-            Assert(test.ApplyKey(1,68,true,true),"Alt D re-enabled");
-            var settings=new Wizard();settings.ReadKey();Assert(settings.hotMods==1&&settings.hotVk==68,"shortcut persisted");
+            Assert(apply(1,68,true),"Alt D re-enabled");
+            var settings=new Wizard();settings.ReadKey();Assert(settings.hideKey.Text=="Alt+D","shortcut persisted");
             test.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
                 var dlg=test.win.OwnedWindows.Cast<Window>().Single();
                 var dh=new System.Windows.Interop.WindowInteropHelper(dlg).Handle;
@@ -142,7 +146,7 @@ internal partial class Wizard {
             if(test.snapshot.Phones.Count==1){
                 using(var p=Bridge.Mirror(test.snapshot.Phones[0],null,true,"随手投屏验证",true,0.5,null,true)){
                     test.RegisterMirror(test.selected,p,null,true,false);
-                    var h=p.MainWindowHandle;
+                    var h=FrameHandle(test.SessionFor(test.selected));
                     try{
                         Spin(350);
                         test.ToggleAll();Spin(330);
@@ -164,7 +168,7 @@ internal partial class Wizard {
                     Assert(p.HasExited&&IsWindowVisible(test.ownerHandle),"mirror closed independently");
                 }
             }
-            test.ApplyKey(1,68,false,true);Assert(test.hotId==0&&!test.configured,"disabled hotkey");
+            apply(1,68,false);Assert(test.hotId==0&&!test.hideKey.Enabled,"disabled hotkey");
             return 0;
         } finally {
             test.quit=true;test.win.Close();Spin(180);
@@ -231,7 +235,7 @@ internal partial class Wizard {
     static void TileFocusTests(Wizard w){
         w.RenderApps(Enumerable.Repeat(InstallState.Installed,AppLink.All.Length).ToArray());
         var fruit=w.Find<Button>("Fruit");
-        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch","VersionButton","GameButton","HomeHelp","AddPhone","HomeAction","PinButton","MouseOptions"}){
+        foreach(var key in new[]{"Fruit","Douyin","Novel","Bili","Genshin","Cast","Watch","DetachTask","SoundButton","VersionButton","GameButton","HomeHelp","AddPhone","HomeAction","PinButton","MouseOptions"}){
             var tile=w.Find<Button>(key);
             Assert(tile.Focusable&&tile.IsTabStop&&tile.FocusVisualStyle==null,"keyboard accessible without default dotted outline "+key);
         }
@@ -328,23 +332,23 @@ internal partial class Wizard {
             Assert(Bridge.MirrorInfo(phones[1],AppLink.All.First(link=>link.Key=="Fruit"),true,"test",true,1,true).FileName.EndsWith("scrcpy-smooth-15.exe"),"Hongguo uses previous virtual input client");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             OpenTest(w,"Fruit");w.Draw("fruit-launched");
-            var fruitWindow=w.SessionFor(phones[1]).Client.MainWindowHandle;
+            var fruitWindow=FrameHandle(w.SessionFor(phones[1]));
             Assert(IsPinned(fruitWindow),"preset pins projection");
             Assert(w.win.Topmost==false,"launcher not pinned");
             Assert(screen.IsEnabled&&screen.IsChecked==false,"active projection enables screen switch");
             screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(!screen.IsEnabled,"ignore repeated clicks until confirmed");
             WaitScreen(w,true);w.Draw("screen-off");
-            Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).Client.MainWindowHandle==fruitWindow,"switch preserves pin and projection");
+            Assert(IsPinned(fruitWindow)&&FrameHandle(w.SessionFor(phones[1]))==fruitWindow,"switch preserves pin and projection");
             screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
-            PostMessage(fruitWindow,0x100,new IntPtr(18),new IntPtr(1));
-            PostMessage(fruitWindow,0x100,new IntPtr(79),new IntPtr(1));
-            PostMessage(fruitWindow,0x101,new IntPtr(18),new IntPtr(1));
+            PostMessage(ProjectionHandle(w.SessionFor(phones[1])),0x100,new IntPtr(18),new IntPtr(1));
+            PostMessage(ProjectionHandle(w.SessionFor(phones[1])),0x100,new IntPtr(79),new IntPtr(1));
+            PostMessage(ProjectionHandle(w.SessionFor(phones[1])),0x101,new IntPtr(18),new IntPtr(1));
             WaitScreen(w,true);
             ClickCard(w,0);Assert(!screen.IsEnabled&&!screen.IsChecked.Value,"other phone has independent screen state");
             ClickCard(w,1);WaitApps(w);WaitScreen(w,true);
             screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
-            PostMessage(fruitWindow,0x8001,IntPtr.Zero,IntPtr.Zero);
+            PostMessage(ProjectionHandle(w.SessionFor(phones[1])),0x8001,IntPtr.Zero,IntPtr.Zero);
             screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Spin(2750);
             Assert(screen.IsEnabled&&screen.IsChecked==null&&w.Find<TextBlock>("HomeMessage").Text.Contains("未确认"),"timeout leaves explicit recovery action");
@@ -352,7 +356,7 @@ internal partial class Wizard {
             OpenTest(w,"Douyin");
             Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).App.Key=="Douyin","switch to Douyin keeps pin");
             OpenTest(w,"Fruit");
-            Assert(IsPinned(fruitWindow)&&w.SessionFor(phones[1]).Client.MainWindowHandle==fruitWindow,"switch back to Hongguo keeps pin");
+            Assert(IsPinned(fruitWindow)&&FrameHandle(w.SessionFor(phones[1]))==fruitWindow,"switch back to Hongguo keeps pin");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(!IsPinned(fruitWindow),"live unpin");
             var ring=(Border)fruit.Template.FindName("KeyboardRing",fruit);
@@ -378,15 +382,18 @@ internal partial class Wizard {
             OpenTest(w,"Watch");Assert(w.sessions.Count==2,"two independent windows");
             Assert(!screen.IsEnabled&&screen.ToolTip.ToString().Contains("仅看画面"),"read-only mode keeps screen control disabled");
             var a=w.SessionFor(phones[0]).Client;var b=w.SessionFor(phones[1]).Client;
-            var h1=a.MainWindowHandle;var h2=b.MainWindowHandle;
-            Assert(a.Id!=b.Id&&a.MainWindowTitle.Contains(names[0])&&b.MainWindowTitle.Contains(names[1]),"separate PIDs, titles and modes");
+            var firstFrame=w.SessionFor(phones[0]).Frame;var secondFrame=w.SessionFor(phones[1]).Frame;
+            var h1=firstFrame.Handle;var h2=secondFrame.Handle;
+            Assert(a.Id!=b.Id&&firstFrame.Title.Contains(names[0])&&secondFrame.Title.Contains(names[1]),"separate PIDs, titles and modes");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert(!IsPinned(h1)&&IsPinned(h2),"only selected window pinned in read-only mode");
+            secondFrame.CheckPinnedCaption("zh-CN");
             w.ChangeLanguage("en");a.Refresh();b.Refresh();
-            Assert(a.MainWindowTitle=="Mirror & control · "+names[0]&&b.MainWindowTitle=="Phone mirror (view only) · "+names[1],"translate two live mirror titles independently");
-            Assert(a.MainWindowHandle==h1&&b.MainWindowHandle==h2&&IsPinned(h2),"language switch preserves active clients and pin");
+            Assert(firstFrame.Title=="Mirror & control · "+names[0]&&secondFrame.Title=="Phone mirror (view only) · "+names[1],"translate two live mirror titles independently");
+            Assert(firstFrame.Handle==h1&&secondFrame.Handle==h2&&IsPinned(h2),"language switch preserves active clients and pin");
+            secondFrame.CheckPinnedCaption("en");
             w.ChangeLanguage("zh-CN");a.Refresh();b.Refresh();
-            Assert(a.MainWindowTitle.StartsWith(L.T("Ui.Wizard.MirrorControl"))&&b.MainWindowTitle.StartsWith(L.T("Ui.Wizard.PhoneMirrorViewOnly")),"restore Chinese mirror titles");
+            Assert(firstFrame.Title.StartsWith(L.T("Ui.Wizard.MirrorControl"))&&secondFrame.Title.StartsWith(L.T("Ui.Wizard.PhoneMirrorViewOnly")),"restore Chinese mirror titles");
             Assert(w.TileWindows(new System.Drawing.Rectangle(-12000,-12000,1400,840)),"arrange two windows");
             Spin(330);
             Assert(!IsPinned(h1)&&IsPinned(h2),"pin preserved after tiling");
@@ -409,12 +416,12 @@ internal partial class Wizard {
             OpenTest(w,"Cast");
             Assert(w.sessions.Count==3&&w.SessionFor(phones[2]).Fallback&&!w.SessionFor(phones[0]).Fallback,"separate fallback for third projection");
             var c=w.SessionFor(phones[2]).Client;
-            var h3=c.MainWindowHandle;
+            var h3=FrameHandle(w.SessionFor(phones[2]));
             screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,true);
             Assert(w.SessionFor(phones[0]).ScreenOff==false&&w.SessionFor(phones[1]).ScreenOff==false,"screen command affects only selected projection");
             screen.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));WaitScreen(w,false);
             w.Draw("all-active");
-            w.hotId=1;w.hotMods=1;w.hotVk=81;
+            w.hotId=1;w.hideKey=Shortcut.HideDefault;
             w.ToggleAll();Spin(330);
             Assert(!IsWindowVisible(h3)&&!IsWindowVisible(h1)&&!IsWindowVisible(h2),"hide all projections");
             w.ChangeLanguage("en");
@@ -422,7 +429,7 @@ internal partial class Wizard {
             w.ToggleAll();Spin(330);
             Assert(IsWindowVisible(h1)&&IsWindowVisible(h2)&&IsWindowVisible(h3),"restore all projections");
             a.Refresh();b.Refresh();
-            Assert(a.MainWindowTitle.StartsWith("Mirror & control")&&b.MainWindowTitle.StartsWith("Phone mirror (view only)"),"hidden windows restore in the selected language");
+            Assert(firstFrame.Title.StartsWith("Mirror & control")&&secondFrame.Title.StartsWith("Phone mirror (view only)"),"hidden windows restore in the selected language");
             w.ChangeLanguage("zh-CN");
             Assert(!IsPinned(h1)&&IsPinned(h2)&&!IsPinned(h3),"pin preserved after boss key");
             w.CloseProjection(c);Assert(c.WaitForExit(3500),"close third");
@@ -449,9 +456,15 @@ internal partial class Wizard {
     }
     static int Tests(string[] args){
         try{
-            if(args.Contains("-s")){
+            if(File.Exists(Path.Combine(dir,"native-fixture")))return MockScrcpyDevice(args);
+            if(File.Exists(Path.Combine(dir,"tool-fixture"))&&!args.Contains("-s")&&!args.Contains("-t")&&!args.Any(a=>a.StartsWith("--serial="))){
+                if(args.Contains("devices"))Console.WriteLine("List of devices attached\n192.0.2.16:40400 device model:Xiaomi_14_Pro transport_id:41");
+                return 0;
+            }
+            if(args.Contains("-s")||args.Contains("-t")&&File.Exists(Path.Combine(dir,"tool-fixture"))){
                 string cmd=string.Join(" ",args);
                 if(args[1]=="fake-layout")return MockGameAdb(args,cmd);
+                if(File.Exists(Path.Combine(dir,"tool-fixture"))&&MockToolAdb(args,cmd))return 0;
                 if(cmd.Contains("sys.boot_completed"))Console.WriteLine("1");
                 if(cmd.Contains("pm list packages")){
                     bool second=args[1].Contains(".22:");
@@ -468,14 +481,29 @@ internal partial class Wizard {
             }
             var app=Profile.CreateApp();
             if(args.Any(a=>a.StartsWith("--serial="))){
+                if(File.Exists(Path.Combine(dir,"tool-fixture"))){
+                    if(args.Contains("--no-window")){
+                        if(File.Exists(Path.Combine(dir,"audio-fail")))return 2;
+                        Console.WriteLine("DEBUG: Decoder 'audio': pcm_s16le");Console.Out.Flush();Thread.Sleep(90000);return 0;
+                    }
+                    if(args.Contains("--new-display")){
+                        Console.WriteLine("[server] INFO: New display: 1080x2400/420 (id="+File.ReadAllText(Path.Combine(dir,"display"))+")");
+                        Console.Out.Flush();
+                    }
+                }
                 var dummy=new Window{Title=args.Single(a=>a.StartsWith("--window-title=")).Substring(15),
                     ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000,Width=300,Height=550};
                 if(args.Contains("--serial=fake-layout")){dummy.Width=850;dummy.Height=460;}
                 ComponentDispatcher.ThreadFilterMessage+=MockScreen;
                 var timeout=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(45)};
+                if(File.Exists(Path.Combine(dir,"tool-fixture")))
+                    timeout.Interval=TimeSpan.FromSeconds(90);
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("projection"))return ProjectionTests();
+            if(args.Contains("native-tools"))return NativeToolTests();
+            if(args.Contains("native-window"))return NativeWindowTests();
             if(args.Contains("adb-management"))return AdbManagementTests();
             if(args.Contains("distribution"))return DistributionTests(args.Contains("live"));
             if(args.Contains("languages"))return LanguageTests();
@@ -489,6 +517,7 @@ internal partial class Wizard {
             if(args.Contains("adb-exit"))return AdbExitCheck();
             if(args.Contains("layouts"))return LayoutTests();
             if(args.Contains("multi"))return MultiCheck();
+            if(args.Contains("shortcuts"))return ShortcutCheck();
             if(args.Contains("tray"))return TrayCheck(args.Contains("live"));Logo();
             memoryPath=Path.Combine(dir,"test-"+Guid.NewGuid().ToString("N")+".txt");
             var w=new Wizard();w.Lock(false);w.InitialPage();w.Draw("noPhones");AppTests(w);Assert(w.page==3&&w.selected==null&&!w.hasRecord,"unpaired welcome");
@@ -498,12 +527,12 @@ internal partial class Wizard {
             Directory.CreateDirectory(Path.GetDirectoryName(memoryPath));
             try{
                 var initial=new Wizard();initial.ReadKey();
-                Assert(initial.configured&&FormatKey(initial.hotMods,initial.hotVk)=="Alt+Q","Alt Q by default");
+                Assert(initial.hideKey.Enabled&&initial.hideKey.Text=="Alt+Q","Alt Q by default");
                 File.WriteAllText(ShortcutFile,"1,68");
                 var custom=new Wizard();custom.ReadKey();
-                Assert(FormatKey(custom.hotMods,custom.hotVk)=="Alt+D","explicit old binding retained");
+                Assert(custom.hideKey.Text=="Alt+D","explicit old binding retained");
                 File.WriteAllText(ShortcutFile,"off");
-                var off=new Wizard();off.ReadKey();Assert(!off.configured,"disabled hotkey stays off");
+                var off=new Wizard();off.ReadKey();Assert(!off.hideKey.Enabled,"disabled hotkey stays off");
             }finally{
                 File.Delete(ShortcutFile);Directory.Delete(Path.GetDirectoryName(memoryPath));memoryPath=savedProfile;
             }

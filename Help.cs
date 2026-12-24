@@ -24,7 +24,11 @@ internal partial class Wizard {
             ((UIElement)dialog.FindName(name)).MouseLeftButtonDown+=delegate{
                 if(Mouse.LeftButton==MouseButtonState.Pressed)dialog.DragMove();
             };
-        ((TextBlock)dialog.FindName("HelpHotkey")).Text=HotText;
+        var shortcutSummary=(TextBlock)dialog.FindName("HelpHotkey");
+        shortcutSummary.Text=HotText+" · "+ImmersiveText;
+        if(shortcutSummary.Text.Length>17||!hideKey.Enabled||!immersiveKey.Enabled||hotId==0)
+            ((Border)shortcutSummary.Parent).Visibility=Visibility.Collapsed;
+        ((Button)dialog.FindName("HelpBoss")).ToolTip=L.T("Ui.Tray.HideShortcut")+"  "+HotText+"    ·    "+L.T("Ui.Keys.Immersive")+"  "+ImmersiveText;
         ((Button)dialog.FindName("HelpBoss")).Click+=delegate{select(KeySettings);dialog.DialogResult=true;};
         ((Button)dialog.FindName("HelpUpdate")).Click+=delegate{select(()=>ManualUpdate(true));dialog.DialogResult=true;};
         var remove=(Button)dialog.FindName("HelpUninstall");
@@ -59,7 +63,7 @@ internal partial class Wizard {
             row.Children.Add(icon);
             row.Children.Add(new Viewbox{StretchDirection=StretchDirection.DownOnly,MaxWidth=row.Width-31,Margin=new Thickness(8,0,0,0),
                 Child=new TextBlock{Text=caption,VerticalAlignment=VerticalAlignment.Center}});
-            var button=new Button{Content=row,Padding=new Thickness(4),Margin=new Thickness(0,0,0,4),MinHeight=40};
+            var button=new Button{Content=row,Padding=new Thickness(4),Margin=new Thickness(0,0,0,3),MinHeight=37};
             System.Windows.Automation.AutomationProperties.SetName(button,name);
             if(caption!=name)button.ToolTip=name;
             Action<bool> highlight=selected=>{
@@ -85,11 +89,13 @@ internal partial class Wizard {
         Action<string,string,string,string[],bool> add=(name,path,tip,items,keys)=>{
             topic(name,name,path,tip,delegate{
                 if(name==L.T("Ui.Help.SettingsCleanup"))sections.Children.Add(ConfigCard(dialog));
+                bool compact=!keys&&(items.Length>6||name==L.T("Ui.Dock.Tools"));
                 for(int i=0;i<items.Length;i+=2){
-                    var line=new DockPanel{Margin=new Thickness(0,0,0,keys?11:18)};
+                    var line=new DockPanel{Margin=new Thickness(0,0,0,keys?11:compact?10:18)};
                     var label=Txt(keys?items[i]:(i/2+1).ToString(),13,"076D5F",true);
                     label.HorizontalAlignment=HorizontalAlignment.Center;
-                    var chip=Box(label,keys?"F3F7F7":"E1F3ED",0);
+                    var chip=Box(keys?(UIElement)new Viewbox{Child=label,StretchDirection=StretchDirection.DownOnly,Margin=new Thickness(5,0,5,0)}:label,
+                        keys?"F3F7F7":"E1F3ED",0);
                     chip.Width=keys?(L.Chinese?120:135):26;chip.Height=keys?33:26;
                     chip.CornerRadius=new CornerRadius(keys?7:9);
                     chip.Margin=new Thickness(0,0,13,0);
@@ -98,8 +104,8 @@ internal partial class Wizard {
                     line.Children.Add(chip);
                     var text=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
                     if(!keys)text.Children.Add(Txt(items[i],16,"183D38",true));
-                    var detail=Txt(items[i+1],14,"47615F");
-                    detail.TextWrapping=TextWrapping.Wrap;detail.LineHeight=23;
+                    var detail=Txt(items[i+1],compact?13:14,"47615F");
+                    detail.TextWrapping=TextWrapping.Wrap;detail.LineHeight=compact?21:23;
                     detail.Margin=new Thickness(0,keys?0:4,0,0);
                     text.Children.Add(detail);line.Children.Add(text);sections.Children.Add(line);
                 }
@@ -115,7 +121,14 @@ internal partial class Wizard {
             L.T("Ui.Help.OpenFilesToDragFilesAnd"),new[]{
             L.T("Ui.Wizard.Mirroring"),L.T("Ui.Help.MirrorControlSupportsClickingDraggingAnd"),
             L.T("Ui.Wizard.QuickLaunch"),L.T("Ui.Help.TheAppOnlyChecksForFanqie"),
+            L.F("Ui.Frame.Immersive",ImmersiveText),L.T("Ui.Frame.Guide"),
             L.T("Ui.Help.ScreenOffAndKeepOnTop"),L.T("Ui.Help.WithControlEnabledTurnOnScreen")
+        },false);
+        add(L.T("Ui.Dock.Tools"),"M1 2 H16 V6 M1 2 V14 H5 M8 9 H20 V19 H8 Z M11 12 H17",
+            L.T("Ui.Nav.Title")+" · "+L.T("Ui.Nav.Hint"),new[]{
+            L.T("Ui.Dock.Detach"),L.T("Ui.Dock.Help"),
+            L.T("Ui.Sound.Title"),L.T("Ui.Sound.Help"),
+            L.T("Ui.Guard.Title"),L.T("Ui.Guard.Help")
         },false);
         add(L.T("Ui.Wizard.KeyMapping"),"M1 4 H20 V17 H1 Z M5 8 H6 M10 8 H11 M15 8 H16 M7 13 H14",
             L.T("Ui.Help.PressAKeyToAddIt"),new[]{
@@ -130,7 +143,8 @@ internal partial class Wizard {
             L.T("Ui.Help.SelectHideShortcutBelowToChange"),new[]{
             L.T("Ui.Help.CloseMainWindow"),L.T("Ui.Help.TheAppMovesToTheSystem"),
             L.T("Ui.Help.QuitTheApp"),L.T("Ui.Help.RightClickTheTrayIconAnd"),
-            L.T("Ui.Help.AltQDefault"),L.T("Ui.Help.HideOrRestoreTheMainWindow"),
+            HotText,L.T("Ui.Help.HideOrRestoreTheMainWindow"),
+            ImmersiveText,L.T("Ui.Keys.ToggleWindow"),
             L.T("Ui.Help.LeftAltO"),L.T("Ui.Help.TurnOffThePhoneScreenFrom"),
             L.T("Ui.Help.LeftAltShiftO"),L.T("Ui.Help.WakeThePhoneScreenFromA")
         },true);
@@ -144,7 +158,8 @@ internal partial class Wizard {
             L.T("Ui.Help.OnlyPairOnTrustedPCsAnd"),new[]{
             L.T("Ui.Help.WhatAccessDoesPairingGrant"),L.T("Ui.Help.PairingLetsThisPCDebugThe"),
             L.T("Ui.Help.HowDoIRevokeAccess"),L.T("Ui.Help.InWirelessDebuggingPairedDevicesTap"),
-            L.T("Ui.Help.WhereAreComponentsStored"),L.T("Ui.Help.TheAppRunsLocallyAndDoesnt")
+            L.T("Ui.Help.WhereAreComponentsStored"),L.T("Ui.Help.TheAppRunsLocallyAndDoesnt"),
+            L.T("Ui.Dock.Active"),L.T("Ui.Dock.Privacy")
         },false);
         add(L.T("Ui.Help.SettingsCleanup"),"M1 4 H8 L10 7 H19 V17 H1 Z M6 12 H14 M10 9 V15",
             L.T("Ui.Help.SelectCleanUpBelowToChoose"),new[]{

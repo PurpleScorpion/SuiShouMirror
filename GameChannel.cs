@@ -59,10 +59,10 @@ sealed class GameChannel : IDisposable {
         return int.Parse(orientation.Groups[1].Value)%2==1?new[]{h,w}:new[]{w,h};
     }
     void Open(Phone device,bool portrait){
-        string prefix=Prefix(device);
         if(!Bridge.Control(device))throw new IOException(Refused);
-        var size=Size(Bridge.Shell(device,"wm size"),Bridge.Run(prefix+"shell dumpsys input | grep 'Viewport INTERNAL' | head -1"),portrait);
+        var size=Size(Bridge.Shell(device,"wm size"),Bridge.Run(Prefix(device)+"shell dumpsys input | grep 'Viewport INTERNAL' | head -1"),portrait);
         Width=size[0];Height=size[1];
+        string prefix=Bridge.SelectPhone(device);
         string name=Guid.NewGuid().ToString("N");
         string scid=(Convert.ToUInt32(name.Substring(0,8),16)&0x7fffffff).ToString("x8");
         string remote="/data/local/tmp/ssm_game_"+name+".jar";
@@ -73,7 +73,7 @@ sealed class GameChannel : IDisposable {
             Run(prefix+"push \""+Path.Combine(Bridge.ClientBin,"scrcpy-server")+"\" "+remote);
             listener.Start();
             Run(prefix+"reverse --no-rebind "+map+" tcp:"+((IPEndPoint)listener.LocalEndpoint).Port);mapped=true;
-            string opts=" scid="+scid+" video=false audio=false control=true clipboard_autosync=false power_on=false cleanup=false send_device_meta=true log_level=warn";
+            string opts=" scid="+scid+" display_id=0 video=false audio=false control=true clipboard_autosync=false power_on=false cleanup=false send_device_meta=true log_level=warn";
             server=Process.Start(StartInfo(prefix+"shell CLASSPATH="+remote+" app_process / com.genymobile.scrcpy.Server 5.1"+opts));
             server.OutputDataReceived+=Log;server.ErrorDataReceived+=Log;
             server.BeginOutputReadLine();server.BeginErrorReadLine();

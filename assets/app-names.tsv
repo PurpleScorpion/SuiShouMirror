@@ -1,0 +1,289 @@
+# package	zh-CN	en	policy	source
+# Exact, case-sensitive package IDs. Only allow entries may be detached.
+# Blocked, banking and unlisted apps stay on the phone. URLs are references only.
+air.tv.douyu.android	斗鱼	Douyu	allow	https://sj.qq.com/appdetail/air.tv.douyu.android
+cmb.pb	招商银行	China Merchants Bank	bank	https://sj.qq.com/appdetail/cmb.pb
+cn.com.cmbc.newmbank	民生银行	China Minsheng Bank	bank	https://sj.qq.com/appdetail/cn.com.cmbc.newmbank
+cn.com.spdb.mobilebank.per	浦发银行	SPDB	bank	https://sj.qq.com/appdetail/cn.com.spdb.mobilebank.per
+cn.damai	大麦	Damai	allow	https://sj.qq.com/appdetail/cn.damai
+cn.kuwo.player	酷我音乐	Kuwo Music	allow	https://sj.qq.com/appdetail/cn.kuwo.player
+cn.soulapp.android	Soul	Soul	allow	https://sj.qq.com/appdetail/cn.soulapp.android
+cn.wps.moffice_eng	WPS Office	WPS Office	allow	https://sj.qq.com/appdetail/cn.wps.moffice_eng
+com.HoYoverse.Nap	绝区零（国际服）	Zenless Zone Zero (Global)	allow	https://play.google.com/store/apps/details?id=com.HoYoverse.Nap
+com.HoYoverse.hkrpgoversea	崩坏：星穹铁道（国际服）	Honkai: Star Rail (Global)	allow	https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea
+com.MobileTicket	铁路12306	Railway 12306	allow	https://sj.qq.com/appdetail/com.MobileTicket
+com.Qunar	去哪儿旅行	Qunar	allow	https://sj.qq.com/appdetail/com.Qunar
+com.Slack	Slack	Slack	allow	https://play.google.com/store/apps/details?id=com.Slack
+com.UCMobile	UC浏览器	UC Browser	allow	https://sj.qq.com/appdetail/com.UCMobile
+com.achievo.vipshop	唯品会	Vipshop	allow	https://sj.qq.com/appdetail/com.achievo.vipshop
+com.activision.callofduty.shooter	使命召唤手游（国际版）	Call of Duty: Mobile (Global)	allow	https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter
+com.adobe.reader	Adobe Acrobat	Adobe Acrobat	allow	https://play.google.com/store/apps/details?id=com.adobe.reader
+com.alibaba.aliyun	阿里云	Alibaba Cloud	allow	https://sj.qq.com/appdetail/com.alibaba.aliyun
+com.alibaba.android.rimet	钉钉	DingTalk	allow	https://sj.qq.com/appdetail/com.alibaba.android.rimet
+com.alibaba.icbu.app.seller	阿里卖家	Alibaba Supplier	allow	https://sj.qq.com/appdetail/com.alibaba.icbu.app.seller
+com.alibaba.wireless	阿里巴巴1688	1688	allow	https://sj.qq.com/appdetail/com.alibaba.wireless
+com.alicloud.databox	阿里云盘	Aliyun Drive	allow	https://sj.qq.com/appdetail/com.alicloud.databox
+com.android.bankabc	农行掌上银行	Agricultural Bank of China	bank	https://sj.qq.com/appdetail/com.android.bankabc
+com.android.chrome	Chrome	Chrome	allow	https://play.google.com/store/apps/details?id=com.android.chrome
+com.antfortune.wealth	蚂蚁财富	Ant Fortune	allow	https://sj.qq.com/appdetail/com.antfortune.wealth
+com.anthropic.claude	Claude	Claude	allow	https://play.google.com/store/apps/details?id=com.anthropic.claude
+com.apple.android.music	Apple Music	Apple Music	allow	https://play.google.com/store/apps/details?id=com.apple.android.music
+com.autonavi.minimap	高德地图	Amap	allow	https://sj.qq.com/appdetail/com.autonavi.minimap
+com.baidu.BaiduMap	百度地图	Baidu Maps	allow	https://sj.qq.com/appdetail/com.baidu.BaiduMap
+com.baidu.baidutranslate	百度翻译	Baidu Translate	allow	https://sj.qq.com/appdetail/com.baidu.baidutranslate
+com.baidu.haokan	好看视频	Haokan	allow	https://sj.qq.com/appdetail/com.baidu.haokan
+com.baidu.homework	作业帮	Zuoyebang	allow	https://sj.qq.com/appdetail/com.baidu.homework
+com.baidu.netdisk	百度网盘	Baidu Netdisk	allow	https://sj.qq.com/appdetail/com.baidu.netdisk
+com.baidu.newapp	文心	Wenxin	allow	https://sj.qq.com/appdetail/com.baidu.newapp
+com.baidu.searchbox	百度	Baidu	allow	https://sj.qq.com/appdetail/com.baidu.searchbox
+com.baidu.tieba	百度贴吧	Baidu Tieba	allow	https://sj.qq.com/appdetail/com.baidu.tieba
+com.baidu.wenku	百度文库	Baidu Wenku	allow	https://sj.qq.com/appdetail/com.baidu.wenku
+com.bankcomm.Bankcomm	交通银行	Bank of Communications	bank	https://sj.qq.com/appdetail/com.bankcomm.Bankcomm
+com.bankcomm.maidanba	买单吧	Bank of Communications Card	bank	https://sj.qq.com/appdetail/com.bankcomm.maidanba
+com.bankofbeijing.mobilebanking	北京银行	Bank of Beijing	bank	https://sj.qq.com/appdetail/com.bankofbeijing.mobilebanking
+com.barclays.android.barclaysmobilebanking	巴克莱银行	Barclays	bank	https://play.google.com/store/apps/details?id=com.barclays.android.barclaysmobilebanking
+com.bilibili.app.in	哔哩哔哩国际版	Bilibili International	allow	https://sj.qq.com/appdetail/com.bilibili.app.in
+com.bilibili.comic	哔哩哔哩漫画	Bilibili Comics	allow	https://sj.qq.com/appdetail/com.bilibili.comic
+com.cainiao.wireless	菜鸟	Cainiao	allow	https://sj.qq.com/appdetail/com.cainiao.wireless
+com.ccb.longjiLife	建行生活	CCB Life	bank	https://sj.qq.com/appdetail/com.ccb.longjiLife
+com.cctv.yangshipin.app.androidp	央视频	Yangshipin	allow	https://sj.qq.com/appdetail/com.cctv.yangshipin.app.androidp
+com.cebbank.mobile.cemb	光大银行	China Everbright Bank	bank	https://sj.qq.com/appdetail/com.cebbank.mobile.cemb
+com.cgbchina.xpt	广发银行	China Guangfa Bank	bank	https://sj.qq.com/appdetail/com.cgbchina.xpt
+com.chaoxing.mobile	学习通	Chaoxing	allow	https://sj.qq.com/appdetail/com.chaoxing.mobile
+com.chaozh.iReaderFree	掌阅	iReader	allow	https://sj.qq.com/appdetail/com.chaozh.iReaderFree
+com.chase.sig.android	摩根大通银行	Chase	bank	https://play.google.com/store/apps/details?id=com.chase.sig.android
+com.chinamworld.bocmbci	中国银行	Bank of China	bank	https://sj.qq.com/appdetail/com.chinamworld.bocmbci
+com.chinamworld.main	中国建设银行	China Construction Bank	bank	https://sj.qq.com/appdetail/com.chinamworld.main
+com.cib.cibmb	兴业银行	Industrial Bank	bank	https://sj.qq.com/appdetail/com.cib.cibmb
+com.citi.citimobile	花旗银行	Citi Mobile	bank	https://play.google.com/store/apps/details?id=com.citi.citimobile
+com.citiccard.mobilebank	动卡空间	CITIC Card	bank	https://sj.qq.com/appdetail/com.citiccard.mobilebank
+com.cmbc.cc.mbank	全民生活	CMBC Life	bank	https://sj.qq.com/appdetail/com.cmbc.cc.mbank
+com.cmbchina.ccd.pluto.cmbActivity	掌上生活	CMB Life	bank	https://sj.qq.com/appdetail/com.cmbchina.ccd.pluto.cmbActivity
+com.cmcc.cmvideo	咪咕视频	Migu Video	allow	https://sj.qq.com/appdetail/com.cmcc.cmvideo
+com.cubic.autohome	汽车之家	Autohome	allow	https://sj.qq.com/appdetail/com.cubic.autohome
+com.dangdang.buy2	当当	Dangdang	allow	https://sj.qq.com/appdetail/com.dangdang.buy2
+com.deepseek.chat	DeepSeek	DeepSeek	allow	https://sj.qq.com/appdetail/com.deepseek.chat
+com.dianping.v1	大众点评	Dianping	allow	https://sj.qq.com/appdetail/com.dianping.v1
+com.discord	Discord	Discord	allow	https://play.google.com/store/apps/details?id=com.discord
+com.disney.disneyplus	Disney+	Disney+	allow	https://play.google.com/store/apps/details?id=com.disney.disneyplus
+com.dongqiudi.news	懂球帝	Dongqiudi	allow	https://sj.qq.com/appdetail/com.dongqiudi.news
+com.douban.frodo	豆瓣	Douban	allow	https://sj.qq.com/appdetail/com.douban.frodo
+com.dragon.read	番茄小说	Fanqie Reader	allow	https://sj.qq.com/appdetail/com.dragon.read
+com.duolingo	多邻国	Duolingo	allow	https://play.google.com/store/apps/details?id=com.duolingo
+com.duowan.kiwi	虎牙直播	Huya	allow	https://sj.qq.com/appdetail/com.duowan.kiwi
+com.eastmoney.android.berlin	东方财富	East Money	allow	https://sj.qq.com/appdetail/com.eastmoney.android.berlin
+com.ecitic.bank.mobile	中信银行	China CITIC Bank	bank	https://sj.qq.com/appdetail/com.ecitic.bank.mobile
+com.eg.android.AlipayGphone	支付宝	Alipay	block	https://sj.qq.com/appdetail/com.eg.android.AlipayGphone
+com.facebook.katana	Facebook	Facebook	allow	https://play.google.com/store/apps/details?id=com.facebook.katana
+com.facebook.orca	Messenger	Messenger	allow	https://play.google.com/store/apps/details?id=com.facebook.orca
+com.fenbi.android.servant	粉笔	Fenbi	allow	https://sj.qq.com/appdetail/com.fenbi.android.servant
+com.fenbi.android.solar	小猿搜题	Xiaoyuan	allow	https://sj.qq.com/appdetail/com.fenbi.android.solar
+com.fitbit.FitbitMobile	Fitbit	Fitbit	allow	https://sj.qq.com/appdetail/com.fitbit.FitbitMobile
+com.github.android	GitHub	GitHub	allow	https://play.google.com/store/apps/details?id=com.github.android
+com.google.android.apps.bard	Gemini	Gemini	allow	https://play.google.com/store/apps/details?id=com.google.android.apps.bard
+com.google.android.apps.docs	Google 云端硬盘	Google Drive	allow	https://play.google.com/store/apps/details?id=com.google.android.apps.docs
+com.google.android.apps.maps	谷歌地图	Google Maps	allow	https://play.google.com/store/apps/details?id=com.google.android.apps.maps
+com.google.android.apps.photos	Google 相册	Google Photos	allow	https://play.google.com/store/apps/details?id=com.google.android.apps.photos
+com.google.android.apps.translate	Google 翻译	Google Translate	allow	https://play.google.com/store/apps/details?id=com.google.android.apps.translate
+com.google.android.apps.youtube.music	YouTube Music	YouTube Music	allow	https://play.google.com/store/apps/details?id=com.google.android.apps.youtube.music
+com.google.android.calendar	Google 日历	Google Calendar	allow	https://play.google.com/store/apps/details?id=com.google.android.calendar
+com.google.android.gm	Gmail	Gmail	allow	https://play.google.com/store/apps/details?id=com.google.android.gm
+com.google.android.googlequicksearchbox	Google	Google	allow	https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox
+com.google.android.keep	Google Keep	Google Keep	allow	https://play.google.com/store/apps/details?id=com.google.android.keep
+com.google.android.youtube	YouTube	YouTube	allow	https://play.google.com/store/apps/details?id=com.google.android.youtube
+com.gotokeep.keep	Keep	Keep	allow	https://sj.qq.com/appdetail/com.gotokeep.keep
+com.haidilao	海底捞	Haidilao	allow	https://sj.qq.com/appdetail/com.haidilao
+com.hellobike.hitch	哈啰顺风车	Hello Hitch	allow	https://sj.qq.com/appdetail/com.hellobike.hitch
+com.hexin.plat.android	同花顺	Tonghuashun	allow	https://sj.qq.com/appdetail/com.hexin.plat.android
+com.hpbr.bosszhipin	BOSS直聘	BOSS Zhipin	allow	https://sj.qq.com/appdetail/com.hpbr.bosszhipin
+com.huami.watch.hmwatchmanager	Zepp	Zepp	allow	https://sj.qq.com/appdetail/com.huami.watch.hmwatchmanager
+com.huawei.appmarket	华为应用市场	AppGallery	allow	https://sj.qq.com/appdetail/com.huawei.appmarket
+com.hunantv.imgo.activity	芒果TV	Mango TV	allow	https://sj.qq.com/appdetail/com.hunantv.imgo.activity
+com.hupu.games	虎扑	Hupu	allow	https://sj.qq.com/appdetail/com.hupu.games
+com.hxb.mobile.client	华夏银行	Hua Xia Bank	bank	https://sj.qq.com/appdetail/com.hxb.mobile.client
+com.icbc	中国工商银行	ICBC	bank	https://sj.qq.com/appdetail/com.icbc
+com.icbc.elife	工银e生活	ICBC eLife	bank	https://sj.qq.com/appdetail/com.icbc.elife
+com.ifeng.news2	凤凰新闻	Ifeng News	allow	https://sj.qq.com/appdetail/com.ifeng.news2
+com.iflytek.spark	讯飞星火	iFlytek Spark	allow	https://sj.qq.com/appdetail/com.iflytek.spark
+com.immomo.momo	陌陌	Momo	allow	https://sj.qq.com/appdetail/com.immomo.momo
+com.infonow.bofa	美国银行	Bank of America	bank	https://play.google.com/store/apps/details?id=com.infonow.bofa
+com.instagram.android	Instagram	Instagram	allow	https://play.google.com/store/apps/details?id=com.instagram.android
+com.jd.jrapp	京东金融	JD Finance	allow	https://sj.qq.com/appdetail/com.jd.jrapp
+com.jingdong.app.mall	京东	JD.com	allow	https://sj.qq.com/appdetail/com.jingdong.app.mall
+com.jingyao.easybike	哈啰	HelloBike	allow	https://sj.qq.com/appdetail/com.jingyao.easybike
+com.jjwxc.reader	晋江小说阅读	Jinjiang Reader	allow	https://sj.qq.com/appdetail/com.jjwxc.reader
+com.kakao.talk	KakaoTalk	KakaoTalk	allow	https://play.google.com/store/apps/details?id=com.kakao.talk
+com.kakaobank.channel	KakaoBank	KakaoBank	bank	https://play.google.com/store/apps/details?id=com.kakaobank.channel
+com.konylabs.capitalone	Capital One	Capital One	bank	https://play.google.com/store/apps/details?id=com.konylabs.capitalone
+com.kuaikan.comic	快看漫画	Kuaikan	allow	https://sj.qq.com/appdetail/com.kuaikan.comic
+com.kuaishou.nebula	快手极速版	Kuaishou Lite	allow	https://sj.qq.com/appdetail/com.kuaishou.nebula
+com.kugou.android	酷狗音乐	Kugou Music	allow	https://sj.qq.com/appdetail/com.kugou.android
+com.kurogame.mingchao	鸣潮	Wuthering Waves	allow	https://sj.qq.com/appdetail/com.kurogame.mingchao
+com.kurogame.wutheringwaves.global	鸣潮（国际服）	Wuthering Waves (Global)	allow	https://play.google.com/store/apps/details?id=com.kurogame.wutheringwaves.global
+com.larus.nova	豆包	Doubao	allow	https://sj.qq.com/appdetail/com.larus.nova
+com.lemon.lv	剪映	Jianying	allow	https://sj.qq.com/appdetail/com.lemon.lv
+com.lianjia.beike	贝壳找房	Beike	allow	https://sj.qq.com/appdetail/com.lianjia.beike
+com.linkedin.android	LinkedIn	LinkedIn	allow	https://play.google.com/store/apps/details?id=com.linkedin.android
+com.lucky.luckyclient	瑞幸咖啡	Luckin Coffee	allow	https://sj.qq.com/appdetail/com.lucky.luckyclient
+com.luna.music	汽水音乐	Qishui Music	allow	https://sj.qq.com/appdetail/com.luna.music
+com.mcdonalds.gma.cn	麦当劳	McDonald's China	allow	https://sj.qq.com/appdetail/com.mcdonalds.gma.cn
+com.meitu.meiyancamera	美颜相机	BeautyCam	allow	https://sj.qq.com/appdetail/com.meitu.meiyancamera
+com.mfw.roadbook	马蜂窝	Mafengwo	allow	https://sj.qq.com/appdetail/com.mfw.roadbook
+com.miHoYo.GenshinImpact	原神	Genshin Impact	allow	https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact
+com.miHoYo.Nap	绝区零	Zenless Zone Zero	allow	https://sj.qq.com/appdetail/com.miHoYo.Nap
+com.miHoYo.Yuanshen	原神	Genshin Impact	allow	https://sj.qq.com/appdetail/com.miHoYo.Yuanshen
+com.miHoYo.hkrpg	崩坏：星穹铁道	Honkai: Star Rail	allow	https://sj.qq.com/appdetail/com.miHoYo.hkrpg
+com.microsoft.emmx	Microsoft Edge	Microsoft Edge	allow	https://play.google.com/store/apps/details?id=com.microsoft.emmx
+com.microsoft.office.excel	Excel	Excel	allow	https://play.google.com/store/apps/details?id=com.microsoft.office.excel
+com.microsoft.office.onenote	OneNote	OneNote	allow	https://play.google.com/store/apps/details?id=com.microsoft.office.onenote
+com.microsoft.office.outlook	Outlook	Outlook	allow	https://play.google.com/store/apps/details?id=com.microsoft.office.outlook
+com.microsoft.office.powerpoint	PowerPoint	PowerPoint	allow	https://play.google.com/store/apps/details?id=com.microsoft.office.powerpoint
+com.microsoft.office.word	Word	Word	allow	https://play.google.com/store/apps/details?id=com.microsoft.office.word
+com.microsoft.skydrive	OneDrive	OneDrive	allow	https://play.google.com/store/apps/details?id=com.microsoft.skydrive
+com.microsoft.teams	Microsoft Teams	Microsoft Teams	allow	https://play.google.com/store/apps/details?id=com.microsoft.teams
+com.mihoyo.hyperion	米游社	HoYoLAB (CN)	allow	https://sj.qq.com/appdetail/com.mihoyo.hyperion
+com.mojang.minecraftpe	我的世界（国际版）	Minecraft	allow	https://play.google.com/store/apps/details?id=com.mojang.minecraftpe
+com.moonshot.kimichat	Kimi	Kimi	allow	https://sj.qq.com/appdetail/com.moonshot.kimichat
+com.mt.mtxx.mtxx	美图秀秀	Meitu	allow	https://sj.qq.com/appdetail/com.mt.mtxx.mtxx
+com.mybank.android.phone	网商银行	MYbank	bank	https://sj.qq.com/appdetail/com.mybank.android.phone
+com.netease.cloudmusic	网易云音乐	NetEase Cloud Music	allow	https://sj.qq.com/appdetail/com.netease.cloudmusic
+com.netease.cloudmusic.lite	网易云音乐极速版	NetEase Cloud Music Lite	allow	https://sj.qq.com/appdetail/com.netease.cloudmusic.lite
+com.netease.dwrg	第五人格	Identity V	allow	https://sj.qq.com/appdetail/com.netease.dwrg
+com.netease.hyxd	荒野行动	Knives Out	allow	https://sj.qq.com/appdetail/com.netease.hyxd
+com.netease.mail	网易邮箱大师	NetEase Mail	allow	https://sj.qq.com/appdetail/com.netease.mail
+com.netease.newsreader.activity	网易新闻	NetEase News	allow	https://sj.qq.com/appdetail/com.netease.newsreader.activity
+com.netease.onmyoji	阴阳师	Onmyoji	allow	https://sj.qq.com/appdetail/com.netease.onmyoji
+com.netease.sky	光·遇	Sky	allow	https://sj.qq.com/appdetail/com.netease.sky
+com.netflix.mediaclient	Netflix	Netflix	allow	https://play.google.com/store/apps/details?id=com.netflix.mediaclient
+com.openai.chatgpt	ChatGPT	ChatGPT	allow	https://play.google.com/store/apps/details?id=com.openai.chatgpt
+com.phoenix.read	红果短剧	Hongguo	allow	https://sj.qq.com/appdetail/com.phoenix.read
+com.pingan.paces.ccms	平安口袋银行	Ping An Bank	bank	https://sj.qq.com/appdetail/com.pingan.paces.ccms
+com.qidian.QDReader	起点读书	Qidian	allow	https://sj.qq.com/appdetail/com.qidian.QDReader
+com.qihoo.appstore	360手机助手	360 Mobile Assistant	allow	https://sj.qq.com/appdetail/com.qihoo.appstore
+com.qiyi.video	爱奇艺	iQIYI	allow	https://sj.qq.com/appdetail/com.qiyi.video
+com.qiyi.video.lite	爱奇艺极速版	iQIYI Lite	allow	https://sj.qq.com/appdetail/com.qiyi.video.lite
+com.qq.qcloud	腾讯微云	Weiyun	allow	https://sj.qq.com/appdetail/com.qq.qcloud
+com.qq.reader	QQ阅读	QQ Reader	allow	https://sj.qq.com/appdetail/com.qq.reader
+com.quark.browser	夸克	Quark	allow	https://sj.qq.com/appdetail/com.quark.browser
+com.reddit.frontpage	Reddit	Reddit	allow	https://play.google.com/store/apps/details?id=com.reddit.frontpage
+com.revolut.revolut	Revolut	Revolut	bank	https://play.google.com/store/apps/details?id=com.revolut.revolut
+com.sankuai.meituan	美团	Meituan	allow	https://sj.qq.com/appdetail/com.sankuai.meituan
+com.sankuai.meituan.dispatch.homebrew	美团骑手	Meituan Rider	allow	https://sj.qq.com/appdetail/com.sankuai.meituan.dispatch.homebrew
+com.sankuai.meituan.merchant	美团经营宝	Meituan Merchant	allow	https://sj.qq.com/appdetail/com.sankuai.meituan.merchant
+com.sankuai.meituan.takeoutnew	美团外卖	Meituan Waimai	allow	https://sj.qq.com/appdetail/com.sankuai.meituan.takeoutnew
+com.sankuai.movie	猫眼	Maoyan	allow	https://sj.qq.com/appdetail/com.sankuai.movie
+com.sdu.didi.psnger	滴滴出行	DiDi	allow	https://sj.qq.com/appdetail/com.sdu.didi.psnger
+com.sf.activity	顺丰速运	SF Express	allow	https://sj.qq.com/appdetail/com.sf.activity
+com.shizhuang.duapp	得物	Dewu	allow	https://sj.qq.com/appdetail/com.shizhuang.duapp
+com.shuqi.controller	书旗小说	Shuqi	allow	https://sj.qq.com/appdetail/com.shuqi.controller
+com.sina.weibo	微博	Weibo	allow	https://sj.qq.com/appdetail/com.sina.weibo
+com.smile.gifmaker	快手	Kuaishou	allow	https://sj.qq.com/appdetail/com.smile.gifmaker
+com.smzdm.client.android	什么值得买	SMZDM	allow	https://sj.qq.com/appdetail/com.smzdm.client.android
+com.spdbccc.app	浦大喜奔	SPDB Card	bank	https://sj.qq.com/appdetail/com.spdbccc.app
+com.spotify.music	Spotify	Spotify	allow	https://play.google.com/store/apps/details?id=com.spotify.music
+com.ss.android.article.lite	今日头条极速版	Toutiao Lite	allow	https://sj.qq.com/appdetail/com.ss.android.article.lite
+com.ss.android.article.news	今日头条	Toutiao	allow	https://sj.qq.com/appdetail/com.ss.android.article.news
+com.ss.android.article.video	西瓜视频	Xigua Video	allow	https://sj.qq.com/appdetail/com.ss.android.article.video
+com.ss.android.auto	懂车帝	Dongchedi	allow	https://sj.qq.com/appdetail/com.ss.android.auto
+com.ss.android.lark	飞书	Feishu	allow	https://sj.qq.com/appdetail/com.ss.android.lark
+com.ss.android.ugc.aweme	抖音	Douyin	allow	https://sj.qq.com/appdetail/com.ss.android.ugc.aweme
+com.ss.android.ugc.aweme.hubble	AI抖音	AI Douyin	allow	https://sj.qq.com/appdetail/com.ss.android.ugc.aweme.hubble
+com.ss.android.ugc.aweme.lite	抖音极速版	Douyin Lite	allow	https://sj.qq.com/appdetail/com.ss.android.ugc.aweme.lite
+com.ss.android.ugc.live	抖音火山版	Douyin Huoshan	allow	https://sj.qq.com/appdetail/com.ss.android.ugc.live
+com.starbucks.cn	星巴克	Starbucks China	allow	https://sj.qq.com/appdetail/com.starbucks.cn
+com.suning.mobile.ebuy	苏宁易购	Suning	allow	https://sj.qq.com/appdetail/com.suning.mobile.ebuy
+com.supercell.clashofclans	部落冲突	Clash of Clans	allow	https://play.google.com/store/apps/details?id=com.supercell.clashofclans
+com.supercell.clashroyale	皇室战争	Clash Royale	allow	https://play.google.com/store/apps/details?id=com.supercell.clashroyale
+com.tal.kaoyan	考研帮	Kaoyanbang	allow	https://sj.qq.com/appdetail/com.tal.kaoyan
+com.taobao.etao	一淘	Etao	allow	https://sj.qq.com/appdetail/com.taobao.etao
+com.taobao.idlefish	闲鱼	Xianyu	allow	https://sj.qq.com/appdetail/com.taobao.idlefish
+com.taobao.litetao	淘宝特价版	Taobao Deals	allow	https://sj.qq.com/appdetail/com.taobao.litetao
+com.taobao.movie.android	淘票票	Taopiaopiao	allow	https://sj.qq.com/appdetail/com.taobao.movie.android
+com.taobao.taobao	淘宝	Taobao	allow	https://sj.qq.com/appdetail/com.taobao.taobao
+com.taobao.trip	飞猪旅行	Fliggy	allow	https://sj.qq.com/appdetail/com.taobao.trip
+com.tencent.KiHan	火影忍者	Naruto Mobile	allow	https://sj.qq.com/appdetail/com.tencent.KiHan
+com.tencent.android.qqdownloader	应用宝	MyApp	allow	https://sj.qq.com/appdetail/com.tencent.android.qqdownloader
+com.tencent.androidqqmail	QQ邮箱	QQ Mail	allow	https://sj.qq.com/appdetail/com.tencent.androidqqmail
+com.tencent.docs	腾讯文档	Tencent Docs	allow	https://sj.qq.com/appdetail/com.tencent.docs
+com.tencent.edu	腾讯课堂	Tencent Classroom	allow	https://sj.qq.com/appdetail/com.tencent.edu
+com.tencent.gamehelper.smoba	王者营地	Honor of Kings Camp	allow	https://sj.qq.com/appdetail/com.tencent.gamehelper.smoba
+com.tencent.hunyuan.app.chat	元宝	Yuanbao	allow	https://sj.qq.com/appdetail/com.tencent.hunyuan.app.chat
+com.tencent.ig	PUBG MOBILE	PUBG MOBILE	allow	https://play.google.com/store/apps/details?id=com.tencent.ig
+com.tencent.jkchess	金铲铲之战	TFT (CN)	allow	https://sj.qq.com/appdetail/com.tencent.jkchess
+com.tencent.karaoke	全民K歌	WeSing	allow	https://sj.qq.com/appdetail/com.tencent.karaoke
+com.tencent.lolm	英雄联盟手游	League of Legends: Wild Rift	allow	https://sj.qq.com/appdetail/com.tencent.lolm
+com.tencent.map	腾讯地图	Tencent Maps	allow	https://sj.qq.com/appdetail/com.tencent.map
+com.tencent.mm	微信	WeChat	block	https://sj.qq.com/appdetail/com.tencent.mm
+com.tencent.mobileqq	QQ	QQ	allow	https://sj.qq.com/appdetail/com.tencent.mobileqq
+com.tencent.mobileqqi	QQ国际版	QQ International	allow	https://sj.qq.com/appdetail/com.tencent.mobileqqi
+com.tencent.mtt	QQ浏览器	QQ Browser	allow	https://sj.qq.com/appdetail/com.tencent.mtt
+com.tencent.news	腾讯新闻	Tencent News	allow	https://sj.qq.com/appdetail/com.tencent.news
+com.tencent.pao	天天酷跑	Tiantian Cool Run	allow	https://sj.qq.com/appdetail/com.tencent.pao
+com.tencent.qqgame	QQ游戏	QQ Games	allow	https://sj.qq.com/appdetail/com.tencent.qqgame
+com.tencent.qqlive	腾讯视频	Tencent Video	allow	https://sj.qq.com/appdetail/com.tencent.qqlive
+com.tencent.qqmusic	QQ音乐	QQ Music	allow	https://sj.qq.com/appdetail/com.tencent.qqmusic
+com.tencent.qqpim	QQ同步助手	QQ Sync	allow	https://sj.qq.com/appdetail/com.tencent.qqpim
+com.tencent.qt.qtl	掌上英雄联盟	League Companion	allow	https://sj.qq.com/appdetail/com.tencent.qt.qtl
+com.tencent.tim	TIM	TIM	allow	https://sj.qq.com/appdetail/com.tencent.tim
+com.tencent.tmgp.cf	穿越火线手游	CrossFire Mobile	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.cf
+com.tencent.tmgp.cod	使命召唤手游	Call of Duty: Mobile	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.cod
+com.tencent.tmgp.dfm	三角洲行动	Delta Force	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.dfm
+com.tencent.tmgp.dnf	地下城与勇士：起源	Dungeon & Fighter Mobile	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.dnf
+com.tencent.tmgp.pubgmhd	和平精英	Game for Peace	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.pubgmhd
+com.tencent.tmgp.sgame	王者荣耀	Honor of Kings	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.sgame
+com.tencent.tmgp.sgamece	王者荣耀体验服	Honor of Kings Beta	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.sgamece
+com.tencent.tmgp.speedmobile	QQ飞车手游	QQ Speed	allow	https://sj.qq.com/appdetail/com.tencent.tmgp.speedmobile
+com.tencent.weishi	微视	Weishi	allow	https://sj.qq.com/appdetail/com.tencent.weishi
+com.tencent.wemeet.app	腾讯会议	Tencent Meeting	allow	https://sj.qq.com/appdetail/com.tencent.wemeet.app
+com.tencent.weread	微信读书	WeRead	allow	https://sj.qq.com/appdetail/com.tencent.weread
+com.tencent.wework	企业微信	WeCom	allow	https://sj.qq.com/appdetail/com.tencent.wework
+com.tmall.wireless	天猫	Tmall	allow	https://sj.qq.com/appdetail/com.tmall.wireless
+com.tongcheng.android	同程旅行	Tongcheng Travel	allow	https://sj.qq.com/appdetail/com.tongcheng.android
+com.tujia.hotel	途家民宿	Tujia	allow	https://sj.qq.com/appdetail/com.tujia.hotel
+com.tuniu.app.ui	途牛旅游	Tuniu	allow	https://sj.qq.com/appdetail/com.tuniu.app.ui
+com.twitter.android	X	X	allow	https://play.google.com/store/apps/details?id=com.twitter.android
+com.unionpay	云闪付	UnionPay	allow	https://sj.qq.com/appdetail/com.unionpay
+com.valvesoftware.android.steam.community	Steam	Steam	allow	https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community
+com.webank.wemoney	微众银行	WeBank	bank	https://sj.qq.com/appdetail/com.webank.wemoney
+com.wf.wellsfargomobile	富国银行	Wells Fargo	bank	https://play.google.com/store/apps/details?id=com.wf.wellsfargomobile
+com.whatsapp	WhatsApp	WhatsApp	allow	https://play.google.com/store/apps/details?id=com.whatsapp
+com.whatsapp.w4b	WhatsApp Business	WhatsApp Business	allow	https://play.google.com/store/apps/details?id=com.whatsapp.w4b
+com.wuba	58同城	58.com	allow	https://sj.qq.com/appdetail/com.wuba
+com.wudaokou.hippo	盒马	Hema	allow	https://sj.qq.com/appdetail/com.wudaokou.hippo
+com.xiachufang	下厨房	Xiachufang	allow	https://sj.qq.com/appdetail/com.xiachufang
+com.xiaoji.emulator	小鸡模拟器	Xiaoji Emulator	allow	https://sj.qq.com/appdetail/com.xiaoji.emulator
+com.xiaomi.hm.health	Zepp Life	Zepp Life	allow	https://sj.qq.com/appdetail/com.xiaomi.hm.health
+com.xiaomi.shop	小米商城	Mi Store	allow	https://sj.qq.com/appdetail/com.xiaomi.shop
+com.xiaomi.smarthome	米家	Xiaomi Home	allow	https://sj.qq.com/appdetail/com.xiaomi.smarthome
+com.xiaomi.wearable	小米运动健康	Mi Fitness	allow	https://sj.qq.com/appdetail/com.xiaomi.wearable
+com.ximalaya.ting.android	喜马拉雅	Ximalaya	allow	https://sj.qq.com/appdetail/com.ximalaya.ting.android
+com.xingin.xhs	小红书	Xiaohongshu	allow	https://sj.qq.com/appdetail/com.xingin.xhs
+com.xs.fm	番茄畅听	Fanqie Audio	allow	https://sj.qq.com/appdetail/com.xs.fm
+com.xs.fm.lite	番茄音乐	Fanqie Music	allow	https://sj.qq.com/appdetail/com.xs.fm.lite
+com.xueqiu.android	雪球	Xueqiu	allow	https://sj.qq.com/appdetail/com.xueqiu.android
+com.xunlei.downloadprovider	迅雷	Xunlei	allow	https://sj.qq.com/appdetail/com.xunlei.downloadprovider
+com.xunmeng.pinduoduo	拼多多	Pinduoduo	allow	https://sj.qq.com/appdetail/com.xunmeng.pinduoduo
+com.yaya.zone	叮咚买菜	Dingdong Maicai	allow	https://sj.qq.com/appdetail/com.yaya.zone
+com.yek.android.kfc.activitys	肯德基	KFC China	allow	https://sj.qq.com/appdetail/com.yek.android.kfc.activitys
+com.yinxiang	印象笔记	Yinxiang	allow	https://sj.qq.com/appdetail/com.yinxiang
+com.yitong.mbank.psbc	邮储银行	Postal Savings Bank of China	bank	https://sj.qq.com/appdetail/com.yitong.mbank.psbc
+com.yitong.mbank.psbc.creditcard	邮储信用卡	PSBC Credit Card	bank	https://sj.qq.com/appdetail/com.yitong.mbank.psbc.creditcard
+com.youdao.dict	有道词典	Youdao Dictionary	allow	https://sj.qq.com/appdetail/com.youdao.dict
+com.youdao.note	有道云笔记	Youdao Note	allow	https://sj.qq.com/appdetail/com.youdao.note
+com.youku.phone	优酷视频	Youku	allow	https://sj.qq.com/appdetail/com.youku.phone
+com.zhaopin.social	智联招聘	Zhaopin	allow	https://sj.qq.com/appdetail/com.zhaopin.social
+com.zhihu.android	知乎	Zhihu	allow	https://sj.qq.com/appdetail/com.zhihu.android
+com.zhihu.vip.android	盐言故事	Yanyan	allow	https://sj.qq.com/appdetail/com.zhihu.vip.android
+com.zhiliaoapp.musically	TikTok	TikTok	allow	https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically
+com.zhipuai.qingyan	智谱清言	Zhipu Qingyan	allow	https://sj.qq.com/appdetail/com.zhipuai.qingyan
+ctrip.android.view	携程旅行	Trip.com	allow	https://sj.qq.com/appdetail/ctrip.android.view
+de.number26.android	N26	N26	bank	https://play.google.com/store/apps/details?id=de.number26.android
+jp.naver.line.android	LINE	LINE	allow	https://play.google.com/store/apps/details?id=jp.naver.line.android
+me.ele	淘宝闪购	Taobao Instant Commerce	allow	https://sj.qq.com/appdetail/me.ele
+notion.id	Notion	Notion	allow	https://play.google.com/store/apps/details?id=notion.id
+org.mozilla.firefox	Firefox	Firefox	allow	https://play.google.com/store/apps/details?id=org.mozilla.firefox
+org.telegram.messenger	Telegram	Telegram	allow	https://play.google.com/store/apps/details?id=org.telegram.messenger
+org.thoughtcrime.securesms	Signal	Signal	allow	https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms
+org.videolan.vlc	VLC	VLC	allow	https://play.google.com/store/apps/details?id=org.videolan.vlc
+tv.danmaku.bili	哔哩哔哩	Bilibili	allow	https://sj.qq.com/appdetail/tv.danmaku.bili
+us.zoom.videomeetings	Zoom	Zoom	allow	https://play.google.com/store/apps/details?id=us.zoom.videomeetings

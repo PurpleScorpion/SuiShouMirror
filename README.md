@@ -4,19 +4,19 @@
 
 [GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[CNB 仓库](https://cnb.cool/purplescorpion-2026/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
 
-**最新版本 [v1.20.6](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.20.6)**　·　Windows 10 / 11 x64　·　Android 11 及以上
+**最新版本 [v1.21.7](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.7)**　·　Windows 10 / 11 x64　·　Android 11 及以上
 
 在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机，或在电脑与手机之间拖拽传输文件和文件夹。内置配对向导、兼容性检测和 scrcpy。支持[简体中文和英文](#切换语言)。[更新说明](#如何检查更新)也会跟随界面语言切换。
 
-**v1.20.6 更新**　下载 ADB 时可选「自动」「中国区」「国际区」，速度慢时可直接换源。便携版可以在「使用帮助」中单独移除 ADB。
+**v1.21.7 更新**　把手机上正在使用的应用分离到电脑，或只转发手机声音。投屏窗口新增一键置顶和沉浸模式，老板键和沉浸快捷键都可自定义。
 
-## 下载 v1.20.6
+## 下载 v1.21.7
 
 | 版本 | 适合场景 | CNB 国内下载 | GitHub |
 | --- | --- | --- | --- |
-| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64-setup.exe) |
-| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-win-x64.zip) |
-| **第三方源码** | FFmpeg、libusb 等库的源码和构建脚本 | [源码 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.20.6/SuiShouMirror-v1.20.6-third-party-sources.zip) | [源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.20.6/SuiShouMirror-v1.20.6-third-party-sources.zip) |
+| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64-setup.exe) |
+| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64.zip) |
+| **第三方源码** | FFmpeg、libusb 等库的源码和构建脚本 | [源码 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-third-party-sources.zip) | [源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-third-party-sources.zip) |
 
 随手投屏使用 FFmpeg 9.1 和 libusb 1.0.30，均按 LGPL 2.1 或更高版本分发。上表第三行提供[对应源码和兼容库替换说明](docs/third-party-sources.md)。日常使用只需选择安装版或便携版。国内可优先选择 CNB。
 
@@ -26,7 +26,7 @@
 
 [安装说明与 SHA-256 校验值](./docs/installation.md)　·　[使用说明](./使用说明.md)　·　[历史版本](https://github.com/PurpleScorpion/SuiShouMirror/releases)
 
-![随手投屏 v1.20.6 首页](docs/screenshots/home.png)
+![随手投屏 v1.21.7 首页](docs/screenshots/home.png)
 
 ## 切换语言
 
@@ -88,7 +88,7 @@
 
 ![卸载完成后可直接重装，提示会在 10 秒后关闭](docs/screenshots/removed.png)
 
-### 如何升级到 v1.20.6
+### 如何升级到 v1.21.7
 
 **从 v1.20.4 及更早版本升级**　如果在 Gitee 上发现新版却没有「立即更新」按钮，点「换源检查」选择 GitHub，或从本页下载对应版本。已安装的用户可以直接运行新版安装包。
 
@@ -104,9 +104,9 @@
 **正在投屏时可以先下载。** 选择「后台下载」或关闭下载窗口后，软件会继续下载。结束投屏后，打开「使用帮助 → 检查更新」，点「安装并重启」。
 
 <details>
-<summary>查看安装版更新和稍后重启界面（v1.20.6 为演示版本）</summary>
+<summary>查看安装版更新和稍后重启界面（图中的 v1.21.8 为模拟版本）</summary>
 
-![安装版在 v1.20.6 选择下载来源并自动覆盖升级](docs/screenshots/upgrade.png)
+![安装版在 v1.21.7 选择下载来源并自动覆盖升级](docs/screenshots/upgrade.png)
 
 ![后台下载完成后可选稍后安装或安装并重启](docs/screenshots/restart.png)
 
@@ -149,7 +149,7 @@
 
 ![使用帮助底部的配置文件夹与清理旧版按钮](docs/screenshots/guide.png)
 
-点 **使用帮助 → 配置文件夹** 打开当前目录，备份键位、老板键和鼠标设置等文件。安装版默认把配置放在程序旁边，便携版默认使用 %LOCALAPPDATA%\SuiShouMirror。
+点 **使用帮助 → 配置文件夹** 打开当前目录，备份键鼠布局、快捷键和鼠标设置等文件。安装版默认把配置放在程序旁边，便携版默认使用 %LOCALAPPDATA%\SuiShouMirror。
 
 要迁移配置，点 **使用帮助 → 配置与清理 → 更改位置**，选择文件夹后点「保存位置」。原文件会保留。若目标已有同名配置，确认后会先备份。
 
@@ -190,11 +190,11 @@
 
 手动选择只对本次操作生效。启动时仍按默认规则每天最多自动检查一次，投屏期间只显示更新标记。可在「高级设置」关闭自动检查。
 
-![随手投屏 v1.20.6 手动检查更新，检查来源选择 GitHub](docs/screenshots/check.png)
+![随手投屏 v1.21.7 手动检查更新，检查来源选择 GitHub](docs/screenshots/check.png)
 
-![随手投屏 v1.20.6 以简体中文显示更新说明，下载来源选中 CNB](docs/screenshots/download.png)
+![随手投屏 v1.21.7 以简体中文显示更新说明，下载来源选中 CNB](docs/screenshots/download.png)
 
-截图使用模拟设备和示例路径，v1.20.6 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
+截图使用模拟设备和示例路径，v1.21.8 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
 
 ## 首次准备 ADB
 
@@ -224,12 +224,45 @@
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.20.6-win-x64.zip`，双击 **`便携版\随手投屏 v1.20.6.exe`**。如看到「准备手机连接工具」，请按[首次准备 ADB](#首次准备-adb)完成一次设置。
+1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.21.7-win-x64.zip`，双击 **`便携版\随手投屏 v1.21.7.exe`**。如看到「准备手机连接工具」，请按[首次准备 ADB](#首次准备-adb)完成一次设置。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
 
 > 无线调试会授权电脑调试手机。请只配对自己信任的电脑，不要分享二维码或配对码。使用结束可关闭无线调试。在借用的电脑上使用后，请在手机的「已配对的设备」中取消配对。
+
+## 当前应用和手机声音
+
+- **分离当前应用**　先在手机上全屏打开应用。等首页「当前应用」显示它的名字，点「分离到电脑」。可以依次分离多个不同应用。在手机重新打开同一个应用，会关闭对应的独立窗口。快捷入口只负责在手机上打开应用。部分系统和应用会拒绝移动或重载页面。
+- **分离限制**　微信、支付宝（均含系统双开）以及银行应用（含信用卡客户端）禁止分离。普通投屏仍可使用。程序按完整包名匹配[内置应用表](assets/app-names.tsv)。暂未收录的应用也不能分离。若检测到独立窗口跳转到禁止分离或未收录的应用，随手投屏只关闭该窗口，其他投屏不受影响。
+- **受保护的页面**　手机可能限制部分页面的显示，随手投屏检测到后会在独立窗口标题栏提示「画面可能受限」。如果画面变黑，请点左上角的返回键，或关闭窗口结束分离，回到手机操作。
+- **手机声音**　连接后点「声音」，选手机、电脑或两端播放。无需打开画面。转发范围是整部手机，双端播放需 Android 13+，应用可禁止采集。关闭画面后声音仍会播放，右键托盘可停止转发。
+- **投屏窗口**　普通投屏底部保留最近任务、主页和返回。独立应用的返回键放在标题栏左侧。「仅看画面」和键鼠映射不显示底栏。点击标题栏右侧的图钉，单独置顶或取消置顶。点「···」切换深浅色。
+- **沉浸模式**　点「··· → 进入沉浸模式」，或按默认快捷键 **F11**。鼠标移到上沿呼出标题栏，移到下沿呼出已开启的底栏。再按一次快捷键或从「···」退出。
+
+<details>
+<summary>查看手机声音的三种播放方式</summary>
+
+![将手机声音切换到电脑、手机或两端](docs/screenshots/audio.png)
+
+</details>
+
+![投屏窗口标题栏，图钉高亮表示已置顶](docs/screenshots/pin.png)
+
+### 快捷键设置
+
+打开 **使用帮助 → 快捷键设置**，也可以右键托盘图标打开。点击要更改的键位，按下单键或组合键，再点「保存」。两个开关可单独停用，点「恢复默认值」后保存即可还原。
+
+| 功能 | 默认按键 | 生效范围 |
+| --- | --- | --- |
+| 老板键 | Alt+Q | 在任何应用中隐藏或恢复随手投屏的窗口 |
+| 沉浸模式 | F11 | 只切换当前投屏或独立应用窗口 |
+
+**选键提示**　老板键设为单个字母会影响其他软件打字，建议用功能键或组合键。两个已启用的功能不能共用同一按键。F8、F9 留给键鼠映射，左 Alt+O 和左 Alt+Shift+O 用于普通投屏息屏和亮屏。
+
+![在同一窗口更改老板键和沉浸模式快捷键](docs/screenshots/keyboard-shortcuts.png)
+
+[查看应用分离与操作说明](使用说明.md#分离正在使用的应用)
 
 ## 键鼠映射
 
@@ -258,7 +291,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![随手投屏 v1.20.6 多机投屏，三台模拟设备同时投屏](docs/screenshots/multi.png)
+![随手投屏 v1.21.7 多机投屏，三台模拟设备同时投屏](docs/screenshots/multi.png)
 
 ## 品牌与兼容性
 
@@ -277,9 +310,9 @@
 | 虚拟鼠标 | 默认使用本地光标。左键点按，按住拖动翻页，滚轮上下滑动，鼠标可直接移出窗口。 |
 | 兼容模式 | 若点击无响应或定位不准，在「高级设置」切换模式并调整 DPI。轻按左 Alt 释放或重新捕获鼠标。 |
 | 普通点击 | 进入「高级设置 → 普通点击」查看当前品牌的操作提示。 |
-| 手机息屏 | 投屏时打开首页的「手机息屏」开关，手机屏幕变黑，电脑继续投屏。再点一次恢复亮屏。仅可控制的投屏支持此功能。 |
-| 投屏置顶 | 在首页「高级设置」左侧点击「投屏置顶」，按钮显示「已置顶」即生效。再点一次取消。只影响当前手机，退出软件后重置。 |
-| 老板键 | 默认 Alt+Q，按一次隐藏窗口，再按恢复。全局快捷键可能与浏览器等应用冲突，可在「使用帮助 → 老板键设置」中修改或停用。 |
+| 手机息屏 | 在普通投屏窗口点「··· → 手机息屏」或使用首页开关。点击「恢复手机亮屏」即可恢复。独立应用、仅看画面和声音转发都不能息屏。 |
+| 投屏置顶 | 点击标题栏图钉即可置顶当前窗口，再点一次取消。首页「投屏置顶」只影响选中手机的普通投屏。退出软件后重置。 |
+| 老板键 | 默认 Alt+Q，按一次隐藏窗口，再按恢复。可在「使用帮助 → 快捷键设置」修改或停用。 |
 | 托盘 | 关闭主窗口会收进托盘。右键选择「退出随手投屏」可结束投屏并关闭本程序的 ADB 服务。 |
 
 ![高级设置中的鼠标模式和自动检查更新选项](docs/screenshots/preferences.png)
@@ -335,6 +368,8 @@ pwsh -File .\build.ps1 -Test
 
 运行 `& .\.build\Check.exe adb-exit` 可启动两套独立的 ADB 服务，验证关闭主窗口、托盘退出和另一套服务继续响应的行为。此测试无需连接手机。
 
+运行 `& .\.build\Check.exe projection` 验证前台任务、独立窗口、分离限制、声音路由和沉浸模式。运行 `& .\.build\Check.exe native-window` 用模拟设备和纯色测试帧验证实际客户端的窗口嵌入、点击、旋转和息屏指令。运行 `& .\.build\Check.exe native-tools` 用模拟 ADB 检查实际投屏客户端的启动参数及握手，测试不播放媒体。 运行 `& .\.build\Check.exe shortcuts` 验证快捷键录入、冲突处理、旧配置迁移和恢复默认值。
+
 默认测试使用模拟设备数据，无需连接手机。运行 `& .\.build\Check.exe layouts` 验证布局管理、多指协议、键位提示与隐藏时的触点释放。运行 `& .\.build\Check.exe multi` 可以用独立测试进程验证卡片、窗口排列、手机息屏与亮屏、老板键和单独关闭，测试使用模拟的 ADB 和投屏客户端。原生输入测试在编译定制客户端时运行。已配对且只连接一台测试手机时，可使用 `& .\.build\Check.exe live` 验证实际投屏和触屏设备识别。该测试会短暂打开投屏窗口，并验证快捷应用检测。请勿上传整个测试输出目录。
 
 运行 `& .\.build\Check.exe updates`，可离线验证版本号、双语更新说明、来源选择和文件校验。联网测试只访问 GitHub 和 CNB。使用 `Check.exe cnb-live` 或 `Check.exe source-live` 分别验证 CNB 和 GitHub 的安装版及便携版。`Check.exe dual-live` 模拟 CNB 连接失败后从 GitHub 下载。这些测试均不执行下载的程序。
@@ -345,7 +380,7 @@ pwsh -File .\build.ps1 -Test
 
 在「使用帮助 → 开源许可」选择组件，即可阅读许可原文。点「查看完整声明」，按 `Ctrl+F` 可在全部声明中查找，按 `Enter` 或 `F3` 查看下一处。安装版和便携版都能离线使用，界面和说明跟随语言设置，许可原文保持不变。
 
-![随手投屏 v1.20.6 的开源许可与第三方声明页面](docs/screenshots/licenses.png)
+![随手投屏 v1.21.7 的开源许可与第三方声明页面](docs/screenshots/licenses.png)
 
 打开「库源码与替换」可以从 CNB 或 GitHub 获取与当前版本对应的源码包。[使用兼容 DLL](docs/third-party-sources.md) 时，带 `--use-local-libraries` 启动可使用独立目录。普通启动仍会校验并修复默认组件。
 

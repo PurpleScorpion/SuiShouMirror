@@ -26,7 +26,7 @@ internal partial class Wizard {
     TextBlock progressLabel;
     Task<string> downloadTask;
     readonly CancellationTokenSource updateLife=new CancellationTokenSource();
-    bool Projecting {get{return startingMirror!=null||sessions.Count!=0||otherReader!=null&&!otherReader.HasExited;}}
+    bool Projecting {get{return startingMirror!=null||audio.Count!=0||sessions.Count!=0||otherReader!=null&&!otherReader.HasExited;}}
     bool HasUpdate {get{return MirrorRelease.Newer(updates.Available,DisplayVersion)&&updates.Available!=updates.Skipped;}}
     void UpdateSetup(){
         ShowBadge();

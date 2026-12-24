@@ -15,6 +15,18 @@ internal static class Profile {
         return app;
     }
     internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","updates.txt","last-phone.txt",L.FileName};
+    // Keep settings migration and uninstall in sync as optional flags are added.
+    // User-selected folders may also contain an unrelated file named mouse.txt.
+    // Recognize older six-line files during upgrades and uninstall. New
+    // settings end after the navigation preference and ignore the old flag.
+    internal static bool MouseSettings(string[] lines){
+        return lines.Length>=3&&lines.Length<=6&&(lines[0]=="virtual"||lines[0]=="direct")
+            &&lines[1].Length>0&&lines[1].All(c=>c>='0'&&c<='9')
+            &&lines[2].Length>0&&lines[2].All(c=>c>='0'&&c<='9')
+            &&(lines.Length<4||lines[3]=="local"||lines[3]=="relative")
+            &&(lines.Length<5||lines[4]=="nav"||lines[4]=="no-nav")
+            &&(lines.Length<6||lines[5]=="auto"||lines[5]=="manual");
+    }
     internal static string Portable=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SuiShouMirror");
     internal const string Location="config-location.txt";
     internal static string Normalize(string value){

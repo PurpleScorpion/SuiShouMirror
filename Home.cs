@@ -251,7 +251,7 @@ internal partial class Wizard {
         Find<Grid>("Art").Opacity=online?1:.78;
         Find<FrameworkElement>("Modes").IsEnabled=online&&!selected.Info.Blocked;
         Find<Button>("FilesButton").IsEnabled=online&&!selected.Info.Blocked;
-        RefreshApps();
+        RefreshApps();SyncTools();
         if(online&&selected.Info.Blocked){Note(selected.Info.BlockReason);return;}
         if(all.Count>1){CardHint();return;}
         Note(online?ModeHint():waiting?L.T("Ui.Home.IfYouRevokedThisPCsAccess"):L.T("Ui.Home.IfYourPhoneAlreadyTrustsThis"),false);

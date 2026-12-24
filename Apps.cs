@@ -48,7 +48,7 @@ internal sealed class AppLink {
         return result;
     }
     public bool Launch(Phone phone){
-        string reply=Bridge.Shell(phone,"am start --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "+Package);
+        string reply=Bridge.Shell(phone,"am start --user current --display 0 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "+Package);
         return reply.Contains("Starting:")&&!reply.Contains("Error")&&!reply.Contains("Exception")&&!reply.StartsWith("ERROR");
     }
 }
