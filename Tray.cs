@@ -82,7 +82,7 @@ internal partial class Wizard {
         toggleItem=new Forms.ToolStripMenuItem(L.T("Ui.Tray.HideWindows"));
         toggleItem.Click+=delegate{ToggleAll();};trayMenu.Items.Add(toggleItem);
         trayMenu.Items.Add("",null,delegate{ShowMain();ManualUpdate(true);});
-        trayMenu.Items.Add("",null,delegate{ShowMain();if(win.IsEnabled&&win.OwnedWindows.Count==0)KeySettings();});
+        trayMenu.Items.Add("",null,delegate{ShowMain();if(CanOpenMainDialog())KeySettings();});
         trayMenu.Items.Add(new Forms.ToolStripSeparator());
         trayMenu.Items.Add("",null,delegate{StopAllAudio();SyncTools();});
         trayMenu.Items.Add("",null,delegate{ExitTray();});

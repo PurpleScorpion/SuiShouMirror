@@ -322,8 +322,22 @@ internal partial class Wizard {
         manager.jobs.Clear();manager.PaintQueue();
         LocaleClick((Button)view.FindName("BackFiles"));
         InspectLocale(view,"files-return");
+        job.Status=JobStatus.Done;job.Done=job.Size;job.Phase=null;
+        manager.jobs.Add(job);manager.PaintQueue();
         FileSample(manager);
         InspectLocale(view,"drag");
+        var clear=(Button)view.FindName("ClearHistoryQuick");
+        Assert(clear.IsEnabled,"completed transfer enables Clear history in the file browser");
+        LocaleClick(clear);
+        InspectLocale(view,"clear-history");
+        w.ChangeLanguage("zh-CN");
+        Assert(((TextBlock)view.FindName("PromptTitle")).Text==L.F("Ui.TransferQueue.ClearFinishedTransfersFromHistory",1),
+            "open history confirmation keeps the count when changing language");
+        w.ChangeLanguage("en");
+        Assert(((TextBlock)view.FindName("PromptTitle")).Text==L.F("Ui.TransferQueue.ClearFinishedTransfersFromHistory",1)&&
+            ((Button)view.FindName("Accept")).Content.ToString()=="Clear","English clear action and count");
+        LocaleClick((Button)view.FindName("Dismiss"));
+        Assert(manager.jobs.Count==1,"closing the translated confirmation preserves history");
         view.Width=view.MinWidth;view.Height=view.MinHeight;Spin(80);
         InspectLocale(view,"files-compact");
         w.managers.Clear();view.Close();

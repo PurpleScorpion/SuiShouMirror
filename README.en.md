@@ -6,24 +6,24 @@ Mirror and control Android phones from Windows over your local network. Use your
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.21.8](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.8)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.21.9](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.9)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-**New in v1.21.8** · [Five audio modes](#audio-modes-and-lip-sync) let you trade latency for smoother playback. Choose Video for shows or Music for listening. The app remembers your mode and reports playback gaps.
+**New in v1.21.9** · You can check for updates with your phone connected, even with saved transfer history. In **Files**, select **Clear history** to remove finished entries without losing files or resume progress.
 
-## Download v1.21.8
+## Download v1.21.9
 
 | Edition | Best for | GitHub | CNB |
 | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64.zip) |
-| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-third-party-sources.zip) |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.9/SuiShouMirror-v1.21.9-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.9/SuiShouMirror-v1.21.9-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.9/SuiShouMirror-v1.21.9-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.9/SuiShouMirror-v1.21.9-win-x64.zip) |
+| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.9/SuiShouMirror-v1.21.9-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.9/SuiShouMirror-v1.21.9-third-party-sources.zip) |
 
 Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
 SuiShouMirror uses FFmpeg 9.1 and libusb 1.0.30 under LGPL 2.1 or later. The third download row provides their corresponding sources. See [build and replacement instructions](docs/third-party-sources.md). Only the installer or portable ZIP is needed to run the app.
 
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.21.8.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.21.9.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -110,7 +110,7 @@ Connect your phone, choose **Audio → PC only**, pick a mode and click **Apply*
 | Music | 500 ms | 0 ms | Audio alone, with more tolerance for jitter |
 | Custom | 30–1000 ms | 0–1000 ms | Fine adjustments for your setup |
 
-![Audio output, five playback modes and the dropout monitor in v1.21.8](docs/screenshots/en/audio.png)
+![Audio output, five playback modes and the dropout monitor in v1.21.9](docs/screenshots/en/audio.png)
 
 - **Already watching?** Audio changes apply immediately. Choose **Apply and reopen** to update the video delay on a regular mirror when available. **Apply** alone keeps the current window. For a detached app, close its window and detach the app again. New windows have no added delay when forwarding is off.
 - **Adjust lip sync.** Actual latency depends on the phone, network and audio device. In Custom, choose **Suggest** for a starting value. If sound arrives late, increase video delay. If sound arrives early, reduce it. The buttons adjust it in 10 ms steps.
@@ -169,20 +169,35 @@ Green bars show bytes transferred. Blue bars track verification of the source, t
 
 The screenshots use simulated devices and sample files.
 
-The app protects unfinished jobs and up to 100 recent completed records per phone using your Windows account. If a drag to File Explorer ends early, use the folder link after the resumed transfer finishes.
+Windows protects each phone’s unfinished jobs and up to 100 completed entries using your account. If a drag to File Explorer ends early, use the folder link after the resumed transfer finishes.
+
+Select **Clear history** next to **Transfers** or above the transfer list. Confirm the count to remove finished entries for this phone. Files on both devices and resume progress are kept.
+
+<details>
+<summary>Preview the Clear history confirmation</summary>
+
+![Confirm the number of finished transfer records to remove](docs/screenshots/en/clear-history.png)
+
+</details>
 
 ## Updates, backups and removal
 
 **Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.9.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.10.
 
-![SuiShouMirror v1.21.8 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.21.9 showing English release notes and download sources](docs/screenshots/en/download.png)
+
+**Update window won’t open in an older version?** Finish any file transfers, then quit SuiShouMirror from the system tray. Run the installer above in the same folder or extract the new portable ZIP and run the new executable. You can keep your transfer history.
 
 - **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB first and switch to GitHub if needed. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
+- Starting with v1.21.9, you can check for updates with your phone connected and your transfer history intact. If a file transfer is running, wait for it to finish and try again.
 - By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
 - **Upgrading from v1.20.4 or earlier** · If checking on Gitee shows an update without an **Update now** button, check again on GitHub or use the download links above.
 - **Installed copies** from v1.16.0 onward upgrade in place. Choose **Install and restart** when ready. If initialization fails, the updater tries to reopen the previous version. **Portable copies** keep the original executable and settings. Existing shortcuts still point to the old file.
+
+![Update message shown during a file transfer](docs/screenshots/en/transfer-busy.png)
+
 - **Help → Config folder** opens the folder for backup. Installed copies default to the program folder. Portable copies use `%LOCALAPPDATA%\SuiShouMirror`. A first installation in an empty folder can copy the portable settings. The two copies then store their preferences independently.
 - Use **Help → Settings & cleanup → Change location** to move settings. The original files remain available. **Help → Clean up** lists old builds and packages. Only files you select and confirm go to the Recycle Bin.
 - Uninstall from **Help → Uninstall** or Windows **Control Panel → Programs and Features**. **The default removal option deletes recognized settings and key layouts for both installed and portable copies.** Clear that option to keep your data. Personal files and shared ADB keys remain.
@@ -236,7 +251,7 @@ The tests use no personal media. The language check validates [Chinese](language
 
 Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
 
-![Open-source licenses and third-party notices in SuiShouMirror v1.21.8](docs/screenshots/en/licenses.png)
+![Open-source licenses and third-party notices in SuiShouMirror v1.21.9](docs/screenshots/en/licenses.png)
 
 Choose **Library sources** to download the version-matched code from CNB or GitHub. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
 

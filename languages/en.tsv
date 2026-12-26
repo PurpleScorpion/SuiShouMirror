@@ -368,7 +368,7 @@ Ui.Help.SelectPairPhoneOnTheHome	Select Pair phone on the home screen, choose a 
 Ui.Help.PairWithTheScannerInWireless	Pair with the scanner in Wireless debugging
 Ui.Help.OnThePhoneTapPairDevice	On the phone, tap Pair device with QR code under Wireless debugging and scan the code on your PC. The camera app and WeChat can’t pair devices.
 Ui.Help.Mirroring	Mirroring
-Ui.Help.OpenFilesToDragFilesAnd	Use Files to drag files and folders both ways. Reconnect to resume, or select Resume in Transfers if you paused a file.
+Ui.Help.OpenFilesToDragFilesAnd	Drag files both ways in Files. Reconnect to resume, or click Resume if paused. Clear history removes only finished entries.
 Ui.Help.MirrorControlSupportsClickingDraggingAnd	Mirror & control lets you click, drag and scroll. View only disables input.
 Ui.Help.TheAppOnlyChecksForFanqie	Click a shortcut to open the app on your phone. Use Check again after installing. Genshin Impact prefers the Chinese edition.
 Ui.Help.ScreenOffAndKeepOnTop	Screen off and Keep on top
@@ -416,7 +416,7 @@ Ui.Help.SelectConfigFolderBelowBackUp	Select Config folder below. Back up game-l
 Ui.Help.MoveYourSettings	Move your settings
 Ui.Help.SelectChangeLocationChooseAFolder	Select Change location, choose a folder, then select Save location. The original files are kept.
 Ui.Help.Updates	Updates
-Ui.Help.VersionByDefaultTheAppChecks	Version {0}    ·    By default the app checks at startup once a day. Disable this in Advanced. While mirroring, only a notification appears.
+Ui.Help.VersionByDefaultTheAppChecks	Version {0} · Daily startup checks can be disabled in Advanced. Mirroring shows a badge only. Wait for file transfers to finish.
 Ui.Help.ChooseWhereToCheck	Choose where to check
 Ui.Help.SelectCheckForUpdatesBelowOr	Select Check for updates below or right-click the tray icon. Choose Auto, GitHub or Gitee, then select Check now.
 Ui.Help.ChooseADownloadSource	Choose a download source
@@ -608,9 +608,11 @@ Ui.Resume.ReconnectTheOriginalPhoneFirst	Reconnect the original phone first
 Ui.Resume.ConfirmTheSourceFileBeforeRestarting	Confirm the source file before restarting.
 Ui.Resume.SourceFileNotFound	Source file not found.
 Ui.Resume.TransferStoppedTemporaryFilesWillBe	Transfer stopped. Temporary files will be removed on reconnect.\s
-Ui.TransferQueue.ClearFinishedTransfersFromHistory	Clear finished transfers from history?
-Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved	Only finished entries will be removed. Transferred files and unfinished tasks will be kept.
+Ui.TransferQueue.ClearFinishedTransfersFromHistory	Clear transfer history ({0})?
+Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved	Clear only finished entries for this phone. Files on both devices, unfinished tasks and resume progress will be kept.
 Ui.TransferQueue.Clear	Clear
+Ui.TransferQueue.Cleared	Transfer records cleared · {0}
+Ui.TransferQueue.HistoryHint	Clear finished entries for this phone only. Files and resume progress are kept.
 Ui.TransferQueue.Current	Current
 Ui.TransferQueue.DropMoreFilesOrOpenTransfers	Drop more files or open Transfers to see the last results.
 Ui.TransferQueue.CancelAll	Cancel all
@@ -802,6 +804,7 @@ Ui.UpdatePanel.DownloadInterruptedOrCouldntBeSaved	Download interrupted or could
 Ui.UpdatePanel.DownloadIncompleteCheckYourNetworkAnd	Download incomplete. Check your network and retry, or download from the release page.
 Ui.UpdatePanel.GoToHelpCheckForUpdates	 Go to Help → Check for updates to retry.
 Ui.UpdatePanel.CouldntOpenTheFolderUseThe	Couldn’t open the folder. Use the path below.
+Ui.UpdatePanel.TransferBusy	A file transfer is in progress. Please wait for it to finish and try again.
 Ui.UpdatePanel.FinishMirroringAndAnyActiveOperations	Finish mirroring and any active operations before starting the new version.
 Ui.UpdatePanel.InstallationHasChangedQuitAndReopen	Installation has changed. Quit and reopen SuiShouMirror.
 Ui.UpdatePanel.OpenTheCurrentlyInstalledVersionTo	Open the currently installed version to update it. The old version and settings are intact.

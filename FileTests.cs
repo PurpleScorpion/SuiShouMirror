@@ -192,7 +192,14 @@ internal partial class Wizard {
         if(((Border)manager.Window.FindName("QueueView")).IsVisible)
             ((Button)manager.Window.FindName("BackFiles")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         manager.Mobile.Entries.ScrollIntoView(manager.Mobile.Entries.Items[0]);
-        Spin(80);if(L.Chinese)Save((FrameworkElement)manager.Window.Content,"files");
+        Spin(80);
+        if(L.Chinese){
+            Save((FrameworkElement)manager.Window.Content,"files");
+            var w=manager.Window;
+            LocaleClick((Button)w.FindName("ClearHistoryQuick"));Spin(60);
+            Save((FrameworkElement)w.Content,"clear-history");
+            LocaleClick((Button)w.FindName("Dismiss"));
+        }
     }
     static void ResumeSample(FileManager m){
         var w=m.Window;
@@ -223,8 +230,8 @@ internal partial class Wizard {
         manager.PC.Entries.SelectAll();
         Spin(50);
         manager.PC.Button("Send").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Spin(450);
-        Assert(File.Exists(Path.Combine(phone,"空文件 (3).txt")),"send button copies selection");
+        WaitFiles(()=>!manager.FileWorkInProgress&&!manager.Mobile.Loading&&manager.Mobile.Ready&&
+            File.Exists(Path.Combine(phone,"空文件 (3).txt")),"send button copies selection");
         ((Button)view.FindName("BackFiles")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         manager.Mobile.Entries.SelectedIndex=0;
         manager.Mobile.Button("Rename").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -237,6 +244,8 @@ internal partial class Wizard {
         string external=Directory.CreateDirectory(Path.Combine(pc,"拖入")).FullName;
         File.WriteAllText(Path.Combine(external,"文档.txt"),"双向");
         DropTest(manager.Mobile.Entries,new DataObject(DataFormats.FileDrop,new[]{external}));
+        WaitFiles(()=>!manager.FileWorkInProgress&&!manager.Mobile.Loading&&manager.Mobile.Ready&&
+            File.Exists(Path.Combine(phone,"拖入","文档.txt")),"drop finishes before reading the copy");
         Assert(File.ReadAllText(Path.Combine(phone,"拖入","文档.txt"))=="双向","Explorer FileDrop into phone pane");
         var item=manager.Mobile.Entries.Items.Cast<FileItem>().First(f=>f.Name=="重命名测试");
         manager.Mobile.Entries.SelectedItem=item;
@@ -406,6 +415,71 @@ internal partial class Wizard {
         public override void Write(string path,long size,long offset,Action<Stream> produce,CancellationToken token){
             base.Write(path,size,offset,f=>produce(new BreakStream{Target=f,Token=token,Pause=Pause}),token);
         }
+    }
+    static void ClearHistoryTests(string root){
+        string folder=Directory.CreateDirectory(Path.Combine(root,"clear-history")).FullName;
+        string pc=Directory.CreateDirectory(Path.Combine(folder,"PC")).FullName;
+        string phone=Directory.CreateDirectory(Path.Combine(folder,"Phone")).FullName;
+        var journal=new TransferHistory(new string('b',64),folder);
+        var other=new TransferHistory(new string('c',64),folder);
+        var remote=new LocalFiles();
+        Func<JobStatus,string,TransferJob> sample=(state,name)=>new TransferJob{
+            Item=new FileItem{Name=name,Path=Path.Combine(pc,name),Size=64},Status=state,
+            Source=new LocalFiles(),Target=remote,Parent=phone,Destination=Path.Combine(phone,name)};
+        var done=sample(JobStatus.Done,"finished.txt");
+        var previous=sample(JobStatus.Skipped,"previous.txt");previous.Past=true;
+        var paused=sample(JobStatus.Paused,"paused.txt");paused.Done=12;
+        var retry=sample(JobStatus.Failed,"retry.txt");
+        File.WriteAllText(done.Item.Path,"source");File.WriteAllText(done.Destination,"copy");
+        File.WriteAllText(paused.Part,"partial data");
+        journal.Save(new[]{done,previous,paused,retry},remote,true);
+        other.Save(new[]{previous},remote,false);
+        var untouched=File.ReadAllBytes(other.PathName);
+        var m=new FileManager("Demo",pc,remote,phone,journal);
+        var w=m.Window;Offscreen(w);Spin(150);
+        Func<string,Button> button=id=>(Button)w.FindName(id);
+        Assert(button("ClearHistory").IsVisible&&button("ClearHistory").IsEnabled,"clear history is visible on the current transfer list");
+        LocaleClick(button("BackFiles"));
+        var quick=button("ClearHistoryQuick");
+        Assert(quick!=null&&quick.IsVisible&&quick.IsEnabled,"clear history is visible beside Transfers");
+        LocaleClick(quick);
+        Assert(((Grid)w.FindName("Overlay")).IsVisible&&((TextBlock)w.FindName("PromptTitle")).Text.Contains("2"),
+            "clear confirmation counts only finished entries across batches");
+        LocaleClick(button("Dismiss"));
+        bool together;
+        Assert(m.recent.Count==1&&journal.Read(m.PC.Store,remote,out together).Count==4,"dismissing leaves history intact");
+        LocaleClick(quick);
+        var later=sample(JobStatus.Done,"later.txt");
+        m.jobs.Add(later);
+        LocaleClick(button("Accept"));
+        var kept=journal.Read(m.PC.Store,remote,out together);
+        Assert(together&&m.recent.Count==0&&m.jobs.Count==3&&kept.Count==3&&kept.Any(j=>j.PartId==later.PartId)&&
+            kept.Any(j=>j.Status==JobStatus.Paused&&j.Done==12)&&kept.Any(j=>j.Status==JobStatus.Failed&&j.CanRetry),
+            "preserve new results, resume position, mode and retryable jobs");
+        LocaleClick(button("QueueButton"));LocaleClick(button("History"));
+        Assert(button("ClearHistory").IsVisible,"clear is available on the history page");
+        LocaleClick(button("ClearHistory"));LocaleClick(button("Accept"));
+        Assert(m.jobs.Count==2&&!button("ClearHistory").IsEnabled,"no eligible records left");
+        Assert(File.ReadAllText(done.Item.Path)=="source"&&File.ReadAllText(done.Destination)=="copy"&&
+            File.ReadAllText(paused.Part)=="partial data","clear never changes source, destination or partial files");
+        w.Close();
+        journal.Save(new[]{done,previous},remote,false);
+        m=new FileManager("Demo",pc,remote,phone,journal);
+        w=m.Window;Offscreen(w);Spin(100);
+        using(File.Open(journal.PathName,FileMode.Open,FileAccess.Read,FileShare.Read)){
+            LocaleClick(button("ClearHistoryQuick"));LocaleClick(button("Accept"));
+            Assert(m.jobs.Count==1&&m.recent.Count==1&&button("ClearHistoryQuick").IsEnabled,"journal write failure keeps entries available");
+        }
+        LocaleClick(button("QueueButton"));LocaleClick(button("ClearHistory"));LocaleClick(button("Accept"));
+        Assert(!File.Exists(journal.PathName)&&m.jobs.Count==0&&m.recent.Count==0&&
+            ((ListBox)w.FindName("Jobs")).Items.Count==0,"last cleared entry removes only this device journal");
+        Assert(((TextBlock)w.FindName("Status")).Text=="已清除 2 条传输记录","clear reports the number actually removed");
+        LocaleClick(button("BackFiles"));
+        Assert(!button("ClearHistoryQuick").IsEnabled,"empty history button disabled on file browser");
+        w.Close();
+        new FileManager("Demo",pc,remote,phone,journal).Window.Close();
+        Assert(!File.Exists(journal.PathName)&&!File.Exists(journal.PathName+".tmp")&&File.ReadAllBytes(other.PathName).SequenceEqual(untouched),
+            "reopening and closing does not recreate an empty journal or change another device");
     }
     static void ResumeTests(string root,byte[] bytes){
         var pc=Directory.CreateDirectory(Path.Combine(root,"resume-pc")).FullName;
@@ -588,6 +662,7 @@ internal partial class Wizard {
         Assert(File.ReadAllBytes(copy).SequenceEqual(bytes)&&Directory.GetFiles(phone,"*.part",SearchOption.AllDirectories).Length==0,"truncated transfer never replaces original");
         FileDragTest(pc);
         TestPhoneFiles(pc,root);
+        ClearHistoryTests(root);
         FileWindowTest(pc,phone);
         QueueTests(root);
         ResumeTests(root,bytes);

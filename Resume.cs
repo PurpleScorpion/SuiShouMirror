@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -10,14 +11,23 @@ internal sealed partial class FileManager {
     readonly TransferHistory journal;
     bool offline,restoring;
     string saveError;
+    int pendingFileChanges;
+    internal bool FileWorkInProgress {
+        get{return active!=null||batch!=null||staging||pendingFileChanges!=0||jobs.Any(j=>j.Pending);}
+    }
     internal bool NeedsConnection {get{return jobs.Any(j=>j.Status==JobStatus.Offline||j.Status==JobStatus.Removing||j.Pending);}}
     internal string DeviceKey {get{return journal==null?null:journal.Key;}}
-    void Persist(bool required=false){
-        if(journal==null||restoring)return;
-        try{journal.Save(jobs.Concat(recent),Mobile.Store,Limit==3);saveError=null;}
-        catch(Exception e){
+    bool Persist(bool required=false,HashSet<TransferJob> exclude=null){
+        if(journal==null||restoring)return true;
+        try{
+            var records=jobs.Concat(recent);
+            journal.Save(exclude==null?records:records.Where(j=>!exclude.Contains(j)),Mobile.Store,Limit==3);
+            saveError=null;
+            return true;
+        }catch(Exception e){
             saveError=L.T("Ui.Resume.CouldntSaveTransferHistoryCheckDisk");
             if(required)throw new IOException(saveError,e);
+            return false;
         }
     }
     void Restore(){
@@ -107,7 +117,7 @@ internal sealed partial class FileManager {
     }
     async void Restart(TransferJob job){
         if(offline){Status(L.T("Ui.Resume.ReconnectTheOriginalPhoneFirst"),L.T("Ui.Resume.ConfirmTheSourceFileBeforeRestarting"),true);return;}
-        job.Status=JobStatus.Removing;job.Refresh();
+        job.Status=JobStatus.Removing;job.Refresh();pendingFileChanges++;
         try{
             long size=await Task.Run(()=>job.Source.Length(job.Item.Path,life.Token));
             if(size<0)throw new IOException(L.T("Ui.Resume.SourceFileNotFound"));
@@ -116,11 +126,12 @@ internal sealed partial class FileManager {
             job.Fingerprint=job.PreviousHash=null;
             Schedule(job);
         }catch(Exception ex){job.Status=JobStatus.Changed;job.Error=ex.Message;}
+        finally{pendingFileChanges--;}
         job.Refresh();Persist();Pump();PaintQueue();
     }
     async void RemovePartial(TransferJob job){
         if(job.Status==JobStatus.Running){StopJob(job,JobStatus.Removing);return;}
-        StopJob(job,JobStatus.Removing);Persist();
+        StopJob(job,JobStatus.Removing);Persist();pendingFileChanges++;
         try{
             if(job.Fingerprint!=null){
                 if(job.Target==Mobile.Store&&offline)return;
@@ -128,7 +139,7 @@ internal sealed partial class FileManager {
             }
             job.Fingerprint=job.PreviousHash=null;job.Done=0;job.Error=null;job.Status=JobStatus.Canceled;
         }catch(Exception ex){job.Error=L.T("Ui.Resume.TransferStoppedTemporaryFilesWillBe")+ex.Message;}
-        finally{job.Refresh();Persist();Pump();PaintQueue();}
+        finally{pendingFileChanges--;job.Refresh();Persist();Pump();PaintQueue();}
     }
     void PauseAll(){
         bool pause=jobs.Any(j=>j.Pending||j.Status==JobStatus.Offline);

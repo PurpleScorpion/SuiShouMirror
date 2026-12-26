@@ -16,6 +16,13 @@ internal partial class Wizard {
     readonly Dictionary<string,FileManager> managers=new Dictionary<string,FileManager>();
     readonly Dictionary<string,Task<PhoneFiles>> fileDevices=new Dictionary<string,Task<PhoneFiles>>();
     bool TransferPolling {get{return managers.Values.Any(m=>m.NeedsConnection);}}
+    // A restored queue owns a window even if the user never opened the file browser.
+    // Only actual dialogs take precedence over new commands on the main window.
+    bool CanOpenMainDialog(){
+        var dialog=win.OwnedWindows.Cast<Window>().LastOrDefault(w=>w.IsVisible&&!managers.Values.Any(m=>m.Window==w));
+        if(dialog!=null){dialog.Activate();return false;}
+        return win.IsEnabled&&!quit&&!closed&&!removingAdb;
+    }
     void OpenFiles(){
         if(selected!=null&&!selected.Info.Blocked)ConnectFiles(selected,true);
     }
@@ -441,6 +448,7 @@ internal sealed partial class FileManager {
         active=CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         Get<Grid>("Panes").IsEnabled=false;Get<Border>("Policy").IsEnabled=false;
         B("Cancel").Content=L.T("Ui.Files.CancelTransfer");B("Cancel").Visibility=Visibility.Visible;B("QueueButton").IsEnabled=false;
+        SyncHistoryActions();
         var bar=Get<ProgressBar>("Progress");
         bar.IsIndeterminate=true;bar.Visibility=Visibility.Visible;
         Status(title,L.T("Ui.FileManager.Preparing"));
@@ -449,6 +457,7 @@ internal sealed partial class FileManager {
         active.Dispose();active=null;
         B("Cancel").Visibility=Get<ProgressBar>("Progress").Visibility=Visibility.Collapsed;
         Get<Grid>("Panes").IsEnabled=true;Get<Border>("Policy").IsEnabled=true;B("QueueButton").IsEnabled=true;
+        SyncHistoryActions();
         Update(PC);Update(Mobile);
         if(closing)Window.Close();
     }
@@ -546,7 +555,7 @@ internal sealed partial class FileManager {
             return result;
         }catch(Exception ex){Status(L.T("Ui.FileManager.DragAndDropFailed"),ex.GetBaseException().Message,true);return null;}
         finally{
-            exportFrame=null;staging=false;
+            exportFrame=null;staging=false;SyncHistoryActions();
             if(delivered||!jobs.Any(j=>j.Stage==folder&&j.Status!=JobStatus.Canceled))FileDrag.ScheduleCleanup(folder);
             Update(PC);Update(Mobile);
         }

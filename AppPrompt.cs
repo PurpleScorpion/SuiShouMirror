@@ -7,7 +7,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 
 internal enum PromptKind { Delete, Unsaved, Overwrite, InUse, Error, Migrate, Cleanup, Uninstall, RemovalInfo, RemovalError, Removed, FolderError, UpdateFailed,
-    RemoveAdb, AdbBusy, AdbRemoved, AdbFailed }
+    RemoveAdb, AdbBusy, AdbRemoved, AdbFailed, TransferBusy }
 internal enum PromptChoice { Cancel, Accept, Discard }
 
 // The close button, Escape and Alt+F4 never commit a destructive action.
@@ -28,8 +28,14 @@ internal sealed class AppPrompt {
         bool destructive=kind==PromptKind.Delete||kind==PromptKind.Overwrite||kind==PromptKind.Cleanup||kind==PromptKind.Uninstall||kind==PromptKind.Migrate||kind==PromptKind.RemoveAdb;
         bool notice=kind==PromptKind.FolderError||kind==PromptKind.InUse||kind==PromptKind.Error||kind==PromptKind.RemovalInfo||
             kind==PromptKind.RemovalError||kind==PromptKind.Removed||kind==PromptKind.UpdateFailed||
-            kind==PromptKind.AdbBusy||kind==PromptKind.AdbRemoved||kind==PromptKind.AdbFailed;
+            kind==PromptKind.AdbBusy||kind==PromptKind.AdbRemoved||kind==PromptKind.AdbFailed||kind==PromptKind.TransferBusy;
         switch(kind){
+            case PromptKind.TransferBusy:
+                title=L.T("Ui.Help.CheckForUpdates");
+                body=L.T("Ui.UpdatePanel.TransferBusy");
+                icon="M3 7 H21 L16 2 M21 17 H3 L8 22";
+                accept.Content=L.T("Ui.UpdatePanel.OK");
+                break;
             case PromptKind.RemoveAdb:
                 title=L.T("Ui.Adb.Confirm");
                 body=argument;

@@ -45,8 +45,14 @@ internal sealed class TransferHistory {
                 Done=j.Done,Replace=j.Replace,State=status,Hash=j.Fingerprint,OldHash=j.PreviousHash,IsFolder=j.Item.Folder,NoRetry=j.NoRetry,Error=j.Error,
                 Stage=j.Stage,Past=j.Past,Created=j.Created});
         }
-        Directory.CreateDirectory(Path.GetDirectoryName(PathName));
         string tmp=PathName+".tmp";
+        if(page.Entries.Count==0){
+            // Do not restore a hidden file manager for an empty queue on the next scan.
+            if(File.Exists(tmp)){Profile.Plain(tmp);File.Delete(tmp);}
+            if(File.Exists(PathName)){Profile.Plain(PathName);File.Delete(PathName);}
+            return;
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(PathName));
         byte[] data=ProtectedData.Protect(Encoding.UTF8.GetBytes(json.Serialize(page)),entropy,DataProtectionScope.CurrentUser);
         if(File.Exists(tmp)){Profile.Plain(tmp);File.Delete(tmp);}
         using(var f=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){f.Write(data,0,data.Length);f.Flush(true);}

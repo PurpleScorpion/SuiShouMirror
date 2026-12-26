@@ -28,13 +28,8 @@ internal sealed partial class FileManager {
         B("QueueButton").Click+=delegate{ShowQueue(!showing);};
         B("BackFiles").Click+=delegate{ShowQueue(false);};
         B("History").Click+=delegate{ViewHistory(!past);};
-        B("ClearHistory").Click+=delegate{
-            Prompt(()=>L.T("Ui.TransferQueue.ClearFinishedTransfersFromHistory"),()=>L.T("Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved"),null,"Ui.TransferQueue.Clear",_=>{
-                recent.Clear();
-                jobs.RemoveAll(j=>!j.ActiveRecord&&j.Status!=JobStatus.Removing);
-                Persist();ViewHistory(false);
-            });
-        };
+        B("ClearHistory").Click+=delegate{ClearFinished();};
+        B("ClearHistoryQuick").Click+=delegate{ClearFinished();};
         Get<RadioButton>("Together").Checked+=delegate{ModeChanged();};
         Get<RadioButton>("Serial").Checked+=delegate{ModeChanged();};
         Get<ListBox>("Jobs").AddHandler(Button.ClickEvent,new RoutedEventHandler((s,e)=>{
@@ -47,6 +42,35 @@ internal sealed partial class FileManager {
         }));
         ModeChanged();
     }
+    static bool CanClear(TransferJob job){
+        // A restored Explorer drag may still be the user's only link to the staged copy.
+        return !job.ActiveRecord&&job.Status!=JobStatus.Removing&&!(job.Stage!=null&&job.Status==JobStatus.Done);
+    }
+    void SyncHistoryActions(){
+        bool available=active==null&&(jobs.Any(CanClear)||recent.Any(CanClear));
+        B("ClearHistory").IsEnabled=B("ClearHistoryQuick").IsEnabled=available;
+        B("ClearHistoryQuick").Visibility=showing||batch!=null?Visibility.Collapsed:Visibility.Visible;
+    }
+    void ClearFinished(){
+        if(Busy)return;
+        var selected=new HashSet<TransferJob>(jobs.Concat(recent).Where(CanClear));
+        if(selected.Count==0)return;
+        Prompt(()=>L.F("Ui.TransferQueue.ClearFinishedTransfersFromHistory",selected.Count),
+            ()=>L.T("Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved"),null,"Ui.TransferQueue.Clear",_=>{
+                // A transfer may finish or be restarted while the confirmation is open.
+                selected.IntersectWith(jobs.Concat(recent).Where(CanClear));
+                if(!Persist(exclude:selected)){PaintQueue();return;}
+                jobs.RemoveAll(selected.Contains);
+                recent.RemoveAll(selected.Contains);
+                ViewHistory(false);
+                if(jobs.Count==0&&batch==null&&!offline){
+                    planningError=null;
+                    int count=selected.Count;
+                    Func<string> result=()=>L.F("Ui.TransferQueue.Cleared",count);
+                    Status(result(),L.T("Ui.TransferQueue.DropMoreFilesOrOpenTransfers"));resultText=result;
+                }
+            });
+    }
     void ModeChanged(){
         Get<TextBlock>("ModeHint").Text=Limit==1?L.T("Ui.FileManager.OneFileAtATimeActive"):L.T("Ui.FileManager.UpTo3FilesAtOnce");
         if(!restoring){Persist();Pump();}
@@ -56,7 +80,6 @@ internal sealed partial class FileManager {
         var list=Get<ListBox>("Jobs");
         list.ItemsSource=past?recent:jobs;list.Items.Refresh();
         B("History").Content=past?L.T("Ui.TransferQueue.Current"):L.T("Ui.Files.History");
-        B("ClearHistory").Visibility=past?Visibility.Visible:Visibility.Collapsed;
         Get<TextBlock>("QueueTitle").Text=past?L.T("Ui.Files.History"):L.T("Ui.Files.Transfers");
         Get<TextBlock>("ModeHint").Visibility=past?Visibility.Collapsed:Visibility.Visible;
         PaintQueue();
@@ -68,6 +91,7 @@ internal sealed partial class FileManager {
         Get<Border>("QueueView").Visibility=show?Visibility.Visible:Visibility.Collapsed;
         Get<StackPanel>("PolicyGroup").Visibility=show?Visibility.Collapsed:Visibility.Visible;
         B("QueueButton").Visibility=show?Visibility.Collapsed:Visibility.Visible;
+        SyncHistoryActions();
         B("QueueButton").Content=L.T("Ui.Files.Transfers")+(jobs.Count>0?"  "+jobs.Count:"");
         if(!show&&batch==null&&!jobs.Any(j=>j.ActiveRecord))Status(L.T("Ui.FileManager.Ready"),L.T("Ui.TransferQueue.DropMoreFilesOrOpenTransfers"));
     }
@@ -191,6 +215,7 @@ internal sealed partial class FileManager {
             if(job.Status==JobStatus.Running){speed+=job.Speed;job.Refresh();}
             if(job.ActiveRecord||job.Status==JobStatus.Done){total+=job.Size;done+=job.Done;}
         }
+        SyncHistoryActions();
         int count=past?recent.Count:jobs.Count;
         Get<TextBlock>("QueueCount").Text=L.F("Ui.FileManager.Items",count);
         bool canPause=running+waiting.Count+lost>0;

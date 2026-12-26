@@ -27,6 +27,12 @@ internal partial class Wizard {
     Task<string> downloadTask;
     readonly CancellationTokenSource updateLife=new CancellationTokenSource();
     bool Projecting {get{return startingMirror!=null||audio.Count!=0||sessions.Count!=0||otherReader!=null&&!otherReader.HasExited;}}
+    bool FilesInUse {get{return managers.Values.Any(m=>m.FileWorkInProgress);}}
+    bool NotifyTransferBusy(){
+        if(!FilesInUse)return false;
+        new AppPrompt(PromptKind.TransferBusy,"").Show(updateDialog??win);
+        return true;
+    }
     bool HasUpdate {get{return MirrorRelease.Newer(updates.Available,DisplayVersion)&&updates.Available!=updates.Skipped;}}
     void UpdateSetup(){
         ShowBadge();
@@ -65,7 +71,7 @@ internal partial class Wizard {
     }
     void ManualUpdate(bool refresh){
         if(updateDialog!=null){updateDialog.Activate();return;}
-        if(!win.IsEnabled||win.OwnedWindows.Count!=0)return;
+        if(!CanOpenMainDialog()||NotifyTransferBusy())return;
         if(transfer==null){
             checkHost=UpdateHost.Auto;
             if(downloaded!=null&&update!=null&&update.Installer)pickingCheck=false;
@@ -76,6 +82,7 @@ internal partial class Wizard {
     }
     async void CheckUpdates(bool auto){
         if(checking||quit||closed||transfer!=null)return;
+        if(!auto&&NotifyTransferBusy())return;
         var request=CancellationTokenSource.CreateLinkedTokenSource(updateLife.Token);
         query=request;pickingCheck=false;updateError="";
         var source=auto?UpdateHost.Auto:checkHost;
@@ -110,7 +117,8 @@ internal partial class Wizard {
     }
     bool CanNotify(){
         return started&&page==3&&win.IsVisible&&win.IsActive&&win.IsEnabled&&win.WindowState!=WindowState.Minimized&&
-            !inTray&&!concealed&&!busy&&!Projecting&&!AdvancedOpen&&detailDevice==null&&win.OwnedWindows.Count==0;
+            !inTray&&!concealed&&!busy&&!Projecting&&!FilesInUse&&!AdvancedOpen&&detailDevice==null&&
+            !win.OwnedWindows.Cast<Window>().Any(w=>w.IsVisible);
     }
     void OpenUpdate(){
         if(updateDialog!=null||quit||closed)return;
@@ -269,6 +277,7 @@ internal partial class Wizard {
     }
     async void StartDownload(){
         if(transfer!=null||checking||update==null||!update.CanDownload||quit||closed)return;
+        if(NotifyTransferBusy())return;
         var candidate=update;var source=downloadHost;
         installAfterDownload=candidate.Installer&&!Projecting&&!busy;
         var cts=CancellationTokenSource.CreateLinkedTokenSource(updateLife.Token);
@@ -306,6 +315,7 @@ internal partial class Wizard {
         catch(Exception){updateError=L.T("Ui.UpdatePanel.CouldntOpenTheFolderUseThe");DrawUpdate();}
     }
     void SwitchVersion(){
+        if(NotifyTransferBusy())return;
         if(Projecting||busy){updateError=L.T("Ui.UpdatePanel.FinishMirroringAndAnyActiveOperations");DrawUpdate();return;}
         if(update.Installer!=Installation.Installed){
             updateError=L.T("Ui.UpdatePanel.InstallationHasChangedQuitAndReopen");DrawUpdate();return;

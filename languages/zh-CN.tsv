@@ -368,7 +368,7 @@ Ui.Help.SelectPairPhoneOnTheHome	点首页「配对新手机」，选择品牌�
 Ui.Help.PairWithTheScannerInWireless	用无线调试里的扫码入口配对
 Ui.Help.OnThePhoneTapPairDevice	在手机的「无线调试」页面点「扫描二维码配对设备」，对准电脑上的二维码。系统相机、微信扫一扫都无法完成配对。
 Ui.Help.Mirroring	投屏操作
-Ui.Help.OpenFilesToDragFilesAnd	无需投屏，点「文件管理」可在两栏间或与资源管理器互拖文件和文件夹。断线后连接原手机可自动续传。手动暂停后，在「传输列表」点「继续」。
+Ui.Help.OpenFilesToDragFilesAnd	「文件管理」支持两栏互拖和资源管理器拖拽。重连自动续传，暂停后点「继续」。「清除历史」只移除已结束的记录。
 Ui.Help.MirrorControlSupportsClickingDraggingAnd	「手机投屏」可点按、拖动和滚动。「仅看画面」不控制手机。
 Ui.Help.TheAppOnlyChecksForFanqie	点击快捷入口会在手机上打开应用。只检测列出的五款应用，原神优先国服。新装后点「重新检测」。
 Ui.Help.ScreenOffAndKeepOnTop	手机息屏与窗口置顶
@@ -416,7 +416,7 @@ Ui.Help.SelectConfigFolderBelowBackUp	点下方「配置文件夹」，备份 ga
 Ui.Help.MoveYourSettings	迁移配置
 Ui.Help.SelectChangeLocationChooseAFolder	点「更改位置」，选好文件夹后点「保存位置」。原文件保留。
 Ui.Help.Updates	版本更新
-Ui.Help.VersionByDefaultTheAppChecks	当前版本  {0}    ·    默认每天启动时自动检查一次，可在「高级设置」中关闭。投屏时仅显示更新提示。
+Ui.Help.VersionByDefaultTheAppChecks	版本 {0} · 默认每天启动时检查一次，可在「高级设置」关闭。投屏时仅提示，文件传完后再检查。
 Ui.Help.ChooseWhereToCheck	选择检查来源
 Ui.Help.SelectCheckForUpdatesBelowOr	点下方的「检查更新」，也可以右键托盘图标。选择「自动」、GitHub 或 Gitee，再点「开始检查」。
 Ui.Help.ChooseADownloadSource	选择下载来源
@@ -463,7 +463,7 @@ Ui.Files.YouCanAlsoDragEitherWay	也可以在 Windows 资源管理器和右侧�
 Ui.Files.BackToFiles	←  返回文件
 Ui.Files.GoBackToDragMoreFiles	返回后可继续拖入文件，加入当前列表
 Ui.Files.History	历史记录
-Ui.Files.ClearHistory	清空记录
+Ui.Files.ClearHistory	清除历史
 Ui.Files.Transfers	传输列表
 Ui.Files.EmptyCount	0 项
 Ui.Files.FileAndDirection	文件与传输方向
@@ -608,9 +608,11 @@ Ui.Resume.ReconnectTheOriginalPhoneFirst	请先连接原手机
 Ui.Resume.ConfirmTheSourceFileBeforeRestarting	确认原文件后才能重新传输。
 Ui.Resume.SourceFileNotFound	找不到原文件。
 Ui.Resume.TransferStoppedTemporaryFilesWillBe	已停止传输，连接后清理临时文件。
-Ui.TransferQueue.ClearFinishedTransfersFromHistory	清空已结束的传输记录？
-Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved	只移除列表中的已结束记录，已传文件和未完成任务会保留。
-Ui.TransferQueue.Clear	清空
+Ui.TransferQueue.ClearFinishedTransfersFromHistory	清除 {0} 条传输记录？
+Ui.TransferQueue.OnlyFinishedEntriesWillBeRemoved	只清除这台手机已结束的传输记录。电脑和手机上的文件、未完成的任务和续传进度都会保留。
+Ui.TransferQueue.Clear	清除
+Ui.TransferQueue.Cleared	已清除 {0} 条传输记录
+Ui.TransferQueue.HistoryHint	只清除这台手机已结束的传输记录，保留文件和续传进度。
 Ui.TransferQueue.Current	当前任务
 Ui.TransferQueue.DropMoreFilesOrOpenTransfers	可继续拖入文件，或打开传输列表查看上次结果。
 Ui.TransferQueue.CancelAll	全部取消
@@ -802,6 +804,7 @@ Ui.UpdatePanel.DownloadInterruptedOrCouldntBeSaved	下载中断或无法保存�
 Ui.UpdatePanel.DownloadIncompleteCheckYourNetworkAnd	下载未完成，请检查网络后重试，或从发布页下载。
 Ui.UpdatePanel.GoToHelpCheckForUpdates	 点「使用帮助 → 检查更新」重试。
 Ui.UpdatePanel.CouldntOpenTheFolderUseThe	无法打开文件夹，请按下方路径查找。
+Ui.UpdatePanel.TransferBusy	文件传输中，请等待文件传输完毕后再试。
 Ui.UpdatePanel.FinishMirroringAndAnyActiveOperations	请先结束投屏和当前操作，再启动新版。
 Ui.UpdatePanel.InstallationHasChangedQuitAndReopen	安装状态已改变，请退出并重新打开随手投屏。
 Ui.UpdatePanel.OpenTheCurrentlyInstalledVersionTo	请打开当前安装版再更新，原版本和配置均已保留。

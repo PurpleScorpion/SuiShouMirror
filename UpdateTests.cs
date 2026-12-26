@@ -137,6 +137,70 @@ internal partial class Wizard {
             File.Delete(path);
         }
     }
+    static void HistoryUpdateTests(Wizard w,string folder,string tag){
+        var journal=new TransferHistory(new string('e',64),folder);
+        var mobile=new LocalFiles();
+        var result=new TransferJob{Source=new LocalFiles(),Target=mobile,Destination=Path.Combine(folder,"copy.txt"),
+            Item=new FileItem{Name="demo.txt",Path=Path.Combine(folder,"demo.txt")},Status=JobStatus.Done};
+        journal.Save(new[]{result},mobile,false);
+        var m=new FileManager("Demo",folder,mobile,folder,journal);
+        m.Window.Owner=w.win;w.managers.Add(journal.Key,m);
+        Action<Action,string> opens=(launch,label)=>{
+            bool visible=false;
+            w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                if(w.updateDialog==null)return;
+                visible=w.updateDialog.IsVisible&&w.pickingCheck&&PanelButton(w.updateDialog.Content as FrameworkElement,"开始检查")!=null;
+                w.updateDialog.Close();
+            });
+            launch();
+            Assert(visible&&w.updateDialog==null,label);
+        };
+        opens(()=>LocaleClick(w.Find<Button>("VersionButton")),"version button opens with a hidden restored file window");
+        w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+            var help=w.win.OwnedWindows.Cast<Window>().Single(x=>x.IsVisible);
+            LocaleClick((Button)help.FindName("HelpUpdate"));
+        });
+        opens(()=>LocaleClick(w.Find<Button>("HomeHelp")),"Help opens the updater with restored transfer history");
+        Offscreen(m.Window);
+        opens(()=>w.ManualUpdate(true),"manual update opens with a visible non-modal file browser");
+        w.update=SetupRelease(tag,false,"sha256:"+new string('A',64),BilingualNotes);
+        w.pickingCheck=false;w.updateError="";w.downloaded=null;
+        Func<string,bool> offers=text=>{
+            var card=w.UpdateCard();card.Measure(new Size(514,690));card.Arrange(new Rect(0,0,514,card.DesiredSize.Height));card.UpdateLayout();
+            return PanelButton(card,text)!=null;
+        };
+        Assert(offers("立即更新"),"completed history never prevents installing");
+        var job=m.jobs.Single();
+        Action<Action,string> blocked=(launch,label)=>{
+            bool notified=false;
+            var watch=w.win.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,(Action)delegate{
+                var popup=w.win.OwnedWindows.Cast<Window>().SingleOrDefault(x=>x.IsVisible&&x!=m.Window);
+                if(popup==null)return;
+                var message=popup.FindName("Detail") as TextBlock;
+                notified=w.updateDialog==null&&message!=null&&message.Text=="文件传输中，请等待文件传输完毕后再试。"&&
+                    !((Button)popup.FindName("Cancel")).IsVisible&&((Button)popup.FindName("Accept")).IsVisible;
+                if(notified)Save((FrameworkElement)popup.Content,"update-transfer-busy");
+                popup.Close();
+            });
+            launch();watch.Abort();
+            Assert(notified&&w.updateDialog==null&&!w.checking&&!w.quit,label);
+        };
+        job.Status=JobStatus.Running;
+        blocked(()=>LocaleClick(w.Find<Button>("VersionButton")),"running transfer shows one short message instead of the updater");
+        job.Status=JobStatus.Waiting;
+        blocked(()=>w.ManualUpdate(true),"queued transfer blocks the manual check with the same notice");
+        job.Status=JobStatus.Running;
+        w.downloaded="test";
+        blocked(w.SwitchVersion,"a transfer starting during download also prevents restart");
+        Assert(w.downloaded=="test","a blocked restart preserves the verified download");
+        w.downloaded=null;
+        job.Status=JobStatus.Paused;
+        opens(()=>w.ManualUpdate(true),"paused transfers allow a manual update");
+        job.Status=JobStatus.Offline;
+        opens(()=>w.ManualUpdate(true),"waiting for a phone is not an active file operation");
+        job.Status=JobStatus.Done;
+        m.Window.Close();w.managers.Remove(journal.Key);
+    }
     static int UpdateTests(bool live){
         string folder=Path.Combine(dir,"update-test-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);memoryPath=Path.Combine(folder,"profile.txt");
@@ -415,6 +479,7 @@ internal partial class Wizard {
             w.Help();
             Assert(opened&&!w.quit,"help opens "+action+" and closing it keeps application running");
         }
+        HistoryUpdateTests(w,folder,tag);
         w.win.Close();
         w.pickingCheck=false;w.update=null;
         w.updateError="GitHub 和 Gitee 均未返回可用版本。请检查网络连接，稍后再试。";UpdatePicture(w,"update-error");

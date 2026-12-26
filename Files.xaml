@@ -156,7 +156,7 @@
     <DockPanel Margin="0,0,0,13">
      <Button Name="BackFiles" Content="{DynamicResource Ui.Files.BackToFiles}" DockPanel.Dock="Right" ToolTip="{DynamicResource Ui.Files.GoBackToDragMoreFiles}"/>
      <Button Name="History" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.History}" Margin="0,0,8,0"/>
-     <Button Name="ClearHistory" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.ClearHistory}" Margin="0,0,8,0" Visibility="Collapsed"/>
+     <Button Name="ClearHistory" DockPanel.Dock="Right" Content="{DynamicResource Ui.Files.ClearHistory}" ToolTipService.ShowOnDisabled="True" ToolTip="{DynamicResource Ui.TransferQueue.HistoryHint}" Margin="0,0,8,0" IsEnabled="False"/>
      <TextBlock Name="QueueTitle" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Text="{DynamicResource Ui.Files.Transfers}"/>
      <Border Background="#DEF4ED" CornerRadius="10" Padding="9,3" Margin="10,0,16,0" VerticalAlignment="Center">
       <TextBlock Name="QueueCount" FontSize="12" Foreground="#086D5F" Text="{DynamicResource Ui.Files.EmptyCount}"/>
@@ -223,6 +223,8 @@
     <Button DockPanel.Dock="Right" Name="Cancel" Margin="10,0,0,0" Content="{DynamicResource Ui.Files.CancelTransfer}" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
     <Button DockPanel.Dock="Right" Name="PauseAll" Margin="10,0,0,0" Content="{DynamicResource Ui.Files.PauseAll}" Padding="14,8" Background="#D8F7EC" VerticalAlignment="Center" Visibility="Collapsed"/>
     <Button DockPanel.Dock="Right" Name="QueueButton" Margin="10,0,0,0" Content="{DynamicResource Ui.Files.Transfers}" Width="114" Padding="6,8" VerticalAlignment="Center"/>
+    <Button DockPanel.Dock="Right" Name="ClearHistoryQuick" Margin="10,0,0,0" IsEnabled="False"
+            Content="{DynamicResource Ui.Files.ClearHistory}" ToolTipService.ShowOnDisabled="True" ToolTip="{DynamicResource Ui.TransferQueue.HistoryHint}" Background="#265654" Foreground="#E4F6F2" Padding="12,8" VerticalAlignment="Center"/>
     <StackPanel>
      <TextBlock Name="Status" FontWeight="SemiBold" Foreground="#EEFFFA" TextTrimming="CharacterEllipsis"/>
      <Grid Name="Counts" Visibility="Collapsed" TextElement.FontWeight="SemiBold" TextElement.Foreground="#EEFFFA">

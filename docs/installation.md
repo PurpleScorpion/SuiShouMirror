@@ -1,10 +1,12 @@
-# 随手投屏 v1.21.8 安装版
+# 随手投屏 v1.21.9 安装版
 
-从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64-setup.exe) 或 [GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
+从 [CNB](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.9/SuiShouMirror-v1.21.9-win-x64-setup.exe) 或 [GitHub](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.9/SuiShouMirror-v1.21.9-win-x64-setup.exe) 下载安装包，退出正在运行的随手投屏，再按向导选择安装位置和快捷方式。安装只针对当前 Windows 用户。
 
 可在安装向导中选择简体中文或 English。安装后，点击首页「文件管理」左侧的地球按钮即可更改语言。
 
 如遇「Windows 已保护你的电脑」，请先看[疑难解答](../README.md#疑难解答)。本页下方列出了安装包、便携 ZIP、主程序和第三方源码包的 SHA-256 校验值。
+
+旧版点击「检查更新」没有反应时，等文件传完，从托盘退出，再运行上方安装包。选择原安装目录即可保留配置和传输历史。
 
 从 v1.16.0 开始，安装版点「立即更新」即可下载安装包、校验文件并在原目录升级。选择后台下载时，结束投屏后点「安装并重启」。从 v1.15.x 或更早版本升级仍沿用原流程，无需卸载。
 
@@ -22,7 +24,7 @@
 
 | 文件 | 校验值 |
 | --- | --- |
-| 安装版 EXE | 07077DB76AA4A37FED323D3928556B22FA3DA230A8584D4E47F22ABB7F416302 |
-| 便携版 ZIP | 02256A64A6CC627686C507410B07E2CFD84F5CF3C0A829E50194ACD3FADE19A1 |
-| 两个版本的主程序 | 0256CECD75E06A2413E511ED8FC217FC2DEDBAC036882ED9612FEC047F5223B9 |
-| 第三方源码 ZIP | C1685663B8C08EEEBC8919BAF5AA17FA1D89520E8F50F1D78104DC8F5331A829 |
+| 安装版 EXE | F5D847B2A5666C3F9075CC7DD64EDB45CAA39450A9387586BD112F7A4F196269 |
+| 便携版 ZIP | 0528AA612C7BF2DD66C9E57906B58E5A10E570B89B11547CDDBD0B407E418476 |
+| 两个版本的主程序 | EFD9F70B4DF9B55986B667EAAAEA64633FB6C4BC59660ED2F958A98BE03CFE71 |
+| 第三方源码 ZIP | 78AD920321AA3A5A09BB4BF444108CD57B1BD9D50702CFA3ACA02BF2634E7707 |

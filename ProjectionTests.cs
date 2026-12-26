@@ -162,6 +162,10 @@ internal partial class Wizard {
         else File.Move(fresh,file);
     }
     static bool MockToolAdb(string[] args,string cmd){
+        // Keep the same device details when a poll refreshes the translated screenshot.
+        if(cmd.Contains("getprop ro.product.brand")){
+            Console.WriteLine("SSM_BEGIN\nXiaomi\nXiaomi\n15\n35\nXiaomi 14 Pro\nrw\nSSM_END");return true;
+        }
         if(cmd.Contains("dumpsys window displays")){
             Console.Write(ReadToolFixture(Path.Combine(dir,"focus")));return true;
         }
@@ -352,6 +356,7 @@ internal partial class Wizard {
             Assert(w.Find<Button>("DetachTask").IsEnabled&&w.win.FindName("ComputerInput")==null,"separate entry only while app is active");
             SoundSheetTest(w,phone,"");
             w.ChangeLanguage("en");w.Draw("current-app-en");
+            Assert(w.selected.Info.Api==35&&w.selected.Info.Hid=="rw","same simulated phone after language change");
             SoundSheetTest(w,phone,"-en");
             w.ChangeLanguage("zh-CN");
             w.SetSound(phone,SoundRoute.PC);
