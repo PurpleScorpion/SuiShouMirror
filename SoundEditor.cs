@@ -27,13 +27,15 @@ internal partial class Wizard {
         readonly TextBox audio,video;
         readonly DispatcherTimer tick=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
         PlaybackMode mode;
-        int customAudio,customVideo;
+        int customAudio,customVideo,videoLevel,musicLevel;
+        PlaybackMode? displayedLevels;
         T Find<T>(string key) where T:class{return (T)View.FindName(key);}
         internal SoundEditor(Wizard owner,Phone target){
             app=owner;phone=target;Initial=app.AudioFor(phone);
             Route=Initial==null?SoundRoute.Phone:Initial.Route;
             var profile=Initial==null?SoundProfile.Load(SoundFolder):Initial.Profile;
             mode=profile.Mode;customAudio=profile.CustomAudio;customVideo=profile.CustomVideo;
+            videoLevel=profile.VideoLevel;musicLevel=profile.MusicLevel;
             using(var stream=Bridge.Resource("sound.xaml"))View=L.Load(stream);
             View.Owner=owner.win;
             View.Resources[typeof(Button)]=owner.win.Resources[typeof(Button)];
@@ -69,7 +71,7 @@ internal partial class Wizard {
             }
             for(int i=0;i<modes.Length;i++){
                 int index=i;
-                int ms=new SoundProfile((PlaybackMode)i,customAudio,customVideo).Audio;
+                int ms=new SoundProfile((PlaybackMode)i,customAudio,customVideo,videoLevel,musicLevel).Audio;
                 modes[i]=Tile("Modes",modeNames[i],modeHints[i],paths[3+i],ms,delegate{
                     mode=(PlaybackMode)index;
                     if(mode!=PlaybackMode.Custom){
@@ -128,7 +130,7 @@ internal partial class Wizard {
             Find<UniformGrid>(parent).Children.Add(tile);
             return tile;
         }
-        static void Paint(Button b,bool chosen,bool preset,int? ms=null){
+        static void Paint(Button b,bool chosen,bool preset,string caption=null){
             var stack=(StackPanel)b.Content;
             bool dark=chosen&&preset;
             b.Background=C(dark?"08796B":chosen?"E1F6EF":"F6F9F8");
@@ -139,11 +141,52 @@ internal partial class Wizard {
             string name=title.Text;
             if(preset){
                 var number=(TextBlock)stack.Children[2];
-                if(ms.HasValue)number.Text=ms.Value+" ms";
+                if(caption!=null)number.Text=caption;
                 number.Foreground=C(chosen?"D0F8F0":"4E6E69");
                 name+=" · "+number.Text;
             }
             AutomationProperties.SetName(b,chosen?L.F("Ui.Sound.Selected",name):name);
+        }
+        static string Duration(int ms){
+            return ms<1000?ms+" ms":L.F("Ui.Sound.Seconds",(ms/1000.0).ToString("0.#",L.Culture));
+        }
+        void RenderLevels(){
+            var levels=SoundProfile.LevelsFor(mode);
+            var panel=Find<Border>("LevelPanel");
+            panel.Visibility=levels==null?Visibility.Collapsed:Visibility.Visible;
+            if(levels==null)return;
+            var row=Find<UniformGrid>("Levels");
+            if(displayedLevels!=mode){
+                displayedLevels=mode;
+                row.Children.Clear();row.Columns=levels.Count;
+                for(int i=0;i<levels.Count;i++){
+                    int ms=levels[i];
+                    var button=Btn("",delegate{
+                        if(mode==PlaybackMode.Video)videoLevel=ms;
+                        else if(mode==PlaybackMode.Music)musicLevel=ms;
+                        Render();
+                    });
+                    button.Style=(Style)View.FindResource("AudioChoice");
+                    button.Margin=new Thickness(3,0,3,0);
+                    button.Content=Txt(Duration(ms),13,"17564C",true);
+                    var timing=new SoundProfile(mode,customAudio,customVideo,
+                        mode==PlaybackMode.Video?ms:videoLevel,mode==PlaybackMode.Music?ms:musicLevel);
+                    string tip=L.F("Ui.Sound.Timing",timing.Audio,timing.Video);
+                    button.ToolTip=tip;
+                    AutomationProperties.SetHelpText(button,tip);
+                    row.Children.Add(button);
+                }
+            }
+            // Leave the focused button in place while stepping through levels.
+            for(int i=0;i<levels.Count;i++){
+                var button=(Button)row.Children[i];
+                var label=(TextBlock)button.Content;
+                bool active=levels[i]==Choice.Audio;
+                button.Background=C(active?"08796B":"FFFFFF");
+                button.BorderBrush=C(active?"08796B":"D7E8E3");
+                label.Foreground=C(active?"FFFFFF":"17564C");
+                AutomationProperties.SetName(button,active?L.F("Ui.Sound.Selected",label.Text):label.Text);
+            }
         }
         void Step(string key,TextBox field,int delta,int min){
             var b=Find<Button>(key);
@@ -166,9 +209,16 @@ internal partial class Wizard {
             bool valid=audioValid&&videoValid;
             if(audioValid)customAudio=a;
             if(videoValid)customVideo=v;
-            Choice=new SoundProfile(mode,customAudio,customVideo);
+            Choice=new SoundProfile(mode,customAudio,customVideo,videoLevel,musicLevel);
             for(int i=0;i<routes.Length;i++)Paint(routes[i],i==(int)Route,false);
-            for(int i=0;i<modes.Length;i++)Paint(modes[i],i==(int)mode,true,i==4?(int?)customAudio:null);
+            for(int i=0;i<modes.Length;i++){
+                var kind=(PlaybackMode)i;
+                var levels=SoundProfile.LevelsFor(kind);
+                string caption=kind==PlaybackMode.Custom?customAudio+" ms":null;
+                if(levels!=null)caption=L.F("Ui.Sound.LevelSummary",Duration(kind==PlaybackMode.Video?videoLevel:musicLevel),levels.Count);
+                Paint(modes[i],i==(int)mode,true,caption);
+            }
+            RenderLevels();
             Find<TextBlock>("RouteInfo").Text=L.T(routeHints[(int)Route]);
             Find<TextBlock>("ModeInfo").Text=L.T(modeHints[(int)mode]);
             Find<Border>("Adjust").Visibility=mode==PlaybackMode.Custom?Visibility.Visible:Visibility.Collapsed;

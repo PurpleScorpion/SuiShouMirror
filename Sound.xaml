@@ -74,6 +74,15 @@
      </DockPanel>
      <UniformGrid Name="Modes" Rows="1" Columns="5" Margin="-4,10,-4,0" Height="90"/>
      <TextBlock Name="ModeInfo" Foreground="#365E58" FontSize="13" Margin="0,8,0,0"/>
+     <Border Name="LevelPanel" Background="#F1F7F5" CornerRadius="11" Padding="12,10,12,12" Margin="0,9,0,0" Visibility="Collapsed">
+      <StackPanel>
+       <DockPanel Margin="1,0">
+        <TextBlock Text="{DynamicResource Ui.Sound.Levels}" FontSize="13" FontWeight="SemiBold" Foreground="#15564B"/>
+        <TextBlock Text="{DynamicResource Ui.Sound.LevelTip}" FontSize="12" Foreground="#486964" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+       </DockPanel>
+       <UniformGrid Name="Levels" Rows="1" Height="36" Margin="-3,8,-3,0" AutomationProperties.Name="{DynamicResource Ui.Sound.Levels}"/>
+      </StackPanel>
+     </Border>
      <Border Name="Adjust" Background="#F1F7F5" CornerRadius="10" Padding="13,10" Margin="0,9,0,0" Visibility="Collapsed">
       <StackPanel>
        <UniformGrid Columns="2" Rows="1">

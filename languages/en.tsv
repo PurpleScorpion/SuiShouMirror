@@ -1146,12 +1146,17 @@ Ui.Sound.Music	Music
 Ui.Sound.Custom	Custom
 Ui.Sound.LowHint	For games and live control. Keeps the previous audio timing without delaying video.
 Ui.Sound.BalancedHint	The default for everyday use. A short video delay balances smooth playback and control.
-Ui.Sound.VideoHint	For shows and videos. Buffers audio and video together to help keep speech in sync.
-Ui.Sound.MusicHint	For music without video. Only audio is delayed. Use Video when watching a show.
-Ui.Sound.CustomHint	Tune each delay independently. Higher values slow down feedback.
+Ui.Sound.VideoHint	For shows, video follows audio. Longer buffers delay controls and use more memory.
+Ui.Sound.MusicHint	Only audio is delayed. Expect a short wait after pausing or skipping a song.
+Ui.Sound.CustomHint	Adjust audio and video separately. Longer video delays slow feedback and use more memory.
 Ui.Sound.Timing	Audio buffer {0} ms   ·   Video +{1} ms
-Ui.Sound.AudioRange	Audio buffer (30–1000 ms)
-Ui.Sound.VideoRange	Video delay (0–1000 ms)
+Ui.Sound.Seconds	{0} s
+Ui.Sound.LevelSummary	{0} · {1} levels
+Ui.Sound.Levels	Buffer level
+Ui.Sound.LevelTip	If playback stutters, try the next level up.
+Ui.Sound.NextLevel	Try the next buffer level up.
+Ui.Sound.AudioRange	Audio buffer (30–5000 ms)
+Ui.Sound.VideoRange	Video delay (0–5000 ms)
 Ui.Sound.Align	Suggest
 Ui.Sound.AdjustHint	If sound is late, increase video delay. If sound is early, reduce it. Adjust in 10 ms steps.
 Ui.Sound.Selected	Selected, {0}
@@ -1168,10 +1173,10 @@ Ui.Sound.Unstable	Dropouts detected
 Ui.Sound.Warning	Audio · Gaps
 Ui.Sound.WarningHint	Audio gaps detected. Open Audio to adjust.
 Ui.Sound.TryVideo	Try Video for shows or Music for songs.
-Ui.Sound.TryLarger	Increase the custom buffer or try Music for audio alone.
+Ui.Sound.TryLarger	Increase the audio buffer or try a higher Video or Music level.
 Ui.Sound.CheckLink	Check Wi-Fi and the PC audio device.
-Ui.Sound.Remember	Saves the mode. Start audio manually after reconnecting.
-Ui.Sound.RangeError	Enter whole numbers. Audio accepts 30–1000 ms and video accepts 0–1000 ms.
+Ui.Sound.Remember	Levels are saved separately. Start audio manually after reconnecting.
+Ui.Sound.RangeError	Enter whole numbers. Audio accepts 30–5000 ms and video accepts 0–5000 ms.
 Ui.Sound.SaveError	Cannot save this mode. Check folder permissions and any existing sound profile.
 Ui.Sound.Changed	The device or output changed. Close and reopen Audio.
 Ui.Sound.Reopen	Apply and reopen
@@ -1179,5 +1184,5 @@ Ui.Sound.ReopenHint	Apply and reopen updates the main video delay. Apply alone k
 Ui.Sound.NextWindow	Reopen the mirror to apply the new video delay.
 Ui.Sound.NextDetached	For detached apps, close the window and detach the app again to update its video delay.
 Ui.Sound.Pending	To change the video delay, reopen the mirror or detach the app again.
-Ui.Sound.Guide	Use Music for songs or Video for shows. Reopen mirrors or detach again for new video timing.
+Ui.Sound.Guide	Video and Music each have 6 levels. Go up one for dropouts. Reopen or detach again for new video timing.
 Ui.Sound.Diagnostics	Audio shows gaps over 15 seconds and the session total. Try a larger buffer if gaps persist. No audio is recorded.

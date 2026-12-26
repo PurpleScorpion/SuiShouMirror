@@ -14,9 +14,12 @@ internal partial class Wizard {
     static void SendSilentAudio(Stream wire){
         var clock=Stopwatch.StartNew();
         var packet=new byte[12+960*4];packet[10]=15;
-        for(int i=0;i<210;i++){
+        int target=int.Parse(File.ReadAllText(Path.Combine(dir,"audio-target")));
+        int gapStart=target+1400;
+        int gapEnd=gapStart+(target>=1000?1200:320);
+        for(int i=0;i*20<gapEnd+2300;i++){
             int due=i*20;
-            if(i>=75&&i<91)due=1820;
+            if(due>=gapStart&&due<gapEnd)due=gapEnd;
             int wait=due-(int)clock.ElapsedMilliseconds;
             if(wait>0)Thread.Sleep(wait);
             int stamp=i*20000;
@@ -31,7 +34,8 @@ internal partial class Wizard {
         var standin=Path.Combine(Bridge.Bin,"adb.exe");
         File.Copy(typeof(Wizard).Assembly.Location,standin);
         File.WriteAllText(Path.Combine(Bridge.Bin,"native-fixture"),"sound");
-        foreach(int ms in new[]{65,120,200,500,1000}){
+        foreach(int ms in new[]{65,120,200,500,1000,1500,2000,3000,5000}){
+            File.WriteAllText(Path.Combine(Bridge.Bin,"audio-target"),ms.ToString());
             var info=Bridge.AudioInfo(device,SoundRoute.PC,ms);
             info.EnvironmentVariables["SDL_AUDIO_DRIVER"]="dummy";
             info.EnvironmentVariables["ADB_SERVER_SOCKET"]="tcp:127.0.0.1:1";
@@ -52,7 +56,7 @@ internal partial class Wizard {
                 };
                 proc.OutputDataReceived+=trace;proc.ErrorDataReceived+=trace;
                 proc.Start();proc.BeginOutputReadLine();proc.BeginErrorReadLine();
-                if(!proc.WaitForExit(15000))Bridge.StopClient(proc);
+                if(!proc.WaitForExit(15000+ms))Bridge.StopClient(proc);
                 proc.WaitForExit();
                 var reports=output.Where(s=>s.Contains("[Audio] Buffering:")).ToArray();
                 Assert(firstReport>=0&&firstReport<clock.ElapsedMilliseconds-1200,"live statistics arrive before exit");
@@ -62,7 +66,8 @@ internal partial class Wizard {
                 Assert(output.Any(s=>s.Contains("Decoder 'audio':")),"real raw decoder started");
                 Assert(reports.Length>=3&&reports.All(r=>r.Contains("target="+ms*48+" "))&&health.Reporting,"real client accepts and reports buffer target "+ms);
                 if(ms==65)Assert(health.Frequent,"the injected gap triggers a warning");
-                if(ms>=500)Assert(!health.Frequent,"large buffer absorbs the burst without warning");
+                if(ms==1000)Assert(health.MissingMs>0,"1 s buffer detects a 1.2 s pause");
+                if(ms==500||ms>=1500)Assert(!health.Frequent,"larger buffer absorbs the burst without warning");
             }
         }
         return 0;
@@ -87,9 +92,41 @@ internal partial class Wizard {
         var view=edit.View;
         Assert(edit.Route==SoundRoute.Phone&&edit.Choice.Mode==PlaybackMode.Balanced,"safe defaults on first visit");
         SheetShot(view,"phone-audio"+suffix);
+        // Use a fresh surface so a non-displayed window does not retain the
+        // shorter layout clip from the default mode when rendering the guide.
+        view.Close();edit=new SoundEditor(app,phone);view=edit.View;
+        var levels=(UniformGrid)view.FindName("Levels");
+        Assert(!levels.IsVisible&&((Border)view.FindName("LevelPanel")).Visibility==Visibility.Collapsed,
+            "only video and music show a level picker");
+        LocaleClick(SoundTile(view,"Modes",2));
+        Assert(edit.Choice.Audio==200&&edit.Choice.Video==135&&levels.Children.Count==6,"video starts at original level");
+        LocaleClick(SoundTile(view,"Levels",2));
+        Assert(edit.Choice.Audio==1000&&edit.Choice.Video==980&&edit.Route==SoundRoute.Phone,"select video without starting sound");
+        LocaleClick(SoundTile(view,"Routes",1));
+        SheetShot(view,"phone-video-levels"+suffix);
+        LocaleClick(SoundTile(view,"Modes",3));
+        Assert(edit.Choice.Audio==500&&edit.Choice.Video==0&&levels.Children.Count==6,"music has its own default");
+        LocaleClick(SoundTile(view,"Levels",4));
+        Assert(edit.Choice.Audio==3000&&edit.Choice.Video==0,"select delayed music alone");
+        SheetShot(view,"phone-music-levels"+suffix);
+        LocaleClick(SoundTile(view,"Modes",2));
+        Assert(edit.Choice.Audio==1000&&edit.Choice.Video==980,"music level does not change video");
+        LocaleClick(SoundTile(view,"Levels",5));
+        Assert(edit.Choice.Audio==3000&&edit.Choice.Video==2980,"longest movie delay");
+        LocaleClick(SoundTile(view,"Modes",3));
+        Assert(edit.Choice.Audio==3000&&edit.Choice.Video==0,"movie level does not change music");
+        LocaleClick(SoundTile(view,"Levels",5));
+        Assert(edit.Choice.Audio==5000&&edit.Choice.Video==0,"longest music buffer does not delay video");
+        LocaleClick(SoundTile(view,"Modes",1));
         // Exercise a live WPF window at a small logical display height, with validation visible.
         view.MaxHeight=510;
-        Offscreen(view);LocaleClick(SoundTile(view,"Modes",4));
+        Offscreen(view);
+        LocaleClick(SoundTile(view,"Modes",2));view.UpdateLayout();Spin(65);
+        var footer=(Button)view.FindName("ApplySound");
+        Assert(levels.IsVisible&&levels.ActualWidth>0&&footer.IsVisible&&
+            footer.TranslatePoint(new Point(0,footer.ActualHeight),view).Y<=view.ActualHeight,
+            "level picker and footer fit a small window "+L.Code);
+        LocaleClick(SoundTile(view,"Modes",4));
         ((TextBox)view.FindName("AudioMs")).Text="0";
         view.UpdateLayout();Spin(65);
         var apply=(Button)view.FindName("ApplySound");
@@ -107,24 +144,44 @@ internal partial class Wizard {
         Assert(edit.Route==SoundRoute.PC&&edit.Choice.Mode==PlaybackMode.Custom&&((Border)view.FindName("Adjust")).Visibility==Visibility.Visible,"route and mode selected separately");
         a.Text="29";Assert(!ok.IsEnabled,"too little audio buffering rejected");
         a.Text="1000";LocaleClick((Button)view.FindName("AudioUp"));
-        Assert(a.Text=="1000"&&ok.IsEnabled,"maximum audio adjustment");
+        Assert(a.Text=="1010"&&ok.IsEnabled,"step beyond the old one second cap");
+        a.Text="5001";Assert(!ok.IsEnabled,"out-of-range audio");
+        a.Text="5000";LocaleClick((Button)view.FindName("AudioUp"));
+        Assert(a.Text=="5000"&&ok.IsEnabled,"maximum audio adjustment");
+        v.Text="5001";Assert(!ok.IsEnabled,"out-of-range video");
+        v.Text="5000";LocaleClick((Button)view.FindName("VideoUp"));
+        Assert(v.Text=="5000"&&ok.IsEnabled,"maximum video adjustment");
         a.Text="300";v.Text="-1";Assert(!ok.IsEnabled,"negative video delay rejected");
         a.Text="210";LocaleClick((Button)view.FindName("Align"));
         Assert(v.Text=="145"&&ok.IsEnabled,"suggestion uses current audio even after invalid video");
         a.Text="300";v.Text="0";LocaleClick((Button)view.FindName("VideoDown"));Assert(v.Text=="0","no negative video delay");
         LocaleClick((Button)view.FindName("Align"));LocaleClick((Button)view.FindName("VideoUp"));
         Assert(ok.IsEnabled&&edit.Choice.Video==245,"use relative suggestion then trim by ten");
-        LocaleClick(SoundTile(view,"Modes",2));LocaleClick(SoundTile(view,"Modes",4));
+        LocaleClick(SoundTile(view,"Modes",2));
+        LocaleClick(SoundTile(view,"Levels",3));
+        LocaleClick(SoundTile(view,"Modes",3));
+        LocaleClick(SoundTile(view,"Levels",5));
+        LocaleClick(SoundTile(view,"Modes",4));
         Assert(edit.Choice.Audio==300&&edit.Choice.Video==245,"custom adjustments survive preset switch");
         SheetShot(view,"phone-audio-custom"+suffix);
         if(suffix.Length!=0){
             LocaleClick((Button)view.FindName("CancelSound"));
-            Assert(SoundProfile.Load(SoundFolder).Mode==PlaybackMode.Balanced,"cancel does not save");
+            var cancelled=new SoundEditor(app,phone);
+            Assert(cancelled.Choice.Mode==PlaybackMode.Balanced,"cancel does not save");
+            LocaleClick(SoundTile(cancelled.View,"Modes",2));
+            Assert(cancelled.Choice.Audio==200,"cancel does not save video level");
+            LocaleClick(SoundTile(cancelled.View,"Modes",3));
+            Assert(cancelled.Choice.Audio==500,"cancel does not save music level");
+            cancelled.View.Close();
             return;
         }
         Assert(CommitSound(view,"ApplySound"),"save playback preference");
         var restored=new SoundEditor(app,phone);
         Assert(restored.Route==SoundRoute.Phone&&restored.Choice.Audio==300&&restored.Choice.Video==245,"reopening remembers tuning but does not start forwarding");
+        LocaleClick(SoundTile(restored.View,"Modes",2));
+        Assert(restored.Choice.Audio==1500&&restored.Choice.Video==1480,"remember video independently after reopen");
+        LocaleClick(SoundTile(restored.View,"Modes",3));
+        Assert(restored.Choice.Audio==5000&&restored.Choice.Video==0,"remember music independently after reopen");
         restored.View.Close();
         SoundProfile.Default.Save(SoundFolder);
     }
@@ -186,9 +243,60 @@ internal partial class Wizard {
                 !File.ReadAllText(file).Contains("fixture"),"save only the tuning and last custom values");
         }
         Assert(Profile.Files.Contains(SoundProfile.FileName),"portable and installed migration include sound");
+        SoundProfile legacy;
+        Assert(SoundProfile.Parse(new[]{SoundProfile.Magic,"Custom","1000","980"},out legacy)&&
+            legacy.Audio==1000&&legacy.Video==980,"legacy manual timing remains intact");
+        var levels=new[]{"SuiShouMirror.Sound.2","Video","1000","980","1000","3000"};
+        SoundProfile chosen;
+        Assert(SoundProfile.Parse(levels,out chosen)&&chosen.Audio==1000&&chosen.Video==980,
+            "one second video preset reproduces the 1000/980 pair");
+        int[] movies={200,500,1000,1500,2000,3000},delays={135,480,980,1480,1980,2980};
+        int[] songs={500,1000,1500,2000,3000,5000};
+        for(int i=0;i<movies.Length;i++){
+            levels[4]=movies[i].ToString();levels[5]=songs[i].ToString();
+            foreach(string mode in new[]{"Video","Music"}){
+                bool watching=mode=="Video";
+                levels[1]=mode;
+                Assert(SoundProfile.Parse(levels,out chosen)&&chosen.Audio==(watching?movies[i]:songs[i])&&
+                    chosen.Video==(watching?delays[i]:0),"preset timing "+mode+" "+i);
+                chosen.Save(home);
+                var loaded=SoundProfile.Load(home);
+                Assert(loaded.Audio==chosen.Audio&&loaded.Video==chosen.Video&&loaded.CustomAudio==1000&&
+                    loaded.CustomVideo==980,"preset round trip preserves separate custom timing");
+                foreach(var output in new[]{SoundRoute.PC,SoundRoute.Both})
+                    Assert(Bridge.AudioInfo(phone,output,loaded.Audio).Arguments.Split(' ').Contains("--audio-buffer="+loaded.Audio),"audio target "+output+" "+loaded.Audio);
+                foreach(var info in new[]{Bridge.MirrorInfo(phone,null,true,"Screen",true,1,true,loaded.Video),
+                    Bridge.MirrorInfo(phone,null,false,"View",false,1,false,loaded.Video),Bridge.IndependentInfo(phone,"App",loaded.Video)}){
+                    var flags=info.Arguments.Split(' ').Where(x=>x.StartsWith("--video-buffer=")).ToArray();
+                    Assert(watching?flags.SequenceEqual(new[]{"--video-buffer="+delays[i]}):flags.Length==0,"video target "+mode+" "+i);
+                }
+            }
+        }
+        levels[1]="Custom";levels[2]="5000";levels[3]="4980";
+        Assert(SoundProfile.Parse(levels,out chosen)&&chosen.Audio==5000&&chosen.Video==4980,"extended custom values");
+        for(int i=0;i<levels.Length;i++){
+            string[] invalid=(string[])levels.Clone();
+            invalid[i]=new[]{"SuiShouMirror.Sound.1","2","5001","5001","5000","200"}[i];
+            Assert(!SoundProfile.Parse(invalid,out chosen),"reject invalid preset data field "+i);
+        }
+        Assert(!SoundProfile.Parse(levels.Take(5).ToArray(),out chosen)&&!SoundProfile.Parse(levels.Concat(new[]{"0"}).ToArray(),out chosen),
+            "no partial or extra fields accepted");
         foreach(string invalid in new[]{"","-1","2000","10a0","1.0"," 300","1001"}){
             SoundProfile bad;
             Assert(!SoundProfile.Parse(new[]{SoundProfile.Magic,"Custom",invalid,"0"},out bad),"invalid sound file rejected");
+        }
+        var settings=new SoundProfile(PlaybackMode.Balanced,210,155,1000,1500);
+        settings.Save(home);
+        var changed=new SoundProfile(PlaybackMode.Balanced,210,155,1500,1000);
+        changed.Save(home);
+        var roundtrip=SoundProfile.Load(home);
+        Assert(roundtrip.Mode==PlaybackMode.Balanced&&roundtrip.VideoLevel==1500&&roundtrip.MusicLevel==1000,
+            "changing only inactive levels still updates the file");
+        foreach(var kind in new[]{PlaybackMode.Video,PlaybackMode.Music}){
+            var stream=new AudioStream{Profile=new SoundProfile(kind,210,155,1500,3000)};
+            Assert(Advice(stream)=="Ui.Sound.NextLevel","dropout advice uses the current mode");
+            stream.Profile=new SoundProfile(kind,210,155,3000,5000);
+            Assert(Advice(stream)=="Ui.Sound.CheckLink","no suggestion past the highest level");
         }
         File.WriteAllText(file,"personal data");
         Assert(SoundProfile.Load(home).Mode==PlaybackMode.Balanced,"unknown file ignored");

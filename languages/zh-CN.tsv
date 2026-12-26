@@ -1146,12 +1146,17 @@ Ui.Sound.Music	音乐
 Ui.Sound.Custom	自定义
 Ui.Sound.LowHint	适合游戏和实时操作。沿用原来的声音缓冲，不额外延迟画面。
 Ui.Sound.BalancedHint	日常使用的默认模式。稍微延后画面，兼顾流畅度和操作响应。
-Ui.Sound.VideoHint	看红果、追剧时推荐。声音和画面一起缓冲，减少口型偏差。
-Ui.Sound.MusicHint	适合单独听歌。声音延后，画面不额外缓冲。看视频时建议改用影音模式。
-Ui.Sound.CustomHint	可分别调整声音缓冲和画面延迟。数值越大，操作反馈越慢。
+Ui.Sound.VideoHint	看红果、追剧时，画面会跟着声音一起延后。档位越高，操作反馈越慢、占用内存越多。
+Ui.Sound.MusicHint	只延后声音，画面保持实时。适合听歌，暂停和切歌后会晚一点听到变化。
+Ui.Sound.CustomHint	分别调整声音和画面。画面延迟越大，操作反馈越慢、占用内存越多。
 Ui.Sound.Timing	声音缓冲 {0} ms　·　画面 +{1} ms
-Ui.Sound.AudioRange	声音缓冲（30–1000 ms）
-Ui.Sound.VideoRange	画面延迟（0–1000 ms）
+Ui.Sound.Seconds	{0} 秒
+Ui.Sound.LevelSummary	{0} · {1} 档
+Ui.Sound.Levels	缓冲档位
+Ui.Sound.LevelTip	仍有卡顿？试着调高一档
+Ui.Sound.NextLevel	试着调高一档缓冲。
+Ui.Sound.AudioRange	声音缓冲（30–5000 ms）
+Ui.Sound.VideoRange	画面延迟（0–5000 ms）
 Ui.Sound.Align	建议值
 Ui.Sound.AdjustHint	声音比口型慢就调大画面延迟，声音快就调小。每次可微调 10 ms。
 Ui.Sound.Selected	已选 {0}
@@ -1168,10 +1173,10 @@ Ui.Sound.Unstable	检测到卡顿
 Ui.Sound.Warning	声音 · 卡顿
 Ui.Sound.WarningHint	声音缓冲不足，点「声音」调整。
 Ui.Sound.TryVideo	看视频可试「影音」，听歌可试「音乐」。
-Ui.Sound.TryLarger	可在自定义中增加缓冲，单独听歌可试「音乐」。
+Ui.Sound.TryLarger	可在自定义中调大声音缓冲，或试试影音、音乐的更高档位。
 Ui.Sound.CheckLink	请检查 Wi-Fi 和电脑播放设备。
-Ui.Sound.Remember	记住模式，重连后仍需手动开启声音。
-Ui.Sound.RangeError	请输入整数。声音缓冲为 30–1000 ms，画面延迟为 0–1000 ms。
+Ui.Sound.Remember	分别记住档位，重连后仍需手动开启声音。
+Ui.Sound.RangeError	请输入整数。声音缓冲为 30–5000 ms，画面延迟为 0–5000 ms。
 Ui.Sound.SaveError	无法保存模式，请检查配置目录的写入权限和同名文件。
 Ui.Sound.Changed	设备或播放状态已变化，请重新打开「声音」。
 Ui.Sound.Reopen	应用并重开投屏
@@ -1179,5 +1184,5 @@ Ui.Sound.ReopenHint	选「应用并重开投屏」可更新普通画面延迟。
 Ui.Sound.NextWindow	请重新打开投屏窗口以更新画面延迟。
 Ui.Sound.NextDetached	独立应用需关闭窗口后从手机重新分离，画面延迟才会更新。
 Ui.Sound.Pending	声音已调整。更新画面延迟需重开投屏，独立应用需重新分离。
-Ui.Sound.Guide	听歌选「音乐」，看视频选「影音」。声音慢可调大画面延迟。已有窗口需重开或重新分离。
+Ui.Sound.Guide	追剧选「影音」，听歌选「音乐」，各 6 档。仍有卡顿就调高一档。画面延迟变化后需重开投屏或重新分离。
 Ui.Sound.Diagnostics	显示近 15 秒和本次转发的缓冲缺口。频繁卡顿可尝试更大缓冲。不会录音，停止转发后统计清零。

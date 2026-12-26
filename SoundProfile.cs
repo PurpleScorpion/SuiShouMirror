@@ -12,29 +12,51 @@ internal enum PlaybackMode { LowLatency, Balanced, Video, Music, Custom }
 internal sealed class SoundProfile {
     internal const string FileName="sound-profile.v1";
     internal const string Magic="SuiShouMirror.Sound.1";
-    internal const int MinAudio=30,MaxBuffer=1000,BaseAudio=65;
+    const string LevelMagic="SuiShouMirror.Sound.2";
+    internal const int MinAudio=30,MaxBuffer=5000,BaseAudio=65;
+    const int LegacyMax=1000,DefaultVideo=200,DefaultMusic=500;
+    // Persist the audio duration, not the position of a button. Video and Music
+    // are independent and never overwrite a manually calibrated pair.
+    static readonly IList<int> movies=Array.AsReadOnly(new[]{DefaultVideo,500,1000,1500,2000,3000});
+    static readonly IList<int> songs=Array.AsReadOnly(new[]{DefaultMusic,1000,1500,2000,3000,5000});
+    internal static IList<int> LevelsFor(PlaybackMode mode){
+        return mode==PlaybackMode.Video?movies:mode==PlaybackMode.Music?songs:null;
+    }
+    internal bool CanIncrease {
+        get{
+            var levels=LevelsFor(Mode);
+            return Audio<(levels==null?MaxBuffer:levels[levels.Count-1]);
+        }
+    }
     internal static readonly SoundProfile Default=new SoundProfile(PlaybackMode.Balanced,200,135);
     internal readonly PlaybackMode Mode;
-    internal readonly int CustomAudio,CustomVideo;
-    internal SoundProfile(PlaybackMode mode,int audio,int video){
-        if(!Enum.IsDefined(typeof(PlaybackMode),mode)||audio<MinAudio||audio>MaxBuffer||video<0||video>MaxBuffer)
-            throw new ArgumentOutOfRangeException();
-        Mode=mode;CustomAudio=audio;CustomVideo=video;
+    internal readonly int CustomAudio,CustomVideo,VideoLevel,MusicLevel;
+    internal SoundProfile(PlaybackMode mode,int audio,int video,int videoLevel=DefaultVideo,int musicLevel=DefaultMusic){
+        if(!Enum.IsDefined(typeof(PlaybackMode),mode)||audio<MinAudio||audio>MaxBuffer||video<0||video>MaxBuffer||
+            !movies.Contains(videoLevel)||!songs.Contains(musicLevel))throw new ArgumentOutOfRangeException();
+        Mode=mode;CustomAudio=audio;CustomVideo=video;VideoLevel=videoLevel;MusicLevel=musicLevel;
     }
     internal int Audio {
         get{
             switch(Mode){
                 case PlaybackMode.LowLatency:return BaseAudio;
                 case PlaybackMode.Balanced:return 120;
-                case PlaybackMode.Video:return 200;
-                case PlaybackMode.Music:return 500;
+                case PlaybackMode.Video:return VideoLevel;
+                case PlaybackMode.Music:return MusicLevel;
                 default:return CustomAudio;
             }
         }
     }
     internal static int Aligned(int audio){return Math.Max(0,audio-BaseAudio);}
     internal int Video {
-        get{return Mode==PlaybackMode.Custom?CustomVideo:Mode==PlaybackMode.Music?0:Aligned(Audio);}
+        get{
+            if(Mode==PlaybackMode.Custom)return CustomVideo;
+            if(Mode==PlaybackMode.Music)return 0;
+            // Preserve the existing 200/135 preset. Higher movie levels use
+            // the same relative offset as the field-tested 1000/980 pair.
+            if(Mode==PlaybackMode.Video&&VideoLevel!=DefaultVideo)return VideoLevel-20;
+            return Aligned(Audio);
+        }
     }
     internal static string VideoArgument(int delay){
         if(delay<0||delay>MaxBuffer)throw new ArgumentOutOfRangeException("delay");
@@ -46,11 +68,16 @@ internal sealed class SoundProfile {
     }
     internal static bool Parse(string[] lines,out SoundProfile profile){
         profile=Default;
-        int a,v;
+        int a,v,movie=DefaultVideo,song=DefaultMusic;
         PlaybackMode mode;
-        if(lines.Length!=4||lines[0]!=Magic||!Enum.TryParse(lines[1],out mode)||!Enum.IsDefined(typeof(PlaybackMode),mode)||
-            lines[1]!=mode.ToString()||!Milliseconds(lines[2],MinAudio,out a)||!Milliseconds(lines[3],0,out v))return false;
-        profile=new SoundProfile(mode,a,v);return true;
+        bool legacy=lines.Length==4&&lines[0]==Magic;
+        if(!legacy&&(lines.Length!=6||lines[0]!=LevelMagic||
+            !Milliseconds(lines[4],MinAudio,out movie)||!movies.Contains(movie)||
+            !Milliseconds(lines[5],MinAudio,out song)||!songs.Contains(song)))return false;
+        if(!Enum.TryParse(lines[1],out mode)||!Enum.IsDefined(typeof(PlaybackMode),mode)||lines[1]!=mode.ToString()||
+            !Milliseconds(lines[2],MinAudio,out a)||!Milliseconds(lines[3],0,out v)||
+            (legacy&&(a>LegacyMax||v>LegacyMax)))return false;
+        profile=new SoundProfile(mode,a,v,movie,song);return true;
     }
     static bool Read(string path,out SoundProfile profile){
         profile=Default;
@@ -73,12 +100,19 @@ internal sealed class SoundProfile {
         if(exists){
             SoundProfile before;
             if(!Read(path,out before))throw new IOException();
-            if(before.Mode==Mode&&before.CustomAudio==CustomAudio&&before.CustomVideo==CustomVideo)return;
+            if(before.Mode==Mode&&before.CustomAudio==CustomAudio&&before.CustomVideo==CustomVideo&&
+                before.VideoLevel==VideoLevel&&before.MusicLevel==MusicLevel)return;
         }
         string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{
-            File.WriteAllLines(temp,new[]{Magic,Mode.ToString(),CustomAudio.ToString(CultureInfo.InvariantCulture),
-                CustomVideo.ToString(CultureInfo.InvariantCulture)},new UTF8Encoding(false));
+            bool legacy=VideoLevel==DefaultVideo&&MusicLevel==DefaultMusic&&CustomAudio<=LegacyMax&&CustomVideo<=LegacyMax;
+            var lines=new List<string>{legacy?Magic:LevelMagic,Mode.ToString(),CustomAudio.ToString(CultureInfo.InvariantCulture),
+                CustomVideo.ToString(CultureInfo.InvariantCulture)};
+            if(!legacy){
+                lines.Add(VideoLevel.ToString(CultureInfo.InvariantCulture));
+                lines.Add(MusicLevel.ToString(CultureInfo.InvariantCulture));
+            }
+            File.WriteAllLines(temp,lines,new UTF8Encoding(false));
             if(exists)File.Replace(temp,path,null);
             else File.Move(temp,path);
         }finally{if(File.Exists(temp))File.Delete(temp);}

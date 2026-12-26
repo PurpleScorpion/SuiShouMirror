@@ -155,8 +155,8 @@ internal partial class Wizard {
         Func<string,string> file=name=>System.IO.Path.Combine(folder,name);
         System.IO.File.Copy(typeof(Wizard).Assembly.Location,file("adb.exe"));
         System.IO.File.WriteAllText(file("native-fixture"),"render");
-        foreach(int delay in measure?new[]{0,55,135,300}:new[]{55,135}){
-            bool isolated=delay==135;
+        foreach(int delay in measure?new[]{0,55,135,300,480,980,1480,1980,2980,5000}:new[]{55,135}){
+            bool isolated=delay==135||delay==980||delay==2980;
             System.IO.File.WriteAllBytes(file("wire"),new byte[0]);
             if(System.IO.File.Exists(file("landscape")))System.IO.File.Delete(file("landscape"));
             var info=isolated?Bridge.IndependentInfo(phone,"Reading",delay):Bridge.MirrorInfo(phone,null,true,"Screen",true,.5,true,delay);
@@ -184,12 +184,13 @@ internal partial class Wizard {
                 System.IO.File.WriteAllText(file("landscape"),"");
                 var wait=System.Diagnostics.Stopwatch.StartNew();
                 Bounds r;
-                while(wait.ElapsedMilliseconds<3600&&(!GetClientRect(session.Video,out r)||r.Right<=r.Bottom))Spin(4);
+                while(wait.ElapsedMilliseconds<3600+delay&&(!GetClientRect(session.Video,out r)||r.Right<=r.Bottom))Spin(4);
                 long shown=System.Diagnostics.Stopwatch.GetTimestamp();
                 Assert(GetClientRect(session.Video,out r)&&r.Right>r.Bottom,"native rotate to landscape");
                 long sent=long.Parse(System.IO.File.ReadAllText(file("first-rotated-pts")));
                 double ms=(shown-sent)*1000.0/System.Diagnostics.Stopwatch.Frequency;
                 Console.WriteLine("Video delay {0} ms, observed orientation change after {1:F1} ms",delay,ms);
+                if(measure&&delay>=480)Assert(ms>=delay-150&&ms<delay+600,"native video tracks requested delay "+delay);
                 var screen=FrameHandle(session);
                 // SDL resizes on a separate process before Windows queues the event on the UI thread.
                 AwaitTool(()=>{Bounds box;return GetClientRect(screen,out box)&&box.Right>box.Bottom;},"host follows renderer rotation",2000);

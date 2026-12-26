@@ -521,6 +521,15 @@ internal partial class Wizard {
             w.SetSound(phone,SoundRoute.Both,new SoundProfile(PlaybackMode.Music,200,135));
             AwaitTool(()=>w.audio.Count==1&&w.audio[0].Ready,"apply new timing without changing route");
             Assert(prior.Client==null&&w.audio.Single().Profile.Audio==500&&w.VideoFor(phone)==0&&w.sessions.Count==2,"same-route tuning restarts audio only");
+            var standardMusic=w.audio.Single();
+            w.SetSound(phone,SoundRoute.Both,new SoundProfile(PlaybackMode.Music,1000,980,1000,1500));
+            AwaitTool(()=>w.audio.Count==1&&w.audio[0].Ready,"change just the music level while playing");
+            var higher=w.audio.Single();
+            Assert(standardMusic.Client==null&&higher.Profile.Audio==1500&&w.VideoFor(phone)==0,"new music level changes only the audio stream");
+            w.SetSound(phone,SoundRoute.Both,new SoundProfile(PlaybackMode.Video,1000,980,1500,1500));
+            Assert(w.audio.Single()==higher&&w.VideoFor(phone)==1480&&w.sessions.Values.All(s=>s.VideoDelay==55),
+                "equal audio targets keep the same stream and leave existing windows unchanged");
+            w.SetSound(phone,SoundRoute.Both,new SoundProfile(PlaybackMode.Music,1000,980,1500,1500));
             CheckSoundReopen(w,phone);
             CheckDropout(w,phone);
             w.SetSound(phone,SoundRoute.Phone);Assert(w.audio.Count==0,"stop without affecting projection");

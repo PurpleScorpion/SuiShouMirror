@@ -50,8 +50,10 @@ internal partial class Wizard {
         AutomationProperties.SetName(button,label);
     }
     static string Advice(AudioStream stream){
-        if(stream.Profile.Audio<200)return "Ui.Sound.TryVideo";
-        return stream.Profile.Audio<500?"Ui.Sound.TryLarger":"Ui.Sound.CheckLink";
+        var profile=stream.Profile;
+        if(profile.Mode==PlaybackMode.LowLatency||profile.Mode==PlaybackMode.Balanced)return "Ui.Sound.TryVideo";
+        if(!profile.CanIncrease)return "Ui.Sound.CheckLink";
+        return profile.Mode==PlaybackMode.Custom?"Ui.Sound.TryLarger":"Ui.Sound.NextLevel";
     }
     void SoundOptions(){
         if(busy||closed||quit||selected==null||selected.Info.Blocked)return;
