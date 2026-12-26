@@ -1,0 +1,114 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="{DynamicResource Ui.Sound.Title}" Width="644" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AllowsTransparency="True" Background="Transparent"
+ FontFamily="Microsoft YaHei UI" FontSize="14" TextOptions.TextFormattingMode="Display" Foreground="#173D3A" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style x:Key="AudioChoice" TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Margin" Value="4,0"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid>
+      <Border x:Name="Face" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+      <Viewbox Margin="6,3" StretchDirection="DownOnly" VerticalAlignment="Center" HorizontalAlignment="Center">
+       <ContentPresenter/>
+      </Viewbox>
+      <Border x:Name="Ring" CornerRadius="10" BorderThickness="2" IsHitTestVisible="False"/>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#2F9F8C"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".78"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".46"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource KeyboardOutline}"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="NumberField" TargetType="TextBox">
+   <Setter Property="MaxLength" Value="4"/><Setter Property="FontSize" Value="16"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="TextAlignment" Value="Center"/>
+   <Setter Property="InputMethod.IsInputMethodEnabled" Value="False"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#15564B"/>
+   <Setter Property="Height" Value="32"/><Setter Property="Width" Value="62"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="SelectionBrush" Value="#69C6B3"/>
+  </Style>
+  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+ </Window.Resources>
+ <Border Margin="12" CornerRadius="18" BorderBrush="#C3DCD6" BorderThickness="1" Background="White">
+  <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity=".18" Color="#123732"/></Border.Effect>
+  <DockPanel Margin="24,19,24,18">
+   <Grid DockPanel.Dock="Top" Name="Drag" Background="Transparent" Margin="0,0,0,15">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
+    <Border Width="39" Height="39" CornerRadius="11" Background="#08796B" HorizontalAlignment="Left">
+     <Path Data="M1,10 L5,10 12,4 12,22 5,16 1,16 Z M16,9 C19,11 19,15 16,17 M20,5 C25,9 25,17 20,21" Stroke="White" StrokeThickness="1.8"
+       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+     <TextBlock Text="{DynamicResource Ui.Sound.Title}" FontSize="21" FontWeight="Bold" Foreground="#103E39"/>
+     <TextBlock Name="Device" FontSize="12" Foreground="#526F6A" TextWrapping="Wrap"/>
+    </StackPanel>
+    <Button Name="CloseSound" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#EEF5F3" Foreground="#4B706A"
+      Width="32" MinHeight="32" Height="32" Padding="0" IsCancel="True" AutomationProperties.Name="{DynamicResource Ui.Nav.Close}">
+     <Path Data="M1,1 L12,12 M1,12 L12,1" Stroke="#38645D" StrokeThickness="1.55" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+    </Button>
+   </Grid>
+   <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+    <TextBlock Name="Feedback" Foreground="#A1461D" FontSize="13" Visibility="Collapsed" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+    <DockPanel>
+     <Button Name="ApplySound" Content="{DynamicResource Ui.Sound.Apply}" IsDefault="True" MinWidth="96" DockPanel.Dock="Right"/>
+     <Button Name="Reopen" Content="{DynamicResource Ui.Sound.Reopen}" DockPanel.Dock="Right" Visibility="Collapsed" Background="#E0F2ED" Foreground="#08685E" Padding="12,8" Margin="0,0,10,0"/>
+     <Button Name="CancelSound" Content="{DynamicResource Ui.Tray.Cancel}" Background="#ECF4F2" Foreground="#275A53" Margin="0,0,10,0" MinWidth="80" DockPanel.Dock="Right"/>
+     <TextBlock Text="{DynamicResource Ui.Sound.Remember}" VerticalAlignment="Center" FontSize="12" Foreground="#57736E" Margin="0,0,12,0"/>
+    </DockPanel>
+   </StackPanel>
+   <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+     <TextBlock Text="{DynamicResource Ui.Sound.Output}" FontSize="15" FontWeight="SemiBold"/>
+     <UniformGrid Name="Routes" Rows="1" Columns="3" Margin="-4,8,-4,0" Height="44"/>
+     <TextBlock Name="RouteInfo" Foreground="#526F6A" FontSize="13" Margin="0,7,0,0"/>
+     <Border Height="1" Background="#E3EDEA" Margin="0,15,0,14"/>
+     <DockPanel>
+      <TextBlock Text="{DynamicResource Ui.Sound.Mode}" FontSize="15" FontWeight="SemiBold"/>
+      <TextBlock Name="Timing" Foreground="#08796B" HorizontalAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="13"/>
+     </DockPanel>
+     <UniformGrid Name="Modes" Rows="1" Columns="5" Margin="-4,10,-4,0" Height="90"/>
+     <TextBlock Name="ModeInfo" Foreground="#365E58" FontSize="13" Margin="0,8,0,0"/>
+     <Border Name="Adjust" Background="#F1F7F5" CornerRadius="10" Padding="13,10" Margin="0,9,0,0" Visibility="Collapsed">
+      <StackPanel>
+       <UniformGrid Columns="2" Rows="1">
+        <StackPanel>
+         <TextBlock Text="{DynamicResource Ui.Sound.AudioRange}" FontSize="13" FontWeight="SemiBold"/>
+         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+          <Button Name="AudioDown" Content="−"/><TextBox Name="AudioMs" Style="{StaticResource NumberField}" AutomationProperties.Name="{DynamicResource Ui.Sound.AudioRange}"/><Button Name="AudioUp" Content="+"/>
+         </StackPanel>
+        </StackPanel>
+        <StackPanel>
+         <TextBlock Text="{DynamicResource Ui.Sound.VideoRange}" FontSize="13" FontWeight="SemiBold"/>
+         <WrapPanel Margin="0,6,0,0">
+          <Button Name="VideoDown" Content="−"/><TextBox Name="VideoMs" Style="{StaticResource NumberField}" AutomationProperties.Name="{DynamicResource Ui.Sound.VideoRange}"/><Button Name="VideoUp" Content="+"/>
+          <Button Name="Align" Content="{DynamicResource Ui.Sound.Align}" Foreground="#08796B" Background="#FFFFFF" FontSize="12" MinHeight="30" Padding="8,4" Margin="8,0,0,0"/>
+         </WrapPanel>
+        </StackPanel>
+       </UniformGrid>
+       <TextBlock Text="{DynamicResource Ui.Sound.AdjustHint}" FontSize="12" Foreground="#486964" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+     <TextBlock Name="SyncHint" Visibility="Collapsed" Foreground="#99511E" FontSize="13" Margin="0,8,0,0"/>
+     <Border Name="Monitor" Padding="14,11" Background="#F0F7F5" CornerRadius="11" Margin="0,14,0,0">
+      <StackPanel>
+       <DockPanel>
+        <Ellipse Name="Light" Width="8" Height="8" Fill="#78948E" Margin="0,0,8,0"/>
+        <TextBlock Text="{DynamicResource Ui.Sound.Monitor}" FontSize="14" FontWeight="SemiBold"/>
+        <TextBlock Name="Health" FontSize="13" Foreground="#466863" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+       </DockPanel>
+       <TextBlock Name="Details" FontSize="12" Margin="0,5,0,0" Foreground="#436760"/>
+       <TextBlock Name="SessionStats" FontSize="12" Margin="0,4,0,0" Foreground="#436760" Visibility="Collapsed"/>
+      </StackPanel>
+     </Border>
+     <TextBlock Text="{DynamicResource Ui.Sound.Reminder}" FontSize="12" Foreground="#617A76" Margin="0,10,0,0"/>
+    </StackPanel>
+   </ScrollViewer>
+  </DockPanel>
+ </Border>
+</Window>

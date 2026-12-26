@@ -1055,7 +1055,7 @@ Ui.Dock.Finished	{0} exited and its window closed.
 Ui.Dock.Help	Choose Detach to PC for an open app. WeChat, Alipay, their clones, banking apps and unlisted apps cannot be detached. Reopen the app on your phone to bring it back.
 Ui.Dock.Privacy	Home checks the foreground app. Detached windows check for protected screens and when an app returns to the phone. No app history is saved.
 Ui.Sound.Title	Phone audio
-Ui.Sound.Hint	Choose where to play the phone's audio, even without a video window.
+Ui.Sound.Hint	Choose where to play audio, tune buffering and check for recent dropouts.
 Ui.Sound.PhoneLabel	Audio · Phone
 Ui.Sound.PCLabel	Audio · PC
 Ui.Sound.BothLabel	Audio · Both
@@ -1063,19 +1063,19 @@ Ui.Sound.Connecting	Connecting…
 Ui.Sound.Phone	Phone only
 Ui.Sound.PC	PC only
 Ui.Sound.Both	Phone and PC
-Ui.Sound.AllAudio	{0} · This routes device audio. You may hear other apps too. The microphone stays off.
-Ui.Sound.PhoneHelp	Default. Stop forwarding this phone’s audio to the PC.
-Ui.Sound.PCHelp	Listen through the PC speakers or headphones. Playback on the phone is muted.
-Ui.Sound.BothHelp	Play on both devices. There may be a delay. Some apps block audio capture.
+Ui.Sound.AllAudio	{0}  ·  Other apps may also be heard. The microphone stays off.
+Ui.Sound.PhoneHelp	Stop forwarding audio. You can still save a playback mode for next time.
+Ui.Sound.PCHelp	Use PC speakers or headphones. The phone is muted. No video window is needed.
+Ui.Sound.BothHelp	Sound may reach each device at a different time. Some apps opt out of capture.
 Ui.Sound.DualLimit	Requires Android 13 or later.
-Ui.Sound.Reminder	Unlock Android 11 before starting. Closing video does not stop audio. Select Phone only here or stop all audio in the tray.
+Ui.Sound.Reminder	Unlock Android 11 first. Audio continues after you close a video window. Stop it in the tray.
 Ui.Sound.Starting	Connecting audio. Keep Android 11 unlocked while connecting.
 Ui.Sound.Stopped	Audio forwarding stopped.
 Ui.Sound.StopAll	Stop all phone audio
 Ui.Sound.Failed	Audio stopped or could not start. Unlock the phone and check your PC playback device.
 Ui.Sound.LivePC	Phone audio is routed to the PC. Choose Audio → Phone only to stop.
 Ui.Sound.LiveBoth	Audio is connected on both devices. Some apps may block capture.
-Ui.Sound.Help	Choose Audio on Home. Dual playback needs Android 13+. Audio works without video. Stop it in the tray. Reconnect audio manually after a disconnect.
+Ui.Sound.Help	In Audio, pick an output and click Apply. Dual playback needs Android 13+.
 Ui.Nav.Title	Mirror window
 Ui.Nav.Recents	Recent apps
 Ui.Nav.Home	Home
@@ -1106,7 +1106,7 @@ Ui.Dock.CannotRead	App not detected
 Ui.Dock.Tools	Apps and audio
 Ui.Guard.Title	Protected screens
 Ui.Guard.Window	{0} · Screen may be limited
-Ui.Guard.Help	A title bar notice means the phone may block the picture. If it goes blank, use Back at the top left or close the window.
+Ui.Guard.Help	If a protected screen goes blank, use Back or close the window.
 Ui.Dock.BankBlocked	Banking apps blocked
 Ui.Dock.AppBlocked	{0} cannot be detached
 Ui.Dock.AppBlockedHint	Detaching {0} and its clones is disabled to reduce the risk of a blank screen or blocked screenshots. You can still mirror your phone.
@@ -1133,3 +1133,48 @@ Ui.Keys.TypingWarning	Typing {0} in any app will also hide your windows. Conside
 Ui.Keys.ToggleWindow	Toggle immersive mode in the active window.
 Ui.Keys.Mapped	{0} is mapped in {1}. Edit the layout or change the key under Help → Keyboard shortcuts.
 Ui.Keys.ExitByMenu	Use ··· at the top to exit
+Ui.Sound.Apply	Apply
+Ui.Sound.Output	Play on
+Ui.Sound.Mode	PC playback mode
+Ui.Sound.Low	Low latency
+Ui.Sound.Balanced	Balanced
+Ui.Sound.Video	Video
+Ui.Sound.Music	Music
+Ui.Sound.Custom	Custom
+Ui.Sound.LowHint	For games and live control. Keeps the previous audio timing without delaying video.
+Ui.Sound.BalancedHint	The default for everyday use. A short video delay balances smooth playback and control.
+Ui.Sound.VideoHint	For shows and videos. Buffers audio and video together to help keep speech in sync.
+Ui.Sound.MusicHint	For music without video. Only audio is delayed. Use Video when watching a show.
+Ui.Sound.CustomHint	Tune each delay independently. Higher values slow down feedback.
+Ui.Sound.Timing	Audio buffer {0} ms   ·   Video +{1} ms
+Ui.Sound.AudioRange	Audio buffer (30–1000 ms)
+Ui.Sound.VideoRange	Video delay (0–1000 ms)
+Ui.Sound.Align	Suggest
+Ui.Sound.AdjustHint	If sound is late, increase video delay. If sound is early, reduce it. Adjust in 10 ms steps.
+Ui.Sound.Selected	Selected, {0}
+Ui.Sound.Monitor	Dropout monitor
+Ui.Sound.Idle	Audio off
+Ui.Sound.IdleTip	While forwarding, only missing sample counts are checked. No audio is recorded.
+Ui.Sound.Wait	Waiting for data
+Ui.Sound.WaitTip	Results will appear when the player reports its buffer level.
+Ui.Sound.Session	Live audio buffer {0} ms   ·   Total gaps this session {1} ms
+Ui.Sound.Stats	Last 15 s · Low buffer reports {0} · Gaps {1} ms.
+Ui.Sound.Occasional	Brief gaps
+Ui.Sound.Stable	Stable
+Ui.Sound.Unstable	Dropouts detected
+Ui.Sound.Warning	Audio · Gaps
+Ui.Sound.WarningHint	Audio gaps detected. Open Audio to adjust.
+Ui.Sound.TryVideo	Try Video for shows or Music for songs.
+Ui.Sound.TryLarger	Increase the custom buffer or try Music for audio alone.
+Ui.Sound.CheckLink	Check Wi-Fi and the PC audio device.
+Ui.Sound.Remember	Saves the mode. Start audio manually after reconnecting.
+Ui.Sound.RangeError	Enter whole numbers. Audio accepts 30–1000 ms and video accepts 0–1000 ms.
+Ui.Sound.SaveError	Cannot save this mode. Check folder permissions and any existing sound profile.
+Ui.Sound.Changed	The device or output changed. Close and reopen Audio.
+Ui.Sound.Reopen	Apply and reopen
+Ui.Sound.ReopenHint	Apply and reopen updates the main video delay. Apply alone keeps the current window.
+Ui.Sound.NextWindow	Reopen the mirror to apply the new video delay.
+Ui.Sound.NextDetached	For detached apps, close the window and detach the app again to update its video delay.
+Ui.Sound.Pending	To change the video delay, reopen the mirror or detach the app again.
+Ui.Sound.Guide	Use Music for songs or Video for shows. Reopen mirrors or detach again for new video timing.
+Ui.Sound.Diagnostics	Audio shows gaps over 15 seconds and the session total. Try a larger buffer if gaps persist. No audio is recorded.

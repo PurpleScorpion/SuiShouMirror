@@ -117,17 +117,22 @@ internal partial class Wizard {
         string capture=System.IO.Path.Combine(dir,"wire");
         var read=new byte[4096];
         bool landscape=false;
+        var elapsed=System.Diagnostics.Stopwatch.StartNew();
         for(int i=0;i<280;i++){
             if(client.Client.Poll(0,System.Net.Sockets.SelectMode.SelectRead)&&client.Available==0)break;
+            long sent=System.Diagnostics.Stopwatch.GetTimestamp();
             bool rotate=System.IO.File.Exists(System.IO.Path.Combine(dir,"landscape"));
             if(i==0||landscape!=rotate){
                 landscape=rotate;
+                if(landscape)System.IO.File.WriteAllText(System.IO.Path.Combine(dir,"first-rotated-pts"),sent.ToString());
                 var session=new byte[]{128,0,0,0,0,0,1,32,0,0,2,0};
                 if(landscape){session[6]=2;session[7]=0;session[10]=1;session[11]=32;}
                 video.Write(session,0,session.Length);
             }
             var frame=landscape?rotated:initial;
-            var packet=new byte[]{32,0,0,0,0,(byte)(i>>8),(byte)i,0,0,0,0,(byte)frame.Length};
+            var packet=new byte[]{32,0,0,0,0,0,0,0,0,0,0,(byte)frame.Length};
+            int pts=(int)(elapsed.ElapsedTicks*1000000L/System.Diagnostics.Stopwatch.Frequency);
+            for(int b=0;b<4;b++)packet[7-b]=(byte)(pts>>(8*b));
             video.Write(packet,0,packet.Length);video.Write(frame,0,frame.Length);
             if(client.Available!=0){
                 int n=controls.Read(read,0,read.Length);
@@ -140,7 +145,7 @@ internal partial class Wizard {
             System.Threading.Thread.Sleep(55);
         }
     }
-    static int NativeWindowTests(){
+    static int NativeWindowTests(bool measure){
         Application.Current.ShutdownMode=ShutdownMode.OnExplicitShutdown;
         System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext());
         var phone=new Phone{Id="192.0.2.16:40400",Name="Android",Info=new DeviceInfo{Api=33}};
@@ -150,10 +155,12 @@ internal partial class Wizard {
         Func<string,string> file=name=>System.IO.Path.Combine(folder,name);
         System.IO.File.Copy(typeof(Wizard).Assembly.Location,file("adb.exe"));
         System.IO.File.WriteAllText(file("native-fixture"),"render");
-        foreach(bool isolated in new[]{false,true}){
+        foreach(int delay in measure?new[]{0,55,135,300}:new[]{55,135}){
+            bool isolated=delay==135;
             System.IO.File.WriteAllBytes(file("wire"),new byte[0]);
             if(System.IO.File.Exists(file("landscape")))System.IO.File.Delete(file("landscape"));
-            var info=isolated?Bridge.IndependentInfo(phone,"Reading"):Bridge.MirrorInfo(phone,null,true,"Screen",true,.5,true);
+            var info=isolated?Bridge.IndependentInfo(phone,"Reading",delay):Bridge.MirrorInfo(phone,null,true,"Screen",true,.5,true,delay);
+            Assert(delay==0?!info.Arguments.Contains("--video-buffer="):info.Arguments.Contains("--video-buffer="+delay+" "),"native video delay "+delay);
             Assert(info.EnvironmentVariables["ADB"]==file("adb.exe"),"render test uses private stand-in");
             Assert(info.Arguments.Contains("--window-borderless")&&info.Arguments.Contains("--shortcut-mod=lalt "),"SDL starts with host-managed chrome and shortcut modifier");
             info.EnvironmentVariables["ADB_SERVER_SOCKET"]="tcp:127.0.0.1:1";
@@ -167,15 +174,22 @@ internal partial class Wizard {
                 AwaitTool(()=>{process.Refresh();return process.HasExited||process.MainWindowHandle!=IntPtr.Zero;},"ready to host SDL",8000);
                 Assert(!process.HasExited,"render fixture decodes on shipped binary");
                 var task=isolated?new PhoneTask("com.dragon.read",42,0):null;
-                w.RegisterMirror(phone,process,null,true,false,task,isolated?17:0);
+                w.RegisterMirror(phone,process,null,true,false,task,isolated?17:0,delay);
                 w.activityTick.Stop();w.watch.Stop();
                 var session=w.sessions.Values.Single();
                 var host=session.Frame;
                 Spin(250);
                 Assert(host!=null&&host.Connected,"embedded native renderer "+isolated);
-                host.CheckNative(file("wire"));
+                if(measure)Spin(500);else host.CheckNative(file("wire"));
                 System.IO.File.WriteAllText(file("landscape"),"");
-                AwaitTool(()=>{Bounds r;return GetClientRect(session.Video,out r)&&r.Right>r.Bottom;},"native rotate to landscape",3600);
+                var wait=System.Diagnostics.Stopwatch.StartNew();
+                Bounds r;
+                while(wait.ElapsedMilliseconds<3600&&(!GetClientRect(session.Video,out r)||r.Right<=r.Bottom))Spin(4);
+                long shown=System.Diagnostics.Stopwatch.GetTimestamp();
+                Assert(GetClientRect(session.Video,out r)&&r.Right>r.Bottom,"native rotate to landscape");
+                long sent=long.Parse(System.IO.File.ReadAllText(file("first-rotated-pts")));
+                double ms=(shown-sent)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+                Console.WriteLine("Video delay {0} ms, observed orientation change after {1:F1} ms",delay,ms);
                 var screen=FrameHandle(session);
                 // SDL resizes on a separate process before Windows queues the event on the UI thread.
                 AwaitTool(()=>{Bounds box;return GetClientRect(screen,out box)&&box.Right>box.Bottom;},"host follows renderer rotation",2000);

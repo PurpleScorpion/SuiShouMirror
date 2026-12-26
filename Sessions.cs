@@ -11,7 +11,7 @@ internal partial class Wizard {
         public GameInput Game;
         public Phone Device;
         public PhoneTask Detached;
-        public int DisplayId,EmptySamples;
+        public int DisplayId,EmptySamples,VideoDelay;
         public bool Returning,CheckingEmpty;
         public IntPtr Video;
         public MirrorWindow Frame;
@@ -65,8 +65,8 @@ internal partial class Wizard {
         SendTitle(handle,0x000C,IntPtr.Zero,title+" · "+model+s.Extra,0x0003,100,out result);
         s.RefreshTitle=false;
     }
-    void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback,PhoneTask separate=null,int display=0){
-        var s=new Projection{Device=p,Detached=separate,DisplayId=display,Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
+    void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback,PhoneTask separate=null,int display=0,int videoDelay=0){
+        var s=new Projection{Device=p,Detached=separate,DisplayId=display,VideoDelay=videoDelay,Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
             Label=DeviceLabel(p),Extra=ProjectionSuffix(p),Virtual=useVirtual,Local=localCursor,Scale=Scale};
         sessions.Add(s.Key,s);
         if(control&&!s.Independent)ListenForScreenPower(s);

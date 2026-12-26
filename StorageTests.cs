@@ -304,6 +304,8 @@ internal partial class Wizard {
             File.WriteAllText(Path.Combine(local,"last-phone.txt"),"\nPhone");
             File.WriteAllText(Path.Combine(install,Profile.Location),custom);
             File.WriteAllText(Path.Combine(custom,"mouse.txt"),"personal notes");
+            new SoundProfile(PlaybackMode.Custom,325,260).Save(install);
+            File.WriteAllText(Path.Combine(custom,SoundProfile.FileName),"keep this file");
             var game=Path.Combine(custom,"game-layouts.v2");
             GameBook.Load(game).Save(game);
             var friend=Path.Combine(custom,"我的备份.json");
@@ -326,6 +328,7 @@ internal partial class Wizard {
             Assert(removal.Locations.Contains(custom),"confirm includes selected external folder");
             removal.Run(app,true);
             Assert(!Directory.Exists(install)&&!Directory.Exists(local)&&!File.Exists(oldWorker)&&Installation.Root=="","full removal clears program folders, component cache, updates and helper");
+            Assert(File.ReadAllText(Path.Combine(custom,SoundProfile.FileName))=="keep this file","remove only recognized sound settings");
             Assert(!File.Exists(game)&&File.Exists(friend)&&File.ReadAllText(Path.Combine(custom,"mouse.txt"))=="personal notes","external layout deleted, unrelated and same-name files preserved");
             var english=new Setup{Payload=content};
             Offscreen(english.View);

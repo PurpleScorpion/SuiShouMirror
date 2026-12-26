@@ -30,10 +30,10 @@ internal static partial class Bridge {
     // Keep the raw SDL window off the desktop until its host is ready.
     // Match the foreground shortcut guard in MirrorWindow (no second Win modifier).
     const string WindowOptions="--window-borderless --window-x=-30000 --window-y=-30000 --shortcut-mod=lalt ";
-    internal static ProcessStartInfo IndependentInfo(Phone p,string title){
+    internal static ProcessStartInfo IndependentInfo(Phone p,string title,int videoDelay=0){
         // A blank virtual display must not auto-start a launcher or a package.
         // SDK input is bound to that display; a UHID mouse might control display 0.
-        var info=ClientInfo(p,WindowOptions+"--new-display --no-vd-system-decorations --no-vd-destroy-content --display-ime-policy=local "+
+        var info=ClientInfo(p,WindowOptions+SoundProfile.VideoArgument(videoDelay)+"--new-display --no-vd-system-decorations --no-vd-destroy-content --display-ime-policy=local "+
             "--no-power-on --no-audio --no-clipboard-autosync --mouse=sdk --no-mouse-hover --keyboard=sdk "+
             "--max-size=1440 --max-fps=60 --video-bit-rate=6M --window-title=\""+title.Replace("\"","").Replace("\\","")+"\"");
         info.RedirectStandardOutput=true;
@@ -42,11 +42,12 @@ internal static partial class Bridge {
     internal static bool CanListen(Phone p,SoundRoute route){
         return p!=null&&!p.Info.Blocked&&(route==SoundRoute.PC||route==SoundRoute.Both&&p.Info.Api>=33);
     }
-    internal static ProcessStartInfo AudioInfo(Phone p,SoundRoute route){
+    internal static ProcessStartInfo AudioInfo(Phone p,SoundRoute route,int buffer=120){
+        if(buffer<SoundProfile.MinAudio||buffer>SoundProfile.MaxBuffer)throw new ArgumentOutOfRangeException("buffer");
         if(!CanListen(p,route))throw new IOException(L.T("Ui.Sound.DualLimit"));
         // PCM avoids depending on a phone-specific Opus encoder. One explicitly
         // requested media stream per phone, independent of any video windows.
-        var info=ClientInfo(p,"--no-window --no-video --no-control --require-audio --audio-codec=raw --audio-buffer=65 --verbosity=debug "+
+        var info=ClientInfo(p,"--no-window --no-video --no-control --require-audio --audio-codec=raw --audio-buffer="+buffer.ToString(System.Globalization.CultureInfo.InvariantCulture)+" --verbosity=verbose "+
             (route==SoundRoute.Both?"--audio-source=playback --audio-dup":"--audio-source=output"));
         info.RedirectStandardOutput=info.RedirectStandardError=true;
         return info;
@@ -61,13 +62,13 @@ internal static partial class Bridge {
             }
         }catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}
     }
-    internal static Process Detach(Phone p,PhoneTask task,string title,Action<Process> starting,out int display){
+    internal static Process Detach(Phone p,PhoneTask task,string title,Action<Process> starting,out int display,int videoDelay=0){
         if(task==null)throw new IOException(L.T("Ui.Dock.Changed"));
         task.RequireAllowed();
         Foreground.RequireCurrent(task,Foreground.Read(p));
         if(!Control(p))throw new IOException(L.T("Ui.Dock.Permission"));
         int id=0;
-        var proc=new Process{StartInfo=IndependentInfo(p,title)};
+        var proc=new Process{StartInfo=IndependentInfo(p,title,videoDelay)};
         proc.OutputDataReceived+=delegate(object sender,DataReceivedEventArgs line){
             int found=Foreground.NewDisplay(line.Data);
             if(found>0)Interlocked.CompareExchange(ref id,found,0);

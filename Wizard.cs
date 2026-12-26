@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.21.7.0")]
+[assembly: AssemblyVersion("1.21.8.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -541,8 +541,9 @@ internal partial class Wizard {
             }
             Note(L.F("Ui.Wizard.Opening",app==null?title:app.Title),false);
             string caption=ProjectionTitle(device,title);
-            var client=await Task.Run(()=>Bridge.Mirror(device,app,control,caption,actualVirtual,Scale,MirrorStarting,localCursor));
-            RegisterMirror(device,client,app,control,fallback);
+            int delay=VideoFor(device);
+            var client=await Task.Run(()=>Bridge.Mirror(device,app,control,caption,actualVirtual,Scale,MirrorStarting,localCursor,delay));
+            RegisterMirror(device,client,app,control,fallback,videoDelay:delay);
             TrackMirror(client);
             if(fallback){Note(L.T("Ui.Wizard.VirtualInputUnavailableUsingDirectTouch"),false);return;}
             if(control&&actualVirtual){

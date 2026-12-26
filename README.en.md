@@ -6,24 +6,24 @@ Mirror and control Android phones from Windows over your local network. Use your
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.21.7](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.7)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.21.8](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.8)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-**New in v1.21.7** · Detach the app you’re using on your phone, forward phone audio, pin a window or switch to immersive mode. Customize both keyboard shortcuts in Help.
+**New in v1.21.8** · [Five audio modes](#audio-modes-and-lip-sync) let you trade latency for smoother playback. Choose Video for shows or Music for listening. The app remembers your mode and reports playback gaps.
 
-## Download v1.21.7
+## Download v1.21.8
 
 | Edition | Best for | GitHub | CNB |
 | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-win-x64.zip) |
-| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.7/SuiShouMirror-v1.21.7-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.7/SuiShouMirror-v1.21.7-third-party-sources.zip) |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-win-x64.zip) |
+| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.8/SuiShouMirror-v1.21.8-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.8/SuiShouMirror-v1.21.8-third-party-sources.zip) |
 
 Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
 SuiShouMirror uses FFmpeg 9.1 and libusb 1.0.30 under LGPL 2.1 or later. The third download row provides their corresponding sources. See [build and replacement instructions](docs/third-party-sources.md). Only the installer or portable ZIP is needed to run the app.
 
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.21.7.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.21.8.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -96,14 +96,26 @@ On first use, the app checks the PC’s time zone. It selects Simplified Chinese
 - **Window controls.** A regular mirror has Recents, Home and Back at the bottom. Detached apps have Back at the top left. View-only sessions and key mapping hide the bottom bar. Click the title bar pin to keep that window on top. Open **···** to change the theme.
 - **Immersive mode.** Press **F11** by default or choose **··· → Enter immersive mode**. Hover at the top to reveal the title bar, or at the bottom to reveal navigation if enabled. Press the shortcut again or select **··· → Exit immersive mode**.
 
-<details>
-<summary>See the three audio options</summary>
-
-![Choose phone, PC or simultaneous playback](docs/screenshots/en/audio.png)
-
-</details>
-
 ![The highlighted pin keeps this window on top](docs/screenshots/en/pin.png)
+
+### Audio modes and lip sync
+
+Connect your phone, choose **Audio → PC only**, pick a mode and click **Apply**. For shows, start audio before opening a mirror or detaching the app. You can listen to music without opening a video window.
+
+| Mode | Audio buffer | Added video delay | Best for |
+| --- | ---: | ---: | --- |
+| Low latency | 65 ms | 0 ms | Games and interactive control |
+| Balanced (default) | 120 ms | 55 ms | Everyday mirroring |
+| Video | 200 ms | 135 ms | Movies and shows with dialogue |
+| Music | 500 ms | 0 ms | Audio alone, with more tolerance for jitter |
+| Custom | 30–1000 ms | 0–1000 ms | Fine adjustments for your setup |
+
+![Audio output, five playback modes and the dropout monitor in v1.21.8](docs/screenshots/en/audio.png)
+
+- **Already watching?** Audio changes apply immediately. Choose **Apply and reopen** to update the video delay on a regular mirror when available. **Apply** alone keeps the current window. For a detached app, close its window and detach the app again. New windows have no added delay when forwarding is off.
+- **Adjust lip sync.** Actual latency depends on the phone, network and audio device. In Custom, choose **Suggest** for a starting value. If sound arrives late, increase video delay. If sound arrives early, reduce it. The buttons adjust it in 10 ms steps.
+- **Check for dropouts.** Audio shows buffer gaps reported in the last 15 seconds and their total duration for the current stream. Repeated gaps trigger a warning on Home. The app keeps your chosen settings and windows open. The monitor only measures the player's buffer. It cannot diagnose the source audio or the speaker.
+- **On reconnect.** The app remembers your mode and custom values. Turn forwarding on manually each time. Audio is never recorded and the counters reset when you stop forwarding.
 
 ### Keyboard shortcuts
 
@@ -163,9 +175,9 @@ The app protects unfinished jobs and up to 100 recent completed records per phon
 
 **Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.8.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.9.
 
-![SuiShouMirror v1.21.7 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.21.8 showing English release notes and download sources](docs/screenshots/en/download.png)
 
 - **Help → Check for updates** lets you choose where to check and where to download separately. Automatic checks try GitHub, then Gitee. Automatic downloads try CNB first and switch to GitHub if needed. A manual choice applies to that operation. The app verifies the download using the SHA-256 digest from the source you checked.
 - By default the app checks at startup at most once per day. Turn this off in **Advanced**. You can download while mirroring and finish the upgrade afterward.
@@ -206,6 +218,8 @@ pwsh -File .\build.ps1 -Test
 & .\.build\Check.exe layouts
 & .\.build\Check.exe multi
 & .\.build\Check.exe projection
+& .\.build\Check.exe sound
+& .\.build\Check.exe native-sound
 & .\.build\Check.exe native-tools
 & .\.build\Check.exe native-window
 & .\.build\Check.exe shortcuts
@@ -214,13 +228,15 @@ pwsh -File .\build.ps1 -Test
 
 For the distribution tests, put the original `platform-tools_r37.0.4-win.zip` next to `Check.exe`. Alternatively, after accepting the Android SDK terms, run `& .\.build\Check.exe distribution live` to fetch the test archive and exercise real downloads.
 
-These checks use simulated devices. The language check validates [Chinese](languages/zh-CN.tsv) and [English](languages/en.tsv) keys and placeholders. The UI tests render both languages and exercise switching while a task is active. Keep test outputs private. See the [user guide](使用说明.md) and [release guide](发布说明.md) in Chinese.
+These checks use simulated devices. The native audio test delays synthetic silence by 320 ms to exercise the player’s dropout reports. Run `& .\.build\Check.exe native-window measure` to compare video delays. Actual lip sync still depends on your phone and playback device.
+
+The tests use no personal media. The language check validates [Chinese](languages/zh-CN.tsv) and [English](languages/en.tsv) keys and placeholders. The UI tests render both languages and exercise switching while a task is active. Keep test outputs private. See the [user guide](使用说明.md) and [release guide](发布说明.md) in Chinese.
 
 ## License and credits
 
 Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
 
-![Open-source licenses and third-party notices in SuiShouMirror v1.21.7](docs/screenshots/en/licenses.png)
+![Open-source licenses and third-party notices in SuiShouMirror v1.21.8](docs/screenshots/en/licenses.png)
 
 Choose **Library sources** to download the version-matched code from CNB or GitHub. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
 

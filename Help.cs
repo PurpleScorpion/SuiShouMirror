@@ -126,9 +126,9 @@ internal partial class Wizard {
         },false);
         add(L.T("Ui.Dock.Tools"),"M1 2 H16 V6 M1 2 V14 H5 M8 9 H20 V19 H8 Z M11 12 H17",
             L.T("Ui.Nav.Title")+" · "+L.T("Ui.Nav.Hint"),new[]{
-            L.T("Ui.Dock.Detach"),L.T("Ui.Dock.Help"),
-            L.T("Ui.Sound.Title"),L.T("Ui.Sound.Help"),
-            L.T("Ui.Guard.Title"),L.T("Ui.Guard.Help")
+            L.T("Ui.Dock.Detach")+" · "+L.T("Ui.Guard.Title"),L.T("Ui.Dock.Help")+" "+L.T("Ui.Guard.Help"),
+            L.T("Ui.Sound.Title"),L.T("Ui.Sound.Help")+" "+L.T("Ui.Sound.Guide"),
+            L.T("Ui.Sound.Monitor"),L.T("Ui.Sound.Diagnostics")
         },false);
         add(L.T("Ui.Wizard.KeyMapping"),"M1 4 H20 V17 H1 Z M5 8 H6 M10 8 H11 M15 8 H16 M7 13 H14",
             L.T("Ui.Help.PressAKeyToAddIt"),new[]{

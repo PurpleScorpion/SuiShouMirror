@@ -501,9 +501,11 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("sound"))return SoundTests();
+            if(args.Contains("native-sound"))return NativeSoundTests();
             if(args.Contains("projection"))return ProjectionTests();
             if(args.Contains("native-tools"))return NativeToolTests();
-            if(args.Contains("native-window"))return NativeWindowTests();
+            if(args.Contains("native-window"))return NativeWindowTests(args.Contains("measure"));
             if(args.Contains("adb-management"))return AdbManagementTests();
             if(args.Contains("distribution"))return DistributionTests(args.Contains("live"));
             if(args.Contains("languages"))return LanguageTests();

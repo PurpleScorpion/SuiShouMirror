@@ -14,7 +14,7 @@ internal static class Profile {
             app.Resources.MergedDictionaries.Add((ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream));
         return app;
     }
-    internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","updates.txt","last-phone.txt",L.FileName};
+    internal static readonly string[] Files={"game-layouts.v2","game-layouts.v1","hotkey.txt","mouse.txt","sound-profile.v1","updates.txt","last-phone.txt",L.FileName};
     // Keep settings migration and uninstall in sync as optional flags are added.
     // User-selected folders may also contain an unrelated file named mouse.txt.
     // Recognize older six-line files during upgrades and uninstall. New

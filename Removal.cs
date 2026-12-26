@@ -51,6 +51,7 @@ internal sealed class Removal {
         if(name=="hotkey.txt")return Shortcut.KnownFile(lines);
         if(name=="last-phone.txt")return lines.Length==2&&Regex.IsMatch(lines[0],@"^([A-F0-9]{64})?$")&&lines[1].Length<=100;
         if(name=="mouse.txt")return Profile.MouseSettings(lines);
+        if(name==SoundProfile.FileName){SoundProfile sound;return SoundProfile.Parse(lines,out sound);}
         if(name=="updates.txt")return lines.Length==4&&Regex.IsMatch(lines[0],"^(on|off)$")&&
             Regex.IsMatch(lines[1],@"^(\d{8})?$")&&lines.Skip(2).All(line=>Regex.IsMatch(line,@"^(v\d+\.\d+\.\d+)?$"));
         return false;

@@ -219,8 +219,8 @@ internal static partial class Bridge {
             image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.StreamSource=stream;image.EndInit();image.Freeze();return image;
         }
     }
-    public static ProcessStartInfo MirrorInfo(Phone p,AppLink app,bool control,string title,bool useVirtual,double scale,bool local=false){
-        string opts=WindowOptions+"--no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
+    public static ProcessStartInfo MirrorInfo(Phone p,AppLink app,bool control,string title,bool useVirtual,double scale,bool local=false,int videoDelay=0){
+        string opts=WindowOptions+SoundProfile.VideoArgument(videoDelay)+"--no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
         (!control?"--no-control":useVirtual?(local?"--mouse=uhid --keyboard=sdk":"--mouse=uhid --keyboard=uhid"):"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
         var psi=ClientInfo(p,opts,control&&useVirtual);
         if(control && useVirtual && local){
@@ -233,8 +233,8 @@ internal static partial class Bridge {
         }
         return psi;
     }
-    public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false){
-        var start=MirrorInfo(p,app,control,title,useVirtual,scale,local);
+    public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false,int videoDelay=0){
+        var start=MirrorInfo(p,app,control,title,useVirtual,scale,local,videoDelay);
         if(control&&useVirtual&&local){
             try{
                 string view=Run("-s "+p.Id+" shell dumpsys input | grep 'Viewport INTERNAL' | head -1",null,1800);

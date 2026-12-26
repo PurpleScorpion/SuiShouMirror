@@ -197,14 +197,12 @@ internal partial class Wizard {
         surface.Measure(new Size(dialog.Width,700));
         surface.Arrange(new Rect(0,0,dialog.Width,surface.DesiredSize.Height));surface.UpdateLayout();
         var size=surface.DesiredSize;
-        var visual=new System.Windows.Media.DrawingVisual();
-        using(var context=visual.RenderOpen()){
-            var fill=new System.Windows.Media.VisualBrush(surface){Stretch=System.Windows.Media.Stretch.Fill};
+        var background=new System.Windows.Media.DrawingVisual();
+        using(var context=background.RenderOpen())
             context.DrawRectangle(C("F1F7F5"),null,new Rect(0,0,dialog.Width,size.Height));
-            context.DrawRectangle(fill,null,new Rect(surface.Margin.Left,surface.Margin.Top,surface.ActualWidth,surface.ActualHeight));
-        }
+        // Render at 1:1. Stretching a VisualBrush also scales the dialog shadow and blurs text.
         var image=new System.Windows.Media.Imaging.RenderTargetBitmap((int)dialog.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
-        image.Render(visual);
+        image.Render(background);image.Render(surface);
         var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
         using(var outFile=File.Create(Path.Combine(dir,name+".png")))png.Save(outFile);
     }
@@ -352,10 +350,9 @@ internal partial class Wizard {
             AwaitTool(()=>w.activeTask!=null&&w.activityTick.IsEnabled,"boss shortcut brings back active app discovery");
             w.Draw("current-app");
             Assert(w.Find<Button>("DetachTask").IsEnabled&&w.win.FindName("ComputerInput")==null,"separate entry only while app is active");
-            SoundRoute route;
-            var sound=w.BuildSoundDialog(phone,out route);SheetShot(sound,"phone-audio");sound.Close();
+            SoundSheetTest(w,phone,"");
             w.ChangeLanguage("en");w.Draw("current-app-en");
-            sound=w.BuildSoundDialog(phone,out route);SheetShot(sound,"phone-audio-en");sound.Close();
+            SoundSheetTest(w,phone,"-en");
             w.ChangeLanguage("zh-CN");
             w.SetSound(phone,SoundRoute.PC);
             AwaitTool(()=>w.audio.Count==1&&w.audio[0].Ready,"audio-only startup");
@@ -514,6 +511,13 @@ internal partial class Wizard {
             Assert(w.audio.Count==1,"audio-only playback survives video close");
             OpenTest(w,"Watch");Assert(w.SessionFor(phone)!=null&&w.SessionFor(phone).Frame.Buttons.Children.Count==0,"view only has no buttons");
             w.SessionFor(phone).Frame.CheckFrame();
+            Assert(w.sessions.Values.All(s=>s.VideoDelay==55),"balanced video compensation on normal, detached and view-only sessions");
+            var prior=w.audio.Single();
+            w.SetSound(phone,SoundRoute.Both,new SoundProfile(PlaybackMode.Music,200,135));
+            AwaitTool(()=>w.audio.Count==1&&w.audio[0].Ready,"apply new timing without changing route");
+            Assert(prior.Client==null&&w.audio.Single().Profile.Audio==500&&w.VideoFor(phone)==0&&w.sessions.Count==2,"same-route tuning restarts audio only");
+            CheckSoundReopen(w,phone);
+            CheckDropout(w,phone);
             w.SetSound(phone,SoundRoute.Phone);Assert(w.audio.Count==0,"stop without affecting projection");
             write("audio-fail","1");w.SetSound(phone,SoundRoute.PC);
             AwaitTool(()=>w.audio.Count==0,"audio process failure resets UI");
@@ -540,7 +544,7 @@ internal partial class Wizard {
         }
     }
     // Run the real, hash-checked 5.1 clients against a local ADB stand-in.
-    // Only protocol headers are sent. No media, USB, network device or Android SDK required.
+    // Protocol headers and optional synthetic frames. No user media or physical device.
     static int MockScrcpyDevice(string[] args){
         string cmd=string.Join(" ",args);
         string port=Path.Combine(dir,"local-port");
@@ -554,7 +558,12 @@ internal partial class Wizard {
             using(var c=audioOnly?null:new System.Net.Sockets.TcpClient("127.0.0.1",n)){
                 var wire=s.GetStream();var meta=new byte[64];meta[0]=65;
                 wire.Write(meta,0,64);
-                if(audioOnly)wire.Write(new byte[]{0,114,97,119},0,4);
+                if(audioOnly){
+                    wire.Write(new byte[]{0,114,97,119},0,4);
+                    if(File.ReadAllText(Path.Combine(dir,"native-fixture"))=="sound"){
+                        s.NoDelay=true;SendSilentAudio(wire);return 0;
+                    }
+                }
                 else{
                     if(cmd.Contains("new_display="))Console.WriteLine("[server] INFO: New display: 1080x2400/420 (id=17)");
                     wire.Write(Encoding.ASCII.GetBytes("h264"),0,4);

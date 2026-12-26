@@ -4,61 +4,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
+using System.Threading.Tasks;
 using System.Windows.Automation;
-using System.Windows.Shapes;
 
 internal partial class Wizard {
-    // Shared picker for sound routing and for targeting a particular window.
-    Window ToolSheet(string title,string subtitle,out StackPanel items){
-        var dialog=new Window{Owner=win,Title=title,Width=510,MaxWidth=SystemParameters.WorkArea.Width,
-            MaxHeight=SystemParameters.WorkArea.Height,SizeToContent=SizeToContent.Height,ShowInTaskbar=false,
-            WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,
-            AllowsTransparency=true,Background=Brushes.Transparent,FontFamily=win.FontFamily,UseLayoutRounding=true};
-        dialog.Resources[typeof(Button)]=win.Resources[typeof(Button)];
-        SetupButtonFocus(dialog);
-        var shell=new DockPanel{Margin=new Thickness(24,21,24,18)};
-        var header=new DockPanel{Margin=new Thickness(0,0,0,6)};
-        var close=Btn("×",()=>dialog.Close());
-        close.MinHeight=32;close.Width=32;close.FontSize=18;close.Padding=new Thickness(0);close.IsCancel=true;
-        AutomationProperties.SetName(close,L.T("Ui.Nav.Close"));
-        DockPanel.SetDock(close,Dock.Right);header.Children.Add(close);
-        header.Children.Add(Txt(title,21,"123E39",true));
-        header.MouseLeftButtonDown+=delegate{if(Mouse.LeftButton==MouseButtonState.Pressed)dialog.DragMove();};
-        DockPanel.SetDock(header,Dock.Top);shell.Children.Add(header);
-        var hint=Txt(subtitle,13,"4D6966");hint.TextWrapping=TextWrapping.Wrap;hint.Margin=new Thickness(0,0,0,12);
-        DockPanel.SetDock(hint,Dock.Top);shell.Children.Add(hint);
-        items=new StackPanel();
-        shell.Children.Add(new ScrollViewer{Content=items,Focusable=false,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
-        dialog.Content=new Border{Background=Brushes.White,Child=shell,CornerRadius=new CornerRadius(16),Margin=new Thickness(9),BorderThickness=new Thickness(1),BorderBrush=C("B9D5CE"),
-            Effect=new System.Windows.Media.Effects.DropShadowEffect{ShadowDepth=1,BlurRadius=14,Opacity=.18}};
-        return dialog;
-    }
-    Button ToolOption(string name,string description,bool current,Action click){
-        var row=new DockPanel{Width=382};
-        var symbol=new Path{Stroke=C(current?"08796B":"527873"),StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
-            StrokeLineJoin=PenLineJoin.Round,Data=Geometry.Parse(current?"M2 8 L7 13 L17 2":"M6 2 L12 8 L6 14"),Width=20,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(12,0,0,0)};
-        DockPanel.SetDock(symbol,Dock.Right);row.Children.Add(symbol);
-        var text=new StackPanel();
-        var label=Txt(name,15,"12473F",true);label.TextWrapping=TextWrapping.Wrap;text.Children.Add(label);
-        var desc=Txt(description,13,"496762");desc.TextWrapping=TextWrapping.Wrap;desc.Margin=new Thickness(0,3,0,0);text.Children.Add(desc);
-        row.Children.Add(text);
-        var b=Btn("",click);b.Content=row;b.Margin=new Thickness(0,0,0,8);
-        b.Background=C(current?"D9F3EA":"F1F6F5");b.Padding=new Thickness(10,10,10,10);
-        AutomationProperties.SetName(b,name+" "+description);
-        return b;
-    }
     sealed class AudioStream:IDisposable {
         internal Phone Phone;
         internal string Address;
         internal SoundRoute Route;
+        internal SoundProfile Profile;
+        internal readonly SoundMeter Meter=new SoundMeter();
         internal Process Client;
         internal readonly Stopwatch Clock=Stopwatch.StartNew();
         internal volatile bool Ready,Failed;
         internal void Log(object sender,DataReceivedEventArgs line){
             string text=line.Data;
             if(text==null)return;
+            Meter.Read(text,Clock.ElapsedMilliseconds);
             if(text.Contains("Decoder 'audio':"))Ready=true;
             if(text.Contains("Could not open audio device")||text.Contains("Could not resume audio device")||text.Contains("Audio stream error"))Failed=true;
         }
@@ -78,52 +40,84 @@ internal partial class Wizard {
         var button=Find<Button>("SoundButton");
         var stream=AudioFor(selected);
         button.IsEnabled=selected!=null&&!selected.Info.Blocked;
-        button.Background=C(stream==null?"FFFFFF":"B7F2DD");
+        var health=stream==null?new SoundMeter.Health():stream.Meter.Snapshot(stream.Clock.ElapsedMilliseconds);
+        bool warn=health.Frequent;
+        button.Background=C(warn?"FFE5B9":stream==null?"FFFFFF":"B7F2DD");
         string label=L.T(stream==null?"Ui.Sound.PhoneLabel":!stream.Ready?"Ui.Sound.Connecting":
-            stream.Route==SoundRoute.Both?"Ui.Sound.BothLabel":"Ui.Sound.PCLabel");
+            warn?"Ui.Sound.Warning":stream.Route==SoundRoute.Both?"Ui.Sound.BothLabel":"Ui.Sound.PCLabel");
         Find<TextBlock>("SoundState").Text=label;
+        button.ToolTip=warn?L.T(Advice(stream)):L.T("Ui.Sound.Hint");
         AutomationProperties.SetName(button,label);
     }
+    static string Advice(AudioStream stream){
+        if(stream.Profile.Audio<200)return "Ui.Sound.TryVideo";
+        return stream.Profile.Audio<500?"Ui.Sound.TryLarger":"Ui.Sound.CheckLink";
+    }
     void SoundOptions(){
-        if(busy||closed||selected==null||selected.Info.Blocked)return;
+        if(busy||closed||quit||selected==null||selected.Info.Blocked)return;
         var p=selected;
-        SoundRoute choice;
-        var dialog=BuildSoundDialog(p,out choice);
-        if(dialog.ShowDialog()==true&&Connection(selected)==Connection(p)&&!closed&&!quit)SetSound(p,(SoundRoute)dialog.Tag);
+        var editor=new SoundEditor(this,p);
+        if(editor.View.ShowDialog()!=true||closed||quit||Connection(selected)!=Connection(p)||AudioFor(p)!=editor.Initial)return;
+        SetSound(p,editor.Route,editor.Choice);
+        if(editor.Reopen!=null)ReopenForAudio(p,editor.Reopen,editor.Route);
+        else if(sessions.Values.Any(s=>ForDevice(s,p)&&s.VideoDelay!=VideoFor(p))&&(editor.Route==SoundRoute.Phone||AudioFor(p)!=null))
+            Note(L.T("Ui.Sound.Pending"),false);
     }
-    Window BuildSoundDialog(Phone phone,out SoundRoute current){
-        var stream=AudioFor(phone);
-        current=stream==null?SoundRoute.Phone:stream.Route;
-        StackPanel list;
-        var dialog=ToolSheet(L.T("Ui.Sound.Title"),L.F("Ui.Sound.AllAudio",Model(phone)),out list);
-        var active=current;
-        Action<SoundRoute,string,string> option=(route,label,detail)=>{
-            var b=ToolOption(L.T(label),L.T(detail),active==route,delegate{dialog.Tag=route;dialog.DialogResult=true;});
-            b.IsEnabled=route==SoundRoute.Phone||Bridge.CanListen(phone,route);
-            list.Children.Add(b);
-        };
-        option(SoundRoute.Phone,"Ui.Sound.Phone","Ui.Sound.PhoneHelp");
-        option(SoundRoute.PC,"Ui.Sound.PC","Ui.Sound.PCHelp");
-        option(SoundRoute.Both,"Ui.Sound.Both",phone.Info.Api>=33?"Ui.Sound.BothHelp":"Ui.Sound.DualLimit");
-        var help=Txt(L.T("Ui.Sound.Reminder"),12,"516F68");help.TextWrapping=TextWrapping.Wrap;
-        help.Margin=new Thickness(2,4,2,1);list.Children.Add(help);
-        return dialog;
+    bool CanReopen(Projection s){
+        return s!=null&&!s.Independent&&!s.Returning&&s.Game==null&&s.ScreenOff==false&&!s.SwitchingScreen&&
+            !s.WaitingForWindow&&s.Frame!=null&&CurrentSession(s)&&!concealed;
     }
-    void SetSound(Phone p,SoundRoute route){
+    // scrcpy fixes video buffering on launch. Reopen only an expressly selected
+    // physical display, never move a task or take a screen out of power-off mode.
+    async void ReopenForAudio(Phone p,Projection original,SoundRoute route){
+        if(busy||!CanReopen(original)||SessionFor(p)!=original)return;
+        var stream=AudioFor(p);
+        if(route!=SoundRoute.Phone&&stream==null)return;
+        bool control=original.Control;
+        Lock(true);
+        try{
+            if(stream!=null){
+                for(int i=0;i<160&&!stream.Ready&&!stream.Failed&&stream.Client!=null&&!stream.Client.HasExited;i++)
+                    await Task.Delay(100);
+                if(AudioFor(p)!=stream||!stream.Ready||stream.Failed||stream.Client.HasExited){
+                    if(!closed&&!quit)Note(L.T("Ui.Sound.Failed"));
+                    return;
+                }
+            }
+            if(!CanReopen(original)||Connection(selected)!=Connection(p)||SessionFor(p)!=original||
+                original.VideoDelay==VideoFor(p))return;
+            CloseProjection(original.Client);
+            for(int i=0;i<40&&CurrentSession(original);i++)await Task.Delay(75);
+            if(quit||closed||concealed||removingAdb||Connection(selected)!=Connection(p)||AudioFor(p)!=stream)return;
+            if(CurrentSession(original)){Note(L.T("Ui.Sound.NextWindow"));return;}
+            PruneSessions();
+        }finally{if(!closed&&!quit)Lock(false);}
+        if(!closed&&!quit&&SessionFor(p)==null)Open(null,control);
+    }
+    static string SoundFolder {get{return System.IO.Path.GetDirectoryName(memoryPath);}}
+    int VideoFor(Phone p){
+        var stream=AudioFor(p);
+        return stream==null||stream.Failed||stream.Client.HasExited?0:stream.Profile.Video;
+    }
+    void SetSound(Phone p,SoundRoute route,SoundProfile profile=null){
         if(p==null||busy||closed||quit||removingAdb||p.Info.Blocked)return;
         var old=AudioFor(p);
+        if(profile==null)profile=old==null?SoundProfile.Load(SoundFolder):old.Profile;
         if(route!=SoundRoute.Phone&&!Bridge.CanListen(p,route)){Note(L.T("Ui.Sound.DualLimit"));return;}
         if(old!=null){
-            if(!old.Client.HasExited&&old.Route==route)return;
+            if(!old.Failed&&!old.Client.HasExited&&old.Route==route&&old.Profile.Audio==profile.Audio){
+                old.Profile=profile;
+                UpdateAudioButton();return;
+            }
             audio.Remove(old);old.Dispose();
         }
         if(route==SoundRoute.Phone){
             UpdateAudioButton();UpdateTray();Note(L.T("Ui.Sound.Stopped"),false);return;
         }
         // No stored auto-start preference: reconnecting must never enable capture.
-        var stream=new AudioStream{Phone=p,Route=route,Address=Bridge.Address(p,snapshot)};
+        var stream=new AudioStream{Phone=p,Route=route,Profile=profile,Address=Bridge.Address(p,snapshot)};
         try{
-            stream.Client=new Process{StartInfo=Bridge.AudioInfo(p,route)};
+            stream.Client=new Process{StartInfo=Bridge.AudioInfo(p,route,profile.Audio)};
             stream.Client.OutputDataReceived+=stream.Log;stream.Client.ErrorDataReceived+=stream.Log;
             stream.Client.Start();stream.Client.BeginOutputReadLine();stream.Client.BeginErrorReadLine();
             audio.Add(stream);watch.Start();
@@ -148,6 +142,15 @@ internal partial class Wizard {
         if(!busy&&page==3&&Find<TextBlock>("HomeMessage").Text==L.T("Ui.Sound.Starting")){
             var current=AudioFor(selected);
             if(current!=null&&current.Ready)Note(L.T(current.Route==SoundRoute.Both?"Ui.Sound.LiveBoth":"Ui.Sound.LivePC"),false);
+        }
+        var active=AudioFor(selected);
+        if(active!=null&&ShowCurrent&&!busy&&win.IsEnabled){
+            long now=active.Clock.ElapsedMilliseconds;
+            if(active.Meter.TryNotify(now))
+                Note(L.T("Ui.Sound.WarningHint")+" "+L.T(Advice(active)));
+            else if(Find<TextBlock>("HomeMessage").Text.StartsWith(L.T("Ui.Sound.WarningHint"),StringComparison.Ordinal)&&
+                !active.Meter.Snapshot(now).Frequent)
+                Note(L.T(active.Route==SoundRoute.Both?"Ui.Sound.LiveBoth":"Ui.Sound.LivePC"),false);
         }
         UpdateAudioButton();
         if(audio.Count==0&&sessions.Count==0)watch.Stop();

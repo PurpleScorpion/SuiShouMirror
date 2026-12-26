@@ -174,9 +174,10 @@ internal partial class Wizard {
             }
             string title=ProjectionTitle(device,task.Caption);
             int display=0;
-            var client=await Task.Run(()=>Bridge.Detach(device,task,title,MirrorStarting,out display));
+            int delay=VideoFor(device);
+            var client=await Task.Run(()=>Bridge.Detach(device,task,title,MirrorStarting,out display,delay));
             if(quit||closed){Bridge.StopClient(client);client.Dispose();return;}
-            RegisterMirror(device,client,null,true,false,task,display);
+            RegisterMirror(device,client,null,true,false,task,display,delay);
             TrackMirror(client);
             Note(L.F("Ui.Dock.Detached",task.Caption),false);
         }catch(Exception e){if(!quit&&!closed)Note(e.GetBaseException().Message);}
