@@ -15,7 +15,7 @@
 
 1. 从托盘退出随手投屏。在命令行启动实际的主程序，附加 `--use-local-libraries`。可以给主程序单独建一个快捷方式，在目标路径的结束引号后添加空格和这个参数。不要把参数加给安装程序。
 2. 第一次这样启动会初始化 `%LOCALAPPDATA%\SuiShouMirror\scrcpy-5.1-x64\custom`。退出托盘后，将该目录内需要替换的 DLL 换成自行构建的接口兼容的 Windows x64 版本。
-3. 再次带参数启动。现有的五个可替换库会保留，缺少的文件由内置版本补齐。原版和定制投屏客户端都从该目录启动。启动时不带参数即可返回默认的已校验组件，独立目录内的修改仍然保留。
+3. 再次带参数启动。现有的五个可替换库会保留，缺少的文件由内置版本补齐。官方 scrcpy 客户端从该目录启动。启动时不带参数即可返回默认的已校验组件，独立目录内的修改仍然保留。
 
 DLL 会在本机以你的权限运行。只使用可信的库，保持 FFmpeg 各 DLL 的接口匹配。Android 调试桥（ADB）由用户独立取得和校验，不受该参数影响。程序卸载时会保留与原版内容不同的自定义库。
 
@@ -31,7 +31,7 @@ On either release site above, choose the attachment ending in `-third-party-sour
 
 1. Quit the app from the tray. Start the main EXE with `--use-local-libraries`. You can also append a space and this flag after the closing quote in a separate shortcut to the main EXE. The installer does not use this flag.
 2. The first launch with the flag initializes `%LOCALAPPDATA%\SuiShouMirror\scrcpy-5.1-x64\custom`. Quit the app from the tray and replace the desired DLLs in that directory with your interface-compatible Windows x64 builds.
-3. Start with the flag again. Both mirroring clients use that directory. Existing copies of the five libraries listed below are preserved. Missing copies are initialized from the stock files. Launch normally to return to the verified default set without changing your custom libraries.
+3. Start with the flag again. The official scrcpy client uses that directory. Existing copies of the five libraries listed below are preserved. Missing copies are initialized from the stock files. Launch normally to return to the verified default set without changing your custom libraries.
 
 DLLs run with your Windows permissions. Only load trusted code and keep the FFmpeg interfaces compatible. ADB is obtained and checked separately. This switch does not change ADB. The uninstaller preserves custom libraries with different content.
 

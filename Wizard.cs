@@ -17,7 +17,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("随手投屏")]
 [assembly: AssemblyDescription("Android 无线投屏与应用快捷启动")]
-[assembly: AssemblyVersion("1.21.11.0")]
+[assembly: AssemblyVersion("1.22.0.0")]
 
 internal partial class Wizard {
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr w);
@@ -71,6 +71,8 @@ internal partial class Wizard {
                     Installation.Promote(Installation.Self,MirrorRelease.Number(DisplayVersion));
                 profileHome=Installation.Installed?Installation.Here:Profile.Portable;
                 memoryPath=Path.Combine(Profile.Resolve(profileHome),"last-phone.txt");
+                // A trial is still rollback-eligible. Its installer cleans on commit.
+                if(!trial)LegacyClientCleanup.Run(PlatformTools.Folder);
                 if(!Installation.Installed&&!ToolsDialog.EnsurePortable())return 0;
                 var wizard=new Wizard();
                 application.MainWindow=wizard.win;
@@ -542,8 +544,9 @@ internal partial class Wizard {
             Note(L.F("Ui.Wizard.Opening",app==null?title:app.Title),false);
             string caption=ProjectionTitle(device,title);
             int delay=VideoFor(device);
-            var client=await Task.Run(()=>Bridge.Mirror(device,app,control,caption,actualVirtual,Scale,MirrorStarting,localCursor,delay));
-            RegisterMirror(device,client,app,control,fallback,videoDelay:delay);
+            InputTunnel input=null;
+            var client=await Task.Run(()=>Bridge.Mirror(device,app,control,caption,actualVirtual,Scale,MirrorStarting,localCursor,delay,t=>input=t));
+            RegisterMirror(device,client,app,control,fallback,videoDelay:delay,input:input);
             TrackMirror(client);
             if(fallback){Note(L.T("Ui.Wizard.VirtualInputUnavailableUsingDirectTouch"),false);return;}
             if(control&&actualVirtual){

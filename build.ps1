@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-param([string]$Cache=(Join-Path $PSScriptRoot '.build'),[switch]$Test,[switch]$RebuildMouse,[switch]$UseArchivedClient,[switch]$Package)
+param([string]$Cache=(Join-Path $PSScriptRoot '.build'),[switch]$Test,[switch]$Package)
 $ErrorActionPreference='Stop'
 if($Test -and $Package){throw 'Package requires a release build'}
 $source=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Wizard.cs') -Raw
@@ -23,24 +23,6 @@ if(!(Test-Path -LiteralPath $qr)){
 }
 if((Get-FileHash -LiteralPath $zip).Hash -ne 'c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4'){throw 'scrcpy checksum mismatch'}
 if((Get-FileHash -LiteralPath $qr).Hash -ne '1FCB252A5F758D5F8AF8581A9250BC2114420E15B7FEE61DF22289D8627FADCD'){throw 'QR checksum mismatch'}
-$client=Join-Path $Cache 'scrcpy-smooth.exe'
-$rebuild=$RebuildMouse -or !(Test-Path -LiteralPath $client)
-if($UseArchivedClient){
- if($RebuildMouse){throw 'Do not combine -UseArchivedClient with -RebuildMouse'}
- if(!(Test-Path -LiteralPath $client) -or (Get-FileHash -LiteralPath $client).Hash -ne 'CA07AF6E6C77F2C40DA43548C26C57A04D42A5EFD218F6EB80ACCBEFF05536D7'){
-  throw 'The verified v1.10.1 client is required in the build cache'
- }
- $rebuild=$false
-}elseif(!$rebuild){
- $built=(Get-Item -LiteralPath $client).LastWriteTimeUtc
- foreach($file in 'local-touch.h','motion.h','build-mouse.ps1'){
-  if((Get-Item -LiteralPath (Join-Path $PSScriptRoot $file)).LastWriteTimeUtc -gt $built){$rebuild=$true}
- }
-}
-if($rebuild){
- & "$PSScriptRoot\build-mouse.ps1" -Cache $Cache
- Set-Location -LiteralPath $PSScriptRoot
-}
 # Keep the pinned upstream archive in the build cache only. Platform Tools
 # come directly from Google or a verified local archive on the user's PC.
 $runtime=Join-Path $Cache 'mirror-runtime.zip'
@@ -66,17 +48,17 @@ try {
 $seal=Join-Path $Cache 'RuntimeSeal.cs'
 $digest=(Get-FileHash -LiteralPath $runtime).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText($seal,('internal static class RuntimeSeal { internal const string Sha256="'+$digest+'"; }'))
-$opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$runtime,scrcpy.zip",'/resource:Scrollbars.xaml,scrollbars.xaml','/resource:Wizard.xaml,wizard.xaml',"/resource:$client,scrcpy-smooth.exe",'/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
+$opt=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll","/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll","/r:$qr","/resource:$qr,qr.dll","/resource:$lic,qr-license","/resource:$runtime,scrcpy.zip",'/resource:Scrollbars.xaml,scrollbars.xaml','/resource:Wizard.xaml,wizard.xaml','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 if(Test-Path -LiteralPath '.\Mirror.ico'){$opt+='/win32icon:Mirror.ico'}
 $languages=@('Language.cs','LanguageMenu.cs')
 foreach($code in 'zh-CN','en'){
  $languages+="/resource:languages\$code.tsv,lang.$code"
 }
-if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs","LanguageTests.cs","DistributionTests.cs","AdbManagementTests.cs","ProjectionTests.cs","MirrorTests.cs","ShortcutTests.cs","SoundTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
+if($Test){$opt+=@('/define:TEST','/target:exe',"/out:$Cache\Check.exe","Tests.cs","LayoutTests.cs","UpdateTests.cs","LanguageTests.cs","DistributionTests.cs","AdbManagementTests.cs","ProjectionTests.cs","MirrorTests.cs","ShortcutTests.cs","SoundTests.cs","PointerTests.cs","PointerWireTests.cs")}else{$opt+=@('/target:winexe',"/out:$product.exe")}
 $opt+=@($seal,'PlatformTools.cs','AdbSourcePicker.cs','/resource:AdbSource.xaml,adbsource.xaml','WizardTools.cs','ToolsDialog.cs','/resource:Tools.xaml,tools.xaml')
 $opt+=$languages
-$opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','/resource:assets\genshin-1.13.6.json,genshin-1.13.6.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','/r:System.Runtime.Serialization.dll','UpdateSource.cs','UpdatePanel.cs','AdbSession.cs','Bridge.cs','Wizard.cs','Help.cs','Notices.cs','/resource:Help.xaml,help.xaml','/resource:packaging\许可与第三方声明.txt,notices.txt','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
-$opt+=@('/r:Microsoft.CSharp.dll','/r:Microsoft.VisualBasic.dll','Installation.cs','Profile.cs','Storage.cs','OldPackages.cs','Removal.cs','/resource:RemoveWorker.ps1,remove-worker.ps1')
+$opt+=@('/r:System.Web.Extensions.dll','/resource:Layouts.xaml,layouts.xaml','/resource:Prompt.xaml,prompt.xaml','/resource:assets\genshin-layout.json,genshin-layout.json','/resource:assets\genshin-1.13.3.json,genshin-1.13.3.json','/resource:assets\genshin-1.13.6.json,genshin-1.13.6.json','AppPrompt.cs','GameBook.cs','GamePad.cs','GameChannel.cs','GameSession.cs','LayoutEditor.cs','Brands.cs','Compatibility.cs','/r:System.Runtime.Serialization.dll','UpdateSource.cs','UpdatePanel.cs','AdbSession.cs','Bridge.cs','VirtualPointer.cs','InputTunnel.cs','Wizard.cs','Help.cs','Notices.cs','/resource:Help.xaml,help.xaml','/resource:packaging\许可与第三方声明.txt,notices.txt','Guide.cs','Home.cs','Sessions.cs','ScreenPower.cs','Devices.cs','Apps.cs','Mouse.cs','Tray.cs')
+$opt+=@('/r:Microsoft.CSharp.dll','/r:Microsoft.VisualBasic.dll','Installation.cs','LegacyClientCleanup.cs','Profile.cs','Storage.cs','OldPackages.cs','Removal.cs','/resource:RemoveWorker.ps1,remove-worker.ps1')
 $opt+=@('Upgrade.cs','Shortcuts.cs','/resource:Shortcuts.xaml,shortcuts.xaml')
 $opt+=@('/resource:assets\app-names.tsv,app-names.tsv','AppCatalog.cs','Foreground.cs','ProjectionBridge.cs','ProjectionTools.cs','SoundProfile.cs','PhoneSound.cs','SoundEditor.cs','/resource:Sound.xaml,sound.xaml','Navigation.cs','MirrorWindow.cs','WindowTools.cs','/resource:MirrorWindow.xaml,mirror-window.xaml')
 $opt+=@('/r:System.Security.dll','FileTransfer.cs','TransferQueue.cs','FileChannel.cs','FileManager.cs','FileDrag.cs','TransferHistory.cs','Resume.cs','/resource:Files.xaml,files.xaml')
@@ -114,7 +96,7 @@ if($Package){
     "/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\System.Xaml.dll",
     '/r:System.Windows.Forms.dll','/r:Microsoft.CSharp.dll','/resource:Setup.xaml,setup.xaml','/resource:Scrollbars.xaml,scrollbars.xaml',"/resource:$exe,portable.exe",
     "/r:$fx\System.IO.Compression.dll","/r:$fx\System.IO.Compression.FileSystem.dll",
-    'Setup.cs','PlatformTools.cs','AdbSourcePicker.cs','/resource:AdbSource.xaml,adbsource.xaml','Installation.cs','Profile.cs','Upgrade.cs',$versionSource)
+    'Setup.cs','PlatformTools.cs','AdbSourcePicker.cs','/resource:AdbSource.xaml,adbsource.xaml','Installation.cs','LegacyClientCleanup.cs','Profile.cs','Upgrade.cs',$versionSource)
  $setupOptions+=$languages
  & "$fx\csc.exe" @setupOptions
  if($LASTEXITCODE -ne 0){throw 'Installer compilation failed'}

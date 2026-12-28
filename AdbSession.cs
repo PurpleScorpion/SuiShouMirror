@@ -21,6 +21,26 @@ internal sealed class AdbSession : IDisposable {
     [DllImport("kernel32.dll",SetLastError=true)] static extern bool AssignProcessToJobObject(SafeFileHandle handle,IntPtr process);
     [DllImport("iphlpapi.dll")] static extern uint GetExtendedTcpTable([Out] byte[] table,ref int size,bool sort,int family,int kind,int reserved);
 
+    // Only accept the IPv4 loopback connection made by this mirror's own
+    // child. The table can grow between the size query and the second call.
+    internal static bool IsLocalClient(int pid,int from,int to){
+        int size=0;
+        for(int attempt=0;attempt<4;attempt++){
+            byte[] rows=size==0?null:new byte[size];
+            uint rc=GetExtendedTcpTable(rows,ref size,false,2,4,0); // OWNER_PID_CONNECTIONS
+            if(rc==122&&size>=4&&size<=16*1024*1024)continue;
+            if(rc!=0||rows==null||size<4)return false;
+            int count=BitConverter.ToInt32(rows,0);
+            for(int i=4;count-->0&&i+24<=size;i+=24){
+                if(BitConverter.ToInt32(rows,i+20)==pid&&
+                   BitConverter.ToUInt32(rows,i+4)==0x0100007f&&BitConverter.ToUInt32(rows,i+12)==0x0100007f&&
+                   rows[i+8]*256+rows[i+9]==from&&rows[i+16]*256+rows[i+17]==to)return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
     // AF_INET, TCP_TABLE_OWNER_PID_LISTENER. ADB binds tcp:0 itself, avoiding
     // the race between releasing a temporary socket and launching a new server.
     static int Listener(int pid){

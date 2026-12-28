@@ -185,6 +185,7 @@ internal partial class Wizard {
     }
     void HideVisible(){
         foreach(var s in sessions.Values){
+            s.ReleasePointer();
             if(s.Game!=null)s.Game.Hide();
             if(s.Frame!=null){
                 s.Frame.DismissMenu();

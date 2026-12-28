@@ -141,6 +141,14 @@ internal partial class Wizard {
             using(var zip=new ZipArchive(data,ZipArchiveMode.Read)){
                 Assert(zip.Entries.Count==11&&!zip.Entries.Any(x=>x.Name.StartsWith("adb",StringComparison.OrdinalIgnoreCase)),
                        "filtered mirror runtime omits Platform Tools");
+                using(var source=ZipFile.OpenRead(Path.Combine(dir,"scrcpy-win64-v5.1.zip"))){
+                    foreach(var item in zip.Entries){
+                        var original=source.GetEntry("scrcpy-win64-v5.1/"+item.FullName);
+                        using(var upstream=original.Open())
+                        using(var runtime=item.Open())
+                            Assert(Bridge.Hash(runtime)==Bridge.Hash(upstream),"unmodified upstream "+item.FullName);
+                    }
+                }
             }
             Assert(!PlatformTools.Ready,"clean machine needs Platform Tools");
             TestAcquireDialog(root,online);
@@ -196,11 +204,11 @@ internal partial class Wizard {
             Bridge.PrepareFiles();
             Assert(dlls.All(n=>File.ReadAllText(Path.Combine(custom,n))=="replacement"),"five user-supplied libraries survive preparation");
             Assert(new FileInfo(Path.Combine(custom,"SDL3.dll")).Length>100000,"other runtime files remain verified");
-            Assert(File.Exists(Path.Combine(custom,"scrcpy.exe"))&&File.Exists(Path.Combine(custom,"scrcpy-smooth-15.exe")),"both clients in custom directory");
-            foreach(bool modified in new[]{true,false}){
-                var psi=Bridge.MirrorInfo(new Phone{Id="sample"},null,true,"test",modified,1);
-                Assert(Path.GetDirectoryName(psi.FileName)==custom&&psi.WorkingDirectory==custom&&
-                    psi.EnvironmentVariables["ADB"]==adb,"custom client and verified ADB remain separate");
+            Assert(File.Exists(Path.Combine(custom,"scrcpy.exe"))&&!Directory.EnumerateFiles(custom,"scrcpy-smooth*").Any(),"official client only in optional DLL directory");
+            foreach(bool useVirtual in new[]{true,false}){
+                var psi=Bridge.MirrorInfo(new Phone{Id="sample"},null,true,"test",useVirtual,1);
+                Assert(psi.FileName==Path.Combine(custom,"scrcpy.exe")&&psi.WorkingDirectory==custom&&
+                    psi.EnvironmentVariables["ADB"]==adb,"runtime with user libraries and verified ADB remain separate");
             }
             Bridge.UseLocalLibraries=false;
             Bridge.PrepareFiles();

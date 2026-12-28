@@ -228,20 +228,23 @@ Both editions share these three files under the same Windows account. The next t
 
 ## Build from source
 
-Use Windows x64 with .NET Framework 4.8, PowerShell 7, Windows tar and a 64-bit MinGW toolchain. Put `gcc.exe`, `windres.exe` and `objdump.exe` on PATH.
+Use Windows x64 with .NET Framework 4.8 and PowerShell 7.
 
 ```powershell
 pwsh -File .\build.ps1
 pwsh -File .\build.ps1 -Package
 ```
 
-The build creates a versioned executable in the repository root. Packaging requires Python 3.9+ on PATH as `python`. The installer, portable ZIP, library source ZIP and dependency cache go in `.build`. The version comes from `Wizard.cs`. If you have the archived v1.10.1 custom client in the cache, add `-UseArchivedClient` to reuse it after SHA-256 verification. Use `-RebuildMouse` after changing the native client.
+The build creates a versioned executable in the repository root. Packaging requires Python 3.9+ on PATH as `python`. The installer, portable ZIP, library source ZIP and dependency cache go in `.build`. The version comes from `Wizard.cs`. The build verifies the SHA-256 of the official scrcpy 5.1 Windows x64 archive and uses the original client and server.
+
+SuiShouMirror handles virtual touch, wheel gestures and relative motion locally and preserves saved DPI settings. Successful upgrades and portable launches remove known legacy clients by filename and SHA-256. Files in use are retried on the next launch.
 
 ```powershell
 pwsh -File .\check-languages.ps1
 pwsh -File .\build.ps1 -Test
 & .\.build\Check.exe
 & .\.build\Check.exe distribution
+& .\.build\Check.exe pointer
 & .\.build\Check.exe languages
 & .\.build\Check.exe files
 & .\.build\Check.exe layouts
@@ -257,7 +260,7 @@ pwsh -File .\build.ps1 -Test
 
 For the distribution tests, put the original `platform-tools_r37.0.4-win.zip` next to `Check.exe`. Alternatively, after accepting the Android SDK terms, run `& .\.build\Check.exe distribution live` to fetch the test archive and exercise real downloads.
 
-These checks use simulated devices. The native audio test delays synthetic silence by 320 ms to exercise the player’s dropout reports. Run `& .\.build\Check.exe native-window measure` to compare video delays. Actual lip sync still depends on your phone and playback device.
+These checks use simulated devices. The pointer test checks absolute and relative motion, wheel gestures, input timing, focus loss and cleanup of known legacy files. The native audio test delays synthetic silence by 320 ms to exercise the player’s dropout reports. Run `& .\.build\Check.exe native-window measure` to compare video delays. Actual lip sync still depends on your phone and playback device.
 
 The tests use no personal media. The language check validates [Chinese](languages/zh-CN.tsv) and [English](languages/en.tsv) keys and placeholders. The UI tests render both languages and exercise switching while a task is active. Keep test outputs private. See the [user guide](使用说明.md) and [release guide](发布说明.md) in Chinese.
 
@@ -271,4 +274,4 @@ Choose **Library sources** to download the version-matched code from CNB or GitH
 
 ![Library source downloads and optional DLL replacement](docs/screenshots/en/sources.png)
 
-The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) under [Apache 2.0](licenses/scrcpy-Apache-2.0.txt) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) under [MIT](licenses/QRCoder-MIT.txt). See the [native build script](build-mouse.ps1), [local touch implementation](local-touch.h), [compatibility input code](motion.h) and [third-party notices](packaging/许可与第三方声明.txt). The app uses original shortcut pictograms and settings diagrams. Third-party software and trademarks remain subject to their own terms.
+The project’s own source is available under the [MIT license](LICENSE). SuiShouMirror is an independent project. It uses [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) under [Apache 2.0](licenses/scrcpy-Apache-2.0.txt) and [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) under [MIT](licenses/QRCoder-MIT.txt). See the [virtual mouse](VirtualPointer.cs), [local input channel](InputTunnel.cs) and [third-party notices](packaging/许可与第三方声明.txt). The app uses original shortcut pictograms and settings diagrams. Third-party software and trademarks remain subject to their own terms.

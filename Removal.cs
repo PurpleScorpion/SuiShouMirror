@@ -158,18 +158,9 @@ internal sealed class Removal {
                 using(var data=item.Open())if(Installation.Digest(path)==Installation.Digest(data))File.Delete(path);
             }
         }
-        foreach(var path in Directory.EnumerateFiles(folder)){
-            if(!PlainFile(path))continue;
-            var name=Path.GetFileName(path);
-            if(Regex.IsMatch(name,@"^scrcpy-smooth-\d+\.exe$")){
-                if(new FileInfo(path).Length>2000000)continue;
-                using(var resource=Bridge.Resource("scrcpy-smooth.exe")){
-                    var digest=Installation.Digest(path);
-                    if(digest==Installation.Digest(resource)||digest=="2EC8A170E8D18C3193522CD5139F11D7B1251D4A104AE4A0046E92A9DFCA0B99")
-                        File.Delete(path);
-                }
-            }else if(name=="QRCoder-LICENSE.txt"||name=="scrcpy-smooth-NOTICE.txt")File.Delete(path);
-        }
+        LegacyClientCleanup.CleanFolder(folder);
+        var qrLicense=Path.Combine(folder,"QRCoder-LICENSE.txt");
+        if(PlainFile(qrLicense))File.Delete(qrLicense);
         EmptyFolder(folder);
     }
     void Updates(string folder,bool cache){

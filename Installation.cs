@@ -125,6 +125,8 @@ internal static class Installation {
             }
             throw;
         }
+        // Only after activation commits. A failed update must leave its old runtime usable.
+        LegacyClientCleanup.Run(PlatformTools.Folder);
     }
     internal static void Promote(string exe,Version version){
         Version old;

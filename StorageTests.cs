@@ -188,8 +188,12 @@ internal partial class Wizard {
                 return shell.CreateShortcut(Installation.Link(path)).TargetPath;
             };
             Assert(target(Installation.Desktop)==app&&target(Installation.Menu)==app,"desktop and menu shortcuts target installed exe");
+            string notice=Path.Combine(Bridge.Bin,"scrcpy-smooth-NOTICE.txt");
+            Directory.CreateDirectory(Bridge.Bin);
+            File.WriteAllText(notice,string.Format(LegacyNotice,"15"));
             foreach(int mode in new[]{0,1,2,3}){
                 using(var stream=content())Installation.Install(stream,install,version,(mode&1)!=0,(mode&2)!=0);
+                Assert(!File.Exists(notice),"manual setup removed legacy notice");
                 Assert(File.Exists(Installation.Link(Installation.Desktop))==((mode&1)!=0)&&File.Exists(Installation.Link(Installation.Menu))==((mode&2)!=0),"shortcut choices "+mode);
             }
             var files=OldPackage.Scan(new[]{dir}, "v99.0.0",new List<string>());
@@ -236,13 +240,16 @@ internal partial class Wizard {
                 cleanup.Close();wizard.win.Close();
                 Assert(File.Exists(prior),"closing cleanup without confirmation leaves old executable intact");
                 Installation.Activate(prior,info.Version,true,false);
+                File.WriteAllText(notice,string.Format(LegacyNotice,"16"));
                 var oldHash=Installation.Digest(prior);
                 bool created,blockedUpdate=false;
                 using(var stream=content())Assert(Installation.Stage(stream,install,version,out created)==app&&!created&&
                     Installation.Active==prior&&target(Installation.Desktop)==prior,"staging leaves recovery target intact");
                 try{Upgrade.Commit(app,version,prior,new string('0',64));}catch(InvalidDataException){blockedUpdate=true;}
                 Assert(blockedUpdate&&Installation.Active==prior&&File.Exists(prior),"changed prior record blocks upgrade");
+                Assert(File.Exists(notice),"failed upgrade preserves prior runtime");
                 Upgrade.Commit(app,version,prior,oldHash);
+                Assert(!File.Exists(notice),"confirmed update cleans legacy runtime");
                 Assert(Installation.Active==app&&target(Installation.Desktop)==app&&!File.Exists(Installation.Link(Installation.Menu))&&
                     !File.Exists(prior)&&Installation.Get("File:"+Path.GetFileName(prior))==""&&
                     Installation.Get("UninstallString")=="\""+app+"\" --uninstall","commit switches existing shortcuts, uninstall and only the prior registered file");

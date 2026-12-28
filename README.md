@@ -381,7 +381,7 @@
 
 [下载主分支源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/archive/refs/heads/main.zip)，解压后打开包含 `build.ps1` 的目录。如需编译特定版本，请在[发行页](https://github.com/PurpleScorpion/SuiShouMirror/releases)选择相应版本的 **Source code (zip)**。旧标签的源码包可能包含预编译文件，自行构建时请使用下方命令生成的程序。
 
-需要 Windows x64、.NET Framework 4.8、PowerShell 7、Windows tar 以及 x64 MinGW 工具链。开发环境使用 TDM-GCC-64。确认 `gcc.exe`、`windres.exe`、`objdump.exe` 在 PATH 中。
+需要 Windows x64、.NET Framework 4.8 和 PowerShell 7。
 
 在仓库根目录运行以下命令。
 
@@ -389,14 +389,14 @@
 pwsh -File .\build.ps1
 ```
 
-第一次构建会下载并校验依赖，编译定制的 scrcpy 客户端，生成根目录下带版本号的随手投屏 EXE。构建缓存位于 `.build`。修改 C 代码后使用 `pwsh -File .\build.ps1 -RebuildMouse`。加上 `-Package` 会在构建缓存目录生成便携 ZIP、安装版 EXE 和第三方源码 ZIP，打包时需在 PATH 中提供 Python 3.9+ 的 `python` 命令。版本号来自 Wizard.cs 的程序集版本。
+第一次构建会下载依赖，校验官方 scrcpy 5.1 Windows x64 包的 SHA-256，在仓库根目录生成带版本号的随手投屏 EXE。构建缓存位于 `.build`。加上 `-Package` 会在构建缓存目录生成便携 ZIP、安装版 EXE 和第三方源码 ZIP，打包时需在 PATH 中提供 Python 3.9+ 的 `python` 命令。版本号来自 Wizard.cs 的程序集版本。
 
 ```powershell
 pwsh -File .\build.ps1 -Test
 & .\.build\Check.exe
 ```
 
-本版复用了 v1.10.1 的定制投屏客户端。已有该版本的构建缓存时可加 `-UseArchivedClient`，脚本会先校验客户端的 SHA-256，校验失败将停止构建。
+投屏使用官方原版客户端和服务端。随手投屏在本机处理虚拟鼠标和滚轮手势，保留原来的 DPI 设置。安装升级成功或首次启动新版时，会按文件名和 SHA-256 清理已知的旧版定制客户端。文件被占用时会在下次启动重试。
 
 每次构建都会运行 `check-languages.ps1`，检查[中文](languages/zh-CN.tsv)与[英文](languages/en.tsv)资源、格式占位符及界面中遗留的固定文案。运行 `& .\.build\Check.exe languages` 可用模拟设备检查时区选择、语言切换、界面漏译和布局。
 
@@ -410,7 +410,7 @@ pwsh -File .\build.ps1 -Test
 
 运行 `& .\.build\Check.exe sound` 验证声音模式、配置保存和卡顿统计。`& .\.build\Check.exe native-sound` 用本地模拟设备发送静音数据，模拟 320 ms 断流并读取客户端的缓冲报告。`& .\.build\Check.exe native-window measure` 对比不同画面延迟下的窗口响应时间。这些测试无需连接手机，无法衡量真机的口型同步误差。
 
-默认测试使用模拟设备数据，无需连接手机。运行 `& .\.build\Check.exe layouts` 验证布局管理、多指协议、键位提示与隐藏时的触点释放。运行 `& .\.build\Check.exe multi` 可以用独立测试进程验证卡片、窗口排列、手机息屏与亮屏、老板键和单独关闭，测试使用模拟的 ADB 和投屏客户端。原生输入测试在编译定制客户端时运行。已配对且只连接一台测试手机时，可使用 `& .\.build\Check.exe live` 验证实际投屏和触屏设备识别。该测试会短暂打开投屏窗口，并验证快捷应用检测。请勿上传整个测试输出目录。
+默认测试使用模拟设备数据，无需连接手机。运行 `& .\.build\Check.exe layouts` 验证布局管理、多指协议、键位提示与隐藏时的触点释放。运行 `& .\.build\Check.exe multi` 可以用独立测试进程验证卡片、窗口排列、手机息屏与亮屏、老板键和单独关闭，测试使用模拟的 ADB 和投屏客户端。运行 `& .\.build\Check.exe pointer` 验证坐标、拖动、滚轮、相对位移和旧文件清理。已配对且只连接一台测试手机时，可使用 `& .\.build\Check.exe live` 验证实际投屏和触屏设备识别。该测试会短暂打开投屏窗口，并验证快捷应用检测。请勿上传整个测试输出目录。
 
 运行 `& .\.build\Check.exe updates`，可离线验证版本号、双语更新说明、来源选择和文件校验。联网测试只访问 GitHub 和 CNB。使用 `Check.exe cnb-live` 或 `Check.exe source-live` 分别验证 CNB 和 GitHub 的安装版及便携版。`Check.exe dual-live` 模拟 CNB 连接失败后从 GitHub 下载。这些测试均不执行下载的程序。
 
@@ -427,5 +427,5 @@ pwsh -File .\build.ps1 -Test
 ![从开源许可页获取库源码并查看替换方法](docs/screenshots/sources.png)
 
 - 本项目自写代码采用 [MIT 许可证](LICENSE)。项目为独立开发，与各手机厂商、番茄小说及 scrcpy 官方无隶属关系。
-- [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) 采用 [Apache 2.0](licenses/scrcpy-Apache-2.0.txt)，提供投屏和控制功能。定制客户端的修改见 [构建脚本](build-mouse.ps1)、[本地触屏](local-touch.h) 和 [兼容模式输入](motion.h)。
+- [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) 采用 [Apache 2.0](licenses/scrcpy-Apache-2.0.txt)，提供投屏和控制功能。[虚拟鼠标](VirtualPointer.cs)和[本机输入通道](InputTunnel.cs)由随手投屏实现。
 - [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) 采用 [MIT 许可](licenses/QRCoder-MIT.txt)，用于生成配对二维码。应用入口图示和设置示意图由项目绘制，第三方组件及商标的权利由各自权利人保留，详见 [许可与第三方声明](./packaging/许可与第三方声明.txt)。

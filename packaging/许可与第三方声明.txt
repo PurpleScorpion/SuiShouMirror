@@ -9,12 +9,12 @@ FFmpeg and libusb are used under the GNU Lesser General Public License
 version 2.1 or later. See the sections below for copyright, license texts,
 source code access and replacement instructions.
 
-Download SuiShouMirror-v1.21.11-third-party-sources.zip from the same
-v1.21.11 release as your installer or portable ZIP. This contains complete
+Download SuiShouMirror-v1.22.0-third-party-sources.zip from the same
+v1.22.0 release as your installer or portable ZIP. This contains complete
 upstream FFmpeg and libusb source archives, dav1d, zlib and library
 build scripts. No local changes were made to these libraries.
-https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.11
-https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/tag/v1.21.11
+https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.22.0
+https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/tag/v1.22.0
 
 To run compatible modified DLLs, exit via the system tray and launch the
 main EXE with --use-local-libraries. Exit once more and replace any of
@@ -24,12 +24,10 @@ Launch with that flag again to use the replacements. Default launches
 use the original verified files in a separate directory. Modification for your own
 use and reverse engineering to debug such changes are permitted.
 
-The Windows client and server come from scrcpy 5.1.
-https://github.com/Genymobile/scrcpy/tree/v5.1
-The Windows client built for the virtual mouse modifies controller.c,
-mouse_uhid.c and scrcpy.c for local touch, drag release, wheel gestures and
-pointer pacing. See build-mouse.ps1, local-touch.h and motion.h in the
-application source. The stock client is also supplied. The runtime package
+The Windows client and server are the unmodified upstream scrcpy 5.1
+binaries from https://github.com/Genymobile/scrcpy/releases/tag/v5.1.
+SuiShouMirror implements its own virtual touch, wheel gestures and pointer
+pacing in VirtualPointer.cs and InputTunnel.cs. The runtime package
 omits the launcher scripts and all three Google Platform Tools binaries.
 The app checks and reuses previously obtained ADB files or lets the user
 download or import them separately.

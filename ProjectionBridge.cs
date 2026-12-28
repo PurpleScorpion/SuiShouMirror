@@ -16,14 +16,13 @@ internal static partial class Bridge {
     internal static string ForPhone(Phone p,string query){
         return Run(SelectPhone(p)+"shell "+query,null,3500);
     }
-    static ProcessStartInfo ClientInfo(Phone p,string arguments,bool smooth=false){
+    static ProcessStartInfo ClientInfo(Phone p,string arguments){
         SelectPhone(p);
-        var info=new ProcessStartInfo(smooth?SmoothExe:Path.Combine(ClientBin,"scrcpy.exe"),"--serial="+p.Id+" "+arguments){
+        var info=new ProcessStartInfo(Path.Combine(ClientBin,"scrcpy.exe"),"--serial="+p.Id+" "+arguments){
             WorkingDirectory=ClientBin,CreateNoWindow=true,UseShellExecute=false
         };
         info.EnvironmentVariables["ADB"]=Adb;
         info.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Path.Combine(ClientBin,"scrcpy-server");
-        info.EnvironmentVariables.Remove("SSM_LOCAL_TOUCH");
         if(!arguments.Contains("--no-window"))info.EnvironmentVariables["SDL_WINDOW_ACTIVATE_WHEN_SHOWN"]="0";
         return Server.Bind(info);
     }

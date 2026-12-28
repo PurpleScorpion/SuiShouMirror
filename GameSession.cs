@@ -22,13 +22,20 @@ static class StickTimer {
     [DllImport("kernel32.dll")]
     static extern uint WaitForSingleObject(SafeWaitHandle timer,uint timeout);
 
+    internal static SafeWaitHandle NewTimer(){
+        return CreateWaitableTimerEx(IntPtr.Zero,IntPtr.Zero,HighResolution,ModifyAndWait);
+    }
+    internal static bool Arm(SafeWaitHandle timer,long ticks){
+        long due=-Math.Max(1,ticks);
+        return !timer.IsInvalid&&SetWaitableTimer(timer,ref due,0,IntPtr.Zero,IntPtr.Zero,false);
+    }
     public static void After(Dispatcher ui,int milliseconds,Action step){
         var clock=System.Diagnostics.Stopwatch.StartNew();
         Task.Run(delegate{
-            using(var timer=CreateWaitableTimerEx(IntPtr.Zero,IntPtr.Zero,HighResolution,ModifyAndWait)){
+            using(var timer=NewTimer()){
                 long due=clock.Elapsed.Ticks-milliseconds*TimeSpan.TicksPerMillisecond;
                 if(due<0){
-                    if(!timer.IsInvalid&&SetWaitableTimer(timer,ref due,0,IntPtr.Zero,IntPtr.Zero,false))
+                    if(Arm(timer,-due))
                         WaitForSingleObject(timer,(uint)milliseconds+10);
                     else // Older Windows builds lack high-resolution waitable timers.
                         System.Threading.Thread.Sleep((int)Math.Ceiling(-due/(double)TimeSpan.TicksPerMillisecond));
@@ -93,6 +100,7 @@ internal partial class Wizard {
                 EndGame(session);
                 TrackMirror(session.Client);
                 try{
+                    session.ReleasePointer();
                     session.Game=new GameInput(this,session,h,layout,channel);
                     session.Game.Start();
                     if(session.Frame!=null)session.Frame.Sync();

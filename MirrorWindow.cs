@@ -285,6 +285,7 @@ internal partial class Wizard {
             if(RegisterHotKey(hwnd,id,mods|0x4000,vk))accelerators.Add(id);
         }
         void ReleaseKeys(){
+            session.ReleasePointer();
             foreach(var id in accelerators)UnregisterHotKey(hwnd,id);
             accelerators.Clear();
         }

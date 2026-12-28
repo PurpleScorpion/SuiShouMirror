@@ -79,23 +79,6 @@ internal static partial class Bridge {
         }
         using(var stream=Resource("qr-license"))
         using(var reader=new StreamReader(stream))File.WriteAllText(Path.Combine(ClientBin,"QRCoder-LICENSE.txt"),reader.ReadToEnd());
-        const string notice="scrcpy-smooth-15.exe is a modified scrcpy 5.1 Windows client (https://github.com/Genymobile/scrcpy). SuiShouMirror changes controller.c, scrcpy.c and mouse_uhid.c for local HID touchscreen input (local-touch.h) and legacy pointer pacing (motion.h). Built without USB OTG. Apache License 2.0, see LICENSE.txt.";
-        File.WriteAllText(Path.Combine(ClientBin,"scrcpy-smooth-NOTICE.txt"),notice);
-        InstallSmoothClient();
-    }
-    static string SmoothExe {get{return Path.Combine(ClientBin,"scrcpy-smooth-15.exe");}}
-    static void InstallSmoothClient(){
-        using(var resource=Resource("scrcpy-smooth.exe")){
-            var digest=Hash(resource);
-            if(Valid(SmoothExe,digest))return;
-            resource.Position=0;
-            string tmp=SmoothExe+"."+Guid.NewGuid().ToString("N")+".tmp";
-            try{
-                using(var f=File.Create(tmp))resource.CopyTo(f);
-                if(!Valid(tmp,digest))throw new IOException(L.T("Ui.Bridge.VirtualMouseComponentsAreIncomplete"));
-                if(File.Exists(SmoothExe))File.Replace(tmp,SmoothExe,null);else File.Move(tmp,SmoothExe);
-            }finally{if(File.Exists(tmp))File.Delete(tmp);}
-        }
     }
     public static string Run(string args,string secret=null,int timeout=6000) {
         var psi=new ProcessStartInfo(Adb,args){WorkingDirectory=Bin,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardError=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
@@ -220,12 +203,13 @@ internal static partial class Bridge {
         }
     }
     public static ProcessStartInfo MirrorInfo(Phone p,AppLink app,bool control,string title,bool useVirtual,double scale,bool local=false,int videoDelay=0){
+        // For local cursor, request SDL's absolute events. InputTunnel translates
+        // those events to UHID before they reach Android, never SDK touch.
+        string input=!control?"--no-control":useVirtual&&!local?"--mouse=uhid --keyboard=uhid":"--mouse=sdk --no-mouse-hover --keyboard=sdk";
         string opts=WindowOptions+SoundProfile.VideoArgument(videoDelay)+"--no-audio --no-clipboard-autosync --max-size=1440 --max-fps=60 --video-bit-rate=6M "+
-        (!control?"--no-control":useVirtual?(local?"--mouse=uhid --keyboard=sdk":"--mouse=uhid --keyboard=uhid"):"--mouse=sdk --no-mouse-hover --keyboard=sdk")+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
-        var psi=ClientInfo(p,opts,control&&useVirtual);
-        if(control && useVirtual && local){
-            psi.EnvironmentVariables["SSM_LOCAL_TOUCH"]="0";
-        }else if(control && useVirtual){
+            input+" --window-title=\""+title.Replace("\"","").Replace("\\","")+"\""+(app!=null&&control?" --start-app="+app.Package:"");
+        var psi=ClientInfo(p,opts);
+        if(control&&useVirtual&&!local){
             if(!(scale>=0.1 && scale<=2))throw new ArgumentOutOfRangeException("scale");
             psi.EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]=scale.ToString("0.######",System.Globalization.CultureInfo.InvariantCulture);
             psi.EnvironmentVariables["SDL_MOUSE_RELATIVE_SYSTEM_SCALE"]="0";
@@ -233,25 +217,38 @@ internal static partial class Bridge {
         }
         return psi;
     }
-    public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false,int videoDelay=0){
+    public static Process Mirror(Phone p,AppLink app,bool control,string title,bool useVirtual=false,double scale=1,Action<Process> onStart=null,bool local=false,int videoDelay=0,Action<InputTunnel> onInput=null){
         var start=MirrorInfo(p,app,control,title,useVirtual,scale,local,videoDelay);
+        int orientation=0;
         if(control&&useVirtual&&local){
             try{
                 string view=Run("-s "+p.Id+" shell dumpsys input | grep 'Viewport INTERNAL' | head -1",null,1800);
                 var rotation=Regex.Match(view,@"orientation=([0-3])\b");
-                if(rotation.Success)start.EnvironmentVariables["SSM_LOCAL_TOUCH"]=rotation.Groups[1].Value;
+                if(rotation.Success)orientation=rotation.Groups[1].Value[0]-'0';
             }catch(TimeoutException){}
         }
         // The server reports successful display changes on stdout, including Alt+O shortcuts.
         start.RedirectStandardOutput=control;
-        var proc=Process.Start(start);
-        if(onStart!=null)onStart(proc);for(int i=0;i<65;i++){
-            if(proc.WaitForExit(200))break;
-            proc.Refresh();
-            if(proc.MainWindowHandle!=IntPtr.Zero)return proc;
+        var tunnel=control&&useVirtual?new InputTunnel(start,local,orientation):null;
+        Process proc=null;
+        try{
+            proc=Process.Start(start);
+            if(tunnel!=null){
+                tunnel.Attach(proc);
+                if(onInput!=null)onInput(tunnel);
+            }
+            if(onStart!=null)onStart(proc);
+            for(int i=0;i<65;i++){
+                if(proc.WaitForExit(200))break;
+                proc.Refresh();
+                if(proc.MainWindowHandle!=IntPtr.Zero)return proc;
+            }
+            if(!proc.HasExited)return proc;
+            throw new IOException(L.T("Ui.Bridge.MirroringDidntStartUnlockThePhone"));
+        }catch{
+            if(tunnel!=null)tunnel.Dispose();
+            if(proc!=null){StopClient(proc);proc.Dispose();}
+            throw;
         }
-        if(!proc.HasExited)return proc;
-        proc.Dispose();
-        throw new IOException(L.T("Ui.Bridge.MirroringDidntStartUnlockThePhone"));
     }
 }

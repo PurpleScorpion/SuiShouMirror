@@ -71,7 +71,7 @@ internal partial class Wizard {
             string mine=mirror.EnvironmentVariables["ADB_SERVER_SOCKET"];
             Assert(mine!=foreign&&mine.StartsWith("tcp:127.0.0.1:")&&!mine.EndsWith(":5037"),"private ADB listener distinct from peer");
             Assert(mirror.EnvironmentVariables["ANDROID_ADB_SERVER_PORT"]==null&&
-                Bridge.MirrorInfo(phone,null,false,"Test",false,1).EnvironmentVariables["ADB_SERVER_SOCKET"]==mine,"both scrcpy clients use own server");
+                Bridge.MirrorInfo(phone,null,false,"Test",false,1).EnvironmentVariables["ADB_SERVER_SOCKET"]==mine,"control and view-only modes use own server");
             Assert(Bridge.Run("server-status").Contains("executable_absolute_path")&&
                 !Bridge.Run("mdns services").StartsWith("ERROR"),"real ADB client and wireless discovery");
             int peerId=other.ServerId;
@@ -306,7 +306,7 @@ internal partial class Wizard {
         string sandbox=Path.Combine(dir,"devices-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(sandbox);
         Bridge.Bin=sandbox;memoryPath=Path.Combine(sandbox,"last-phone.txt");
-        foreach(string exe in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe"})
+        foreach(string exe in new[]{"adb.exe","scrcpy.exe"})
             File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(sandbox,exe));
         var w=new Wizard();w.Lock(false);
         var phones=w.snapshot.Phones;
@@ -329,7 +329,7 @@ internal partial class Wizard {
             Assert(!screen.IsEnabled&&screen.IsChecked==false,"screen switch disabled before projection");
             var pin=w.Find<Button>("PinButton");
             Assert(w.win.FindName("WheelButton")==null,"no separate wheel mode");
-            Assert(Bridge.MirrorInfo(phones[1],AppLink.All.First(link=>link.Key=="Fruit"),true,"test",true,1,true).FileName.EndsWith("scrcpy-smooth-15.exe"),"Hongguo uses previous virtual input client");
+            Assert(Bridge.MirrorInfo(phones[1],AppLink.All.First(link=>link.Key=="Fruit"),true,"test",true,1,true).FileName==Path.Combine(Bridge.ClientBin,"scrcpy.exe"),"quick launch uses official client");
             pin.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             OpenTest(w,"Fruit");w.Draw("fruit-launched");
             var fruitWindow=FrameHandle(w.SessionFor(phones[1]));
@@ -449,7 +449,7 @@ internal partial class Wizard {
         }finally{
             w.CloseAllProjections();w.watch.Stop();
             foreach(var child in w.sessions.Values)child.Client.WaitForExit(1800);
-            foreach(string name in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe","last-phone.txt"})
+            foreach(string name in new[]{"adb.exe","scrcpy.exe","last-phone.txt"})
                 try{File.Delete(Path.Combine(sandbox,name));}catch(IOException){}
             if(Directory.GetFiles(sandbox).Length==0)Directory.Delete(sandbox);
         }
@@ -501,6 +501,7 @@ internal partial class Wizard {
                 timeout.Tick+=delegate{dummy.Close();};timeout.Start();
                 return app.Run(dummy);
             }
+            if(args.Contains("pointer"))return PointerTests();
             if(args.Contains("sound"))return SoundTests();
             if(args.Contains("native-sound"))return NativeSoundTests();
             if(args.Contains("projection"))return ProjectionTests();
@@ -649,7 +650,7 @@ internal partial class Wizard {
             revisit.MouseSettings();revisit.Draw("advancedDpi");revisit.Press("虚拟鼠标 · 推荐");revisit.Press("保存设置");
             Assert(new Wizard().useVirtual && new Wizard().localCursor, "local mode persisted");
             var localInfo=Bridge.MirrorInfo(revisit.selected,null,true,"test",true,0.5,true);
-            Assert(localInfo.EnvironmentVariables["SSM_LOCAL_TOUCH"]=="0"&&localInfo.EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]==null,"local pointer native speed");
+            Assert(localInfo.Arguments.Contains("--mouse=sdk --no-mouse-hover")&&Path.GetFileName(localInfo.FileName)=="scrcpy.exe"&&localInfo.EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]==null,"local pointer native speed");
             revisit.localCursor=false;revisit.ChooseMode(true);Assert(!new Wizard().localCursor,"compat mode persisted");
             File.WriteAllLines(MouseFile,new[]{"virtual","1600","400"});
             var migrated=new Wizard();Assert(migrated.localCursor&&migrated.useVirtual&&migrated.Scale==0.25,"upgrade preserves DPI");

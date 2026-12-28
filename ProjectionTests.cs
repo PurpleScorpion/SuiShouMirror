@@ -330,7 +330,7 @@ internal partial class Wizard {
         string folder=Path.Combine(dir,"projection-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         Bridge.Bin=folder;memoryPath=Path.Combine(folder,"last-phone.txt");
-        foreach(string file in new[]{"adb.exe","scrcpy.exe","scrcpy-smooth-15.exe"})File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(folder,file));
+        foreach(string file in new[]{"adb.exe","scrcpy.exe"})File.Copy(typeof(Wizard).Assembly.Location,Path.Combine(folder,file));
         Action<string,string> write=(file,content)=>SetToolFixture(Path.Combine(folder,file),content);
         write("tool-fixture","");write("keys","");
         string first=SampleDisplay(0,"com.dragon.read",42);
@@ -557,19 +557,33 @@ internal partial class Wizard {
             w.win.Close();
         }
     }
-    // Run the real, hash-checked 5.1 clients against a local ADB stand-in.
+    static System.Net.Sockets.TcpClient MockStream(System.Net.Sockets.TcpListener listener,int n,bool first){
+        if(listener==null)return new System.Net.Sockets.TcpClient("127.0.0.1",n);
+        if(!listener.Server.Poll(10000000,System.Net.Sockets.SelectMode.SelectRead))throw new IOException("forward timeout");
+        var socket=listener.AcceptTcpClient();
+        if(first)socket.GetStream().WriteByte(0);
+        else listener.Stop();
+        return socket;
+    }
+    // Run the real, hash-checked 5.1 client against a local ADB stand-in.
     // Protocol headers and optional synthetic frames. No user media or physical device.
     static int MockScrcpyDevice(string[] args){
         string cmd=string.Join(" ",args);
         string port=Path.Combine(dir,"local-port");
         if(args.Contains("devices"))Console.WriteLine("List of devices attached\n192.0.2.16:40400 device product:test model:Fixture device:test transport_id:1\n");
         if(args.Contains("reverse")&&args.Last().StartsWith("tcp:"))File.WriteAllText(port,args.Last().Substring(4));
+        if(args.Contains("forward")&&!args.Contains("--remove"))File.WriteAllText(port,args.Single(a=>a.StartsWith("tcp:")).Substring(4));
         if(args.Contains("app_process")){
             File.WriteAllText(Path.Combine(dir,"options"),cmd);
             int n=int.Parse(File.ReadAllText(port));
             bool audioOnly=cmd.Contains("video=false");
-            using(var s=new System.Net.Sockets.TcpClient("127.0.0.1",n))
-            using(var c=audioOnly?null:new System.Net.Sockets.TcpClient("127.0.0.1",n)){
+            System.Net.Sockets.TcpListener listener=null;
+            if(cmd.Contains("tunnel_forward=true")){
+                listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,n);
+                listener.Start();
+            }
+            using(var s=MockStream(listener,n,true))
+            using(var c=audioOnly?null:MockStream(listener,n,false)){
                 var wire=s.GetStream();var meta=new byte[64];meta[0]=65;
                 wire.Write(meta,0,64);
                 if(audioOnly){
@@ -633,7 +647,7 @@ internal partial class Wizard {
                 }else if(info.Arguments.Contains("--new-display")){
                     Assert(flags.Contains("display_ime_policy=local")&&flags.Contains("vd_destroy_content=false")&&
                         flags.Contains("new_display=")&&!flags.Contains("start_app")&&gotDisplay,"standalone display ID on stdout while client is alive, plus return-on-close");
-                }else Assert(flags.Contains("audio=false")&&flags.Contains("clipboard_autosync=false"),"archived mouse client accepts SDK keyboard");
+                }else Assert(flags.Contains("audio=false")&&flags.Contains("clipboard_autosync=false"),"official client accepts SDK keyboard");
             }
         }
         return 0;

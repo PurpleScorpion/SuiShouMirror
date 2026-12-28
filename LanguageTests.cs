@@ -214,8 +214,9 @@ internal partial class Wizard {
         Assert(links.Count==14&&scroll.ScrollableHeight==0&&!reader.IsVisible,"notices index fits without scrolling "+L.Code+" overflow "+scroll.ScrollableHeight+" links "+links.Count);
         string original;
         using(var source=new StreamReader(Bridge.Resource("notices.txt")))original=source.ReadToEnd();
-        Assert(original.Contains("Copyright (c) 2026 PurpleScorpion")&&original.Contains("mouse_uhid.c")&&
-            original.Contains("AdbWinUsbApi.dll")&&original.Contains("The MIT License (MIT)"),"embedded notices contain original attribution and client changes");
+        Assert(original.Contains("Copyright (c) 2026 PurpleScorpion")&&original.Contains("unmodified upstream scrcpy 5.1")&&
+            original.Contains("VirtualPointer.cs")&&original.Contains("InputTunnel.cs")&&
+            original.Contains("AdbWinUsbApi.dll")&&original.Contains("The MIT License (MIT)"),"embedded notices contain original attribution and upstream client provenance");
         foreach(string id in new[]{"SuiShouMirror","scrcpy","QRCoder","SDL","dav1d","libusb","FFmpeg","Android SDK Platform Tools","Assets","All","MinGW","Kotlin","zlib","Sources"}){
             LocaleClick(links[id]);help.UpdateLayout();
             string expected=original;
@@ -255,14 +256,14 @@ internal partial class Wizard {
             }
             if(id=="All"){
                 Assert(text.Text==original&&original.Length>1000000,"all notices preserved including final newline");
-                find.Text="Windows client built";LocaleClick(next);
+                find.Text="unmodified upstream scrcpy";LocaleClick(next);
                 Assert(text.SelectedText==find.Text,"search covers attribution");
                 // A unique phrase near the end of the bundled ADB notice.
                 find.Text="Neither the name Facebook, nor Meta";LocaleClick(next);help.UpdateLayout();
                 var position=text.GetRectFromCharacterIndex(text.SelectionStart);
                 Assert(text.SelectedText==find.Text&&!position.IsEmpty&&position.Y>=-2&&position.Y<text.ActualHeight,
                     "wrapped search result scrolls into view near the end of the document");
-                find.Text="Windows client built";LocaleClick(next);help.UpdateLayout();
+                find.Text="unmodified upstream scrcpy";LocaleClick(next);help.UpdateLayout();
                 Assert(text.SelectedText==find.Text&&text.VerticalOffset<text.ExtentHeight/2,"search wraps to the beginning");
             }
             LocaleClick(back);help.UpdateLayout();

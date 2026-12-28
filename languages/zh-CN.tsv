@@ -954,7 +954,6 @@ Ui.Removal.RemovedTheInstalledAppAndShortcuts	已移除安装版和快捷方式�
 Ui.Removal.TheseLocationsStillContainOtherFiles	\n以下位置仍有其他文件或备份，已保留。\n
 Ui.Bridge.ComponentVerificationFailedCopyTheApp	组件校验失败，请重新复制软件。
 Ui.Bridge.ComponentsWereNotFullyExtracted	组件解压不完整。
-Ui.Bridge.VirtualMouseComponentsAreIncomplete	虚拟鼠标组件不完整。
 Ui.Bridge.ConnectionTimedOutCheckThatBoth	连接超时。请确认两台设备在同一局域网，重新核对手机上的端口。
 Ui.Bridge.DebuggingServiceUnresponsiveTryAgainLater	调试服务未响应，请稍后重试。
 Ui.Bridge.CouldntStartADBCheckWhetherAnother	无法启动 ADB。请确认其他手机助手没有占用本机调试服务。

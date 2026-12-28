@@ -21,6 +21,8 @@ internal partial class Wizard {
         public bool Independent {get{return Detached!=null;}}
         public string Key {get{return Independent?PhoneId+"#"+Detached.Package:PhoneId;}}
         public Process Client;
+        public InputTunnel Input;
+        public void ReleasePointer(){if(Input!=null)Input.Release();}
         public string Address,PhoneId,Label,Extra;
         public bool RefreshTitle;
         public bool WaitingForWindow=true;
@@ -65,8 +67,8 @@ internal partial class Wizard {
         SendTitle(handle,0x000C,IntPtr.Zero,title+" · "+model+s.Extra,0x0003,100,out result);
         s.RefreshTitle=false;
     }
-    void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback,PhoneTask separate=null,int display=0,int videoDelay=0){
-        var s=new Projection{Device=p,Detached=separate,DisplayId=display,VideoDelay=videoDelay,Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
+    void RegisterMirror(Phone p,Process client,AppLink app,bool control,bool fallback,PhoneTask separate=null,int display=0,int videoDelay=0,InputTunnel input=null){
+        var s=new Projection{Input=input,Device=p,Detached=separate,DisplayId=display,VideoDelay=videoDelay,Client=client,Address=Bridge.Address(p,snapshot),PhoneId=p.Id,App=app,Control=control,Fallback=fallback,
             Label=DeviceLabel(p),Extra=ProjectionSuffix(p),Virtual=useVirtual,Local=localCursor,Scale=Scale};
         sessions.Add(s.Key,s);
         if(control&&!s.Independent)ListenForScreenPower(s);
@@ -161,6 +163,7 @@ internal partial class Wizard {
         foreach(var pair in ended){
             EndGame(pair.Value);
             ReleaseFrame(pair.Value);
+            if(pair.Value.Input!=null)pair.Value.Input.Dispose();
             sessions.Remove(pair.Key);
             var proc=pair.Value.Client;
             foreach(var h in hidden.Where(kv=>kv.Value==proc.Id).Select(kv=>kv.Key).ToArray())hidden.Remove(h);

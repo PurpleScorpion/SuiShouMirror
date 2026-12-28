@@ -155,32 +155,48 @@ internal partial class Wizard {
         Func<string,string> file=name=>System.IO.Path.Combine(folder,name);
         System.IO.File.Copy(typeof(Wizard).Assembly.Location,file("adb.exe"));
         System.IO.File.WriteAllText(file("native-fixture"),"render");
-        foreach(int delay in measure?new[]{0,55,135,300,480,980,1480,1980,2980,5000}:new[]{55,135}){
+        foreach(int delay in measure?new[]{0,55,135,300,480,980,1480,1980,2980,5000}:new[]{55,135,0}){
             bool isolated=delay==135||delay==980||delay==2980;
+            bool relative=!measure&&delay==0;
             System.IO.File.WriteAllBytes(file("wire"),new byte[0]);
             if(System.IO.File.Exists(file("landscape")))System.IO.File.Delete(file("landscape"));
-            var info=isolated?Bridge.IndependentInfo(phone,"Reading",delay):Bridge.MirrorInfo(phone,null,true,"Screen",true,.5,true,delay);
+            var info=isolated?Bridge.IndependentInfo(phone,"Reading",delay):Bridge.MirrorInfo(phone,null,true,"Screen",true,.5,!relative,delay);
             Assert(delay==0?!info.Arguments.Contains("--video-buffer="):info.Arguments.Contains("--video-buffer="+delay+" "),"native video delay "+delay);
             Assert(info.EnvironmentVariables["ADB"]==file("adb.exe"),"render test uses private stand-in");
             Assert(info.Arguments.Contains("--window-borderless")&&info.Arguments.Contains("--shortcut-mod=lalt "),"SDL starts with host-managed chrome and shortcut modifier");
             info.EnvironmentVariables["ADB_SERVER_SOCKET"]="tcp:127.0.0.1:1";
             info.EnvironmentVariables["SDL_WINDOW_ACTIVATE_WHEN_SHOWN"]="0";
             info.RedirectStandardError=info.RedirectStandardOutput=true;
+            var tunnel=isolated?null:new InputTunnel(info,!relative,0);
+            Assert(System.IO.Path.GetFileName(info.FileName)=="scrcpy.exe"&&info.Arguments.Contains("--tunnel-port=")!=isolated,
+                "stock client, dedicated input only on main display");
             var process=new System.Diagnostics.Process{StartInfo=info};
             process.ErrorDataReceived+=delegate(object sender,System.Diagnostics.DataReceivedEventArgs e){if(e.Data!=null)Console.WriteLine(e.Data);};
-            process.Start();process.BeginErrorReadLine();
+            process.Start();if(tunnel!=null)tunnel.Attach(process);process.BeginErrorReadLine();
             try{
                 if(isolated)process.BeginOutputReadLine();
                 AwaitTool(()=>{process.Refresh();return process.HasExited||process.MainWindowHandle!=IntPtr.Zero;},"ready to host SDL",8000);
                 Assert(!process.HasExited,"render fixture decodes on shipped binary");
                 var task=isolated?new PhoneTask("com.dragon.read",42,0):null;
-                w.RegisterMirror(phone,process,null,true,false,task,isolated?17:0,delay);
+                w.RegisterMirror(phone,process,null,true,false,task,isolated?17:0,delay,tunnel);
                 w.activityTick.Stop();w.watch.Stop();
                 var session=w.sessions.Values.Single();
                 var host=session.Frame;
                 Spin(250);
                 Assert(host!=null&&host.Connected,"embedded native renderer "+isolated);
-                if(measure)Spin(500);else host.CheckNative(file("wire"));
+                if(measure)Spin(500);
+                else if(relative){
+                    var frames=System.IO.File.ReadAllBytes(file("wire"));
+                    var devices=new System.Collections.Generic.List<int>();
+                    for(int p=0;p<frames.Length;){
+                        int n=ScrcpyControl.Length(frames,p,frames.Length-p);
+                        if(n==0)throw new Exception("incomplete HID setup");
+                        if(frames[p]==12)devices.Add(ScrcpyControl.U16(frames,p+1));
+                        p+=n;
+                    }
+                    Assert(devices.Contains(1)&&devices.Contains(2)&&info.EnvironmentVariables["SDL_MOUSE_RELATIVE_SPEED_SCALE"]=="0.5",
+                        "official relative mouse and keyboard registered with requested DPI scale");
+                }else host.CheckNative(file("wire"));
                 System.IO.File.WriteAllText(file("landscape"),"");
                 var wait=System.Diagnostics.Stopwatch.StartNew();
                 Bounds r;
@@ -201,6 +217,7 @@ internal partial class Wizard {
             }finally{
                 w.CloseAllProjections();
                 Bridge.StopClient(process);
+                if(tunnel!=null)tunnel.Dispose();
                 w.PruneSessions();
             }
         }
@@ -213,6 +230,7 @@ internal partial class Wizard {
             Bounds r;GetClientRect(video,out r);
             Assert(Math.Abs((double)r.Right/r.Bottom-.5625)<.015,"portrait SDL viewport");
             int start=log().Length;
+            if(!session.Independent)Assert(start>10&&log()[0]==12&&System.Text.Encoding.ASCII.GetString(log(),8,9)=="SSM Touch","digitizer delivered to test device");
             if(session.Independent){
                 app.SwitchScreen(session);Spin(100);
                 Assert(log().Length==start&&!app.ScreenShortcut(session,false)&&power==null,"independent native window has no power path");
@@ -236,6 +254,40 @@ internal partial class Wizard {
             if(session.Independent)Assert(sent.Length==64&&sent[13]==144&&sent[16]==1&&sent[17]==0,"SDK click is at the centre of the video");
             else Assert(Math.Abs(BitConverter.ToUInt16(sent,7)-16384)<190&&Math.Abs(BitConverter.ToUInt16(sent,9)-16384)<190,
                 "virtual touch stays at the centre of the video");
+            if(!session.Independent){
+                start=log().Length;
+                PostMessage(video,0x200,IntPtr.Zero,pos);
+                PostMessage(video,0x201,new IntPtr(1),pos);
+                for(int i=1;i<=40;i++){
+                    var drag=new IntPtr(r.Right/2|((r.Bottom/2-i*2)<<16));
+                    PostMessage(video,0x200,new IntPtr(1),drag);
+                    if(i%5==0)Spin(6);
+                }
+                var end=new IntPtr(r.Right/2|((r.Bottom/2-80)<<16));
+                PostMessage(video,0x202,IntPtr.Zero,end);
+                Spin(280);
+                var swipe=log().Skip(start).ToArray();
+                Assert(swipe.Length>=36&&swipe.Length%12==0&&swipe[5]==1&&swipe[swipe.Length-7]==0&&
+                    BitConverter.ToUInt16(swipe,9)>BitConverter.ToUInt16(swipe,swipe.Length-3),
+                    "stock SDL drag ends at last position and releases");
+                start=log().Length;
+                PostMessage(video,0x200,IntPtr.Zero,pos);
+                PostMessage(video,0x020A,new IntPtr(-120<<16),pos);
+                Spin(420);
+                var wheel=log().Skip(start).ToArray();
+                Assert(wheel.Length==144&&wheel[5]==1&&wheel[137]==0&&
+                    BitConverter.ToUInt16(wheel,9)-BitConverter.ToUInt16(wheel,129)==4400,
+                    "stock SDL wheel advances a complete swipe then releases");
+                start=log().Length;
+                PostMessage(video,0x200,IntPtr.Zero,pos);
+                PostMessage(video,0x201,new IntPtr(1),pos);
+                Spin(160);
+                session.ReleasePointer();Spin(180);
+                PostMessage(video,0x202,IntPtr.Zero,pos);
+                Spin(140);
+                var lost=log().Skip(start).ToArray();
+                Assert(lost.Length==24&&lost[5]==1&&lost[17]==0,"cancel releases once, ignoring later SDL mouse-up");
+            }
             ToggleImmersive();
         }
     }

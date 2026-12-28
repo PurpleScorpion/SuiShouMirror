@@ -954,7 +954,6 @@ Ui.Removal.RemovedTheInstalledAppAndShortcuts	Removed the installed app and shor
 Ui.Removal.TheseLocationsStillContainOtherFiles	\nThese locations still contain other files or backups and were kept.\n
 Ui.Bridge.ComponentVerificationFailedCopyTheApp	Component verification failed. Copy the app again.
 Ui.Bridge.ComponentsWereNotFullyExtracted	Components were not fully extracted.
-Ui.Bridge.VirtualMouseComponentsAreIncomplete	Virtual mouse components are incomplete.
 Ui.Bridge.ConnectionTimedOutCheckThatBoth	Connection timed out. Check that both devices are on the same network and verify the port on your phone.
 Ui.Bridge.DebuggingServiceUnresponsiveTryAgainLater	Debugging service unresponsive. Try again later.
 Ui.Bridge.CouldntStartADBCheckWhetherAnother	Couldn’t start ADB. Check whether another phone manager is using the local debugging service.
