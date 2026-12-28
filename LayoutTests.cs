@@ -12,6 +12,71 @@ using System.Windows.Interop;
 using System.Windows.Input;
 
 internal partial class Wizard {
+    static int TouchX(byte[] b){return b[12]*256+b[13];}
+    static int TouchY(byte[] b){return b[16]*256+b[17];}
+    static GameLayout FloatingLayout(){
+        return new GameLayout{Name="Floating",DynamicStick=true,Radius=.16,Keys={
+            new GameKey("WASD",.162,.733),new GameKey("J",.8,.7)}};
+    }
+    static void DynamicStickTests(){
+        var frames=new List<byte[]>();
+        var pending=new Queue<Action>();
+        var delays=new List<int>();
+        var layout=FloatingLayout();
+        var pad=new GamePad(layout,2400,1080,frames.Add,(ms,step)=>{delays.Add(ms);pending.Enqueue(step);});
+        Action tick=()=>pending.Dequeue()();
+        pad.Key("W",true);pad.Key("W",true);
+        Assert(frames.Count==1&&frames[0][1]==0&&TouchX(frames[0])==388&&TouchY(frames[0])==791&&pending.Count==1,
+            "dynamic stick begins at the configured center exactly once");
+        tick();tick();tick();tick();
+        Assert(delays.SequenceEqual(new[]{8,12,12,12})&&frames.Select(TouchY).SequenceEqual(new[]{791,790,789,788,618})&&
+            frames.Skip(1).All(b=>b[1]==2&&b[9]==0&&TouchX(b)==388)&&pending.Count==0,"anchor within three pixels before full throw at 44 ms");
+        pad.Key("D",true);pad.Key("W",false);
+        Assert(TouchX(frames[5])==510&&TouchY(frames[5])==669&&TouchX(frames[6])==561&&TouchY(frames[6])==791&&
+            pad.Count==1&&frames.Skip(5).All(b=>b[1]==2&&b[9]==0),"W to W+D to D keeps one normalized contact");
+        pad.Key("D",false);pad.Key("D",false);
+        Assert(frames.Count==8&&frames.Last()[1]==1&&pad.Count==0&&pending.Count==0,"last direction up lifts immediately");
+
+        frames.Clear();pad.Key("A",true);tick();tick();tick();tick();
+        Assert(frames.Select(TouchX).SequenceEqual(new[]{388,387,386,385,216}),"left startup uses the same small anchor moves");
+        pad.Key("W",true);pad.Key("A",false);
+        Assert(TouchX(frames[5])==266&&TouchY(frames[5])==669&&TouchX(frames[6])==388&&TouchY(frames[6])==618,
+            "A to A+W to W returns straight up without another startup");
+        for(int i=0;i<40;i++){
+            string side=i%2==0?"D":"A";
+            pad.Key("W",true);pad.Key(side,true);pad.Key(side,false);
+            Assert(TouchX(frames.Last())==388&&TouchY(frames.Last())==618,"releasing a side key restores the original W axis");
+        }
+        Assert(frames.Count==87&&frames.Skip(1).All(b=>b[1]==2&&b[9]==0)&&pending.Count==0,"continuous turns never lift, reschedule or move on key repeat");
+        pad.Key("W",false);
+
+        frames.Clear();pad.Key("A",true);pad.Key("A",false);
+        Assert(frames.Count==2&&frames.Last()[1]==1&&TouchX(frames.Last())==388,"release before the first move has no minimum hold");
+        pad.Key("D",true);tick();
+        Assert(frames.Count==3&&frames.Last()[1]==0&&pending.Count==1,"late step cannot move a recycled pointer id");
+        pad.Key("W",true);tick();
+        Assert(frames.Count==4&&TouchX(frames.Last())==389&&TouchY(frames.Last())==790,"early chord uses the latest direction without skipping the first step");
+        pad.Key("J",true);pad.Key("D",false);tick();
+        Assert(pad.Count==2&&frames[4][9]==1&&frames.Last()[9]==0&&TouchX(frames.Last())==388&&TouchY(frames.Last())==789,
+            "a held action button and a turn during startup stay independent");
+        pad.Key("W",false);int count=frames.Count;tick();
+        Assert(frames.Count==count&&frames.Last()[1]==1&&frames.Last()[9]==0&&pad.Count==1&&pending.Count==0,"release midway cancels remaining motion and preserves J");
+        pad.Key("J",false);
+        frames.Clear();pad.Key("W",true);tick();pad.Key("S",true);
+        Assert(TouchY(frames.Last())==791&&pad.Count==1,"opposite directions center without lifting");
+        pad.Key("W",false);tick();Assert(TouchY(frames.Last())==793,"the remaining key steers the next step");
+        pad.Release();pad.Release();count=frames.Count;tick();
+        Assert(frames.Count==count&&frames.Count(f=>f[1]==1)==1&&pending.Count==0&&pad.Count==0,"focus loss cancels startup and releases once");
+
+        frames.Clear();layout=FloatingLayout();layout.Portrait=true;
+        pad=new GamePad(layout,1080,2400,frames.Add,(ms,step)=>pending.Enqueue(step));
+        pad.Key("D",true);tick();tick();tick();tick();pad.Key("D",false);
+        Assert(frames.Take(5).Select(TouchX).SequenceEqual(new[]{174,175,176,177,347})&&TouchY(frames[4])==1759&&frames.Last()[1]==1,"portrait uses the short side for stick radius");
+        frames.Clear();layout.DynamicStick=false;
+        pad=new GamePad(layout,2400,1080,frames.Add);
+        pad.Key("W",true);pad.Key("W",false);
+        Assert(frames.Select(b=>(int)b[1]).SequenceEqual(new[]{0,2,1})&&TouchY(frames[1])==618,"standard joystick keeps immediate full movement");
+    }
     static int MockGameAdb(string[] args,string cmd){
         string root=AppDomain.CurrentDomain.BaseDirectory;
         var port=Path.Combine(root,"fake-port");
@@ -74,6 +139,16 @@ internal partial class Wizard {
             int touch=7*32;
             Assert(data[touch+1]==0&&data[touch+12]==2&&data[touch+13]==88,"Alt click uses actual pointer x, not mapped attack");
             Assert(Enumerable.Range(0,24).Count(i=>data[i*32+1]==1)==10,"touches released across Alt, focus loss, hide and F9");
+            var dynamicChannel=GameChannel.Connect(phone);
+            s.Game=new GameInput(wizard,s,h,FloatingLayout(),dynamicChannel);s.Game.Start();Spin(120);
+            s.Game.CheckDynamicStick();
+            Assert(s.Game==null&&!client.HasExited,"F9 cancels a pending stick step without closing the mirror");
+            for(int i=0;i<50&&new FileInfo(events).Length==0;i++)Spin(40);
+            wire=File.ReadAllBytes(events);
+            var packets=Enumerable.Range(0,wire.Length/32).Select(i=>wire.Skip(i*32).Take(32).ToArray()).ToArray();
+            Assert(wire.Length==16*32&&packets.Select(b=>(int)b[1]).SequenceEqual(new[]{0,2,2,2,2,2,2,0,1,1,0,1,0,1,0,1})&&
+                packets.Take(5).Select(TouchY).SequenceEqual(new[]{791,790,789,788,618})&&packets[7][9]==1&&packets[8][9]==0&&packets[9][9]==1,
+                "dispatcher sends staged WASD, turns and independent J without late motion after up, focus loss or stop");
             string marker=Path.Combine(folder,"portrait");File.WriteAllText(marker,"");
             SetWindowPos(frame,IntPtr.Zero,-10700,-10700,360,720,0x0014);Spin(120);
             var second=GameChannel.Connect(phone,true);
@@ -142,6 +217,7 @@ internal partial class Wizard {
     }
     static int LayoutTests(){
         Application.Current.ShutdownMode=ShutdownMode.OnExplicitShutdown;
+        DynamicStickTests();
         string folder=Path.Combine(dir,"profiles-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         string file=Path.Combine(folder,"games.json");
@@ -184,8 +260,27 @@ internal partial class Wizard {
         var upgraded=SavedGames();
         Assert(upgraded.Items.Count==2&&upgraded.Items[1].Name=="番茄小说"&&!File.Exists(GameFile),"legacy library picks up reading template without writing");
         upgraded.Save(GameFile);
-        Assert(File.ReadAllLines(legacy)[1]==old&&SavedGames().Items.Count==2,"saving v2 preserves legacy library");
+        Assert(File.ReadAllLines(legacy)[1]==old&&SavedGames().Items.Count==2,"saving the new library preserves v1");
         File.Delete(legacy);File.Delete(GameFile);
+        string prior=Path.Combine(folder,"game-layouts.v2");
+        File.WriteAllLines(prior,new[]{"1",json,book.Items[1].Export()});
+        var migrated=SavedGames();
+        Assert(!File.Exists(GameFile)&&migrated.Items.Count==2&&migrated.Current.Name=="DNF"&&
+            migrated.Items.All(x=>!x.DynamicStick),"v2 selection and layouts open without rewriting or adding a preset");
+        migrated.Current.DynamicStick=true;
+        string dynamicJson=migrated.Current.Export();
+        Assert(dynamicJson.Contains("\"Version\":3")&&GameLayout.Parse(dynamicJson).DynamicStick&&
+            GameLayout.Parse(dynamicJson).Export()==dynamicJson,"dynamic stick round trips in shared v3 layouts");
+        migrated.Save(GameFile);
+        Assert(SavedGames().Current.DynamicStick&&SavedGames().Items[0].Export()==json&&File.ReadAllLines(prior)[2]==book.Items[1].Export(),
+            "new library wins on restart and keeps the old file usable");
+        foreach(string bad in new[]{dynamicJson.Replace("true","1"),dynamicJson.Replace("WASD","F"),dynamicJson.Replace("\"Version\":3","\"Version\":2"),
+            dynamicJson.Insert(1,"\"Unknown\":1,"),dynamicJson.Replace("\"Version\":3","\"Version\":4")}){
+            bool invalid=false;
+            try{GameLayout.Parse(bad);}catch(InvalidDataException){invalid=true;}
+            Assert(invalid,"reject incompatible or malformed dynamic layout");
+        }
+        File.Delete(prior);File.Delete(GameFile);
         Assert(oldLayout.Keys.All(k=>k.Scale==1),"v1 layouts open with default size");
         Assert(GameLayout.Parse(json).Get("Q").Scale<book.Current.Get("MouseLeft").Scale,"attack and skill sizes persist independently");
         File.WriteAllText(Path.Combine(dir,"sample-layout.json"),json);
@@ -233,6 +328,12 @@ internal partial class Wizard {
         System.Windows.Documents.TextElement.SetFontSize(frame,editor.Dialog.FontSize);
         frame.Measure(new Size(1048,660));frame.Arrange(new Rect(0,0,1048,660));frame.UpdateLayout();Save(frame,"layouts");
         Action<string> click=id=>((Button)editor.Dialog.FindName(id)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var mode=(CheckBox)editor.Dialog.FindName("DynamicStick");
+        Assert(mode.IsChecked==false&&((StackPanel)editor.Dialog.FindName("StickOptions")).Visibility==Visibility.Visible,"WASD starts in standard mode");
+        mode.IsChecked=true;frame.UpdateLayout();Save(frame,"dynamic-stick");
+        Assert(library.Current.DynamicStick,"editor turns on dynamic stick");
+        mode.IsChecked=false;
+        Assert(library.Current.Export()==json,"turning off dynamic stick restores the original shared format");
         int count=library.Current.Keys.Count;
         click("Add");
         frame.UpdateLayout();Save(frame,"assign");
@@ -242,7 +343,8 @@ internal partial class Wizard {
         editor.Record(Key.Escape);
         Assert(!editor.Recording&&library.Current.Keys.Count==count,"cancel does not invent a key");
         click("Add");editor.Record(Key.G);
-        Assert(!editor.Recording&&library.Current.Get("G")!=null,"direct keyboard capture");
+        Assert(!editor.Recording&&library.Current.Get("G")!=null&&((StackPanel)editor.Dialog.FindName("StickOptions")).Visibility==Visibility.Collapsed,
+            "direct keyboard capture hides joystick controls");
         click("Change");editor.Record(Key.LeftShift);
         Assert(library.Current.Get("G")==null&&library.Current.Get("LeftShift")!=null,"replace recorded key without a dropdown");
         var scale=(Slider)editor.Dialog.FindName("SizeSlider");
@@ -260,14 +362,28 @@ internal partial class Wizard {
         var list=(ListBox)editor.Dialog.FindName("Profiles");
         list.SelectedIndex=1;
         Assert(((TextBox)editor.Dialog.FindName("ProfileName")).Text=="DNF","switch to DNF");
+        mode.IsChecked=true;
         ((Button)editor.Dialog.FindName("Clone")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(mode.IsChecked==true&&library.Current.DynamicStick,"clone copies dynamic stick");
+        click("Change");editor.Record(Key.F);
+        Assert(!library.Current.DynamicStick&&library.Items[1].DynamicStick,"rebinding the stick clears the flag on the clone only");
+        click("Change");
+        var special=(System.Windows.Controls.Primitives.UniformGrid)editor.Dialog.FindName("SpecialKeys");
+        special.Children.OfType<Button>().Single(b=>(string)b.Tag=="WASD").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(mode.IsChecked==false&&library.Current.Get("WASD")!=null,"a newly bound stick has no stale mode");
+        mode.IsChecked=true;
         ((TextBox)editor.Dialog.FindName("ProfileName")).Text="DNF 练习";
         ((Button)editor.Dialog.FindName("Save")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Assert(GameBook.Load(file).Current.Name=="DNF 练习","clone and rename in editor");
+        Assert(GameBook.Load(file).Current.Name=="DNF 练习"&&GameBook.Load(file).Current.DynamicStick,"clone, rename and persist stick mode in editor");
         string saved=File.ReadAllText(file);
+        click("Remove");
+        Assert(!library.Current.DynamicStick&&library.Current.Get("WASD")==null,"removing WASD clears its mode");
         list.SelectedIndex=0;scale.Value=65;
+        Assert(mode.IsChecked==false,"mode is local to the selected layout");
+        mode.IsChecked=true;
         click("Apply");
-        Assert(editor.Apply!=null&&editor.Apply.Name=="原神"&&editor.Apply.Get("WASD").Scale==.65&&File.ReadAllText(file)==saved,"enable current edits without writing saved profiles");
+        Assert(editor.Apply!=null&&editor.Apply.Name=="原神"&&editor.Apply.Get("WASD").Scale==.65&&editor.Apply.DynamicStick&&File.ReadAllText(file)==saved,
+            "enable current stick mode without writing saved profiles");
         Assert(editor.HasDraft,"temporary edits remain available in this run");
         pad.Look(.05,.02);pad.Key("MouseLeft",true);pad.Key("W",true);
         Assert(pad.Count==3,"look drag, movement and attack coexist");pad.Release();

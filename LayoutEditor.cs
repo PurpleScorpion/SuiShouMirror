@@ -23,6 +23,7 @@ sealed class LayoutEditor {
     readonly TextBox name;
     readonly ListBox list;
     readonly Slider radius,speed,size;
+    readonly CheckBox dynamicStick;
     readonly Grid recorder;
     bool replacing;
     public bool Recording {get{return recorder.Visibility==Visibility.Visible;}}
@@ -47,6 +48,8 @@ sealed class LayoutEditor {
         board=Get<Canvas>("Board");grid=board.Background;
         name=Get<TextBox>("ProfileName");list=Get<ListBox>("Profiles");recorder=Get<Grid>("Recorder");size=Get<Slider>("SizeSlider");
         radius=Get<Slider>("Radius");speed=Get<Slider>("Speed");
+        dynamicStick=Get<CheckBox>("DynamicStick");
+        dynamicStick.Checked+=StickChanged;dynamicStick.Unchecked+=StickChanged;
         Get<TextBlock>("Target").Text=target??L.T("Ui.LayoutEditor.OfflineEditorStartMirrorControlTo");
         B("Snapshot").IsEnabled=capture!=null;B("Apply").IsEnabled=target!=null;
         list.SelectionChanged+=delegate{
@@ -91,7 +94,11 @@ sealed class LayoutEditor {
         On("Import",Import);On("Export",Export);
         On("Add",()=>BeginRecord(false));On("Change",()=>BeginRecord(true));
         On("CancelKey",CancelRecord);
-        On("Remove",delegate{if(chosen!=null){Current.Keys.Remove(chosen);chosen=Current.Keys.FirstOrDefault();dirty=true;RefreshKey();Render();}});
+        On("Remove",delegate{
+            if(chosen==null)return;
+            if(chosen.Key=="WASD")Current.DynamicStick=false;
+            Current.Keys.Remove(chosen);chosen=Current.Keys.FirstOrDefault();dirty=true;RefreshKey();Render();
+        });
         On("Rotate",delegate{
             Current.Portrait=!Current.Portrait;dirty=true;Background(null);
             Info(L.T("Ui.LayoutEditor.CanvasRotatedKeyPositionsScaledTo"));
@@ -198,6 +205,10 @@ sealed class LayoutEditor {
         Get<TextBlock>("RadiusLabel").Text=radius.Value.ToString("0",L.Culture)+"%";
         Get<TextBlock>("SpeedLabel").Text=speed.Value.ToString("0",L.Culture)+"%";
     }
+    void StickChanged(object sender,RoutedEventArgs e){
+        if(updating||chosen==null||chosen.Key!="WASD")return;
+        Current.DynamicStick=dynamicStick.IsChecked==true;dirty=true;
+    }
     void BeginRecord(bool replace){
         if(!replace&&Current.Keys.Count>=40){Info(L.T("Ui.LayoutEditor.EachLayoutSupportsUpTo40"),true);return;}
         replacing=replace;
@@ -242,7 +253,10 @@ sealed class LayoutEditor {
             message.Text=GameLayout.Options.Contains(code)?L.T("Ui.LayoutEditor.KeyInUseTheWASDStick"):L.T("Ui.LayoutEditor.UnsupportedKeyChooseOneFromThe");
             return;
         }
-        if(replacing)chosen.Key=code;
+        if(replacing){
+            if(chosen.Key=="WASD"&&code!="WASD")Current.DynamicStick=false;
+            chosen.Key=code;
+        }
         else{
             // Prefer the nearest unoccupied spot to the center when adding several keys.
             var spots=from i in Enumerable.Range(-4,9) from j in Enumerable.Range(-2,5)
@@ -260,6 +274,7 @@ sealed class LayoutEditor {
         B("Change").Content=chosen==null?L.T("Ui.Layouts.Rebind"):L.T("Ui.LayoutEditor.Rebind2")+chosen.Label;
         B("Change").IsEnabled=B("Remove").IsEnabled=size.IsEnabled=chosen!=null;
         size.Value=chosen==null?100:chosen.Scale*100;ShowSize();
+        dynamicStick.IsChecked=Current.DynamicStick;
         Get<StackPanel>("StickOptions").Visibility=chosen!=null&&chosen.Key=="WASD"?Visibility.Visible:Visibility.Collapsed;
         Get<StackPanel>("LookOptions").Visibility=chosen!=null&&chosen.Key=="Look"?Visibility.Visible:Visibility.Collapsed;
         PositionHint();updating=false;

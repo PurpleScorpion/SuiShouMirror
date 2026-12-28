@@ -412,7 +412,7 @@ Ui.Help.WhereAreComponentsStored	Where are components stored?
 Ui.Help.TheAppRunsLocallyAndDoesnt	Components are in %LOCALAPPDATA%\SuiShouMirror. If ADB is missing, get it from Google or import it offline.
 Ui.Help.SelectCleanUpBelowToChoose	Select Clean up to move old versions to the Recycle Bin. To change languages, click the globe on the home screen or in setup. Your choice is saved.
 Ui.Help.BackUpLayoutsAndPreferences	Back up layouts and preferences
-Ui.Help.SelectConfigFolderBelowBackUp	Select Config folder below. Back up game-layouts.v2 and the settings text files. To share one layout, export it from Key mapping.
+Ui.Help.SelectConfigFolderBelowBackUp	Select Config folder below. Back up game-layouts.v3, older layouts and settings files. Export a single layout from Key mapping.
 Ui.Help.MoveYourSettings	Move your settings
 Ui.Help.SelectChangeLocationChooseAFolder	Select Change location, choose a folder, then select Save location. The original files are kept.
 Ui.Help.Updates	Updates
@@ -658,6 +658,8 @@ Ui.Layouts.Remove	Remove
 Ui.Layouts.KeySize	Key size
 Ui.Layouts.YouCanAlsoScrollOverA	You can also scroll over a key to resize it
 Ui.Layouts.StickRadius	Stick radius
+Ui.Layouts.DynamicStick	Dynamic stick
+Ui.Layouts.DynamicStickTip	For games where the stick appears under your finger. WASD drags from the center in stages and lifts when you release the last direction key.
 Ui.Layouts.CameraSpeed	Camera speed
 Ui.Layouts.StopMapping	Stop mapping
 Ui.Layouts.SaveLayout	Save layout

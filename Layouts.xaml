@@ -90,10 +90,11 @@
       </Viewbox>
      </Border>
      </Grid>
-     <Grid Grid.Row="2">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <Viewbox HorizontalAlignment="Left" VerticalAlignment="Center" StretchDirection="DownOnly" Margin="0,0,8,0">
-       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Grid Grid.Row="2" Name="KeyTools">
+      <Viewbox HorizontalAlignment="Left" VerticalAlignment="Center" StretchDirection="DownOnly">
+       <Grid MinWidth="{Binding ActualWidth, ElementName=KeyTools}">
+       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
        <Button Name="Change" Content="{DynamicResource Ui.Layouts.Rebind}" Padding="12,7" ToolTip="{DynamicResource Ui.Layouts.ClickAndPressAKeyOr}"/>
        <Button Name="Remove" Content="{DynamicResource Ui.Layouts.Remove}" Padding="11,7" Background="#F1F6F5" Margin="6,0,0,0"/>
        <Border Background="#DFEAE7" Width="1" Height="20" Margin="14,0"/>
@@ -101,8 +102,27 @@
        <Slider Name="SizeSlider" Minimum="45" Maximum="200" Width="100" TickFrequency="5" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="7,0" ToolTip="{DynamicResource Ui.Layouts.YouCanAlsoScrollOverA}"/>
        <TextBlock Name="SizeLabel" VerticalAlignment="Center" Foreground="#04796C" FontWeight="SemiBold" Width="45"/>
        </StackPanel>
-      </Viewbox>
       <StackPanel Grid.Column="1" Name="StickOptions" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+       <CheckBox Name="DynamicStick" Content="{DynamicResource Ui.Layouts.DynamicStick}" ToolTip="{DynamicResource Ui.Layouts.DynamicStickTip}"
+        FontSize="13" Foreground="#153733" Cursor="Hand" ToolTipService.InitialShowDelay="250" VerticalAlignment="Center" Margin="0,0,14,0">
+        <CheckBox.Template>
+         <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Background="Transparent" Height="32">
+           <Border Name="Track" Width="30" Height="18" CornerRadius="9" Background="#839C98" Margin="0,0,6,0">
+            <Ellipse Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="2,0"/>
+           </Border>
+           <ContentPresenter VerticalAlignment="Center"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="Track" Property="Background" Value="#08796B"/>
+            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+           </Trigger>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".8"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </CheckBox.Template>
+       </CheckBox>
        <TextBlock Text="{DynamicResource Ui.Layouts.StickRadius}" VerticalAlignment="Center" FontSize="13"/><Slider Name="Radius" Minimum="2" Maximum="30" Width="96" Margin="5,0" VerticalAlignment="Center" IsSnapToTickEnabled="True"/>
        <TextBlock Name="RadiusLabel" Width="39" VerticalAlignment="Center" Foreground="#04796C"/>
       </StackPanel>
@@ -110,6 +130,8 @@
        <TextBlock Text="{DynamicResource Ui.Layouts.CameraSpeed}" VerticalAlignment="Center" FontSize="13"/><Slider Name="Speed" Minimum="20" Maximum="300" Width="96" Margin="5,0" VerticalAlignment="Center" TickFrequency="5" IsSnapToTickEnabled="True"/>
        <TextBlock Name="SpeedLabel" Width="43" VerticalAlignment="Center" Foreground="#04796C"/>
       </StackPanel>
+       </Grid>
+      </Viewbox>
      </Grid>
      <TextBlock Grid.Row="3" Name="Hint" Foreground="#4C706B" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap"/>
     </Grid>

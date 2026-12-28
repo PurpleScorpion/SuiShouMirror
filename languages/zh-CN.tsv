@@ -412,7 +412,7 @@ Ui.Help.WhereAreComponentsStored	组件保存在什么地方？
 Ui.Help.TheAppRunsLocallyAndDoesnt	投屏组件位于 %LOCALAPPDATA%\SuiShouMirror。缺少 ADB 时可自行从 Google 获取或离线导入。
 Ui.Help.SelectCleanUpBelowToChoose	点「清理旧版」可将选中的旧程序和安装包移至回收站。点首页或向导的地球图标可切换语言，选择会自动保存。
 Ui.Help.BackUpLayoutsAndPreferences	备份键位和偏好
-Ui.Help.SelectConfigFolderBelowBackUp	点下方「配置文件夹」，备份 game-layouts.v2 和配置文本。分享单套键位可在「键鼠映射」中导出。
+Ui.Help.SelectConfigFolderBelowBackUp	点下方「配置文件夹」，备份 game-layouts.v3、旧版布局库和配置文本。分享单套键位可在「键鼠映射」中导出。
 Ui.Help.MoveYourSettings	迁移配置
 Ui.Help.SelectChangeLocationChooseAFolder	点「更改位置」，选好文件夹后点「保存位置」。原文件保留。
 Ui.Help.Updates	版本更新
@@ -658,6 +658,8 @@ Ui.Layouts.Remove	移除
 Ui.Layouts.KeySize	按键大小
 Ui.Layouts.YouCanAlsoScrollOverA	也可把鼠标移到按键上滚动滚轮
 Ui.Layouts.StickRadius	摇杆半径
+Ui.Layouts.DynamicStick	动态摇杆
+Ui.Layouts.DynamicStickTip	适合摇杆跟随落指位置的游戏。按下 WASD 后从中心分段拖动，松开全部方向键时抬手。
 Ui.Layouts.CameraSpeed	视角速度
 Ui.Layouts.StopMapping	停用映射
 Ui.Layouts.SaveLayout	保存布局

@@ -6,24 +6,24 @@ Mirror and control Android phones from Windows over your local network. Use your
 
 **Windows 10 or 11 x64** · **Android 11 or later with Wireless debugging** · .NET Framework 4.8 recommended
 
-**Latest release [v1.21.10](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.10)** · [Switch between English and Simplified Chinese](#choose-a-language)
+**Latest release [v1.21.11](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.11)** · [Switch between English and Simplified Chinese](#choose-a-language)
 
-**New in v1.21.10** · [Video and Music each offer six buffer levels](#audio-modes-and-lip-sync). The app remembers them separately. If you still hear gaps at 1 second, try 1.5 seconds.
+**New in v1.21.11** · [Key mapping](#map-keys-to-touch-controls) now supports **Dynamic stick** for games where the stick appears under your finger. Hold W, press A to move diagonally, then release A to go straight again.
 
-## Download v1.21.10
+## Download v1.21.11
 
 | Edition | Best for | GitHub | CNB |
 | --- | --- | --- | --- |
-| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64-setup.exe) |
-| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64.zip) |
-| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.10/SuiShouMirror-v1.21.10-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.10/SuiShouMirror-v1.21.10-third-party-sources.zip) |
+| Installer | Shortcuts and in-place upgrades | [Setup](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64-setup.exe) | [Setup](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64-setup.exe) |
+| Portable | Running without installation | [ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64.zip) | [ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64.zip) |
+| Library sources | FFmpeg, libusb, dependencies and build scripts | [Sources](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.11/SuiShouMirror-v1.21.11-third-party-sources.zip) | [Sources](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.11/SuiShouMirror-v1.21.11-third-party-sources.zip) |
 
 Choose a release asset ending in `-setup.exe` or `-win-x64.zip`. The repository’s **Download ZIP** and **Source code** links contain source files. [Check the published SHA-256 hashes](docs/installation.md#sha-256) before running a download.
 
 SuiShouMirror uses FFmpeg 9.1 and libusb 1.0.30 under LGPL 2.1 or later. The third download row provides their corresponding sources. See [build and replacement instructions](docs/third-party-sources.md). Only the installer or portable ZIP is needed to run the app.
 
 - **Installer** — Quit any running copy from the system tray. Choose a writable folder and the shortcuts you want, then click **Install**. Installation applies to your Windows account.
-- **Portable** — Extract the archive and run `随手投屏 v1.21.10.exe`. The executable keeps its Chinese filename in both languages.
+- **Portable** — Extract the archive and run `随手投屏 v1.21.11.exe`. The executable keeps its Chinese filename in both languages.
 
 <details>
 <summary>See the installation folder and language options</summary>
@@ -112,7 +112,7 @@ Connect your phone, choose **Audio → PC only**, pick a mode and click **Apply*
 
 **Watching a show?** Choose **Video** and pick 200 ms, 500 ms, 1 s, 1.5 s, 2 s or 3 s. The 1 s level pairs a 1000 ms audio buffer with 980 ms of video delay. If you still hear gaps, try 1.5 s. Video delay changes to 1480 ms. A longer video buffer uses more memory and makes controls feel slower.
 
-![Video mode in v1.21.10 with a 1 s buffer and 980 ms of video delay](docs/screenshots/en/audio.png)
+![Video mode in v1.21.11 with a 1 s buffer and 980 ms of video delay](docs/screenshots/en/audio.png)
 
 **Just listening?** Choose **Music** and pick 500 ms, 1 s, 1.5 s, 2 s, 3 s or 5 s. Only the sound is delayed. With a longer buffer, you will hear changes later when you pause or skip a track.
 
@@ -148,6 +148,7 @@ Open **Key mapping** during a mirror session. Choose Genshin Impact, DNF, Fanqie
 | Action | Control |
 | --- | --- |
 | Show or hide key labels | F8 |
+| Use a stick that appears under your finger | Select the **WASD** stick on the canvas and turn on **Dynamic stick** next to **Stick radius**. |
 | Enter camera control, then stop mapping | F9, then F9 again. A layout without camera control stops on the first press. |
 | Temporarily release the pointer in camera mode | Hold Alt. Release Alt to resume. |
 | Send Android Back | Esc |
@@ -156,6 +157,8 @@ Open **Key mapping** during a mirror session. Choose Genshin Impact, DNF, Fanqie
 ![Key mapping editor with the built-in Genshin Impact layout](docs/screenshots/en/layouts.png)
 
 Capture a screen for alignment. Drag a control onto its target, use the arrow keys for fine adjustments and scroll to resize it. Double-click to rebind a key. Touches use each control’s center. Duplicate a layout to keep variants. Export and import JSON to share one. A name conflict creates a copy. The background image stays on your PC.
+
+**Dynamic stick** is off by default and saved per layout. Place the center inside the game's movement area. Pressing a direction key starts a short drag from the center. Changing direction keeps the same touch active. Releasing the last direction key lifts it immediately. Very short taps may end before the game detects movement. When sharing with an older app, turn off Dynamic stick before exporting.
 
 On some Xiaomi phones, simulated touch requires **USB debugging (Security settings)** and a reboot. Check the guide in **Advanced** if Android rejects input. The default virtual mouse can work without that setting.
 
@@ -195,9 +198,9 @@ Select **Clear history** next to **Transfers** or above the transfer list. Confi
 
 **Release notes follow the app language.** After switching languages, click the version number on the home screen to read the same update in your new language. Older notes without language sections and notes without a translation appear in their original form. All three release pages include both languages.
 
-If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.11.
+If you’re upgrading from v1.20.0, you’ll still see both languages in that update window. Starting with v1.20.1, the app shows release notes in your selected language. The screenshot shows a simulated update to v1.21.12.
 
-![SuiShouMirror v1.21.10 showing English release notes and download sources](docs/screenshots/en/download.png)
+![SuiShouMirror v1.21.11 showing English release notes and download sources](docs/screenshots/en/download.png)
 
 **Update window won’t open in an older version?** Finish any file transfers, then quit SuiShouMirror from the system tray. Run the installer above in the same folder or extract the new portable ZIP and run the new executable. You can keep your transfer history.
 
@@ -262,7 +265,7 @@ The tests use no personal media. The language check validates [Chinese](language
 
 Go to **Help → Licenses** and select a component to read its license. Choose **View all notices** and press `Ctrl+F` to search the entire document. Press `Enter` or `F3` to find the next match. Both editions work offline. The headings and explanations follow the app language. License texts stay in their original language.
 
-![Open-source licenses and third-party notices in SuiShouMirror v1.21.10](docs/screenshots/en/licenses.png)
+![Open-source licenses and third-party notices in SuiShouMirror v1.21.11](docs/screenshots/en/licenses.png)
 
 Choose **Library sources** to download the version-matched code from CNB or GitHub. Launch with `--use-local-libraries` to [use compatible DLLs in a separate directory](docs/third-party-sources.md). Normal launches keep the verified stock libraries.
 

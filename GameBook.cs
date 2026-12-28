@@ -19,7 +19,7 @@ sealed class GameKey {
 sealed class GameLayout {
     public string Name {get;set;}
     public double Radius=.10,Speed=1;
-    public bool Portrait;
+    public bool Portrait,DynamicStick;
     public List<GameKey> Keys=new List<GameKey>();
     public string DisplayName {get{return Display(Name);}}
     public static string Display(string name){
@@ -48,8 +48,12 @@ sealed class GameLayout {
     }
     // A shared file contains data only. No .NET type resolution, paths or device identifiers.
     public string Export(){
-        return new JavaScriptSerializer().Serialize(new{Format="SuiShouMirror",Version=2,Name=Name,Radius=Radius,Speed=Speed,Portrait=Portrait,
-            Keys=Keys.Select(k=>new{k.Key,k.X,k.Y,k.Scale}).ToArray()});
+        var keys=Keys.Select(k=>new{k.Key,k.X,k.Y,k.Scale}).ToArray();
+        var writer=new JavaScriptSerializer();
+        // Keep ordinary layouts byte-compatible with v2, including the shipped presets.
+        if(!DynamicStick)return writer.Serialize(new{Format="SuiShouMirror",Version=2,Name,Radius,Speed,Portrait,Keys=keys});
+        Require(Get("WASD")!=null);
+        return writer.Serialize(new{Format="SuiShouMirror",Version=3,Name,Radius,Speed,Portrait,DynamicStick,Keys=keys});
     }
     static Dictionary<string,object> Fields(object obj,params string[] names){
         var d=obj as Dictionary<string,object>;
@@ -65,12 +69,14 @@ sealed class GameLayout {
             var s=new JavaScriptSerializer{MaxJsonLength=65536,RecursionLimit=8};
             var obj=s.DeserializeObject(json) as Dictionary<string,object>;
             Require(obj!=null&&obj.ContainsKey("Version"));
-            bool legacy=object.Equals(obj["Version"],1);
+            bool legacy=object.Equals(obj["Version"],1),v3=object.Equals(obj["Version"],3);
+            Require(legacy||v3||object.Equals(obj["Version"],2));
             var d=legacy?Fields(obj,"Format","Version","Name","Radius","Speed","Keys"):
+                v3?Fields(obj,"Format","Version","Name","Radius","Speed","Keys","Portrait","DynamicStick"):
                 Fields(obj,"Format","Version","Name","Radius","Speed","Keys","Portrait");
-            Require(legacy||d["Portrait"] is bool);
-            Require((d["Format"] as string)=="SuiShouMirror"&&(legacy||object.Equals(d["Version"],2)));
-            var layout=new GameLayout{Portrait=!legacy&&(bool)d["Portrait"],Name=ValidName(d["Name"] as string),Radius=Number(d["Radius"],.02,.3),Speed=Number(d["Speed"],.2,3)};
+            Require((d["Format"] as string)=="SuiShouMirror"&&(legacy||d["Portrait"] is bool)&&(!v3||d["DynamicStick"] is bool));
+            var layout=new GameLayout{Portrait=!legacy&&(bool)d["Portrait"],DynamicStick=v3&&(bool)d["DynamicStick"],
+                Name=ValidName(d["Name"] as string),Radius=Number(d["Radius"],.02,.3),Speed=Number(d["Speed"],.2,3)};
             var a=d["Keys"] as object[];Require(a!=null&&a.Length<=40);
             foreach(var item in a){
                 var fields=legacy?Fields(item,"Key","X","Y"):Fields(item,"Key","X","Y","Scale");
@@ -78,6 +84,7 @@ sealed class GameLayout {
                 Require(layout.Free(key));
                 layout.Keys.Add(new GameKey(key,Number(fields["X"],0,1),Number(fields["Y"],0,1)){Scale=legacy?1:Number(fields["Scale"],.45,2)});
             }
+            Require(!layout.DynamicStick||layout.Get("WASD")!=null);
             return layout;
         }catch(InvalidDataException){throw;}
         catch(Exception e){throw new InvalidDataException(L.T("Ui.GameBook.CouldntReadTheLayoutSelectA"),e);}

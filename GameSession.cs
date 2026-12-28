@@ -8,15 +8,48 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Microsoft.Win32.SafeHandles;
 using Forms=System.Windows.Forms;
+
+// DispatcherTimer can turn each short delay into a full Windows timer tick.
+// Wait off the input thread, without changing the system timer resolution.
+static class StickTimer {
+    const uint HighResolution=2,ModifyAndWait=0x00100002;
+    [DllImport("kernel32.dll",EntryPoint="CreateWaitableTimerExW")]
+    static extern SafeWaitHandle CreateWaitableTimerEx(IntPtr attributes,IntPtr name,uint flags,uint access);
+    [DllImport("kernel32.dll")]
+    static extern bool SetWaitableTimer(SafeWaitHandle timer,ref long due,int period,IntPtr callback,IntPtr state,bool resume);
+    [DllImport("kernel32.dll")]
+    static extern uint WaitForSingleObject(SafeWaitHandle timer,uint timeout);
+
+    public static void After(Dispatcher ui,int milliseconds,Action step){
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        Task.Run(delegate{
+            using(var timer=CreateWaitableTimerEx(IntPtr.Zero,IntPtr.Zero,HighResolution,ModifyAndWait)){
+                long due=clock.Elapsed.Ticks-milliseconds*TimeSpan.TicksPerMillisecond;
+                if(due<0){
+                    if(!timer.IsInvalid&&SetWaitableTimer(timer,ref due,0,IntPtr.Zero,IntPtr.Zero,false))
+                        WaitForSingleObject(timer,(uint)milliseconds+10);
+                    else // Older Windows builds lack high-resolution waitable timers.
+                        System.Threading.Thread.Sleep((int)Math.Ceiling(-due/(double)TimeSpan.TicksPerMillisecond));
+                }
+            }
+            // Process queued key releases first. Only the dispatcher may access GamePad or send input.
+            if(!ui.HasShutdownStarted)ui.BeginInvoke(DispatcherPriority.Background,step);
+        });
+    }
+}
 
 internal partial class Wizard {
     [DllImport("user32.dll")]static extern bool ClientToScreen(IntPtr hwnd,ref System.Drawing.Point p);
-    static string GameFile {get{return Path.Combine(Path.GetDirectoryName(memoryPath),"game-layouts.v2");}}
+    static string GameFile {get{return Path.Combine(Path.GetDirectoryName(memoryPath),Profile.LayoutFile);}}
     GameBook gameDraft;
     static GameBook SavedGames(){
-        string legacy=Path.Combine(Path.GetDirectoryName(memoryPath),"game-layouts.v1");
         if(File.Exists(GameFile))return GameBook.Load(GameFile);
+        string folder=Path.GetDirectoryName(memoryPath);
+        string previous=Path.Combine(folder,"game-layouts.v2");
+        if(File.Exists(previous))return GameBook.Load(previous);
+        string legacy=Path.Combine(folder,"game-layouts.v1");
         var initial=GameBook.Load(legacy);initial.AddReading();return initial;
     }
     async void EditGames(){
@@ -113,7 +146,7 @@ internal partial class Wizard {
         DateTime lastLook;
         public GameInput(Wizard w,Projection s,IntPtr h,GameLayout map,GameChannel wire){
             app=w;session=s;owner=h;Layout=map;channel=wire;
-            pad=new GamePad(map,wire.Width,wire.Height,wire.Send);
+            pad=new GamePad(map,wire.Width,wire.Height,wire.Send,ScheduleStick);
             layer=new Window{WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,
                 ShowInTaskbar=false,Background=C("01000000"),ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,
                 Title=L.T("Ui.GameSession.KeyMapping")+map.DisplayName,Width=1,Height=1,Left=-12000,Top=-12000,Focusable=true};
@@ -135,6 +168,9 @@ internal partial class Wizard {
             layer.Deactivated+=delegate{Safe(Release);};
             layer.Closed+=delegate{if(!closed){closed=true;app.EndGame(session);}};
             timer.Tick+=delegate{Safe(Follow);};
+        }
+        void ScheduleStick(int delay,Action step){
+            StickTimer.After(layer.Dispatcher,delay,()=>Safe(step));
         }
 #if TEST
         public bool OwnedBy(IntPtr h){return layer.IsVisible&&GetWindow(handle,4)==h&&width>100;}
@@ -191,6 +227,15 @@ internal partial class Wizard {
             Assert(clipTop==0&&layer.Clip==null&&session.Game==this,"F11 restores full touch layer without changing mapping");
         }
         public void PressF9(){HandleKey(Key.F9,true);HandleKey(Key.F9,false);}
+        public void CheckDynamicStick(){
+            HandleKey(Key.W,true);Spin(200);
+            HandleKey(Key.D,true);HandleKey(Key.W,false);
+            HandleKey(Key.J,true);HandleKey(Key.D,false);HandleKey(Key.J,false);
+            HandleKey(Key.A,true);HandleKey(Key.A,false);
+            HandleKey(Key.S,true);Release();Spin(90);
+            Assert(pad.Count==0,"dynamic stick stays released after focus loss");
+            HandleKey(Key.W,true);PressF9();Spin(60);
+        }
         public void Simulate(){
             labels.Visibility=Visibility.Visible;Hints();
             Assert(labels.Children.Count==Layout.Keys.Count,"in-game hints use every active binding");

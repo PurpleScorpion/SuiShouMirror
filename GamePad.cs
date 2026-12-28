@@ -10,10 +10,14 @@ sealed class GamePad {
     readonly GameLayout layout;
     readonly int width,height;
     readonly Action<byte[]> output;
+    readonly Action<int,Action> after;
+    const int AnchorMoves=3;
+    int stickStep;
     public int Count {get{return active.Count;}}
-    public GamePad(GameLayout map,int w,int h,Action<byte[]> send){
+    public GamePad(GameLayout map,int w,int h,Action<byte[]> send,Action<int,Action> schedule=null){
         if(w<1||h<1||w>65535||h>65535)throw new ArgumentOutOfRangeException();
-        layout=map;width=w;height=h;output=send;
+        if(map.DynamicStick&&schedule==null)throw new ArgumentNullException("schedule");
+        layout=map;width=w;height=h;output=send;after=schedule;
     }
     static void Put(byte[] b,int offset,int n,int len){
         for(int j=offset+len-1;j>=offset;j--){b[j]=(byte)n;n>>=8;}
@@ -51,15 +55,43 @@ sealed class GamePad {
         p.X=px;p.Y=py;Send(p,move?2:0);
     }
     int Held(string k){return directions.Contains(k)?1:0;}
+    void MoveStick(GameKey stick){
+        double dx=Held("D")-Held("A"),dy=Held("S")-Held("W");
+        double r=layout.Radius*Math.Min(width,height);
+        // Some games pick the first MOVE they sample as the floating origin.
+        // Keep those samples within 1–3 device pixels, independent of throw.
+        if(layout.DynamicStick&&stickStep<=AnchorMoves)r=Math.Min(r,stickStep);
+        r/=Math.Max(1,Math.Sqrt(dx*dx+dy*dy));
+        Touch("WASD",stick.X+dx*r/width,stick.Y+dy*r/height);
+    }
+    // One pending step at a time. Re-read the direction on each step so an
+    // overlapping key press steers the existing finger without restarting it.
+    void Slide(GameKey stick,Contact finger,int step){
+        after(step==1?8:12,delegate{
+            Contact current;
+            // A new gesture can reuse the same numeric Android pointer ID.
+            if(!active.TryGetValue("WASD",out current)||current!=finger)return;
+            stickStep=step;
+            MoveStick(stick);
+            if(step<=AnchorMoves)Slide(stick,finger,step+1);
+        });
+    }
     public void Key(string key,bool down){
         var stick=layout.Get("WASD");
         if(stick!=null&&key.Length==1&&"WASD".Contains(key)){
-            if(down)directions.Add(key);else directions.Remove(key);
+            if(!(down?directions.Add(key):directions.Remove(key)))return;
             if(directions.Count==0){Lift("WASD");return;}
-            if(!active.ContainsKey("WASD"))Touch("WASD",stick.X,stick.Y);
-            double dx=Held("D")-Held("A"),dy=Held("S")-Held("W");
-            double r=layout.Radius*Math.Min(width,height)/Math.Max(1,Math.Sqrt(dx*dx+dy*dy));
-            Touch("WASD",stick.X+dx*r/width,stick.Y+dy*r/height);return;
+            if(!active.ContainsKey("WASD")){
+                Touch("WASD",stick.X,stick.Y);
+                Contact finger;
+                if(!active.TryGetValue("WASD",out finger))return;
+                if(layout.DynamicStick){
+                    stickStep=0;
+                    Slide(stick,finger,1);
+                    return;
+                }
+            }
+            MoveStick(stick);return;
         }
         var tap=layout.Get(key);
         if(tap==null)return;

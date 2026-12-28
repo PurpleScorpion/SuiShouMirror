@@ -4,19 +4,19 @@
 
 [GitHub 仓库](https://github.com/PurpleScorpion/SuiShouMirror)　·　[CNB 仓库](https://cnb.cool/purplescorpion-2026/SuiShouMirror)　·　[Gitee 仓库](https://gitee.com/fishsweet/SuiShouMirror)
 
-**最新版本 [v1.21.10](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.10)**　·　Windows 10 / 11 x64　·　Android 11 及以上
+**最新版本 [v1.21.11](https://github.com/PurpleScorpion/SuiShouMirror/releases/tag/v1.21.11)**　·　Windows 10 / 11 x64　·　Android 11 及以上
 
 在 Windows 上无线查看和操作 Android 手机。用鼠标点击和拖动、用键盘翻页，也可以同时投屏多台手机，或在电脑与手机之间拖拽传输文件和文件夹。内置配对向导、兼容性检测和 scrcpy。支持[简体中文和英文](#切换语言)。[更新说明](#如何检查更新)也会跟随界面语言切换。
 
-**v1.21.10 更新**　[影音和音乐各有 6 档缓冲](#声音模式与音画同步)，两种模式分别记住上次选择。追剧时如果 1 秒档仍偶尔卡顿，可以试试 1.5 秒档。
+**v1.21.11 更新**　[键鼠映射](#键鼠映射)新增「动态摇杆」。按住 W 走直线，按 A 转向左上，松开 A 就回到正上方。适合摇杆跟随手指落点出现的游戏。
 
-## 下载 v1.21.10
+## 下载 v1.21.11
 
 | 版本 | 适合场景 | CNB 国内下载 | GitHub |
 | --- | --- | --- | --- |
-| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64-setup.exe) |
-| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.10/SuiShouMirror-v1.21.10-win-x64.zip) |
-| **第三方源码** | FFmpeg、libusb 等库的源码和构建脚本 | [源码 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.10/SuiShouMirror-v1.21.10-third-party-sources.zip) | [源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.10/SuiShouMirror-v1.21.10-third-party-sources.zip) |
+| **安装版** | 日常使用，支持保留配置并自动覆盖升级 | [下载安装程序](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64-setup.exe) | [下载安装程序](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64-setup.exe) |
+| **便携版** | 免安装，解压后即可运行 | [下载 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64.zip) | [下载 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.11/SuiShouMirror-v1.21.11-win-x64.zip) |
+| **第三方源码** | FFmpeg、libusb 等库的源码和构建脚本 | [源码 ZIP](https://cnb.cool/purplescorpion-2026/SuiShouMirror/-/releases/download/v1.21.11/SuiShouMirror-v1.21.11-third-party-sources.zip) | [源码 ZIP](https://github.com/PurpleScorpion/SuiShouMirror/releases/download/v1.21.11/SuiShouMirror-v1.21.11-third-party-sources.zip) |
 
 随手投屏使用 FFmpeg 9.1 和 libusb 1.0.30，均按 LGPL 2.1 或更高版本分发。上表第三行提供[对应源码和兼容库替换说明](docs/third-party-sources.md)。日常使用只需选择安装版或便携版。国内可优先选择 CNB。
 
@@ -26,7 +26,7 @@
 
 [安装说明与 SHA-256 校验值](./docs/installation.md)　·　[使用说明](./使用说明.md)　·　[历史版本](https://github.com/PurpleScorpion/SuiShouMirror/releases)
 
-![随手投屏 v1.21.10 首页](docs/screenshots/home.png)
+![随手投屏 v1.21.11 首页](docs/screenshots/home.png)
 
 ## 切换语言
 
@@ -96,7 +96,7 @@
 
 ![卸载完成后可直接重装，提示会在 10 秒后关闭](docs/screenshots/removed.png)
 
-### 如何升级到 v1.21.10
+### 如何升级到 v1.21.11
 
 **从 v1.20.4 及更早版本升级**　如果在 Gitee 上发现新版却没有「立即更新」按钮，点「换源检查」选择 GitHub，或从本页下载对应版本。已安装的用户可以直接运行新版安装包。
 
@@ -118,9 +118,9 @@
 **正在投屏时可以先下载。** 选择「后台下载」或关闭下载窗口后，软件会继续下载。结束投屏后，打开「使用帮助 → 检查更新」，点「安装并重启」。
 
 <details>
-<summary>查看安装版更新和稍后重启界面（图中的 v1.21.11 为模拟版本）</summary>
+<summary>查看安装版更新和稍后重启界面（图中的 v1.21.12 为模拟版本）</summary>
 
-![安装版在 v1.21.10 选择下载来源并自动覆盖升级](docs/screenshots/upgrade.png)
+![安装版在 v1.21.11 选择下载来源并自动覆盖升级](docs/screenshots/upgrade.png)
 
 ![后台下载完成后可选稍后安装或安装并重启](docs/screenshots/restart.png)
 
@@ -204,11 +204,11 @@
 
 手动选择只对本次操作生效。启动时仍按默认规则每天最多自动检查一次，投屏期间只显示更新标记。可在「高级设置」关闭自动检查。
 
-![随手投屏 v1.21.10 手动检查更新，检查来源选择 GitHub](docs/screenshots/check.png)
+![随手投屏 v1.21.11 手动检查更新，检查来源选择 GitHub](docs/screenshots/check.png)
 
-![随手投屏 v1.21.10 以简体中文显示更新说明，下载来源选中 CNB](docs/screenshots/download.png)
+![随手投屏 v1.21.11 以简体中文显示更新说明，下载来源选中 CNB](docs/screenshots/download.png)
 
-截图使用模拟设备和示例路径，v1.21.11 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
+截图使用模拟设备和示例路径，v1.21.12 仅用于演示更新提示。使用 v1.14.0 或 v1.14.1 时，点击首页左上角的版本号即可检查更新。更早版本请直接下载本页的便携版。
 
 ## 首次准备 ADB
 
@@ -238,7 +238,7 @@
 
 适用于 Windows 10 / 11 x64，建议使用 .NET Framework 4.8。手机需运行 Android 11 及以上版本并提供 ADB 无线调试。华为暂不支持，荣耀单独识别。
 
-1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.21.10-win-x64.zip`，双击 **`便携版\随手投屏 v1.21.10.exe`**。如看到「准备手机连接工具」，请按[首次准备 ADB](#首次准备-adb)完成一次设置。
+1. 安装版按向导安装后启动。便携版解压下载的 `SuiShouMirror-v1.21.11-win-x64.zip`，双击 **`便携版\随手投屏 v1.21.11.exe`**。如看到「准备手机连接工具」，请按[首次准备 ADB](#首次准备-adb)完成一次设置。
 2. 让手机和电脑连到同一可信局域网，点击 **配对新手机**，选择品牌后按向导开启开发者选项和无线调试。
 3. 在手机 **开发者选项 → 无线调试** 中点 **扫描二维码配对设备**。请使用这里的扫码器，相机或微信无法完成配对。也可在电脑选择「用配对码」。
 4. 配对成功后选择 **手机投屏** 或 **仅看画面**。下方快捷入口会检测番茄小说、抖音、红果短剧、哔哩哔哩和原神，点已安装的应用即可投屏。下次打开无线调试后，软件会自动查找已配对的手机。
@@ -270,7 +270,7 @@
 
 **看视频**　选「影音」，再选下方的缓冲档位。声音可选 200 毫秒、500 毫秒、1 秒、1.5 秒、2 秒和 3 秒。选 1 秒时，声音缓冲为 1000 毫秒，画面延迟为 980 毫秒。若仍有卡顿，调到 1.5 秒，画面会自动改为 1480 毫秒。档位越高，操作反馈越慢，画面缓冲占用的内存也越多。
 
-![随手投屏 v1.21.10 的影音模式，选中 1 秒档](docs/screenshots/audio.png)
+![随手投屏 v1.21.11 的影音模式，选中 1 秒档](docs/screenshots/audio.png)
 
 **只听歌**　选「音乐」，可选 500 毫秒、1 秒、1.5 秒、2 秒、3 秒和 5 秒。这个模式只延后声音，缓冲越长，暂停和切歌后听到变化的时间就越晚。
 
@@ -308,8 +308,9 @@
 - **番茄小说**　开启点击翻页后，按 ← 点书页左侧，按 → 或空格点书页右侧。可按阅读设置调整位置。
 - **原神预设**　内置 18 个键位，摇杆半径 12%，视角速度 70%。「载入原神预设」会保留已有的自定义布局。
 - **原神和 DNF**　截取当前画面，拖动按键对准游戏按钮。点「添加按键」后直接按键盘，也可点击屏幕键盘。双击换键，滚轮调整单个按键的大小，方向键微调触点中心。
+- **动态摇杆**　如果游戏摇杆跟随手指落点出现，选中画布里的 **WASD**，打开「摇杆半径」旁的「动态摇杆」。把圆心放在游戏移动区内，点「启用映射」试用。按下时从圆心分段拖动，换向沿用同一触点，松开最后一个方向键就抬手。开关默认关闭，按布局保存。
 - **快捷键**　F8 显示或隐藏键位。Esc 触发安卓返回。按 F9 进入视角控制，再按 F9 停用映射。没有视角的布局按一次 F9 即可停用。按住 Alt 暂时释放鼠标。
-- **分享**　复制、导出或导入独立的 JSON 布局。同名导入会新增副本，不包含底图或设备信息。新版能读取旧布局，分享新版布局时请使用 v1.13.1 或更新版本。
+- **分享**　复制、导出或导入独立的 JSON 布局。同名导入会新增副本，不包含底图或设备信息。新版能读取旧布局。开启动态摇杆的布局需要支持此功能的版本才能导入，关闭后可导出兼容 v1.13.1 的布局。
 
 ![原神横屏布局，含 M、B、C、J、V 在内的 18 个键位](docs/screenshots/layouts.png)
 
@@ -328,7 +329,7 @@
 
 两台或更多手机在线时，首页会显示横向卡片。选中手机，再选择投屏方式。每台手机都有独立窗口，可以同时阅读、操作或只看画面。点 **并排显示** 排列窗口，点 **查看窗口** 找回指定画面。老板键可以一起隐藏或恢复所有投屏。
 
-![随手投屏 v1.21.10 多机投屏，三台模拟设备同时投屏](docs/screenshots/multi.png)
+![随手投屏 v1.21.11 多机投屏，三台模拟设备同时投屏](docs/screenshots/multi.png)
 
 ## 品牌与兼容性
 
@@ -419,7 +420,7 @@ pwsh -File .\build.ps1 -Test
 
 在「使用帮助 → 开源许可」选择组件，即可阅读许可原文。点「查看完整声明」，按 `Ctrl+F` 可在全部声明中查找，按 `Enter` 或 `F3` 查看下一处。安装版和便携版都能离线使用，界面和说明跟随语言设置，许可原文保持不变。
 
-![随手投屏 v1.21.10 的开源许可与第三方声明页面](docs/screenshots/licenses.png)
+![随手投屏 v1.21.11 的开源许可与第三方声明页面](docs/screenshots/licenses.png)
 
 打开「库源码与替换」可以从 CNB 或 GitHub 获取与当前版本对应的源码包。[使用兼容 DLL](docs/third-party-sources.md) 时，带 `--use-local-libraries` 启动可使用独立目录。普通启动仍会校验并修复默认组件。
 

@@ -308,6 +308,8 @@ internal partial class Wizard {
             File.WriteAllText(Path.Combine(custom,SoundProfile.FileName),"keep this file");
             var game=Path.Combine(custom,"game-layouts.v2");
             GameBook.Load(game).Save(game);
+            var currentGame=Path.Combine(custom,Profile.LayoutFile);
+            var layouts=GameBook.Load(game);layouts.Current.DynamicStick=true;layouts.Save(currentGame);
             var friend=Path.Combine(custom,"我的备份.json");
             File.WriteAllText(friend,"keep");
             using(var data=Bridge.Resource("scrcpy.zip"))
@@ -329,7 +331,8 @@ internal partial class Wizard {
             removal.Run(app,true);
             Assert(!Directory.Exists(install)&&!Directory.Exists(local)&&!File.Exists(oldWorker)&&Installation.Root=="","full removal clears program folders, component cache, updates and helper");
             Assert(File.ReadAllText(Path.Combine(custom,SoundProfile.FileName))=="keep this file","remove only recognized sound settings");
-            Assert(!File.Exists(game)&&File.Exists(friend)&&File.ReadAllText(Path.Combine(custom,"mouse.txt"))=="personal notes","external layout deleted, unrelated and same-name files preserved");
+            Assert(!File.Exists(game)&&!File.Exists(currentGame)&&File.Exists(friend)&&File.ReadAllText(Path.Combine(custom,"mouse.txt"))=="personal notes",
+                "external v2 and dynamic layouts deleted, unrelated and same-name files preserved");
             var english=new Setup{Payload=content};
             Offscreen(english.View);
             english.Get<TextBox>("Folder").Text=install;

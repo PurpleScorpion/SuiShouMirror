@@ -43,7 +43,7 @@ internal sealed class Removal {
     static bool Preference(string path){
         if(new FileInfo(path).Length>4194304)return false;
         string name=Path.GetFileName(path);
-        if(name=="game-layouts.v1"||name=="game-layouts.v2"){
+        if(name==Profile.LayoutFile||name=="game-layouts.v1"||name=="game-layouts.v2"){
             try{GameBook.Load(path);return true;}catch(Exception){return false;}
         }
         var lines=File.ReadAllLines(path);
